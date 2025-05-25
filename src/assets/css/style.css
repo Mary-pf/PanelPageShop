@@ -1,0 +1,315 @@
+:root {
+    --clr-primary: #2c3e50;
+    --clr-primary-1: #2f3e46;
+    --clr-primary-2: #354f52;
+    --clr-primary-3: #52796f;
+    --clr-primary-4: #84a98c;
+    --clr-primary-5: #cad2c5;
+    --clr-grey: #222831;
+    --clr-grey-1: #102a42;
+    --clr-grey-2: #617d98;
+    --clr-grey-3: rgb(241, 245, 248);
+    --clr-white: #fff;
+    /* --ff-primary: "vazir", sans-serif; */
+    --ff-primary: "iransans", sans-serif;
+    --transition: all 0.3s linear;
+    --radius: 0.5rem;
+    --light-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    --dark-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    --max-width: 1170px;
+  }
+  
+  
+  * {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    background: #fef8f6;
+    /* font-family: sans-serif; */
+    /* text-align: center; */
+    /* font-family: "Vazir", sans-serif; */
+  }
+
+  
+  @font-face {
+    font-family: "iransans";
+    src: url("/fonts/IRANSansWeb_Light.woff2") format("woff2"),
+         url("/fonts/IRANSansWeb_Light.woff") format("woff");
+  }
+
+/* ساختار کلی */
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+    direction: rtl;
+    position: relative;
+    width: 100%;
+  }
+  
+  /* سایدبار */
+  .sidebar {
+    width: 280px;
+    font-size: 0.9rem;
+    /* background-color: #fff; */
+    transition: transform 0.3s ease-in-out;
+    position: fixed;
+    height: 100vh;
+    background-color: #f8f9fa;
+    border-left: 1px solid #ddd;
+    padding: 20px;
+    /* box-shadow: 2px 0 5px rgb(0 0 0 / 0.1); */
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+    top: 0;
+    /* bottom: 0; */
+    right: 0;
+    transform: translateX(0);
+    /* transition: transform 0.3s ease; */
+    /* transition: right 0.3s ease; */
+    z-index: 1050;
+  }
+  
+  .sidebar.closed {
+    transform: translateX(100%); /* بیرون از صفحه سمت راست */
+    right: -240px;
+  }
+
+  main {
+    flex-grow: 1;
+    margin-right: 250px; /* فضای کناری برای سایدبار */
+    transition: margin-right 0.3s ease;
+  }
+
+  /* .dashboard-container.sidebar-open .main-content,
+  .dashboard-container.sidebar-open .navbar {
+    max-width: 92%;
+    margin-left: auto;
+    margin-right: auto;
+    transform: scale(0.97);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px #ddd;
+  } */
+
+  @media (min-width: 992px) {
+    .dashboard-container.sidebar-open .navbar {
+      margin-inline-start: 280px; /* فاصله از سمت سایدبار */
+      width: auto; /* عرض کامل صفحه منهای سایدبار */
+      transform: none; /* بدون کوچک شدن */
+      border-radius: 0;
+      box-shadow: none;
+      transition: margin-inline-start 0.3s ease;
+    }
+
+    .dashboard-container.sidebar-open .main-content .content {
+        margin-inline-start: 300px; /* مارجین بیشتر برای main-content */
+        transition: margin-inline-start 0.3s ease;
+      }
+
+      .sidebar .btn-close {
+        display: none !important;
+      }
+  }
+
+  main.fullwidth {
+    margin-right: 0;
+  }
+
+  .logo {
+    margin-bottom: 20px;
+  }
+  
+  .nav-links {
+    list-style: none;
+    padding: 0;
+  }
+  
+  .nav-links li {
+    margin-bottom: 12px;
+  }
+  
+  .nav-links a {
+    text-decoration: none;
+    color: #333;
+    transition: color 0.2s ease;
+  }
+  
+  .nav-links a:hover {
+    color: #007bff;
+  }
+  
+  .badge {
+    background-color: red;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-right: 6px;
+  }
+
+  .bg-Secondary{
+    background-color: #9AA6B2 !important;
+  }
+  
+  /* بخش اصلی */
+  .main-content {
+    flex-grow: 1;
+    transition: all 0.3s ease;
+  }
+  
+  /* نوبار */
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background-color: var(--clr-primary-5);
+    border-bottom: 1px solid #ddd;
+    position: sticky;
+    top: 0;
+    /* z-index: 1100; */
+    padding: 0.5rem 1rem;
+  }
+  
+  .menu-icon {
+    cursor: pointer;
+  }
+
+  @media (max-width: 767.98px) {
+    .sidebar {
+      width: 80vw;
+      max-width: 300px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      box-shadow: -2px 0 8px rgba(0,0,0,0.15);
+    }
+  
+    main {
+      margin-right: 0;
+    }
+  
+   /* برای تار شدن صفحه وقتی سایدبار باز است */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.4);
+    z-index: 1040;
+  }
+  }
+  
+  .navbar-icons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  
+  .user-icon {
+    border: 1px solid #ddd;
+    border-radius: 50%;
+    padding: 5px;
+  }
+  
+  /* محتوای داخل داشبورد */
+  .content {
+    padding: 30px;
+  }
+
+
+  
+
+  /*  */
+
+  .user-dropdown {
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    border-radius: 0.5rem;
+  }
+  
+  .dropdown-item {
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+  }
+  
+  .dropdown-item:hover {
+    background-color: #f0f0f0;
+  }
+  
+  
+  .translate-sidebar {
+    transform: translateX(100%);
+  }
+  
+  .translate-none {
+    transform: translateX(0);
+  }
+  
+
+  .card {
+    min-height: 240px;
+    border-radius: 10px;
+  }
+  
+
+  .btn-primary{
+    background-color: var(--clr-primary-4);
+    border: var(--clr-primary-4);
+    padding: 5px 0;
+  }
+
+  .btn-primary:hover{
+    background-color: var(--clr-primary-3);
+    border: var(--clr-primary-3);
+    opacity: 0.9;
+  }
+
+  .notif-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: #C5172E;
+    color: white;
+    border-radius: 50%;
+    padding: 0px 2px;
+    font-size: 12px;
+    font-weight: bold;
+    min-width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 2px rgba(0,0,0,0.2);
+    user-select: none;
+    pointer-events: none;
+
+    /* font-weight: bold; */
+    /* padding: 0.2em 0.6em; */
+    /* border-radius: 0.5rem; */
+  }
+  
+
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+.logo{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;  /* اگر می‌خوای عمودی هم وسط باشه */
+  width: 100%;  /* یا عرض دلخواه */
+  text-align: center; /* اگر متن وسط‌چین لازم باشه */
+}
+
+.logo-pic{
+  width: 10vw;
+}
