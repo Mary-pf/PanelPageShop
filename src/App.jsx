@@ -9,6 +9,8 @@ import Shop from "./components/Shop";
 import Key from "./pages/Key";
 import VIP from "./pages/Vip";
 import WalletRecharge from "./pages/WalletRecharge";
+import UserSettings from "./layout/UserSettings";
+import SmartChat from "./pages/SmartChat";
 
 const App = () => {
   return (
@@ -23,6 +25,8 @@ const App = () => {
           <Route path="/key" element={<Key />} />
           <Route path="/vip" element={<VIP />} />
           <Route path="/wallet" element={<WalletRecharge />} />
+          <Route path="/user" element={<UserSettings />} />
+          <Route path="/ai" element={<SmartChat />} />
 
         </Routes>
       </Router>

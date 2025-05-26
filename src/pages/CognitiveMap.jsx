@@ -58,35 +58,35 @@ const initialExams = [
     description:
       "آینده‌ساز: کشف استعدادها برای انتخاب رشته- (پکیج انتخاب رشته دهم تا دوازدهم)",
     price: 210000,
-    image: "/images/HOLLAND.png",
+    image: "/images/1.png",
   },
   {
     id: 9,
     title: "آینه خانواده ",
     description: "(شناخت و پرورش روابط خانوادگی)",
     price: 80000,
-    image: "/images/MBTI.png",
+    image: "/images/a7.png",
   },
   {
     id: 10,
     title: "شروع آگاهانه ",
     description: " آمادگی برای فرزندآوری",
     price: 80000,
-    image: "/images/BNQ.png",
+    image: "/images/part-7.jpeg",
   },
   {
     id: 11,
     title: "مسیر شناخت",
     description: "مسیر طلایی کنکور: انتخاب رشته هوشمند - (انتخاب رشته کنکور)",
     price: 80000,
-    image: "/images/CAQ.png",
+    image: "/images/part-3.jpeg",
   },
   {
     id: 12,
     title: "ستاره‌های سازمان",
     description: "گزینش نیروی انسانی برتر",
     price: 30000,
-    image: "/images/RCPM.png",
+    image: "/images/EPT.png",
   },
   {
     id: 13,
@@ -100,14 +100,14 @@ const initialExams = [
     title: "سفر به دنیای والدین",
     description: "شناخت فرزندان از والدین",
     price: 80000,
-    image: "/images/EPT.png",
+    image: "/images/part-4.jpeg",
   },
   {
     id: 15,
     title: "سفر به دنیای عشق:",
     description: "کشف رازهای روابط عاطفی",
     price: 80000,
-    image: "/images/BARON.png",
+    image: "/images/part-2.jpeg",
   },
 ];
 

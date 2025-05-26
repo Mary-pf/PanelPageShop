@@ -16,6 +16,8 @@ import {
   BsBoxArrowRight,
 } from "react-icons/bs";
 
+import { RiRobot3Line, RiRobot2Fill } from "react-icons/ri";
+
 import { FaCrown } from "react-icons/fa";
 import { FaUserCircle } from 'react-icons/fa';
 import { PiSunLight, PiMoonStarsFill } from 'react-icons/pi';
@@ -36,6 +38,17 @@ const Dashboard = () => {
   const userRef = useRef(null);
   const notifRef = useRef(null);
   const cartRef = useRef(null);
+
+  const totalQuantity = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  const addToCart = (product) => {
+    setCartItems(prevItems => {
+      const existing = prevItems.find(item => item.id === product.id);
+      if (existing) {
+        return prevItems.map(item => item.id === product.id ? {...item, quentity: item.quentity + 1} : item);
+      } else { return [...prevItems, {...product, quentity: 1}]}
+    })
+  }
 
 //   useEffect(() => {
 //     // اضافه کردن یک نوتیف نمونه برای تست
@@ -153,7 +166,7 @@ const Dashboard = () => {
           </li>
           <li className="d-flex align-items-center gap-2 mb-3">
             <BsMap />
-            <Link to="/roadmaps" className="text-decoration-none text-dark">
+            <Link to="#" className="text-decoration-none text-dark">
               نقشه‌های شناخت من
             </Link>
           </li>
@@ -164,13 +177,13 @@ const Dashboard = () => {
             </Link>
           </li>
           <li className="d-flex align-items-center gap-2 mb-3">
-            <BsMap />
-            <Link to="/roadmaps" className="text-decoration-none text-dark">
+            <RiRobot3Line />
+            <Link to="/ai" className="text-decoration-none text-dark">
               چت هوشمند
             </Link>
           </li>
           <li className="d-flex align-items-center gap-2 mb-3">
-            <BsFolder2 />
+            <RiRobot2Fill />
             <Link
               to="#"
               className="text-decoration-none text-dark"
@@ -226,6 +239,11 @@ const Dashboard = () => {
               ref={notifRef}
             >
               <BsBell size={20} />
+              {totalQuantity > 0 && (
+                <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                  {totalQuantity}
+                </span>
+              )}
               {notifications.length > 0 && (
                 <span className="notif-badge">{notifications.length}</span>
               )}
@@ -321,7 +339,7 @@ const Dashboard = () => {
                 >
                   <div
                     className="dropdown-item d-flex align-items-center gap-2 py-1 px-2"
-                    onClick={() => navigate("/profile")}
+                    onClick={() => navigate("/user")}
                     style={{ cursor: "pointer" }}
                   >
                     <FaUserCircle size={16} />
