@@ -299,6 +299,8 @@ input[type=number]::-webkit-inner-spin-button {
 /* Firefox */
 input[type=number] {
   -moz-appearance: textfield;
+  box-shadow: none;
+  border: "1px solid #ced4da" !important;
 }
 
 .logo{
@@ -312,4 +314,289 @@ input[type=number] {
 
 .logo-pic{
   width: 10vw;
+}
+
+.tab-item {
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  position: relative;
+  background-color: #f8f9fa;
+  border-radius: 8px 8px 0 0;
+  transition: all 0.3s ease;
+}
+
+.tab-item:hover {
+  background-color: var(--clr-primary-4);
+  color: var(--clr-white);
+}
+
+.active-tab {
+  background-color: var(--clr-primary-5);
+  font-weight: bold;
+  border: 2px solid var(--clr-primary-3);
+  border-bottom: none;
+  z-index: 2;
+  top: -5px;
+  position: relative;
+  border-radius: 8px 8px 0 0;
+}
+
+.tab-content-full {
+  background-color: white;
+  padding: 30px 20px;
+  border: 2px solid #dee2e6;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  width: 100%;
+  max-width: 100%;
+}
+
+/* برای ریسپانسیو بهتر */
+@media (max-width: 768px) {
+  .tab-item {
+    font-size: 14px;
+    padding: 8px 12px;
+  }
+
+  .tab-content-full {
+    padding: 20px 10px;
+  }
+}
+
+
+.btn-gradient {
+  background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
+  border: none;
+  color: white;
+  font-weight: bold;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.btn-gradient:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 15px rgba(255, 95, 109, 0.4);
+}
+
+.text-gradient {
+  background: #333;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.bg-color{
+  background-color: #f6efec !important;
+}
+
+.text1{
+  font-size: 1.4rem;
+  text-shadow: 0px 10px 6px rgba(0, 0, 0, 0.4);
+  margin-bottom: 4rem;
+  margin-top: 4rem;
+}
+
+.list-group{
+  background-color: none;
+}
+
+.list-group-item{
+  background: none;
+}
+
+.border-custom{
+  border-color: var(--clr-primary-3) !important;
+}
+
+.bg-custom{
+  background-color: var(--clr-primary-5);
+}
+
+.btn-outline{
+  border-color: var(--clr-primary-3);
+  background-color: var(--clr-white);
+}
+
+.Wallet{
+  /* وسط چین کل صفحه */
+  .wallet-recharge-wrapper {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #f0f4ff, #d9e4ff);
+    padding: 20px;
+  }
+
+  .wallet-recharge {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    max-width: 500px;
+    width: 100%;
+    padding: 30px 40px;
+    font-family: "Vazir", sans-serif;
+    color: #333;
+    user-select: none;
+  }
+
+  .wallet-recharge h2 {
+    margin-bottom: 30px;
+    font-weight: 700;
+    font-size: 28px;
+    color: #1e2a78;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  .amount-selection label,
+  .payment-methods label {
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 10px;
+    display: block;
+    color: #1e2a78;
+  }
+
+  .amount-selection .btn {
+    min-width: 110px;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.25s ease;
+    border-radius: 8px;
+    box-shadow: 0 3px 6px rgb(0 0 0 / 0.1);
+  }
+
+  .amount-selection .btn:hover {
+    background-color: #1e2a78;
+    color: white;
+    box-shadow: 0 6px 12px rgb(30 42 120 / 0.4);
+  }
+
+  .amount-selection .btn.active {
+    background-color: #1e2a78;
+    color: white;
+    box-shadow: 0 6px 14px rgb(30 42 120 / 0.7);
+  }
+
+  .amount-selection input.form-control {
+    font-size: 15px;
+    border-radius: 8px;
+    border: 1.5px solid #ccc;
+    transition: border-color 0.3s ease;
+    padding: 8px 12px;
+  }
+
+  .amount-selection input.form-control:focus {
+    border-color: #1e2a78;
+    box-shadow: 0 0 6px rgba(30, 42, 120, 0.4);
+    outline: none;
+  }
+
+  .payment-methods .payment-card {
+    cursor: pointer;
+    border-radius: 12px;
+    border: 2px solid #ccc;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 3px 6px rgb(0 0 0 / 0.05);
+    transition: all 0.3s ease;
+    user-select: none;
+    flex: 1;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 16px;
+    color: #444;
+  }
+
+  .payment-methods .payment-card:hover {
+    border-color: #1e2a78;
+    box-shadow: 0 8px 20px rgb(30 42 120 / 0.3);
+    color: #1e2a78;
+    transform: translateY(-4px);
+  }
+
+  .payment-methods .payment-card.selected {
+    border-color: var(--selected-color);
+    box-shadow: 0 10px 25px var(--selected-color-shadow);
+    color: var(--selected-color);
+    font-weight: 700;
+    transform: translateY(-6px);
+  }
+
+  .payment-methods .payment-card img {
+    filter: drop-shadow(0 0 0.5px rgba(0, 0, 0, 0.1));
+  }
+
+  .summary-box {
+    margin-top: 30px;
+    background: #f7f9ff;
+    border-radius: 12px;
+    padding: 20px 30px;
+    border: 1.5px solid #dde4ff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 17px;
+    color: #1e2a78;
+  }
+
+  .summary-box div > div {
+    margin-bottom: 6px;
+  }
+
+  .summary-box .fs-4 {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0a1c8f;
+  }
+
+  .summary-box button {
+    background-color: #1e2a78;
+    border: none;
+    color: white;
+    padding: 10px 25px;
+    border-radius: 8px;
+    font-size: 17px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    box-shadow: 0 5px 15px rgba(30, 42, 120, 0.5);
+    user-select: none;
+  }
+
+  .summary-box button:hover:not(:disabled) {
+    background-color: #15215a;
+    box-shadow: 0 6px 20px rgba(21, 33, 90, 0.7);
+  }
+
+  .summary-box button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* پیام‌ها */
+  .alert {
+    margin-top: 25px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    text-align: center;
+    user-select: none;
+  }
+
+  .alert-success {
+    background-color: #d9f7e0;
+    color: #27ae60;
+    border: 1.5px solid #27ae60;
+  }
+
+  .alert-danger {
+    background-color: #fdecea;
+    color: #e74c3c;
+    border: 1.5px solid #e74c3c;
+  }
 }

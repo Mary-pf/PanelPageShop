@@ -13,11 +13,14 @@ import {
   BsWallet2,
   BsKey,
   BsStars,
-  BsBoxArrowRight
-} from 'react-icons/bs';
+  BsBoxArrowRight,
+} from "react-icons/bs";
+
+import { FaCrown } from "react-icons/fa";
 import { FaUserCircle } from 'react-icons/fa';
 import { PiSunLight, PiMoonStarsFill } from 'react-icons/pi';
 import { Link } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -27,6 +30,8 @@ const Dashboard = () => {
   const [darkMode, setDarkMode] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [cartItems, setCartItems] = useState([]);
+  const navigate = useNavigate();
+
 
   const userRef = useRef(null);
   const notifRef = useRef(null);
@@ -148,10 +153,7 @@ const Dashboard = () => {
           </li>
           <li className="d-flex align-items-center gap-2 mb-3">
             <BsMap />
-            <Link
-              to="/roadmaps"
-              className="text-decoration-none text-dark"
-            >
+            <Link to="/roadmaps" className="text-decoration-none text-dark">
               نقشه‌های شناخت من
             </Link>
           </li>
@@ -163,10 +165,7 @@ const Dashboard = () => {
           </li>
           <li className="d-flex align-items-center gap-2 mb-3">
             <BsMap />
-            <Link
-              to="/roadmaps"
-              className="text-decoration-none text-dark"
-            >
+            <Link to="/roadmaps" className="text-decoration-none text-dark">
               چت هوشمند
             </Link>
           </li>
@@ -189,8 +188,8 @@ const Dashboard = () => {
             </Link>
           </li>
           <li className="d-flex align-items-center gap-2 mb-3">
-            <BsFolder2 />
-            <Link to="#" className="text-decoration-none text-dark">
+            <FaCrown />
+            <Link to="/vip" className="text-decoration-none text-dark">
               اشتراک VIP
               <span className="badge bg-Secondary ms-1">غیرفعال</span>
             </Link>
@@ -320,27 +319,51 @@ const Dashboard = () => {
                     zIndex: 1000,
                   }}
                 >
-                  <div className="dropdown-item d-flex align-items-center gap-2 py-1 px-2">
+                  <div
+                    className="dropdown-item d-flex align-items-center gap-2 py-1 px-2"
+                    onClick={() => navigate("/profile")}
+                    style={{ cursor: "pointer" }}
+                  >
                     <FaUserCircle size={16} />
                     <span>اطلاعات کاربری</span>
                   </div>
                   <hr className="my-1" />
-                  <div className="dropdown-item d-flex align-items-center gap-2 py-1 px-2">
+                  <div
+                    className="dropdown-item d-flex align-items-center gap-2 py-1 px-2"
+                    onClick={() => navigate("/wallet")}
+                    style={{ cursor: "pointer" }}
+                  >
                     <BsWallet2 size={16} />
                     <span>کیف پول</span>
                   </div>
                   <hr className="my-1" />
-                  <div className="dropdown-item d-flex align-items-center gap-2 py-1 px-2">
+                  <div
+                    className="dropdown-item d-flex align-items-center gap-2 py-1 px-2"
+                    onClick={() => navigate("/key")}
+                    style={{ cursor: "pointer" }}
+                  >
                     <BsKey size={16} />
                     <span>کلید</span>
                   </div>
-                  {/* <hr className="my-1" />
-                  <div className="dropdown-item d-flex align-items-center gap-2 py-1 px-2">
+                  <hr className="my-1" />
+                  <div
+                    className="dropdown-item d-flex align-items-center gap-2 py-1 px-2"
+                    onClick={() => navigate("/vip")}
+                    style={{ cursor: "pointer" }}
+                  >
                     <BsStars size={16} />
                     <span>اشتراک VIP</span>
-                  </div> */}
+                  </div>
                   <hr className="my-1" />
-                  <div className="dropdown-item d-flex align-items-center gap-2 py-1 px-2 text-danger">
+                  <div
+                    className="dropdown-item d-flex align-items-center gap-2 py-1 px-2 text-danger"
+                    onClick={() => {
+                      // فرضا تابع خروج از سیستم رو اینجا صدا می‌زنی
+                      // logout();
+                      navigate("/logout");
+                    }}
+                    style={{ cursor: "pointer" }}
+                  >
                     <BsBoxArrowRight size={16} />
                     <span>خروج</span>
                   </div>

@@ -6,7 +6,7 @@ const initialExams = [
   {
     id: 1,
     title: "مسیرشناس (استعدادیابی)",
-    description: "",
+    description: "مناسب تمامی گروه‌های سنی",
     price: 500000,
     image: "/images/TALENT.png",
   },
