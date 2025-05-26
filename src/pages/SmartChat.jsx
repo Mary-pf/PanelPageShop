@@ -33,8 +33,8 @@ const SmartChat = () => {
                 key={index}
                 className={`message ${msg.from === "user" ? "user-message" : "bot-message"}`}
               >
-                {msg.from === "bot" && <Robot className="me-2 mt-1" />}{" "}
                 {msg.text}
+                {msg.from === "bot" && <Robot className="me-2 mt-1" />}{" "}
               </div>
             ))}
           </div>

@@ -16,7 +16,6 @@ const Shop = () => {
     "آزمون های روانشناختی",
   ];
 
-  // هر بار activeTab تغییر کرد، در localStorage ذخیره می‌کنیم
   useEffect(() => {
     localStorage.setItem("activeTab", activeTab);
   }, [activeTab]);
@@ -39,20 +38,23 @@ const Shop = () => {
   return (
     <div className="container my-4">
       {/* تب‌ها */}
-      <div className="d-flex justify-content-center position-relative">
+      <div className="d-flex flex-wrap shop-color justify-content-center gap-2">
         {tabs.map((tab) => (
           <div
             key={tab}
-            className={`tab-item px-4 py-2 mx-2 text-center ${
+            className={`tab-item px-3 py-2 text-nowrap rounded ${
               activeTab === tab ? "active-tab" : ""
             }`}
             onClick={() => setActiveTab(tab)}
+            role="button"
+            style={{ minWidth: "140px", textAlign: "center" }}
           >
             {tab}
           </div>
         ))}
       </div>
-      <hr className="mb-4" style={{ border: "1px solid #333" }} />
+
+      <hr className="mb-4 mt-3" style={{ border: "1px solid #333" }} />
 
       {/* محتوای تب فعال */}
       <div className="w-100">{renderTabContent()}</div>

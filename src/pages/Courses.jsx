@@ -244,7 +244,7 @@ const Courses = () => {
                       onClick={() => handleRemoveClick(exam.id)}
                       disabled={quantity === 0}
                       style={{
-                        width: "25px",
+                        width: "20px",
                         height: "25px",
                         borderRadius: "6px",
                       }}

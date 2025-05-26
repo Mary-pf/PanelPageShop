@@ -717,4 +717,29 @@ input[type=number] {
     display: flex;
     justify-content: end;
   }
+
+
+  /*  */
+/* 
+  @media (max-width: 576px) {
+    .bot-message{
+      display: flex;
+      text-align: end;
+      white-space: nowrap;
+    }
+    
+  } */
+
+  /* @media(max-width: 576px) {
+    .shop-color{
+      background-color: #52796f;
+      padding: 2rem 0;
+    }
+  } */
+
+  @media(max-width: 576px) {
+    .card{
+      width: 92vw !important;
+    }
+  }
   

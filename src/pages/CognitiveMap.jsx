@@ -181,7 +181,7 @@ const CognitiveMap = () => {
             <div key={exam.id} className="col-12 col-md-6 col-lg-4">
               <div
                 className="card h-100 shadow-sm d-flex flex-row"
-                style={{ minHeight: "180px" }}
+                style={{ minHeight: "180px"}}
               >
                 {exam.image && (
                   <img
