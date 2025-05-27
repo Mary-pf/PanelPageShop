@@ -9,7 +9,9 @@ const UserSettings = () => {
 
   const handleSave = () => {
     setUsername(newUsername);
+    localStorage.setItem("userName", newUsername);
     setEditing(false);
+  
     // Optional: نمایش toast یا ارسال به سرور
   };
 

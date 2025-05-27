@@ -29,8 +29,8 @@ const Key = () => {
   const secondRow = packages.slice(3);
 
   return (
-    <div className="container my-4">
-      <h2 className="text1 text-center">🛒 خرید کلید</h2>
+    <div className="container my-4" dir="rtl">
+      <h2 className="text1 text-center"> خرید کلید 🛒</h2>
 
       <div className="row g-4 mb-4">
         {firstRow.map((item) => (

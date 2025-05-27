@@ -6,16 +6,21 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import CognitiveMap from "./pages/CognitiveMap";
 import Courses from "./pages/Courses";
 import Shop from "./components/Shop";
-import Key from "./pages/Key";
-import VIP from "./pages/Vip";
-import WalletRecharge from "./pages/WalletRecharge";
+import Key from "./layout/key/Key";
+import VIP from "./layout/vip/Vip";
+import WalletRecharge from "./layout/wallet/WalletRecharge";
 import UserSettings from "./layout/UserSettings";
 import SmartChat from "./pages/SmartChat";
+import WhatsAppButton from "./layout/Support";
+import Mycourses from "./pages/MyCourses";
+import MyRoadmaps from "./pages/MyRoadmaps";
+
 
 const App = () => {
   return (
     <CartProvider>
       <Router>
+        <WhatsAppButton />
         <Routes>
           {/* <Route path="/" element={<Home />} /> */}
           <Route path="/" element={<Dashboard />} />
@@ -27,7 +32,8 @@ const App = () => {
           <Route path="/wallet" element={<WalletRecharge />} />
           <Route path="/user" element={<UserSettings />} />
           <Route path="/ai" element={<SmartChat />} />
-
+          <Route path="/records" element={<Mycourses />} />
+          <Route path="/customer" element={<MyRoadmaps />} />
         </Routes>
       </Router>
     </CartProvider>

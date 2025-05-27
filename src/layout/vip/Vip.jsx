@@ -6,6 +6,7 @@ const plans = [
   {
     title: "رایگان (بدون اشتراک)",
     price: "مدت بسته: نامحدود",
+    image: "/images/free.jpg",
     features: [
       "مدل زئوس: بله",
       "مدل افلاطون: -",
@@ -20,6 +21,7 @@ const plans = [
   {
     title: "بسته خاکی",
     price: "90 روز",
+    image: "/images/soil-logo.png",
     features: [
       "مدل زئوس: بله",
       "مدل افلاطون: -",
@@ -34,6 +36,7 @@ const plans = [
   {
     title: "بسته آبی",
     price: "90 روز",
+    image: "/images/water-logo.png",
     features: [
       "مدل زئوس: -",
       "مدل افلاطون: بله",
@@ -48,6 +51,7 @@ const plans = [
   {
     title: "بسته فیروزه‌ای",
     price: "180 روز",
+    image: "/images/turquoise-logo.png",
     features: [
       "مدل زئوس: بله",
       "مدل افلاطون: بله",
@@ -62,6 +66,7 @@ const plans = [
   {
     title: "بسته یشمی",
     price: "180 روز",
+    image: "/images/jade-logo.png",
     features: [
       "مدل زئوس: بله",
       "مدل افلاطون: بله",
@@ -76,6 +81,7 @@ const plans = [
   {
     title: "بسته یاقوتی",
     price: "180 روز",
+    image: "/images/ruby-logo.png",
     features: [
       "مدل زئوس: بله",
       "مدل افلاطون: بله",
@@ -90,6 +96,7 @@ const plans = [
   {
     title: "بسته کربنی",
     price: "365 روز",
+    image: "/images/carbon-logo.png",
     features: [
       "مدل زئوس: بله",
       "مدل افلاطون: بله",
@@ -104,6 +111,7 @@ const plans = [
   {
     title: "بسته چرمی",
     price: "365 روز",
+    image: "/images/leather-logo.png",
     features: [
       "مدل زئوس: بله",
       "مدل افلاطون: بله",
@@ -118,6 +126,7 @@ const plans = [
   {
     title: "بسته برنزی",
     price: "365 روز",
+    image: "/images/bronze-logo.png",
     features: [
       "مدل زئوس: بله",
       "مدل افلاطون: بله",
@@ -132,6 +141,7 @@ const plans = [
   {
     title: "بسته نقره‌ای",
     price: "365 روز",
+    image: "/images/silver-logo.png",
     features: [
       "مدل زئوس: بله",
       "مدل افلاطون: بله",
@@ -146,6 +156,7 @@ const plans = [
   {
     title: "بسته طلایی",
     price: "365 روز",
+    image: "/images/gold-logo.png",
     features: [
       "مدل زئوس: بله",
       "مدل افلاطون: بله",
@@ -197,6 +208,18 @@ const VIP = () => {
               }`}
             >
               <div className="card-body text-center">
+                {plan.image && (
+                  <img
+                    src={plan.image}
+                    alt={plan.title}
+                    className="mb-3 rounded-circle"
+                    style={{
+                      width: "80px",
+                      height: "80px",
+                      objectFit: "cover",
+                    }}
+                  />
+                )}
                 <h5 className="card-title">{plan.title}</h5>
                 <h6 className="card-subtitle mb-2 text-muted">
                   {toPersianNumber(plan.price)}

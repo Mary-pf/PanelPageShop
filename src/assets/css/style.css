@@ -165,6 +165,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 15px 20px;
+    line-height: 2.7rem;
     background-color: var(--clr-primary-5);
     border-bottom: 1px solid #ddd;
     position: sticky;
@@ -229,6 +230,7 @@
   }
   
   .dropdown-item {
+    height: 40px;
     cursor: pointer;
     transition: background-color 0.2s ease-in-out;
   }
@@ -236,6 +238,11 @@
   .dropdown-item:hover {
     background-color: #f0f0f0;
   }
+
+  .dropdown-box{
+    width: 250px;
+  }
+ 
   
   
   .translate-sidebar {
@@ -316,14 +323,7 @@ input[type=number] {
   width: 10vw;
 }
 
-.tab-item {
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  position: relative;
-  background-color: #f8f9fa;
-  border-radius: 8px 8px 0 0;
-  transition: all 0.3s ease;
-}
+
 
 .tab-item:hover {
   background-color: var(--clr-primary-4);
@@ -331,14 +331,15 @@ input[type=number] {
 }
 
 .active-tab {
-  background-color: var(--clr-primary-5);
+  background-color: var(--clr-primary-5) !important;
   font-weight: bold;
   border: 2px solid var(--clr-primary-3);
+  border-top-left-radius: 10 !important;
+  border-top-right-radius: 10 !important;
   border-bottom: none;
   z-index: 2;
   top: -5px;
   position: relative;
-  border-radius: 8px 8px 0 0;
 }
 
 .tab-content-full {
@@ -376,7 +377,8 @@ input[type=number] {
 
 .btn-gradient:hover {
   transform: scale(1.05);
-  box-shadow: 0 4px 15px rgba(255, 95, 109, 0.4);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  color: white;
 }
 
 .text-gradient {
@@ -449,6 +451,16 @@ input[type=number] {
     letter-spacing: 1px;
   }
 
+  .wallet-balance-box {
+    background-color: #f5f5f5;
+    border: 1px solid #ddd;
+  }
+
+ .txt-size{
+  font-size: 10px !important;
+ }
+
+
   .amount-selection label,
   .payment-methods label {
     font-weight: 600;
@@ -461,7 +473,7 @@ input[type=number] {
   .amount-selection .btn {
     min-width: 110px;
     font-weight: 600;
-    font-size: 15px;
+    font-size: 8px;
     transition: all 0.25s ease;
     border-radius: 8px;
     box-shadow: 0 3px 6px rgb(0 0 0 / 0.1);
@@ -743,3 +755,110 @@ input[type=number] {
     }
   }
   
+
+
+  /* Support */
+
+  .whatsapp-float {
+    position: fixed;
+    bottom: 38px;
+    left: 35px;
+    z-index: 1000;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+  
+  .whatsapp-float:hover {
+    transform: scale(1.1);
+  }
+  
+  .whatsapp-float img {
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+  }
+
+  /* sweet */
+  /* sweetalert-light*/
+.swal2-popup {
+  background-color: #ffffff !important;
+  color: #212529 !important;
+  border: 1px solid #dee2e6 !important;
+}
+
+.swal2-title {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #212529;
+}
+
+.swal2-html-container {
+  font-size: 0.95rem;
+  color: #6c757d;
+}
+
+.swal2-confirm {
+  background-color: #0d6efd !important;
+  font-size: 0.875rem;
+  padding: 0.375rem 0.75rem;
+}
+
+.swal2-cancel {
+  background-color: #f8f9fa !important;
+  color: #212529 !important;
+  font-size: 0.875rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #ced4da !important;
+}
+
+/* sweetalert-dark*/
+/* .swal2-popup {
+  background-color: #1e1e1e !important;
+  color: #f8f9fa !important;
+  border: 1px solid #444 !important;
+}
+
+.swal2-title {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #f8f9fa;
+}
+
+.swal2-html-container {
+  font-size: 0.95rem;
+  color: #adb5bd;
+}
+
+.swal2-confirm {
+  background-color: #0d6efd !important;
+  font-size: 0.875rem;
+  padding: 0.375rem 0.75rem;
+}
+
+.swal2-cancel {
+  background-color: #343a40 !important;
+  color: #f8f9fa !important;
+  font-size: 0.875rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #495057 !important;
+} */
+
+  /* shop */
+  .tab-item {
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    position: relative;
+    border-radius: 8px 8px 0 0;
+    transition: all 0.3s ease;
+    color: #333;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .sticky-top-tabs{
+    background-color: #fef8f6 !important;
+    padding-bottom: 30px !important;
+    padding-top: 20px !important;
+  }
+  
+    

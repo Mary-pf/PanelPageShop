@@ -30,7 +30,7 @@ const Navbar = ({
   cartRef,
 }) => {
   return (
-    <div className="navbar d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+    <div className="navbar d-flex justify-content-between align-items-center px-3 py-2 border-bottom" dir="rtl">
       {/* آیکون منو سمت راست */}
       <div
         className="menu-icon-wrapper"

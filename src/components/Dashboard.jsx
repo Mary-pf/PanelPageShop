@@ -7,10 +7,9 @@ import {
   BsRobot,
   BsFolder2,
   BsPerson,
-  BsBell,
   BsCart,
   BsList,
-  BsWallet2,
+  
   BsKey,
   BsStars,
   BsBoxArrowRight,
@@ -23,30 +22,39 @@ import { FaUserCircle } from 'react-icons/fa';
 import { PiSunLight, PiMoonStarsFill } from 'react-icons/pi';
 import { Link } from 'react-router-dom';
 import { useNavigate } from "react-router-dom";
+import VipStatus from '../layout/vip/StatusVip';
+import StatusKeys from '../layout/key/statusKey';
+import StatusWallet from '../layout/wallet/StatusWallet';
+import Notifications from '../layout/Notification';
+import Cart from '../layout/Cart';
+import UserMenuMobile from '../layout/UserMenuMobile';
 
 const Dashboard = () => {
+  const [userName, setUserName] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dropdownUser, setDropdownUser] = useState(false);
-  const [dropdownNotif, setDropdownNotif] = useState(false);
   const [dropdownCart, setDropdownCart] = useState(false);
+  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
+
   const [darkMode, setDarkMode] = useState(false);
-  const [notifications, setNotifications] = useState([]);
-  const [cartItems, setCartItems] = useState([]);
+  // const [cartItems, setCartItems] = useState([]);
   const navigate = useNavigate();
+
+//  const vipActive = true;
+// const remainingDays = 12;
 
 
   const userRef = useRef(null);
   const notifRef = useRef(null);
   const cartRef = useRef(null);
 
-  const totalQuantity = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const addToCart = (product) => {
     setCartItems(prevItems => {
       const existing = prevItems.find(item => item.id === product.id);
       if (existing) {
-        return prevItems.map(item => item.id === product.id ? {...item, quentity: item.quentity + 1} : item);
-      } else { return [...prevItems, {...product, quentity: 1}]}
+        return prevItems.map(item => item.id === product.id ? {...item, quantity: item.quantity + 1} : item);
+      } else { return [...prevItems, {...product, quantity: 1}]}
     })
   }
 
@@ -54,6 +62,21 @@ const Dashboard = () => {
 //     // اضافه کردن یک نوتیف نمونه برای تست
 //     setNotifications([{ message: "این یک اعلان تستی است" }]);
 //   }, []);
+
+// اطلاعات در دراپدون
+
+useEffect(() => {
+  // فرضاً از localStorage
+  const balance = localStorage.getItem("walletBalance");
+  const keys = localStorage.getItem("activeKeysCount");
+  const vip = localStorage.getItem("vipStatus");
+
+  if (balance) setWalletBalance(Number(balance));
+  if (keys) setActiveKeysCount(Number(keys));
+  if (vip) setVipStatus(vip === "true");
+}, []);
+
+
 
   useEffect(() => {
     if (window.innerWidth < 768) {
@@ -79,23 +102,28 @@ const Dashboard = () => {
     fetchNotifications();
   }, []);
 
-  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
+
   const toggleDropdownUser = () => {
     setDropdownUser(!dropdownUser);
-    setDropdownNotif(false);
+    // setDropdownNotif(false);
     setDropdownCart(false);
   };
-  const toggleDropdownNotif = () => {
-    setDropdownNotif(!dropdownNotif);
-    setDropdownUser(false);
-    setDropdownCart(false);
-  };
-  const toggleDropdownCart = () => {
-    setDropdownCart(!dropdownCart);
-    setDropdownUser(false);
-    setDropdownNotif(false);
-  };
+
+
+
+
   const toggleTheme = () => setDarkMode(!darkMode);
+
+  // const getShortName = (name) => {
+  //   const words = name.trim().split(" ");
+  //   if (words.length <= 2) return name;
+  //   return `${words[0]} ${words[1]}...`;
+  // };
+
+  const getShortName = (name) => {
+    const words = name.split(" ");
+    return words.length > 2 ? words.slice(0, 2).join(" ") + " ..." : name;
+  };
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -125,12 +153,22 @@ const Dashboard = () => {
     localStorage.setItem('theme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
 
+
+  useEffect(() => {
+    const storedName = localStorage.getItem("userName");
+    if (storedName) {
+      setUserName(storedName);
+    }
+  }, []);
+
+
   return (
     <div
       className={`dashboard-container ${sidebarOpen ? "sidebar-open" : ""}`}
       dir="rtl"
     >
       {/* Sidebar */}
+
       <div
         className={`sidebar position-fixed top-0 end-0 h-100 bg-light shadow transition ${
           sidebarOpen ? "translate-none" : "translate-sidebar"
@@ -160,20 +198,21 @@ const Dashboard = () => {
           </li>
           <li className="d-flex align-items-center gap-2 mb-3">
             <BsFileEarmarkText />
-            <Link to="#" className="text-decoration-none text-dark">
+            <Link to="/records" className="text-decoration-none text-dark">
               آزمون‌های من
             </Link>
           </li>
           <li className="d-flex align-items-center gap-2 mb-3">
             <BsMap />
-            <Link to="#" className="text-decoration-none text-dark">
+            <Link to="/customer" className="text-decoration-none text-dark">
               نقشه‌های شناخت من
             </Link>
           </li>
           <li className="d-flex align-items-center gap-2 mb-3">
             <BsFolder2 />
             <Link to="#" className="text-decoration-none text-dark">
-              پرونده‌های من <span className="badge bg-primary ms-1">جدید</span>
+              پرونده‌های من
+              <span className="badge bg-primary ms-1">جدید</span>
             </Link>
           </li>
           <li className="d-flex align-items-center gap-2 mb-3">
@@ -193,7 +232,6 @@ const Dashboard = () => {
               <span className="badge bg-primary ms-1">جدید</span>
             </Link>
           </li>
-
           <li className="d-flex align-items-center gap-2 mb-3">
             <BsBasket />
             <Link to="/shop" className="text-decoration-none text-dark">
@@ -232,101 +270,22 @@ const Dashboard = () => {
             </div>
 
             {/* Notification */}
-            <div
-              className="notif-icon position-relative"
-              style={{ cursor: "pointer" }}
-              onClick={toggleDropdownNotif}
-              ref={notifRef}
-            >
-              <BsBell size={20} />
-              {totalQuantity > 0 && (
-                <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                  {totalQuantity}
-                </span>
-              )}
-              {notifications.length > 0 && (
-                <span className="notif-badge">{notifications.length}</span>
-              )}
-
-              {dropdownNotif && (
-                <div
-                  className="dropdown-box bg-white shadow rounded p-2 position-absolute"
-                  style={{
-                    top: "50px",
-                    left: 0,
-                    minWidth: "200px",
-                    zIndex: 1000,
-                  }}
-                >
-                  {notifications.length > 0 ? (
-                    notifications.map((notif, index) => (
-                      <div key={index} className="dropdown-item">
-                        {notif.message}
-                      </div>
-                    ))
-                  ) : (
-                    <div className="dropdown-item text-muted">
-                      اعلان جدیدی نیست
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+            <Notifications />
 
             {/* Cart */}
-            <div
-              className="cart-icon position-relative"
-              style={{ cursor: "pointer" }}
-              onClick={toggleDropdownCart}
-              ref={cartRef}
-            >
-              <BsCart size={20} />
-              {dropdownCart && (
-                <div
-                  className="dropdown-box bg-white shadow rounded p-2 position-absolute"
-                  style={{
-                    top: "50px",
-                    left: 0,
-                    minWidth: "220px",
-                    zIndex: 1000,
-                  }}
-                >
-                  {cartItems.length === 0 ? (
-                    <p className="text-muted px-2">سبد خرید شما خالی است.</p>
-                  ) : (
-                    <>
-                      <ul className="list-group list-group-flush">
-                        {cartItems.map((item, index) => (
-                          <li
-                            key={index}
-                            className="list-group-item d-flex justify-content-between align-items-center px-2"
-                          >
-                            <span>{item.name}</span>
-                            <span className="badge bg-primary rounded-pill">
-                              {item.count}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                      <div className="mt-3 d-grid px-2">
-                        <button className="btn btn-success btn-sm">
-                          تسویه حساب
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-
+            <Cart />
             {/* User */}
             <div
-              className="user-icon position-relative"
+              className="user-icon position-relative d-flex align-items-center gap-2"
               style={{ cursor: "pointer" }}
               onClick={toggleDropdownUser}
               ref={userRef}
             >
               <BsPerson size={20} />
+              {userName && (
+                <span className="user-name-text">{getShortName(userName)}</span>
+              )}
+
               {dropdownUser && (
                 <div
                   className="dropdown-box bg-white shadow rounded p-2 position-absolute"
@@ -346,32 +305,15 @@ const Dashboard = () => {
                     <span>اطلاعات کاربری</span>
                   </div>
                   <hr className="my-1" />
-                  <div
-                    className="dropdown-item d-flex align-items-center gap-2 py-1 px-2"
-                    onClick={() => navigate("/wallet")}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <BsWallet2 size={16} />
-                    <span>کیف پول</span>
-                  </div>
+                  <StatusWallet />
+
                   <hr className="my-1" />
-                  <div
-                    className="dropdown-item d-flex align-items-center gap-2 py-1 px-2"
-                    onClick={() => navigate("/key")}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <BsKey size={16} />
-                    <span>کلید</span>
-                  </div>
+                  <StatusKeys />
+
                   <hr className="my-1" />
-                  <div
-                    className="dropdown-item d-flex align-items-center gap-2 py-1 px-2"
-                    onClick={() => navigate("/vip")}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <BsStars size={16} />
-                    <span>اشتراک VIP</span>
-                  </div>
+
+                  <VipStatus />
+
                   <hr className="my-1" />
                   <div
                     className="dropdown-item d-flex align-items-center gap-2 py-1 px-2 text-danger"
@@ -388,6 +330,7 @@ const Dashboard = () => {
                 </div>
               )}
             </div>
+            {/* <UserMenuMobile userName={userName} /> */}
           </div>
         </div>
 

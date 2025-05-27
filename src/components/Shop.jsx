@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import Courses from "../pages/Courses";
 import CognitiveMap from "../pages/CognitiveMap";
-import Key from "../pages/Key";
-import VIP from "../pages/Vip";
+import Key from "../layout/key/Key";
+import VIP from "../layout/vip/Vip";
 
 const Shop = () => {
   const [activeTab, setActiveTab] = useState(() => {
@@ -10,7 +10,7 @@ const Shop = () => {
   });
 
   const tabs = [
-    "اشتراک VIP",
+    "VIPاشتراک",
     "خرید کلید",
     "نقشه‌های شناخت",
     "آزمون های روانشناختی",
@@ -28,7 +28,7 @@ const Shop = () => {
         return <CognitiveMap />;
       case "خرید کلید":
         return <Key />;
-      case "اشتراک VIP":
+      case "VIPاشتراک":
         return <VIP />;
       default:
         return null;
@@ -37,8 +37,19 @@ const Shop = () => {
 
   return (
     <div className="container my-4">
-      {/* تب‌ها */}
-      <div className="d-flex flex-wrap shop-color justify-content-center gap-2">
+      {/* تب‌ها با حالت sticky */}
+      <div
+        className="d-flex flex-wrap shop-color justify-content-center gap-2 sticky-top-tabs"
+        style={{
+          position: "sticky",
+          background: "#fef8f6",
+          top: 0,
+          zIndex: 1000,
+          backgroundColor: "white",
+          padding: "10px 0",
+          borderBottom: "1px solid #ccc",
+        }}
+      >
         {tabs.map((tab) => (
           <div
             key={tab}
@@ -47,14 +58,15 @@ const Shop = () => {
             }`}
             onClick={() => setActiveTab(tab)}
             role="button"
-            style={{ minWidth: "140px", textAlign: "center" }}
+            style={{ minWidth: "240px", textAlign: "center" }}
           >
             {tab}
           </div>
         ))}
       </div>
 
-      <hr className="mb-4 mt-3" style={{ border: "1px solid #333" }} />
+      {/* فاصله بین تب و محتوای صفحه */}
+      <div style={{ marginTop: "20px" }} />
 
       {/* محتوای تب فعال */}
       <div className="w-100">{renderTabContent()}</div>
