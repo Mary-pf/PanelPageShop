@@ -138,14 +138,17 @@ const toPersianDigits = (num) =>
 const Courses = () => {
   const { cartItems, addToCart, removeFromCart, updateQuantity } = useCart();
   const [showControls, setShowControls] = useState({});
+  const [customAmounts, setCustomAmounts] = useState({});
+
   const getQuantity = (id) => {
     const item = cartItems.find((i) => i.id === id);
     return item ? item.quantity : 0;
   };
 
   const handleAddClick = (id, exam) => {
-    setShowControls((prev) => ({ ...prev, [id]: true }));
     addToCart(exam);
+    setShowControls((prev) => ({ ...prev, [id]: true }));
+    setCustomAmounts((prev) => ({ ...prev, [id]: getQuantity(id) + 1 }));
   };
 
   const handleRemoveClick = (id) => {
@@ -157,35 +160,35 @@ const Courses = () => {
         delete newState[id];
         return newState;
       });
+      setCustomAmounts((prev) => {
+        const newState = { ...prev };
+        delete newState[id];
+        return newState;
+      });
+    } else {
+      setCustomAmounts((prev) => ({ ...prev, [id]: quantityAfterRemove }));
     }
   };
 
-  const handleQuantityChange = (id, value) => {
-    if (value === "") {
-      // اگر ورودی خالی بود، مقدار را صفر قرار می‌دهیم و کنترل‌ها را مخفی می‌کنیم
-      updateQuantity(id, 0);
+  const handleCustomAmountChange = (e, id) => {
+    const val = e.target.value.replace(/\D/g, "");
+    const quantity = val === "" ? 0 : Number(val);
+    updateQuantity(id, quantity);
+
+    if (quantity === 0) {
       setShowControls((prev) => {
         const newState = { ...prev };
         delete newState[id];
         return newState;
       });
-      return;
-    }
-
-    const quantity = Number(value);
-
-    if (!isNaN(quantity) && quantity >= 0) {
-      updateQuantity(id, quantity);
-
-      if (quantity === 0) {
-        setShowControls((prev) => {
-          const newState = { ...prev };
-          delete newState[id];
-          return newState;
-        });
-      } else {
-        setShowControls((prev) => ({ ...prev, [id]: true }));
-      }
+      setCustomAmounts((prev) => {
+        const newState = { ...prev };
+        delete newState[id];
+        return newState;
+      });
+    } else {
+      setShowControls((prev) => ({ ...prev, [id]: true }));
+      setCustomAmounts((prev) => ({ ...prev, [id]: quantity }));
     }
   };
 
@@ -200,7 +203,7 @@ const Courses = () => {
           return (
             <div key={exam.id} className="col-12 col-md-6 col-lg-4">
               <div
-                className="card h-100 shadow-sm d-flex flex-row"
+                className="card card-e h-100 shadow-sm d-flex flex-row"
                 style={{ minHeight: "180px" }}
               >
                 {exam.image && (
@@ -217,7 +220,7 @@ const Courses = () => {
                 )}
 
                 <div
-                  className="card-body d-flex flex-column justify-content-between"
+                  className="card-body card-w d-flex flex-column justify-content-between"
                   style={{ flex: "1" }}
                 >
                   <div>
@@ -254,14 +257,13 @@ const Courses = () => {
                     </button>
 
                     <input
-                      type="number"
+                      type="text"
                       min={0}
-                      value={quantity}
-                      onChange={(e) =>
-                        handleQuantityChange(exam.id, e.target.value)
-                      }
+                      value={customAmounts[exam.id] ?? 0}
+                      onChange={(e) => handleCustomAmountChange(e, exam.id)}
+                      className="form-control"
                       style={{
-                        width: "40px",
+                        width: "44px",
                         height: "25px",
                         textAlign: "center",
                         fontSize: "1rem",

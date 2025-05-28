@@ -5,7 +5,7 @@ const CartContext = createContext();
 export const useCart = () => useContext(CartContext);
 
 export const CartProvider = ({ children }) => {
-  const [cartItems, setCartItems] = useState([]); // هر آیتم: { id, title, price, quantity }
+  const [cartItems, setCartItems] = useState([]);
 
   const addToCart = (exam) => {
     setCartItems((prev) => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 import {
   BsGridFill,
   BsFileEarmarkText,
@@ -9,7 +9,6 @@ import {
   BsPerson,
   BsCart,
   BsList,
-  
   BsKey,
   BsStars,
   BsBoxArrowRight,
@@ -18,16 +17,17 @@ import {
 import { RiRobot3Line, RiRobot2Fill } from "react-icons/ri";
 
 import { FaCrown } from "react-icons/fa";
-import { FaUserCircle } from 'react-icons/fa';
-import { PiSunLight, PiMoonStarsFill } from 'react-icons/pi';
-import { Link } from 'react-router-dom';
+import { FaUserCircle } from "react-icons/fa";
+import { PiSunLight, PiMoonStarsFill } from "react-icons/pi";
+import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-import VipStatus from '../layout/vip/StatusVip';
-import StatusKeys from '../layout/key/statusKey';
-import StatusWallet from '../layout/wallet/StatusWallet';
-import Notifications from '../layout/Notification';
-import Cart from '../layout/Cart';
-import UserMenuMobile from '../layout/UserMenuMobile';
+import VipStatus from "../layout/vip/StatusVip";
+import StatusKeys from "../layout/key/statusKey";
+import StatusWallet from "../layout/wallet/StatusWallet";
+import Cart from "../layout/Cart";
+// import UserMenuMobile from '../layout/UserMenuMobile';
+import Notifications from "../layout/Notification";
+import ThemeToggle from "../layout/ThemeToggle";
 
 const Dashboard = () => {
   const [userName, setUserName] = useState("");
@@ -37,46 +37,50 @@ const Dashboard = () => {
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
   const [darkMode, setDarkMode] = useState(false);
-  // const [cartItems, setCartItems] = useState([]);
+  const toggleTheme = () => setDarkMode(!darkMode);
+
+  const [cartItems, setCartItems] = useState([]);
   const navigate = useNavigate();
 
-//  const vipActive = true;
-// const remainingDays = 12;
-
+  //  const vipActive = true;
+  // const remainingDays = 12;
 
   const userRef = useRef(null);
   const notifRef = useRef(null);
   const cartRef = useRef(null);
 
-
   const addToCart = (product) => {
-    setCartItems(prevItems => {
-      const existing = prevItems.find(item => item.id === product.id);
+    setCartItems((prevItems) => {
+      const existing = prevItems.find((item) => item.id === product.id);
       if (existing) {
-        return prevItems.map(item => item.id === product.id ? {...item, quantity: item.quantity + 1} : item);
-      } else { return [...prevItems, {...product, quantity: 1}]}
-    })
-  }
+        return prevItems.map((item) =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item,
+        );
+      } else {
+        return [...prevItems, { ...product, quantity: 1 }];
+      }
+    });
+  };
 
-//   useEffect(() => {
-//     // اضافه کردن یک نوتیف نمونه برای تست
-//     setNotifications([{ message: "این یک اعلان تستی است" }]);
-//   }, []);
+  //   useEffect(() => {
+  //     // اضافه کردن یک نوتیف نمونه برای تست
+  //     setNotifications([{ message: "این یک اعلان تستی است" }]);
+  //   }, []);
 
-// اطلاعات در دراپدون
+  // اطلاعات در دراپدون
 
-useEffect(() => {
-  // فرضاً از localStorage
-  const balance = localStorage.getItem("walletBalance");
-  const keys = localStorage.getItem("activeKeysCount");
-  const vip = localStorage.getItem("vipStatus");
+  useEffect(() => {
+    // فرضاً از localStorage
+    const balance = localStorage.getItem("walletBalance");
+    const keys = localStorage.getItem("activeKeysCount");
+    const vip = localStorage.getItem("vipStatus");
 
-  if (balance) setWalletBalance(Number(balance));
-  if (keys) setActiveKeysCount(Number(keys));
-  if (vip) setVipStatus(vip === "true");
-}, []);
-
-
+    if (balance) setWalletBalance(Number(balance));
+    if (keys) setActiveKeysCount(Number(keys));
+    if (vip) setVipStatus(vip === "true");
+  }, []);
 
   useEffect(() => {
     if (window.innerWidth < 768) {
@@ -89,8 +93,8 @@ useEffect(() => {
       try {
         const res = await fetch("http://localhost:3000/notifications", {
           headers: {
-            Authorization: `Bearer YOUR_TOKEN_HERE`
-          }
+            Authorization: `Bearer YOUR_TOKEN_HERE`,
+          },
         });
         const data = await res.json();
         setNotifications(data);
@@ -102,17 +106,11 @@ useEffect(() => {
     fetchNotifications();
   }, []);
 
-
   const toggleDropdownUser = () => {
     setDropdownUser(!dropdownUser);
     // setDropdownNotif(false);
     setDropdownCart(false);
   };
-
-
-
-
-  const toggleTheme = () => setDarkMode(!darkMode);
 
   // const getShortName = (name) => {
   //   const words = name.trim().split(" ");
@@ -144,15 +142,14 @@ useEffect(() => {
   }, []);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') setDarkMode(true);
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "dark") setDarkMode(true);
   }, []);
 
   useEffect(() => {
-    document.body.setAttribute('data-theme', darkMode ? 'dark' : 'light');
-    localStorage.setItem('theme', darkMode ? 'dark' : 'light');
+    document.body.setAttribute("data-theme", darkMode ? "dark" : "light");
+    localStorage.setItem("theme", darkMode ? "dark" : "light");
   }, [darkMode]);
-
 
   useEffect(() => {
     const storedName = localStorage.getItem("userName");
@@ -160,7 +157,6 @@ useEffect(() => {
       setUserName(storedName);
     }
   }, []);
-
 
   return (
     <div
@@ -181,7 +177,7 @@ useEffect(() => {
               className="logo-pic"
               alt="BrainTest Logo"
             />
-            <h6 className="m-0 logo">BrainTest</h6>
+            <h6 className="m-0 logo text-dark">BrainTest</h6>
           </div>
           <button
             onClick={toggleSidebar}
@@ -257,17 +253,7 @@ useEffect(() => {
           <BsList size={24} className="menu-icon" onClick={toggleSidebar} />
           <div className="navbar-icons d-flex align-items-center gap-3 position-relative">
             {/* Theme Toggle */}
-            <div
-              className="theme-toggle"
-              style={{ cursor: "pointer" }}
-              onClick={toggleTheme}
-            >
-              {darkMode ? (
-                <PiSunLight size={20} />
-              ) : (
-                <PiMoonStarsFill size={20} />
-              )}
-            </div>
+            <ThemeToggle darkMode={darkMode} toggleTheme={toggleTheme} />
 
             {/* Notification */}
             <Notifications />
@@ -304,17 +290,21 @@ useEffect(() => {
                     <FaUserCircle size={16} />
                     <span>اطلاعات کاربری</span>
                   </div>
-                  <hr className="my-1" />
+                  <hr
+                    className="hr-line my-1"
+                    style={{ borderTop: "1px solid #555" }}
+                  />
+
                   <StatusWallet />
 
-                  <hr className="my-1" />
+                  <hr className="hr-line my-1" />
                   <StatusKeys />
 
-                  <hr className="my-1" />
+                  <hr className="hr-line my-1" />
 
                   <VipStatus />
 
-                  <hr className="my-1" />
+                  <hr className="hr-line my-1" />
                   <div
                     className="dropdown-item d-flex align-items-center gap-2 py-1 px-2 text-danger"
                     onClick={() => {
