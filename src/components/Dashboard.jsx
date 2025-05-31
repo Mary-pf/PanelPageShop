@@ -193,6 +193,26 @@ const Dashboard = () => {
             </Link>
           </li>
           <li className="d-flex align-items-center gap-2 mb-3">
+            <BsBasket />
+            <Link to="/shop" className="text-decoration-none text-dark">
+              خرید محصولات
+            </Link>
+          </li>
+          <li className="d-flex align-items-center gap-2 mb-3">
+            <FaCrown />
+            <Link to="/vip" className="text-decoration-none text-dark">
+              اشتراک VIP
+              <span className="badge bg-Secondary ms-1">غیرفعال</span>
+            </Link>
+          </li>
+          <li className="d-flex align-items-center gap-2 mb-3">
+            <BsFolder2 />
+            <Link to="#" className="text-decoration-none text-dark">
+              پرونده‌های من
+              <span className="badge bg-primary ms-1">جدید</span>
+            </Link>
+          </li>
+          <li className="d-flex align-items-center gap-2 mb-3">
             <BsFileEarmarkText />
             <Link to="/records" className="text-decoration-none text-dark">
               آزمون‌های من
@@ -202,13 +222,6 @@ const Dashboard = () => {
             <BsMap />
             <Link to="/customer" className="text-decoration-none text-dark">
               نقشه‌های شناخت من
-            </Link>
-          </li>
-          <li className="d-flex align-items-center gap-2 mb-3">
-            <BsFolder2 />
-            <Link to="#" className="text-decoration-none text-dark">
-              پرونده‌های من
-              <span className="badge bg-primary ms-1">جدید</span>
             </Link>
           </li>
           <li className="d-flex align-items-center gap-2 mb-3">
@@ -226,19 +239,6 @@ const Dashboard = () => {
             >
               ابزارهای هوش مصنوعی
               <span className="badge bg-primary ms-1">جدید</span>
-            </Link>
-          </li>
-          <li className="d-flex align-items-center gap-2 mb-3">
-            <BsBasket />
-            <Link to="/shop" className="text-decoration-none text-dark">
-              خرید محصولات
-            </Link>
-          </li>
-          <li className="d-flex align-items-center gap-2 mb-3">
-            <FaCrown />
-            <Link to="/vip" className="text-decoration-none text-dark">
-              اشتراک VIP
-              <span className="badge bg-Secondary ms-1">غیرفعال</span>
             </Link>
           </li>
         </ul>

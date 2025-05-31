@@ -58,6 +58,7 @@ const initialExams = [
     description: "آینده‌ساز: کشف استعدادها برای انتخاب رشته",
     price: 210000,
     image: "/images/1.png",
+    comingSoon: true,
   },
   {
     id: 9,
@@ -65,6 +66,7 @@ const initialExams = [
     description: "(شناخت و پرورش روابط خانوادگی)",
     price: 80000,
     image: "/images/a7.png",
+    comingSoon: true,
   },
   {
     id: 10,
@@ -72,6 +74,7 @@ const initialExams = [
     description: "آمادگی برای فرزندآوری",
     price: 80000,
     image: "/images/part-7.jpeg",
+    comingSoon: true,
   },
   {
     id: 11,
@@ -79,6 +82,7 @@ const initialExams = [
     description: "مسیر طلایی کنکور",
     price: 80000,
     image: "/images/part-3.jpeg",
+    comingSoon: true,
   },
   {
     id: 12,
@@ -86,13 +90,15 @@ const initialExams = [
     description: "گزینش نیروی انسانی برتر",
     price: 30000,
     image: "/images/EPT.png",
+    comingSoon: true,
   },
   {
     id: 13,
     title: "همسفر زندگی",
     description: "مشاوره پیش از ازدواج",
     price: 30000,
-    image: "/images/APM.png",
+    image: "/images/WhatsApp Image 2025-05-31 at 5.17.42 PM.jpeg",
+    comingSoon: true,
   },
   {
     id: 14,
@@ -100,6 +106,7 @@ const initialExams = [
     description: "شناخت فرزندان از والدین",
     price: 80000,
     image: "/images/part-4.jpeg",
+    comingSoon: true,
   },
   {
     id: 15,
@@ -107,6 +114,7 @@ const initialExams = [
     description: "کشف رازهای روابط عاطفی",
     price: 80000,
     image: "/images/part-2.jpeg",
+    comingSoon: true,
   },
 ];
 
@@ -181,7 +189,9 @@ const CognitiveMap = () => {
           return (
             <div key={exam.id} className="col-12 col-md-6 col-lg-4">
               <div
-                className="card card-e h-100 shadow-sm d-flex flex-row"
+                className={`card card-e h-100 shadow-sm d-flex flex-row ${
+                  exam.comingSoon ? "opacity-50" : ""
+                }`}
                 style={{ minHeight: "180px" }}
               >
                 {exam.image && (
@@ -209,62 +219,75 @@ const CognitiveMap = () => {
                     قیمت: {toPersianDigits(exam.price.toLocaleString())} تومان
                   </p>
 
-                  <div
-                    className="d-flex align-items-center gap-2 mt-2 justify-content-end"
-                    style={{ minHeight: "32px" }}
-                  >
-                    <button
-                      className="btn btn-primary btn-sm"
-                      style={{ width: "100px" }}
-                      onClick={() => handleAddClick(exam.id, exam)}
+                  {exam.comingSoon ? (
+                    <div className="d-flex justify-content-end">
+                      <button
+                        className="btn btn-secondary btn-sm"
+                        style={{ width: "100px", cursor: "not-allowed" }}
+                        disabled
+                      >
+                        به‌زودی
+                      </button>
+                    </div>
+                  ) : (
+                    <div
+                      className="d-flex align-items-center gap-2 mt-2 justify-content-end"
+                      style={{ minHeight: "32px" }}
                     >
-                      سبد خرید
-                    </button>
+                      <button
+                        className="btn btn-primary btn-sm"
+                        style={{ width: "100px" }}
+                        onClick={() => handleAddClick(exam.id, exam)}
+                      >
+                        سبد خرید
+                      </button>
 
-                    <button
-                      className="btn btn-outline-danger btn-sm d-flex align-items-center justify-content-center"
-                      onClick={() => handleRemoveClick(exam.id)}
-                      disabled={quantity === 0}
-                      style={{
-                        width: "25px",
-                        height: "25px",
-                        borderRadius: "6px",
-                      }}
-                      aria-label="کاهش تعداد"
-                    >
-                      <FaMinus />
-                    </button>
+                      <button
+                        className="btn btn-outline-danger btn-sm d-flex align-items-center justify-content-center"
+                        onClick={() => handleRemoveClick(exam.id)}
+                        disabled={quantity === 0}
+                        style={{
+                          width: "25px",
+                          height: "25px",
+                          borderRadius: "6px",
+                        }}
+                        aria-label="کاهش تعداد"
+                      >
+                        <FaMinus />
+                      </button>
 
-                    <input
-                      type="text"
-                      min={0}
-                      value={customAmounts[exam.id] ?? 0}
-                      onChange={(e) => handleCustomAmountChange(e, exam.id)}
-                      className="form-control"
-                      style={{
-                        width: "40px",
-                        height: "25px",
-                        textAlign: "center",
-                        fontSize: "1rem",
-                        borderRadius: "6px",
-                        borderColor: "#ced4da",
-                      }}
-                      aria-label="تعداد"
-                    />
+                      <input
+                        type="text"
+                        dir="rtl"
+                        min={0}
+                        value={customAmounts[exam.id] ?? 0}
+                        onChange={(e) => handleCustomAmountChange(e, exam.id)}
+                        className="form-control"
+                        style={{
+                          width: "44px",
+                          height: "25px",
+                          textAlign: "center",
+                          fontSize: "1rem",
+                          borderRadius: "6px",
+                          borderColor: "#ced4da",
+                        }}
+                        aria-label="تعداد"
+                      />
 
-                    <button
-                      className="btn btn-outline-primary btn-sm d-flex align-items-center justify-content-center"
-                      onClick={() => handleAddClick(exam.id, exam)}
-                      style={{
-                        width: "25px",
-                        height: "25px",
-                        borderRadius: "6px",
-                      }}
-                      aria-label="افزایش تعداد"
-                    >
-                      <FaPlus />
-                    </button>
-                  </div>
+                      <button
+                        className="btn btn-outline-primary btn-sm d-flex align-items-center justify-content-center"
+                        onClick={() => handleAddClick(exam.id, exam)}
+                        style={{
+                          width: "25px",
+                          height: "25px",
+                          borderRadius: "6px",
+                        }}
+                        aria-label="افزایش تعداد"
+                      >
+                        <FaPlus />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

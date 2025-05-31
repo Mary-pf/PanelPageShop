@@ -120,7 +120,7 @@ const initialExams = [
     title: "BDI",
     description: "افسردگی بک ۲",
     price: 80000,
-    image: "/images/BDI.png",
+    image: "/images/BDI.jpeg",
   },
   {
     id: 18,
@@ -258,6 +258,7 @@ const Courses = () => {
 
                     <input
                       type="text"
+                      dir="rtl"
                       min={0}
                       value={customAmounts[exam.id] ?? 0}
                       onChange={(e) => handleCustomAmountChange(e, exam.id)}
