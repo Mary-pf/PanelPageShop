@@ -14,6 +14,7 @@ import SmartChat from "./pages/SmartChat";
 import WhatsAppButton from "./layout/Support";
 import Mycourses from "./pages/MyCourses";
 import MyRoadmaps from "./pages/MyRoadmaps";
+import CartPage from "./pages/CartPage";
 
 
 const App = () => {
@@ -34,6 +35,7 @@ const App = () => {
           <Route path="/ai" element={<SmartChat />} />
           <Route path="/records" element={<Mycourses />} />
           <Route path="/customer" element={<MyRoadmaps />} />
+          <Route path="cartpage" element={<CartPage />} />
         </Routes>
       </Router>
     </CartProvider>

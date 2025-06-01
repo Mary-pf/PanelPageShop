@@ -308,6 +308,43 @@ body.dark .bg-white{
   transform: translateX(0);
 }
 
+/* cardPage */
+
+.card-title {
+  font-weight: 600;
+}
+
+.card-text {
+  font-size: 0.95rem;
+}
+
+.card .btn {
+  min-width: 36px;
+  text-align: center;
+}
+
+.card img {
+  object-fit: cover;
+  max-height: 100px;
+}
+
+/*  */
+
+.text-col{
+  color: var(--clr-primary-3) !important;
+}
+
+.bg-col{
+  background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
+  border: none;
+  color: white !important;
+  font-weight: bold;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  line-height: 6rem;
+  align-items: center;
+}
+
 
 .card-e {
   min-height: 240px;

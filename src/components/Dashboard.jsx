@@ -186,51 +186,86 @@ const Dashboard = () => {
           ></button>
         </div>
         <ul className="nav-links list-unstyled px-3 mt-3">
-          <li className="d-flex align-items-center gap-2 mb-3">
+          <li className="d-flex align-items-center gap-2 mb-1">
             <BsGridFill />
             <Link to="#" className="text-decoration-none text-dark">
               داشبورد
             </Link>
           </li>
-          <li className="d-flex align-items-center gap-2 mb-3">
+          <hr
+            className="align-start my-1"
+            style={{ width: "20px", border: "1px solid black" }}
+          />
+
+          <li className="d-flex align-items-center gap-2 mb-1">
             <BsBasket />
             <Link to="/shop" className="text-decoration-none text-dark">
               خرید محصولات
             </Link>
           </li>
-          <li className="d-flex align-items-center gap-2 mb-3">
+          <hr
+            className="align-start my-1"
+            style={{ width: "20px", border: "1px solid black" }}
+          />
+
+          <li className="d-flex align-items-center gap-2 mb-1">
             <FaCrown />
             <Link to="/vip" className="text-decoration-none text-dark">
               اشتراک VIP
               <span className="badge bg-Secondary ms-1">غیرفعال</span>
             </Link>
           </li>
-          <li className="d-flex align-items-center gap-2 mb-3">
+          <hr
+            className="align-start my-1"
+            style={{ width: "20px", border: "1px solid black" }}
+          />
+
+          <li className="d-flex align-items-center gap-2 mb-1">
             <BsFolder2 />
             <Link to="#" className="text-decoration-none text-dark">
               پرونده‌های من
               <span className="badge bg-primary ms-1">جدید</span>
             </Link>
           </li>
-          <li className="d-flex align-items-center gap-2 mb-3">
+          <hr
+            className="align-start my-1"
+            style={{ width: "20px", border: "1px solid black" }}
+          />
+
+          <li className="d-flex align-items-center gap-2 mb-1">
             <BsFileEarmarkText />
             <Link to="/records" className="text-decoration-none text-dark">
               آزمون‌های من
             </Link>
           </li>
-          <li className="d-flex align-items-center gap-2 mb-3">
+          <hr
+            className="align-start my-1"
+            style={{ width: "20px", border: "1px solid black" }}
+          />
+
+          <li className="d-flex align-items-center gap-2 mb-1">
             <BsMap />
             <Link to="/customer" className="text-decoration-none text-dark">
               نقشه‌های شناخت من
             </Link>
           </li>
-          <li className="d-flex align-items-center gap-2 mb-3">
+          <hr
+            className="align-start my-1"
+            style={{ width: "20px", border: "1px solid black" }}
+          />
+
+          <li className="d-flex align-items-center gap-2 mb-1">
             <RiRobot3Line />
             <Link to="/ai" className="text-decoration-none text-dark">
               چت هوشمند
             </Link>
           </li>
-          <li className="d-flex align-items-center gap-2 mb-3">
+          <hr
+            className="align-start my-1"
+            style={{ width: "20px", border: "1px solid black" }}
+          />
+
+          <li className="d-flex align-items-center gap-2 mb-1">
             <RiRobot2Fill />
             <Link
               to="#"
@@ -241,6 +276,7 @@ const Dashboard = () => {
               <span className="badge bg-primary ms-1">جدید</span>
             </Link>
           </li>
+          <hr className="w-10" />
         </ul>
       </div>
 
