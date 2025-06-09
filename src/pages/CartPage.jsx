@@ -153,7 +153,7 @@ const CartPage = () => {
                     </div>
                   </div>
                 </div>
-                <div className="col-md-3 text-start ps-4">
+                <div className="col-md-3 text-start ps-4 pb-4">
                   <p className="mt-3 fw-semibold fs-6 text-success">
                     {(item.price * item.quantity).toLocaleString()} تومان
                   </p>
@@ -198,7 +198,7 @@ const CartPage = () => {
               {vipEnabled && selectedVip && (
                 <li className="list-group-item d-flex justify-content-between align-items-center text-col fw-semibold">
                   <span>{selectedVip.label}</span>
-                  <span>{selectedVip.price.toLocaleString()} تومان</span>
+                  <span>{selectedVip.day.toLocaleString()} روز</span>
                 </li>
               )}
 
@@ -230,7 +230,7 @@ const CartPage = () => {
               )}
             </ul>
 
-            {/* حالا تنظیمات اشتراک و کلید رو اینجا میذاریم */}
+            {/* تنظیمات اشتراک و کلید*/}
             <div className="mb-4">
               {/* فعال سازی اشتراک */}
               <div className="form-check mb-2">
@@ -279,6 +279,7 @@ const CartPage = () => {
                 </div>
               )}
 
+              {/* کلید */}
               <div className="form-check mb-2">
                 <input
                   className="form-check-input"
@@ -293,7 +294,7 @@ const CartPage = () => {
                   className="form-check-label fw-bold text-col"
                   htmlFor="activationKeyEnable"
                 >
-                  استفاده از کلید فعال‌سازی
+                  استفاده از کلید
                 </label>
               </div>
 

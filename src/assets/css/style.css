@@ -76,10 +76,18 @@ body.dark .sidebar{
   color: var(--clr-white) !important;
 
 }
-
-body.dark .logo-pic{
-  background-color: white !important;
+.dark-logo {
+  display: none;
 }
+
+body.dark .light-logo {
+  display: none;
+}
+
+body.dark .dark-logo {
+  display: inline-block;
+}
+
 
 body.dark .logo h6{
   color: var(--clr-white) !important;
@@ -902,6 +910,8 @@ box-shadow: 0 10px 6px rgba(0,0,0,0.1);}
     width: 92vw !important;
   }
 }
+
+
 
 
 
