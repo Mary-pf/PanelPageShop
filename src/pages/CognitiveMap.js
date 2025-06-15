@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useCart } from "../context/CartContext";
 import { FaPlus, FaMinus } from "react-icons/fa";
 
+// لیست آزمون‌ها با دسته‌بندی اضافه شده
 const initialExams = [
   {
     id: 1,
@@ -9,6 +10,7 @@ const initialExams = [
     description: "مناسب تمامی گروه‌های سنی",
     price: 500000,
     image: "/images/TALENT.png",
+    category: "عمومی",
   },
   {
     id: 2,
@@ -16,6 +18,7 @@ const initialExams = [
     description: "۱۳ سال و بزرگتر",
     price: 210000,
     image: "/images/TEACHER_STUDENT_T.png",
+    category: "مدرسه",
   },
   {
     id: 3,
@@ -23,6 +26,7 @@ const initialExams = [
     description: "کوچکتر از ۱۳ سال",
     price: 210000,
     image: "/images/TEACHER_STUDENT_K.png",
+    category: "کودک",
   },
   {
     id: 4,
@@ -30,6 +34,7 @@ const initialExams = [
     description: "16 سال و بزرگتر",
     price: 210000,
     image: "/images/PARENT_CHILD_16.png",
+    category: "خانواده",
   },
   {
     id: 5,
@@ -37,6 +42,7 @@ const initialExams = [
     description: "(گزینش مدارس - متوسطه اول)",
     price: 210000,
     image: "/images/SCHOOL_ENTRANCE_EXAM_6_TO_7.png",
+    category: "مدرسه",
   },
   {
     id: 6,
@@ -44,6 +50,7 @@ const initialExams = [
     description: "(گزینش مدارس - دبستان)",
     price: 210000,
     image: "/images/SCHOOL_ENTRANCE_EXAM_0_TO_1.png",
+    category: "مدرسه",
   },
   {
     id: 7,
@@ -51,6 +58,7 @@ const initialExams = [
     description: "(گزینش مدارس - متوسطه دوم)",
     price: 210000,
     image: "/images/SCHOOL_ENTRANCE_EXAM_9_TO_10.png",
+    category: "مدرسه",
   },
   {
     id: 8,
@@ -59,6 +67,7 @@ const initialExams = [
     price: 210000,
     image: "/images/1.png",
     comingSoon: true,
+    category: "مدرسه",
   },
   {
     id: 9,
@@ -67,6 +76,7 @@ const initialExams = [
     price: 80000,
     image: "/images/a7.png",
     comingSoon: true,
+    category: "خانواده",
   },
   {
     id: 10,
@@ -75,6 +85,7 @@ const initialExams = [
     price: 80000,
     image: "/images/part-7.jpeg",
     comingSoon: true,
+    category: "خانواده",
   },
   {
     id: 11,
@@ -83,6 +94,7 @@ const initialExams = [
     price: 80000,
     image: "/images/part-3.jpeg",
     comingSoon: true,
+    category: "مدرسه",
   },
   {
     id: 12,
@@ -91,6 +103,7 @@ const initialExams = [
     price: 30000,
     image: "/images/EPT.png",
     comingSoon: true,
+    category: "بزرگسال",
   },
   {
     id: 13,
@@ -99,6 +112,7 @@ const initialExams = [
     price: 30000,
     image: "/images/WhatsApp Image 2025-05-31 at 5.17.42 PM.jpeg",
     comingSoon: true,
+    category: "بزرگسال",
   },
   {
     id: 14,
@@ -107,6 +121,7 @@ const initialExams = [
     price: 80000,
     image: "/images/part-4.jpeg",
     comingSoon: true,
+    category: "خانواده",
   },
   {
     id: 15,
@@ -115,6 +130,7 @@ const initialExams = [
     price: 80000,
     image: "/images/part-2.jpeg",
     comingSoon: true,
+    category: "بزرگسال",
   },
 ];
 
@@ -125,6 +141,7 @@ const CognitiveMap = () => {
   const { cartItems, addToCart, removeFromCart, updateQuantity } = useCart();
   const [showControls, setShowControls] = useState({});
   const [customAmounts, setCustomAmounts] = useState({});
+  const [selectedCategory, setSelectedCategory] = useState("همه");
 
   const getQuantity = (id) => {
     const item = cartItems.find((i) => i.id === id);
@@ -178,11 +195,62 @@ const CognitiveMap = () => {
     }
   };
 
+  const filteredExams =
+    selectedCategory === "همه"
+      ? initialExams
+      : initialExams.filter((exam) => exam.category === selectedCategory);
+
   return (
     <div className="container my-4" dir="rtl">
-      <h2 className="mb-4">نقشه‌های شناخت</h2>
+      <h2 className="mb-4 text-center">نقشه‌های شناخت</h2>
+
+      <div
+  className="d-flex justify-content-center overflow-auto gap-2 mb-4 px-2 py-1"
+  style={{ scrollbarWidth: "none" }}
+>
+  {["همه", "عمومی", "مدرسه", "کودک", "خانواده", "بزرگسال"].map((category) => (
+    <button
+      key={category}
+      className={`btn btn-sm rounded-pill px-3 py-2 fw-semibold shadow-sm flex-shrink-0 ${
+        selectedCategory === category ? "btn-primary text-white" : "btn-outline-secondary"
+      }`}
+      onClick={() => setSelectedCategory(category)}
+      style={{
+        whiteSpace: "nowrap",
+        minWidth: "80px",
+        transition: "all 0.3s ease",
+      }}
+    >
+      {category}
+    </button>
+  ))}
+</div>
+
+
+{/* <div
+        className="d-flex justify-content-center flex-wrap gap-3 mb-4 px-2"
+        style={{ userSelect: "none" }}
+      >
+
+
+      <ul className="nav nav-tabs mb-3">
+  {["همه", "عمومی", "مدرسه", "کودک", "خانواده", "بزرگسال"].map((category) => (
+    <li className="nav-item" key={category}>
+      <button
+        className={`nav-link ${selectedCategory === category ? "active" : ""}`}
+        onClick={() => setSelectedCategory(category)}
+      >
+        {category}
+      </button>
+    </li>
+  ))}
+</ul>
+
+      </div> */}
+
+
       <div className="row g-3">
-        {initialExams.map((exam) => {
+        {filteredExams.map((exam) => {
           const quantity = getQuantity(exam.id);
           const controlsVisible = showControls[exam.id] || quantity > 0;
 
