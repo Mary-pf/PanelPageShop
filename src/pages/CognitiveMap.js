@@ -298,10 +298,11 @@ const CognitiveMap = () => {
                       </button>
                     </div>
                   ) : (
+                    <>
                     <div
                       className="d-flex align-items-center gap-2 mt-2 justify-content-end"
                       style={{ minHeight: "32px" }}
-                    >
+                      >
                       <button
                         className="btn btn-primary btn-sm"
                         style={{ width: "100px" }}
@@ -355,6 +356,27 @@ const CognitiveMap = () => {
                         <FaPlus />
                       </button>
                     </div>
+                    <div
+                    className="d-flex align-items-center gap-2 mt-2 justify-content-end"
+                    style={{ minHeight: "32px" }}
+                    >
+                    <button
+                      className="btn btn-outline btn-sm"
+                      style={{ width: "100px" }}
+                      // onClick={}
+                      >
+                      معرفی آزمون
+                    </button>
+                    <button
+                      className="btn btn-outline btn-sm"
+                      style={{ width: "100px" }}
+                      // onClick={}
+                      >
+                      گزارش
+                    </button>
+                  </div>
+                      </>
+                
                   )}
                 </div>
               </div>

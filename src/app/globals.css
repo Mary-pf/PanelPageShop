@@ -4,6 +4,7 @@
   --clr-primary-2: #354f52;
   --clr-primary-3: #52796f;
   --clr-primary-4: #84a98c;
+  --clr-primary-6: #698a70eb;
   --clr-primary-5: #cad2c5;
   --clr-grey: #222831;
   --clr-grey-1: #102a42;
@@ -355,6 +356,7 @@ body.dark .bg-white{
 
 
 .card-e {
+/* background: linear-gradient(90deg, #84a98c 0%, #d8e1da); */
   min-height: 240px;
   border-radius: 10px;
 }
@@ -365,9 +367,33 @@ body.dark .bg-white{
 
 
 .btn-primary{
-  background-color: var(--clr-primary-4) !important;
+  background-color: var(--clr-primary-6) !important;
   border: var(--clr-primary-4) !important;
   padding: 5px 0 !important;
+}
+
+.btn-outline-sm{
+  background-color: var(--clr-grey) !important;
+  color: var(--clr-white) !important;
+  /* border-color: var(--clr-primary-1) !important; */
+}
+
+.btn-outline-sm:hover{
+  background-color: var(--clr-white) !important;
+  color: var(--clr-grey) !important;
+  border-color: var(--clr-grey) !important;
+}
+
+.btn-outline-md{
+  background-color: var(--clr-primary-1) !important;
+  color: var(--clr-white) !important;
+
+}
+.btn-outline-md:hover{
+  background-color: var(--clr-white) !important;
+  color: var(--clr-grey) !important;
+  border-color: var(--clr-grey-1) !important;
+
 }
 
 .btn-primary:hover{
@@ -1036,4 +1062,80 @@ border: 1px solid #495057 !important;
   padding-top: 20px !important;
 }
 
+
+/* card */
+
+.card {
+    height: 27rem;
+    perspective: 1500px;
+    position: relative;
+}
+
+.card-side {
+    position: absolute;
+    transition: all 1.5s linear;
+    -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius);
+}
+
+.card-front {
+    background: var(--clr-white);
+}
+
+.card-back {
+    background: var(--clr-primary-5);
+    transform: rotateY(180deg);
+    display: grid;
+    place-items: center;
+}
+
+.card:hover .card-front {
+    transform: rotateY(-180deg);
+}
+
+.card:hover .card-back {
+    transform: rotateY(0);
+}
+
+.card-front img {
+    height: 13rem;
+    -o-object-fit: cover;
+       object-fit: cover;
+    border-top-left-radius: var(--radius);
+    border-top-right-radius: var(--radius);
+}
+
+.card-footer img {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+}
+
+.card-info {
+    padding: 1rem 1.5rem;
+}
+
+.card-footer {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+}
+
+.card-footer p {
+    margin-bottom: 0;
+    justify-self: end;
+    color: var(--clr-primary-2);
+    font-size: 0.85rem;
+}
+
+.blog-center {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 3rem 1rem;
+}
   
