@@ -1,136 +1,37 @@
+"use client";
 import React, { useState } from "react";
-import { useCart } from "../context/CartContext";
+import { useCart } from "@/context/CartContext";
 import { FaPlus, FaMinus } from "react-icons/fa";
 
 const initialExams = [
-  {
-    id: 1,
-    title: "IVA2",
-    description: "ارزیابی دامنه توجه دیداری و شنیداری",
-    price: 500000,
-    image: "/images/IVA2.png",
-  },
-  {
-    id: 2,
-    title: "YEMSQ",
-    description: "طرحواره ناسازگار",
-    price: 210000,
-    image: "/images/YEMSQ.png",
-  },
-  {
-    id: 3,
-    title: "NEO",
-    description: "شخصیت نئو",
-    price: 210000,
-    image: "/images/NEO.png",
-  },
-  {
-    id: 4,
-    title: "GARDNER",
-    description: "هوش چندگانه گاردنر",
-    price: 210000,
-    image: "/images/GARDNER.png",
-  },
-  {
-    id: 5,
-    title: "MMPI",
-    description: "شخصیت مینه سوتا",
-    price: 210000,
-    image: "/images/MMPI.png",
-  },
-  {
-    id: 6,
-    title: "SII",
-    description: "رغبت سنج شغلی و تحصیلی استرانگ",
-    price: 210000,
-    image: "/images/SII.png",
-  },
-  {
-    id: 7,
-    title: "MCMI",
-    description: "چند محوری میلون ۴",
-    price: 210000,
-    image: "/images/MCMI.png",
-  },
-  {
-    id: 8,
-    title: "HOLLAND",
-    description: "هالند",
-    price: 210000,
-    image: "/images/HOLLAND.png",
-  },
-  {
-    id: 9,
-    title: "MBTI",
-    description: "سنخ‌نمای شخصیتی مایرز-بریگز",
-    price: 80000,
-    image: "/images/MBTI.png",
-  },
-  {
-    id: 10,
-    title: "BNQ",
-    description: "نیازهای اساسی گلاسر",
-    price: 80000,
-    image: "/images/BNQ.png",
-  },
-  {
-    id: 11,
-    title: "CAQ",
-    description: "اضطراب کتل",
-    price: 80000,
-    image: "/images/CAQ.png",
-  },
-  {
-    id: 12,
-    title: "RCPM",
-    description: "هوش ریون کودکان",
-    price: 30000,
-    image: "/images/RCPM.png",
-  },
-  {
-    id: 13,
-    title: "APM",
-    description: "هوش ریون پیشرفته",
-    price: 30000,
-    image: "/images/APM.png",
-  },
-  {
-    id: 14,
-    title: "EPT",
-    description: "شخصیت کارآفرین",
-    price: 80000,
-    image: "/images/EPT.png",
-  },
-  {
-    id: 15,
-    title: "BARON",
-    description: "هوش هیجانی بار-آن",
-    price: 80000,
-    image: "/images/BARON.png",
-  },
-  {
-    id: 16,
-    title: "CDI",
-    description: "افسردگی کودکان و نوجوانان ماریاکواس",
-    price: 80000,
-    image: "/images/CDI.png",
-  },
-  {
-    id: 17,
-    title: "BDI",
-    description: "افسردگی بک ۲",
-    price: 80000,
-    image: "/images/BDI.jpeg",
-  },
-  {
-    id: 18,
-    title: "MOCI",
-    description: "وسواس فکری-عملی مادزلی",
-    price: 80000,
-    image: "/images/MOCI.png",
-  },
+  { id: 1, title: "IVA2", description: "ارزیابی دامنه توجه دیداری و شنیداری", price: 500000, image: "/images/IVA2.png", category: ["تخصصی", "ویژه کلینیک‌ها"] },
+  { id: 2, title: "YEMSQ", description: "طرحواره ناسازگار", price: 210000, image: "/images/YEMSQ.png", category: ["تخصصی", "ویژه کلینیک‌ها"] },
+  { id: 3, title: "NEO", description: "شخصیت نئو", price: 210000, image: "/images/NEO.png", category: ["بزرگسالان 16 سال و بزرگتر", "ویژه کلینیک‌ها"] },
+  { id: 4, title: "GARDNER", description: "هوش چندگانه گاردنر", price: 210000, image: "/images/GARDNER.png", category: ["ویژه مدارس", "کودک و نوجوان"]  },
+  { id: 5, title: "MMPI", description: "شخصیت مینه سوتا", price: 210000, image: "/images/MMPI.png", category: ["بزرگسالان 16 سال و بزرگتر", "ویژه کلینیک‌ها"] },
+  { id: 6, title: "SII", description: "رغبت سنج شغلی و تحصیلی استرانگ", price: 210000, image: "/images/SII.png", category: ["ویژه مدارس", "بزرگسالان 16 سال و بزرگتر"] },
+  { id: 7, title: "MCMI", description: "چند محوری میلون ۴", price: 210000, image: "/images/MCMI.png", category: ["بزرگسالان 16 سال و بزرگتر", "تخصصی"] },
+  { id: 8, title: "HOLLAND", description: "هالند", price: 210000, image: "/images/HOLLAND.png", category: ["بزرگسالان 16 سال و بزرگتر", "ویژه مدارس"] },
+  { id: 9, title: "MBTI", description: "سنخ‌نمای شخصیتی مایرز-بریگز", price: 80000, image: "/images/MBTI.png", category: ["ویژه مدارس" , "بزرگسالان 16 سال و بزرگتر"] },
+  { id: 10, title: "BNQ", description: "نیازهای اساسی گلاسر", price: 80000, image: "/images/BNQ.png", category: ["کودک و نوجوان", "ویژه مدارس"] },
+  { id: 11, title: "CAQ", description: "اضطراب کتل", price: 80000, image: "/images/CAQ.png",   category: ["بزرگسالان 16 سال و بزرگتر", "کودک و نوجوان", "ویژه کلینیک‌ها"] },
+  { id: 12, title: "RCPM", description: "هوش ریون کودکان", price: 30000, image: "/images/RCPM.png", category: "کودک و نوجوان" },
+  { id: 13, title: "APM", description: "هوش ریون پیشرفته", price: 30000, image: "/images/APM.png", category: "بزرگسالان 16 سال و بزرگتر" },
+  { id: 14, title: "EPT", description: "شخصیت کارآفرین", price: 80000, image: "/images/EPT.png", category: ["بزرگسالان 16 سال و بزرگتر", "ویژه مدارس"] },
+  { id: 15, title: "BARON", description: "هوش هیجانی بار-آن", price: 80000, image: "/images/BARON.png", category: "بزرگسالان 16 سال و بزرگتر" },
+  { id: 16, title: "CDI", description: "افسردگی کودکان و نوجوانان ماریاکواس", price: 80000, image: "/images/CDI.png", category: ["کودک و نوجوان", "ویژه کلینیک‌ها"] },
+  { id: 17, title: "BDI", description: "افسردگی بک ۲", price: 80000, image: "/images/BDI.jpeg", category: "بزرگسالان 16 سال و بزرگتر" },
+  { id: 18, title: "MOCI", description: "وسواس فکری-عملی مادزلی", price: 80000, image: "/images/MOCI.png", category: ["بزرگسالان 16 سال و بزرگتر", ",ویژه کلینیک‌ها"] },
 ];
 
+const categories = [
+  "همه",
+  "کودک و نوجوان",
+  "بزرگسالان 16 سال و بزرگتر",
+  "تخصصی",
+  "ویژه مدارس",
+  "ویژه کلینیک‌ها",
+];
 
 const toPersianDigits = (num) =>
   num.toString().replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
@@ -139,6 +40,17 @@ const Courses = () => {
   const { cartItems, addToCart, removeFromCart, updateQuantity } = useCart();
   const [showControls, setShowControls] = useState({});
   const [customAmounts, setCustomAmounts] = useState({});
+  const [selectedCategory, setSelectedCategory] = useState("همه");
+
+ const filteredExams =
+  selectedCategory === "همه"
+    ? initialExams
+    : initialExams.filter((exam) =>
+        Array.isArray(exam.category)
+          ? exam.category.includes(selectedCategory)
+          : exam.category === selectedCategory
+      );
+
 
   const getQuantity = (id) => {
     const item = cartItems.find((i) => i.id === id);
@@ -194,9 +106,37 @@ const Courses = () => {
 
   return (
     <div className="container my-4" dir="rtl">
-      <h2 className="mb-4">آزمون‌های روانشناسی</h2>
+      <h2 className="mb-4 text-center">آزمون‌های روانشناختی</h2>
+
+      {/* دسته‌بندی‌ها */}
+   <div
+        className="d-flex justify-content-center overflow-auto gap-2 mb-4 px-2 py-1"
+        style={{ scrollbarWidth: "none" }}
+      >
+{categories.map((category) => (
+          <button
+            key={category}
+            className={`btn btn-sm rounded-pill px-3 py-2 fw-semibold shadow-sm flex-shrink-0 ${
+              selectedCategory === category
+                ? "btn-primary text-white"
+                : "btn-outline-secondary"
+            }`}
+            onClick={() => setSelectedCategory(category)}
+            style={{
+              whiteSpace: "nowrap",
+              minWidth: "80px",
+              transition: "all 0.3s ease",
+            }}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+
+
+      {/* لیست آزمون‌ها */}
       <div className="row g-3">
-        {initialExams.map((exam) => {
+        {filteredExams.map((exam) => {
           const quantity = getQuantity(exam.id);
           const controlsVisible = showControls[exam.id] || quantity > 0;
 
@@ -287,6 +227,26 @@ const Courses = () => {
                       <FaPlus />
                     </button>
                   </div>
+                  <div
+                    className="d-flex align-items-center gap-2 mt-2 justify-content-end"
+                    style={{ minHeight: "32px" }}
+                  >
+                    <button
+                      className="btn btn-outline-md btn-sm"
+                      style={{ width: "300px" }}
+                      // onClick={}
+                    >
+                      معرفی آزمون
+                    </button>
+                    {/* <button
+                      className="btn btn-outline btn-sm"
+                      style={{ width: "100px" }}
+                      // onClick={}
+                    >
+                      گزارش
+                    </button>      */}
+                  </div>
+                 
                 </div>
               </div>
             </div>

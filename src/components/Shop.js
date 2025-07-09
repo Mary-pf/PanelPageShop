@@ -50,16 +50,16 @@ const Shop = () => {
 
   return (
     <CartProvider>
-      <div className="mb-4" dir="ltr">
+      <div className="mb-4" dir="ltr" >
         <div
-          className="d-flex flex-wrap shop-color justify-content-center gap-2 sticky-top-tabs"
+          className="d-flex flex-wrap shop-color justify-content-center gap-2 sticky-top-tabs shadow-sm"
           style={{
             position: "sticky",
             background: "#fef8f6",
             top: 0,
             zIndex: 1000,
             backgroundColor: "white",
-            padding: "10px 0 6px 0",
+            padding: "2px 0 6px 0",
             borderBottom: "1px solid #ccc",
           }}
         >
