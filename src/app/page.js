@@ -1,27 +1,46 @@
 "use client";
 
-import React, { useState } from "react";
-import { Formik, Form } from "formik";
-import * as Yup from "yup";
-import AuthFormikControl from "@/components/authForm/AuthFormikControl";
+import React, { useEffect, useState } from "react";
+import { Formik, Form, Field } from "formik";
 import { useRouter } from "next/navigation";
-import { Alert } from "@/utils/alerts";
+import * as Yup from "yup";
 import axios from "axios";
+import { Alert } from "@/utils/alerts";
 import "./css/stylelogin.css";
 
 const API_BASE = "https://api.braintest.ir/v1";
 
 const Login = () => {
   const router = useRouter();
+
   const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState("");
+
+  // ✅ بررسی توکن ذخیره‌شده در لوکال استوریج
+  useEffect(() => {
+    const stored = localStorage.getItem("loginToken");
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        const hasProfile = parsed?.user?.hasCompletedProfile;
+        if (hasProfile) {
+          router.push("/dashboard");
+        } else {
+          router.push("/complete-profile");
+        }
+      } catch {
+        console.error("توکن خراب بود، پاک شد");
+        localStorage.removeItem("loginToken");
+      }
+    }
+  }, []);
 
   const handleSendCode = async (values, actions) => {
     try {
       const res = await axios.get(`${API_BASE}/auth/`, {
-        params: {
-          mobile: values.phone,
-        },
+        params: { mobile: values.phone },
       });
       if (res.status === 200) {
         Alert("موفق", "کد تأیید ارسال شد", "success");
@@ -37,23 +56,27 @@ const Login = () => {
       actions.setSubmitting(false);
     }
   };
-  
 
   const handleVerifyCode = async (values, actions) => {
     try {
-      console.log("📤 ارسال تایید:", {
-        mobile: phoneNumber,
-        code: values.code,
-      });
-
       const res = await axios.post(`${API_BASE}/auth/`, {
         mobile: phoneNumber,
-        code: values.code,
+        verification_code: values.code,
       });
 
       if (res.status === 200) {
-        localStorage.setItem("loginToken", JSON.stringify(res.data));
-        router.push("/");
+        const userData = res.data;
+
+        // ✅ ذخیره توکن در localStorage
+        localStorage.setItem("loginToken", JSON.stringify(userData));
+
+        const hasCompletedProfile = userData.user?.hasCompletedProfile;
+
+        if (hasCompletedProfile) {
+          router.push("/dashboard");
+        } else {
+          router.push("/complete-profile");
+        }
       } else {
         Alert("خطا", res.data.message || "کد نادرست", "error");
       }
@@ -66,69 +89,95 @@ const Login = () => {
   };
 
   return (
-    <div className="wrap-login100">
-      <Formik
-        initialValues={{ phone: "", code: "" }}
-        validationSchema={Yup.object({
-          phone: Yup.string()
-            .required("شماره موبایل را وارد کنید")
-            .matches(/^09\d{9}$/, "شماره معتبر نیست"),
-          code:
-            step === 2
-              ? Yup.string()
-                  .required("کد را وارد کنید")
-                  .matches(/^\d{4,6}$/, "کد باید عددی باشد")
-              : Yup.string(),
-        })}
-        onSubmit={(values, actions) => {
-          step === 1
-            ? handleSendCode(values, actions)
-            : handleVerifyCode(values, actions);
-        }}
-      >
-        {(formik) => (
-          <Form className="login100-form validate-form d-flex flex-column align-items-center justify-content-center">
-            <span className="login100-form-title">ورود با کد تأیید</span>
+    <div className="limiter">
+      <div className="container-login100">
+        <div className="wrap-login100">
+          <div className="login100-form validate-form d-flex flex-column align-items-center justify-content-center">
+            <h2 className="txt-4 mb-4">ورود / ثبت‌نام</h2>
+            <Formik
+              initialValues={{ phone: "", code: "" }}
+              onSubmit={(values, actions) => {
+                step === 1
+                  ? handleSendCode(values, actions)
+                  : handleVerifyCode(values, actions);
+              }}
+            >
+              {({ isSubmitting }) => (
+                <Form>
+                  <div className="cube-wrapper position-relative mb-3">
+                    <div
+                      className={`cube3d ${isFocused ? "focused" : ""} ${
+                        step === 2 ? "rotated" : ""
+                      }`}
+                    >
+                      {/* Front: شماره موبایل */}
+                      <div className="face front">
+                        <Field
+                          name="phone"
+                          className="form-control rounded-1"
+                          placeholder="شماره موبایل"
+                          onFocus={() => setIsFocused(true)}
+                          onBlur={() => setIsFocused(false)}
+                        />
+                      </div>
 
-            {step === 1 && (
-              <AuthFormikControl
-                control="input"
-                type="text"
-                name="phone"
-                icon="fa fa-mobile"
-                label="شماره موبایل"
-              />
-            )}
+                      {/* Back: کد تأیید */}
+                      <div className="face back">
+                        <Field
+                          name="code"
+                          className="form-control rounded-1"
+                          placeholder="کد تأیید"
+                          onFocus={() => setIsFocused(true)}
+                          onBlur={() => setIsFocused(false)}
+                        />
+                      </div>
+                    </div>
+                  </div>
 
-            {step === 2 && (
-              <AuthFormikControl
-                control="input"
-                type="text"
-                name="code"
-                icon="fa fa-key"
-                label="کد تایید"
-              />
-            )}
+                  <button
+                    className="login100-form-btn"
+                    type="submit"
+                    disabled={isSubmitting || loading}
+                  >
+                    {loading
+                      ? step === 1
+                        ? "در حال ارسال..."
+                        : "در حال بررسی..."
+                      : step === 1
+                      ? "ارسال کد"
+                      : "تأیید کد"}
+                  </button>
+                </Form>
+              )}
+            </Formik>
+          </div>
 
-            <div className="container-login100-form-btn mt-3">
-              <button
-                type="submit"
-                className="login100-form-btn"
-                disabled={formik.isSubmitting}
-              >
-                {formik.isSubmitting
-                  ? "در حال پردازش..."
-                  : step === 1
-                  ? "ارسال کد تایید"
-                  : "تایید و ورود"}
-              </button>
-            </div>
-          </Form>
-        )}
-      </Formik>
-
-      <div className="login100-pic js-tilt" data-tilt>
-        <img src="/auth/images/img-01.png" alt="auth" />
+          <div
+            className="login100-pic js-tilt"
+            data-tilt
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+          >
+            <img
+              loading="lazy"
+              src="/images/logo (2).png"
+              alt="IMG"
+              style={{ width: "70%" }}
+            />
+            <p
+              style={{
+                marginTop: "10px",
+                fontWeight: "bold",
+                color: "#333",
+              }}
+            >
+              BrainTest
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

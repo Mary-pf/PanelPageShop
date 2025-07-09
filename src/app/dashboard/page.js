@@ -91,31 +91,31 @@ const router = useRouter();
     }
   }, []);
 
-  useEffect(() => {
-    const fetchNotifications = async () => {
-  try {
-    const res = await fetch("http://localhost:3000/notifications", {
-      headers: {
-        Authorization: `Bearer YOUR_TOKEN_HERE`,
-      },
-    });
+//   useEffect(() => {
+//     const fetchNotifications = async () => {
+//   try {
+//     const res = await fetch("http://localhost:3000/notifications", {
+//       headers: {
+//         Authorization: `Bearer YOUR_TOKEN_HERE`,
+//       },
+//     });
 
-    if (!res.ok) {
-      const text = await res.text(); // برای دیباگ
-      console.error("HTTP Error:", res.status, text);
-      return;
-    }
+//     if (!res.ok) {
+//       const text = await res.text(); // برای دیباگ
+//       console.error("HTTP Error:", res.status, text);
+//       return;
+//     }
 
-    const data = await res.json();
-    setNotifications(data);
-  } catch (error) {
-    console.error("خطا در گرفتن اعلان‌ها:", error);
-  }
-};
+//     const data = await res.json();
+//     setNotifications(data);
+//   } catch (error) {
+//     console.error("خطا در گرفتن اعلان‌ها:", error);
+//   }
+// };
 
 
-    fetchNotifications();
-  }, []);
+//     fetchNotifications();
+//   }, []);
 
   const toggleDropdownUser = () => {
     setDropdownUser(!dropdownUser);
