@@ -11,7 +11,7 @@ body {
 }
 
 .oval-bg {
-  position: relative; /* برای موقعیت دهی مطلق لایه پس‌زمینه */
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
