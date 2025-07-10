@@ -15,26 +15,20 @@ export default function CompleteProfile() {
     name: "",
     address: "",
   });
+
   const [errors, setErrors] = useState({});
+  const [touchedFields, setTouchedFields] = useState({}); // فقط برای آدرس
 
   useEffect(() => {
-    const fetchClinics = async () => {
-      try {
-        const res = await axios.put("https://api.braintest.ir/v1/auth");
-        setClinics(res.data);
-      } catch {
-        setClinics([
-          { id: "0", name: "دیگر" },
-          { id: "1", name: "کلینیک" },
-          { id: "2", name: "مرکز مشاوره" },
-          { id: "3", name: "روانشناس - روانپزشک" },
-          { id: "4", name: "مدرسه - موسسه آموزشی" },
-          { id: "5", name: "پایگاه سنجش" },
-          { id: "6", name: "پژوهشگر" },
-        ]);
-      }
-    };
-    fetchClinics();
+    setClinics([
+      { id: "0", name: "دیگر" },
+      { id: "1", name: "کلینیک" },
+      { id: "2", name: "مرکز مشاوره" },
+      { id: "3", name: "روانشناس - روانپزشک" },
+      { id: "4", name: "مدرسه - موسسه آموزشی" },
+      { id: "5", name: "پایگاه سنجش" },
+      { id: "6", name: "پژوهشگر" },
+    ]);
   }, []);
 
   const handleChange = (e) => {
@@ -42,7 +36,37 @@ export default function CompleteProfile() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleNext = () => setStep((prev) => Math.min(prev + 1, 3));
+  const handleBlur = (e) => {
+    const { name } = e.target;
+    if (name === "address") {
+      setTouchedFields((prev) => ({ ...prev, address: true }));
+
+      if (!formData.address.trim()) {
+        setErrors((prev) => ({
+          ...prev,
+          address: "آدرس را وارد کنید.",
+        }));
+      } else {
+        setErrors((prev) => {
+          const { address, ...rest } = prev;
+          return rest;
+        });
+      }
+    }
+  };
+
+  const handleNext = () => {
+    if (step === 1 && !formData.clinicId.trim()) {
+      alert("کلینیک را انتخاب کنید.");
+      return;
+    }
+    if (step === 2 && !formData.name.trim()) {
+      alert("نام را وارد کنید.");
+      return;
+    }
+    setStep((prev) => Math.min(prev + 1, 3));
+  };
+
   const handlePrev = () => setStep((prev) => Math.max(prev - 1, 1));
 
   const validateForm = () => {
@@ -55,57 +79,50 @@ export default function CompleteProfile() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     const newErrors = validateForm();
-  
-    if (Object.keys(newErrors).length === 0) {
-      try {
-        // گرفتن توکن از localStorage
-        const tokenData = JSON.parse(localStorage.getItem("loginToken"));
-        const token = tokenData?.token;
-  
-        if (!token) {
-          alert("توکن یافت نشد. لطفاً دوباره وارد شوید.");
-          router.push("/login");
-          return;
-        }
-  
-        const payload = {
-          name: formData.name,
-          category: Number(formData.clinicId),
-          address: formData.address || null,
-          mobile: tokenData?.user?.mobile, // در صورت نیاز
-        };
-  
-        const response = await axios.post(
-          "https://api.braintest.ir/v1/auth",
-          payload,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-  
-        if (response.status === 200 || response.status === 201) {
-          console.log("✅ اطلاعات با موفقیت ثبت شد:", response.data);
-          router.push("/dashboard");
-        } else {
-          alert("خطا در ثبت اطلاعات، لطفاً دوباره تلاش کنید.");
-        }
-      } catch (error) {
-        if (error.response) {
-          console.error("پاسخ خطا از سرور:", JSON.stringify(error.response.data, null, 2));
-          alert(error.response.data?.detail || "خطا در ثبت اطلاعات");
-        } else {
-          console.error("خطا در ارسال اطلاعات:", error.message);
-          alert("ارتباط با سرور برقرار نشد. لطفاً دوباره امتحان کنید.");
-        }
-      }
-    } else {
+    if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
+      return;
+    }
+
+    try {
+      const tokenData = JSON.parse(localStorage.getItem("loginToken"));
+      const token = tokenData?.token;
+
+      if (!token) {
+        alert("توکن یافت نشد. لطفاً دوباره وارد شوید.");
+        router.push("/");
+        return;
+      }
+
+      const payload = {
+        name: formData.name,
+        category: Number(formData.clinicId),
+        address: formData.address || null,
+      };
+
+      const response = await axios.post(
+        "https://api.braintest.ir/v1/auth",
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.status === 200 || response.status === 201) {
+        localStorage.setItem("loginToken", JSON.stringify(response.data));
+        router.push("/dashboard");
+      } else {
+        alert("خطا در ثبت اطلاعات، لطفاً دوباره تلاش کنید.");
+      }
+    } catch (error) {
+      console.error("❌ خطا در ارسال:", error.response?.data || error.message);
+      alert(error.response?.data?.detail || "خطا در ارسال اطلاعات");
     }
   };
-  
 
   const renderStep = () => {
     switch (step) {
@@ -126,7 +143,9 @@ export default function CompleteProfile() {
                 </option>
               ))}
             </select>
-            {errors.clinicId && <div className="error my-2 pb-2">{errors.clinicId}</div>}
+            {errors.clinicId && (
+              <div className="error my-2 pb-2">{errors.clinicId}</div>
+            )}
           </>
         );
       case 2:
@@ -155,8 +174,11 @@ export default function CompleteProfile() {
               placeholder="آدرس شما"
               value={formData.address}
               onChange={handleChange}
+              onBlur={handleBlur}
             />
-            {errors.address && <div className="error my-2 pb-2">{errors.address}</div>}
+            {touchedFields.address && errors.address && (
+              <div className="error my-2 pb-2">{errors.address}</div>
+            )}
           </>
         );
     }
@@ -164,23 +186,21 @@ export default function CompleteProfile() {
 
   return (
     <div className="oval-bg">
-      {/* دو لایه پس‌زمینه چرخیده */}
       <div className="background-shape1" />
       <div className="background-shape2" />
 
       <form onSubmit={handleSubmit} className="oval-form">
-        
-
         <h2>ثبت اطلاعات</h2>
+
         {renderStep()}
 
-        {/* نوار پیشرفت داخل فرم و بالای عنوان */}
         <div className="progress-bar-container">
           <div
             className="progress-bar-filled"
             style={{ width: `${(step / 3) * 100}%` }}
           />
         </div>
+
         <div className="oval-buttons">
           {step > 1 && (
             <button

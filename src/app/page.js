@@ -18,7 +18,6 @@ const Login = () => {
   const [isFocused, setIsFocused] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState("");
 
-  // ✅ بررسی توکن ذخیره‌شده در لوکال استوریج
   useEffect(() => {
     const stored = localStorage.getItem("loginToken");
     if (stored) {
@@ -63,15 +62,17 @@ const Login = () => {
         mobile: phoneNumber,
         verification_code: values.code,
       });
-
+  
       if (res.status === 200) {
         const userData = res.data;
-
-        // ✅ ذخیره توکن در localStorage
+        console.log("✅ داده دریافتی از سرور (login):", userData);
+  
+        // ذخیره کامل داده کاربر و توکن
         localStorage.setItem("loginToken", JSON.stringify(userData));
-
+  
+        // چک پروفایل کامل شده
         const hasCompletedProfile = userData.user?.hasCompletedProfile;
-
+  
         if (hasCompletedProfile) {
           router.push("/dashboard");
         } else {
@@ -87,6 +88,8 @@ const Login = () => {
       actions.setSubmitting(false);
     }
   };
+  
+  
 
   return (
     <div className="limiter">
