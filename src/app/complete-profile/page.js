@@ -88,8 +88,15 @@ export default function CompleteProfile() {
 
     try {
       const tokenData = JSON.parse(localStorage.getItem("loginToken"));
-      const token = tokenData?.token;
-
+      console.log(tokenData);
+      console.log(tokenData.token);
+      // var asdhadkjahdajd=JSON.parse(tokenData);
+      // console.log(JSON.parse(tokenData));
+      // console.log(asdhadkjahdajd);
+      
+      const token = tokenData.token;
+      console.log(token);
+      
       if (!token) {
         alert("توکن یافت نشد. لطفاً دوباره وارد شوید.");
         router.push("/");
@@ -102,7 +109,9 @@ export default function CompleteProfile() {
         address: formData.address || null,
       };
 
-      const response = await axios.post(
+      console.log(payload);
+      
+      const response = await axios.put(
         "https://api.braintest.ir/v1/auth",
         payload,
         {
@@ -112,8 +121,9 @@ export default function CompleteProfile() {
         }
       );
 
+      console.log(response);
+      
       if (response.status === 200 || response.status === 201) {
-        localStorage.setItem("loginToken", JSON.stringify(response.data));
         router.push("/dashboard");
       } else {
         alert("خطا در ثبت اطلاعات، لطفاً دوباره تلاش کنید.");

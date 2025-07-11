@@ -17,23 +17,23 @@ const Login = () => {
   const [isFocused, setIsFocused] = useState(false);
 
   const handleSubmit = async (values, { setSubmitting }) => {
-    setLoading(true);
-    setTimeout(() => {
-      if (step === 1) {
-        setStep(2); // چرخش مکعب
-      } else {
-        // شبیه‌سازی لاگین موفق
-        localStorage.setItem("token", "fake_token_test");
-        const user = { hasCompletedProfile: false };
-        if (user.hasCompletedProfile) {
-          window.location.href = "/dashboard";
-        } else {
-          window.location.href = "/complete-profile";
-        }
-      }
-      setSubmitting(false);
-      setLoading(false);
-    }, 1000);
+    // setLoading(true);
+    // setTimeout(() => {
+    //   if (step === 1) {
+    //     setStep(2); // چرخش مکعب
+    //   } else {
+    //     // شبیه‌سازی لاگین موفق
+    //     localStorage.setItem("token", "fake_token_test");
+    //     const user = { hasCompletedProfile: false };
+    //     if (user.hasCompletedProfile) {
+    //       window.location.href = "/dashboard";
+    //     } else {
+    //       window.location.href = "/complete-profile";
+    //     }
+    //   }
+    //   setSubmitting(false);
+    //   setLoading(false);
+    // }, 1000);
   };
 
   return (

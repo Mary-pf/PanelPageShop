@@ -23,7 +23,7 @@ const Login = () => {
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
-        const hasProfile = parsed?.user?.hasCompletedProfile;
+        const hasProfile = parsed.new_user;
         if (hasProfile) {
           router.push("/dashboard");
         } else {
@@ -32,6 +32,7 @@ const Login = () => {
       } catch {
         console.error("توکن خراب بود، پاک شد");
         localStorage.removeItem("loginToken");
+          router.push("/");
       }
     }
   }, []);
@@ -69,14 +70,16 @@ const Login = () => {
   
         // ذخیره کامل داده کاربر و توکن
         localStorage.setItem("loginToken", JSON.stringify(userData));
+        // localStorage.setItem("loginToken", userData);
   
         // چک پروفایل کامل شده
-        const hasCompletedProfile = userData.user?.hasCompletedProfile;
+        const hasCompletedProfile = userData.new_user;
+        console.log(hasCompletedProfile);
   
         if (hasCompletedProfile) {
-          router.push("/dashboard");
-        } else {
           router.push("/complete-profile");
+        } else {
+          router.push("/dashboard");
         }
       } else {
         Alert("خطا", res.data.message || "کد نادرست", "error");
