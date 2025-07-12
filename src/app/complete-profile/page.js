@@ -2,11 +2,27 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import * as Yup from "yup";
 import axios from "axios";
 import "@/app/complete-profile/complete.css";
 
 export default function CompleteProfile() {
   const router = useRouter();
+
+  // لیست واژه‌های ممنوع در نام
+  const forbiddenWords = ["کلینیک", "موسسه", "پایگاه"];
+
+  // اسکیما اعتبارسنجی نام
+  const validationSchema = Yup.object({
+    fullName: Yup.string()
+      .required("وارد کردن نام الزامی است")
+      .matches(/^[\u0600-\u06FF\s]+$/, "فقط حروف فارسی بدون عدد مجاز است")
+      .test(
+        "no-forbidden-words",
+        "نام نباید شامل واژه‌های غیرمجاز مانند «کلینیک» باشد",
+        (value) => !value || !forbiddenWords.some((w) => value.includes(w))
+      ),
+  });
 
   const [step, setStep] = useState(1);
   const [clinics, setClinics] = useState([]);
@@ -15,9 +31,8 @@ export default function CompleteProfile() {
     name: "",
     address: "",
   });
-
   const [errors, setErrors] = useState({});
-  const [touchedFields, setTouchedFields] = useState({}); // فقط برای آدرس
+  const [touchedFields, setTouchedFields] = useState({});
 
   useEffect(() => {
     setClinics([
@@ -55,15 +70,28 @@ export default function CompleteProfile() {
     }
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (step === 1 && !formData.clinicId.trim()) {
       alert("کلینیک را انتخاب کنید.");
       return;
     }
-    if (step === 2 && !formData.name.trim()) {
-      alert("نام را وارد کنید.");
-      return;
+
+    if (step === 2) {
+      try {
+        await validationSchema.validate(
+          { fullName: formData.name },
+          { abortEarly: false }
+        );
+      } catch (err) {
+        const newErrors = {};
+        err.inner.forEach((e) => {
+          if (e.path === "fullName") newErrors.name = e.message;
+        });
+        setErrors((prev) => ({ ...prev, ...newErrors }));
+        return;
+      }
     }
+
     setStep((prev) => Math.min(prev + 1, 3));
   };
 
@@ -80,6 +108,20 @@ export default function CompleteProfile() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    try {
+      await validationSchema.validate(
+        { fullName: formData.name },
+        { abortEarly: false }
+      );
+    } catch (err) {
+      const newErrors = {};
+      err.inner.forEach((e) => {
+        if (e.path === "fullName") newErrors.name = e.message;
+      });
+      setErrors((prev) => ({ ...prev, ...newErrors }));
+      return;
+    }
+
     const newErrors = validateForm();
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -88,15 +130,8 @@ export default function CompleteProfile() {
 
     try {
       const tokenData = JSON.parse(localStorage.getItem("loginToken"));
-      console.log(tokenData);
-      console.log(tokenData.token);
-      // var asdhadkjahdajd=JSON.parse(tokenData);
-      // console.log(JSON.parse(tokenData));
-      // console.log(asdhadkjahdajd);
-      
-      const token = tokenData.token;
-      console.log(token);
-      
+      const token = tokenData?.token;
+
       if (!token) {
         alert("توکن یافت نشد. لطفاً دوباره وارد شوید.");
         router.push("/");
@@ -109,8 +144,6 @@ export default function CompleteProfile() {
         address: formData.address || null,
       };
 
-      console.log(payload);
-      
       const response = await axios.put(
         "https://api.braintest.ir/v1/auth",
         payload,
@@ -121,8 +154,6 @@ export default function CompleteProfile() {
         }
       );
 
-      console.log(response);
-      
       if (response.status === 200 || response.status === 201) {
         router.push("/dashboard");
       } else {
@@ -139,7 +170,7 @@ export default function CompleteProfile() {
       case 1:
         return (
           <>
-            <label>کلینیک:</label>
+            <label>نوع کاربری خود را انتخاب کنید</label>
             <select
               name="clinicId"
               value={formData.clinicId}

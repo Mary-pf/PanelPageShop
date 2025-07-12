@@ -167,8 +167,7 @@ const Dashboard = () => {
                   <div
                     className="dropdown-item d-flex align-items-center gap-2 py-1 px-2 text-danger"
                     onClick={() => {
-                      // فرضا تابع خروج از سیستم رو اینجا صدا می‌زنی
-                      router.push("/logout"); // اینجا به جای navigate از router.push استفاده کن
+                      router.push("/logout");
                     }}
                     style={{ cursor: "pointer" }}
                   >

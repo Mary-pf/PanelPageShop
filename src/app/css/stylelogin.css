@@ -14,7 +14,7 @@
     margin: 0px;
     padding: 0px;
     box-sizing: border-box;
-    font-family: BYekan;
+    /* font-family: BYekan; */
   }
   
   body,
@@ -215,7 +215,7 @@
   /*------------------------------------------------------------------
   [  ]*/
   .login100-pic {
-    width: 20vw;
+    width: 30vw;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -344,6 +344,7 @@
     line-height: 1.5;
     color: #fff;
     text-transform: uppercase;
+    /* max-width: 250px !important; */
   
     width: 100%;
     height: 50px;
@@ -355,7 +356,7 @@
     display: -moz-box;
     display: -ms-flexbox;
     display: flex;
-    justify-content: center;
+    justify-content: center !important;
     align-items: center;
     padding: 0 25px;
   
@@ -408,12 +409,37 @@
   
   /*------------------------------------------------------------------
   [ Alert validate ]*/
-  
   .validate-input {
     position: relative;
   }
   
-  .alert-validate::before {
+  .validate-input input {
+    border: 2px solid #d8000c;
+    border-radius: 0.25rem;
+    padding-right: 2rem; /* جا برای آیکون */
+  }
+  
+  .btn-show-pass {
+    position: absolute;
+    right: 10px;
+    top: 30%;
+    transform: translateY(-50%);
+    color: #d8000c;
+    pointer-events: none;
+  }
+  
+  .validate-message {
+    margin-top: 0.25rem;
+    color: #d8000c;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: right;
+    /* مطمئن شو position: relative باشه نه absolute */
+  }
+  
+  
+  
+  /* .alert-validate::before {
     content: attr(data-validate);
     text-align: right;
     position: absolute;
@@ -442,9 +468,9 @@
     -o-transition: opacity 0.4s;
     -moz-transition: opacity 0.4s;
     transition: opacity 0.4s;
-  }
+  } */
   
-  .alert-validate::after {
+  /* .alert-validate::after {
     content: "\f06a";
     font-family: FontAwesome;
     display: block;
@@ -458,12 +484,12 @@
     -o-transform: translateY(-50%);
     transform: translateY(-50%);
     right: 13px;
-  }
+  } */
   
-  .alert-validate:hover:before {
+  /* .alert-validate:hover:before {
     visibility: visible;
     opacity: 1;
-  }
+  } */
   
   @media (max-width: 992px) {
     .alert-validate::before {
@@ -506,4 +532,65 @@
     width: 100%;
     opacity: 0;
   }
+
+  /*  */
+  .input-error .form-control {
+    border-color: #dc3545 !important;
+    padding-right: 2.5rem;
+    transition: border-color 0.3s ease;
+  }
+  
+  .error-icon {
+    cursor: default;
+    color: #dc3545;
+    user-select: none;
+  }
+
+
+  /*  */
+  @media (max-width: 768px) {
+    .wrap-login100 {
+      /* flex-direction: column !important; */
+      align-items: center !important;
+      padding: 0.4rem 1rem;
+    }
+  
+    .login100-pic {
+      order: -1;
+      margin-bottom: 1.5rem;
+      width: 100%;
+      display: flex !important;
+      justify-content: center;
+      align-items: center;
+    }
+  
+    .login100-pic img {
+      width: 60%;
+      max-width: 200px;
+    }
+  
+    .login100-form {
+      width: 100%;
+      padding: 0 1rem;
+    }
+  
+    .login100-form h2 {
+      text-align: center;
+    }
+  
+    .logo-box {
+      display: none;
+    }
+  }
+
+
+  .form-control{
+    width: 18rem !important;
+    padding: .375rem .75rem;
+    font-size: 0.86rem;
+    font-weight: 400;
+    line-height: 1.5;
+    }
+  
+  
   

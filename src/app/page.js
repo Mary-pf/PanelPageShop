@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Formik, Form, Field } from "formik";
+import { motion } from "framer-motion";
+import { Formik, Form, Field, ErrorMessage } from "formik";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
 import axios from "axios";
 import { Alert } from "@/utils/alerts";
+import { AiOutlineExclamationCircle } from "react-icons/ai";
 import "./css/stylelogin.css";
 
 const API_BASE = "https://api.braintest.ir/v1";
@@ -17,6 +19,15 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [codeError, setCodeError] = useState("");
+
+  // تبدیل اعداد فارسی و عربی به انگلیسی
+  function toEnglishDigits(input) {
+    if (!input) return input;
+    return input
+      .replace(/[۰-۹]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1728))
+      .replace(/[٠-٩]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1584));
+  }
 
   useEffect(() => {
     const stored = localStorage.getItem("loginToken");
@@ -30,20 +41,28 @@ const Login = () => {
           router.push("/complete-profile");
         }
       } catch {
-        console.error("توکن خراب بود، پاک شد");
+        console.error("توکن پاک شد");
         localStorage.removeItem("loginToken");
-          router.push("/");
+        router.push("/");
       }
     }
   }, []);
 
+
+  const Step1Schema = Yup.object({
+    phone: Yup.string()
+      .required("شماره موبایل الزامی است")
+      .matches(/^09\d{9}$/, "شماره موبایل باید با 09 شروع شود و 11 رقم باشد"),
+  });
+
+
   const handleSendCode = async (values, actions) => {
     try {
+      setLoading(true);
       const res = await axios.get(`${API_BASE}/auth/`, {
         params: { mobile: values.phone },
       });
       if (res.status === 200) {
-        Alert("موفق", "کد تأیید ارسال شد", "success");
         setPhoneNumber(values.phone);
         setStep(2);
       } else {
@@ -53,29 +72,43 @@ const Login = () => {
       console.log("❌ خطای دقیق ارسال کد:", err?.response?.data);
       Alert("خطا", err?.response?.data?.message || "خطا در ارسال کد", "error");
     } finally {
+      setLoading(false);
       actions.setSubmitting(false);
     }
   };
 
   const handleVerifyCode = async (values, actions) => {
+    const englishCode = toEnglishDigits(values.code);
+
+    // اعتبارسنجی دستی کد قبل از ارسال
+    if (!englishCode || englishCode.length < 5) {
+      setCodeError("کد تأیید باید ۵ رقم باشد");
+      actions.setSubmitting(false);
+      return; // ارسال نشه به سرور
+    }
+
+    setCodeError(""); // پاک کردن خطا اگر درست بود
+
     try {
+      setLoading(true);
+
       const res = await axios.post(`${API_BASE}/auth/`, {
         mobile: phoneNumber,
-        verification_code: values.code,
+        verification_code: englishCode,
       });
-  
+
       if (res.status === 200) {
         const userData = res.data;
         console.log("✅ داده دریافتی از سرور (login):", userData);
   
         // ذخیره کامل داده کاربر و توکن
-        localStorage.setItem("loginToken", JSON.stringify(userData));
-        // localStorage.setItem("loginToken", userData);
+        //localStorage.setItem("loginToken", JSON.stringify(userData));
+        localStorage.setItem("loginToken", userData.token);
   
         // چک پروفایل کامل شده
         const hasCompletedProfile = userData.new_user;
         console.log(hasCompletedProfile);
-  
+
         if (hasCompletedProfile) {
           router.push("/complete-profile");
         } else {
@@ -88,11 +121,10 @@ const Login = () => {
       console.log("❌ خطای تایید:", err?.response?.data);
       Alert("خطا", err?.response?.data?.message || "خطا در تأیید کد", "error");
     } finally {
+      setLoading(false);
       actions.setSubmitting(false);
     }
   };
-  
-  
 
   return (
     <div className="limiter">
@@ -102,42 +134,112 @@ const Login = () => {
             <h2 className="txt-4 mb-4">ورود / ثبت‌نام</h2>
             <Formik
               initialValues={{ phone: "", code: "" }}
+              validationSchema={step === 1 ? Step1Schema : null}
               onSubmit={(values, actions) => {
-                step === 1
-                  ? handleSendCode(values, actions)
-                  : handleVerifyCode(values, actions);
+                if (step === 1) {
+                  handleSendCode(values, actions);
+                } else {
+                  handleVerifyCode(values, actions);
+                }
               }}
             >
-              {({ isSubmitting }) => (
+              {({ isSubmitting, values, handleChange, handleBlur }) => (
                 <Form>
                   <div className="cube-wrapper position-relative mb-3">
-                    <div
-                      className={`cube3d ${isFocused ? "focused" : ""} ${
-                        step === 2 ? "rotated" : ""
-                      }`}
+                    <motion.div
+                      className={`cube3d ${isFocused ? "focused" : ""}`}
+                      style={{ transformStyle: "preserve-3d" }}
+                      animate={{ rotateX: step === 2 ? 180 : 0 }}
+                      transition={{ duration: 0.8, ease: "easeInOut" }}
                     >
-                      {/* Front: شماره موبایل */}
+                      {/* Front */}
                       <div className="face front">
-                        <Field
-                          name="phone"
-                          className="form-control rounded-1"
-                          placeholder="شماره موبایل"
-                          onFocus={() => setIsFocused(true)}
-                          onBlur={() => setIsFocused(false)}
-                        />
+                      <div className={`position-relative ${codeError ? "validate-input" : ""}`} >
+
+                      <Field
+  name="phone"
+  className="form-control rounded-1"
+  placeholder="شماره موبایل"
+  onFocus={() => {
+    setIsFocused(true);
+    setCodeError("");
+  }}
+  onBlur={(e) => {
+    handleBlur(e);
+    const val = e.target.value.trim();
+    if (val.length < 11) {
+      setCodeError("شماره موبایل الزامیست!");
+    } else {
+      setCodeError("");
+    }
+  }}
+  onChange={(e) => {
+    handleChange(e);
+    if (codeError) setCodeError("");
+  }}
+/>
+{codeError && (
+  <>
+      <span className="btn-show-pass">
+        <i className="fa fa-exclamation-circle" aria-hidden="true" />
+      </span>
+      <span className="validate-message">{codeError}</span>
+    </>
+  )}
+  </div>
+
                       </div>
 
-                      {/* Back: کد تأیید */}
+                      {/* Back */}
                       <div className="face back">
-                        <Field
-                          name="code"
-                          className="form-control rounded-1"
-                          placeholder="کد تأیید"
-                          onFocus={() => setIsFocused(true)}
-                          onBlur={() => setIsFocused(false)}
-                        />
+                        {/* پشت کارت - کد تایید */}
+                        <div className={`position-relative ${codeError ? "validate-input" : ""}`}>
+  <Field
+    name="code"
+    className="form-control rounded-1"
+    placeholder="کد تأیید"
+    onFocus={() => {
+      setIsFocused(true);
+      setCodeError("");
+    }}
+    onBlur={(e) => {
+      handleBlur(e);
+      const val = e.target.value.trim();
+      if (val.length < 5) {
+        setCodeError("کد تأیید باید حداقل ۵ رقم باشد");
+      } else {
+        setCodeError("");
+      }
+    }}
+    onChange={(e) => {
+      handleChange(e);
+      if (codeError) setCodeError("");
+    }}
+  />
+  {codeError && (
+    <>
+      <span className="btn-show-pass">
+        <i className="fa fa-exclamation-circle" aria-hidden="true" />
+      </span>
+      <span className="validate-message">{codeError}</span>
+    </>
+  )}
+  
+</div>
+
+
+                        {/* {codeError && (
+                          <motion.div
+                            initial={{ opacity: 0, y: -10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -10 }}
+                            className="text-danger mt-1"
+                          >
+                            {codeError}
+                          </motion.div>
+                        )} */}
                       </div>
-                    </div>
+                    </motion.div>
                   </div>
 
                   <button

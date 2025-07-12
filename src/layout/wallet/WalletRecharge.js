@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 import "@/layout/wallet/WalletRecharge.css";
 
+const API_BASE = "https://api.braintest.ir/v1";
 
 const amounts = [50000, 100000, 200000, 500000];
 
@@ -22,20 +24,33 @@ const toPersianNumber = (num) => {
   return num.toString().replace(/\d/g, (d) => persianDigits[d]);
 };
 
-// useEffect(() => {
-//   // فرضا API call:
-//   fetch('/api/wallet/balance')
-//     .then(res => res.json())
-//     .then(data => setWalletBalance(data.balance))
-//     .catch(err => console.error("خطا در دریافت موجودی", err));
-// }, []);
-
 const WalletRecharge = () => {
-  const [walletBalance, setWalletBalance] = useState(350000); // مقدار اولیه نمونه
+  const [walletBalance, setWalletBalance] = useState(0);
   const [selectedAmount, setSelectedAmount] = useState(null);
   const [customAmount, setCustomAmount] = useState("");
   const [selectedMethod, setSelectedMethod] = useState(null);
   const [message, setMessage] = useState(null);
+
+  // ✅ دریافت موجودی از سرور
+  const fetchWallet = async () => {
+    const token = localStorage.getItem("loginToken");
+    if (!token) return;
+
+    try {
+      const res = await axios.get(`${API_BASE}/auth/`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      setWalletBalance(res.data.wallet || 0);
+    } catch (error) {
+      console.error("❌ خطا در دریافت موجودی:", error.response?.data || error.message);
+    }
+  };
+
+  useEffect(() => {
+    fetchWallet(); // بار اول
+  }, []);
 
   const handleAmountClick = (amount) => {
     setSelectedAmount(amount);
@@ -43,14 +58,15 @@ const WalletRecharge = () => {
   };
 
   const handleCustomAmountChange = (e) => {
-    const val = e.target.value.replace(/\D/g, ""); // فقط عدد
+    const val = e.target.value.replace(/\D/g, "");
     setCustomAmount(val);
     setSelectedAmount(null);
   };
 
   const finalAmount = customAmount ? Number(customAmount) : selectedAmount;
 
-  const handlePay = () => {
+  // ✅‌ شبیه‌سازی پرداخت و بروزرسانی
+  const handlePay = async () => {
     if (!finalAmount || !selectedMethod) {
       setMessage({
         type: "error",
@@ -58,8 +74,18 @@ const WalletRecharge = () => {
       });
       return;
     }
-    // TODO: فراخوانی API پرداخت
-    setMessage({ type: "success", text: "در حال انتقال به درگاه پرداخت..." });
+
+    try {
+      setMessage({ type: "success", text: "در حال انتقال به درگاه پرداخت..." });
+
+      // 🔻 اینجا جایگزین کن با پرداخت واقعی به سرور در آینده
+      await new Promise((resolve) => setTimeout(resolve, 2000)); // شبیه‌سازی پرداخت
+
+      // بعد از پرداخت، دوباره موجودی رو دریافت کن
+      fetchWallet();
+    } catch (error) {
+      setMessage({ type: "error", text: "پرداخت با خطا مواجه شد." });
+    }
   };
 
   return (
@@ -119,8 +145,7 @@ const WalletRecharge = () => {
                   height: 50,
                 }}
               >
-                {/* <img src={method.logo} alt={method.name} width={30} /> */}
-                <span>{method.name}</span>
+                <span style={{fontSize: "14px"}}>{method.name}</span>
               </div>
             ))}
           </div>
@@ -143,7 +168,7 @@ const WalletRecharge = () => {
           <div
             className={`alert ${
               message.type === "success" ? "alert-success" : "alert-danger"
-            }`}
+            } mt-3`}
             role="alert"
           >
             {message.text}

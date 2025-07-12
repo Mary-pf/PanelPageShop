@@ -11,13 +11,23 @@
   --clr-grey-2: #617d98;
   --clr-grey-3: rgb(241, 245, 248);
   --clr-white: #fff;
-  /* --ff-primary: "vazir", sans-serif; */
-  --ff-primary: "iransans", sans-serif;
+  --ff-primary: "vazir", sans-serif;
   --transition: all 0.3s linear;
   --radius: 0.5rem;
   --light-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
   --dark-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
   --max-width: 1170px;
+}
+
+@font-face {
+  font-family: "Vazir";
+  src:
+   /* url("/fonts/Vazir.woff2") format("woff2"), */
+       url("/fonts/Vazir.woff") format("woff"),
+       url("/fonts/Vazir.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
 }
 
 
@@ -29,18 +39,11 @@
 }
 
 body {
+  font-family: 'Vazir', sans-serif;
   background: #fef8f6;
   /* font-family: sans-serif; */
   /* text-align: center; */
-  /* font-family: "Vazir", sans-serif; */
 }
-
-
-/* @font-face {
-  font-family: "iransans";
-  src: url("/fonts/IRANSansWeb_Light.woff2") format("woff2"),
-       url("/fonts/IRANSansWeb_Light.woff") format("woff");
-} */
 
 /* ساختار کلی */
 .dashboard-container {
@@ -836,7 +839,7 @@ color: #555;
 }
 
 .form-control{
-/* width: 20vw !important; */
+/* width: 18rem !important; */
 padding: .375rem .75rem;
 font-size: 0.86rem;
 font-weight: 400;
@@ -1139,4 +1142,151 @@ border: 1px solid #495057 !important;
     grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
     gap: 3rem 1rem;
 }
+
+
+/* modal exit */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  /* background: rgba(0, 0, 0, 0.45); */
+  backdrop-filter: blur(40px);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background: white;
+  /* backdrop-filter: blur(40px) !important; */
+  border-radius: 20px;
+  padding: 2rem;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+}
+
+.icon-box {
+  background: #fff3cd;
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-title {
+  font-weight: bold;
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.modal-text {
+  font-size: 0.95rem;
+  color: #555;
+  margin-bottom: 1.5rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.cancel-btn,
+.confirm-btn {
+  padding: 0.5rem 1.2rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.cancel-btn {
+  background-color: #f2f2f2;
+  color: #333;
+}
+
+.cancel-btn:hover {
+  background-color: #e0e0e0;
+}
+
+.confirm-btn {
+  background-color: #ff4d4f;
+  color: white;
+}
+
+.confirm-btn:hover {
+  background-color: #d9363e;
+}
+
+
+/* 3D */
+.cube-wrapper {
+  perspective: 1000px; /* دید 3بعدی */
+  width: 300px;
+  height: 50px;
+  margin: auto;
+}
+
+.cube3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+}
+
+.face.front {
+  /* جلو، بدون چرخش */
+  background-color: white;
+  z-index: 2;
+  max-width: 400px !important;
+  justify-content: center;
+
+}
+
+.face.back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  top: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: white;
+  transform: rotateX(180deg);
+  z-index: 1;
+  max-width: 400px !important;
+}
+
+/* user */
+.user-name-dropdown {
+  font-size: 0.75rem;
+  color: #888;
+  padding-right: 28px;
+  margin-top: -8px;
+  margin-bottom: 8px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+
+
   

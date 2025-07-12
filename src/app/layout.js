@@ -44,6 +44,8 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Vazir&display=swap"
           rel="stylesheet"
         />
+
+        
       </head>
       <body>
         {children}
