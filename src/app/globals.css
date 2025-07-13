@@ -307,6 +307,16 @@ body.dark .hr-line{
   width: 250px;
 }
 
+.dropdown-item .vip-badge {
+  background-color: #fff3cd;
+  color: #856404;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.7rem;
+  font-weight: bold;
+}
+
+
 body.dark .bg-white{
   color: #212529 !important;
 }
@@ -1286,6 +1296,9 @@ border: 1px solid #495057 !important;
   font-weight: 400;
   opacity: 0.7;
 }
+
+/*  */
+
 
 
 

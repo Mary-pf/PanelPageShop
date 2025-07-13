@@ -10,18 +10,16 @@ const API_BASE = "https://api.braintest.ir/v1";
 const StatusWallet = () => {
   const [walletBalance, setWalletBalance] = useState(0);
   const [vipExpireDate, setVipExpireDate] = useState(null);
+  const [isVip, setIsVip] = useState(false);
   const router = useRouter();
 
   const calculateRemainingDays = (expireDateStr) => {
     if (!expireDateStr) return null;
     const today = new Date();
     const expireDate = new Date(expireDateStr);
-    if (isNaN(expireDate.getTime()) || expireDate < today) {
-      return null;
-    }
+    if (isNaN(expireDate.getTime()) || expireDate < today) return null;
     const diffTime = expireDate - today;
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays > 0 ? diffDays : null;
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   };
 
   useEffect(() => {
@@ -31,15 +29,20 @@ const StatusWallet = () => {
 
       try {
         const res = await axios.get(`${API_BASE}/auth/`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         });
 
-        setWalletBalance(res.data.wallet || 0);
-        setVipExpireDate(res.data.vip?.expire || null);
+        // اگر اشتراک VIP وجود داشت از vip.wallet استفاده کن
+        if (res.data.vip) {
+          setIsVip(true);
+          setWalletBalance(res.data.vip.wallet || 0);
+          setVipExpireDate(res.data.vip.expire || null);
+        } else {
+          setIsVip(false);
+          setWalletBalance(res.data.wallet || 0);
+        }
       } catch (error) {
-        console.error("❌ خطا در wallet:", error.message);
+        console.error("❌ خطا در دریافت کیف پول:", error.message);
       }
     };
 
@@ -57,18 +60,22 @@ const StatusWallet = () => {
     >
       <div className="d-flex align-items-center gap-2">
         <BsWallet2 size={18} />
-        <span>کیف پول</span>
+<span className="fw-semibold text-secondary small">
+  {isVip ? "کیف پول VIP" : "کیف پول"}
+</span>
+
       </div>
 
       <div className="d-flex align-items-center gap-1">
-        {remainingDays && (
-          <BsStarFill
-          size={16}
-          color="#FFD700"
-          title={`اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده`}
-          style={{ marginRight: 4 }}
-          />
-        )}
+        {isVip && (
+  <BsStarFill
+    size={14}
+    color="#ffc107"
+    className="ms-1"
+    title={`اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده`}
+  />
+)}
+
         <span className="text-muted small">{walletBalance.toLocaleString()} تومان</span>
       </div>
     </div>
