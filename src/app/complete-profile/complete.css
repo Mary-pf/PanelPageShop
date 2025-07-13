@@ -2,7 +2,7 @@
 
 body {
   margin: 0;
-  font-family: 'Vazir', sans-serif !important;
+  font-family: 'Vazir',  -serif !important;
   background: linear-gradient(to right, #2c3e50 0%, #425a72 48%, #84a98c);
   min-height: 100vh;
   display: flex;

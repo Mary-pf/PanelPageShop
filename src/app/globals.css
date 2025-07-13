@@ -11,7 +11,7 @@
   --clr-grey-2: #617d98;
   --clr-grey-3: rgb(241, 245, 248);
   --clr-white: #fff;
-  --ff-primary: "vazir", sans-serif;
+  --ff-primary: "vazir";
   --transition: all 0.3s linear;
   --radius: 0.5rem;
   --light-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
@@ -39,9 +39,9 @@
 }
 
 body {
-  font-family: 'Vazir', sans-serif;
+  font-family: 'Vazir',  -serif;
   background: #fef8f6;
-  /* font-family: sans-serif; */
+  /* font-family:  -serif; */
   /* text-align: center; */
 }
 
@@ -56,24 +56,49 @@ body {
 
 /* سایدبار */
 .sidebar {
-  width: 280px;
+  /* overflow-y: auto; */
   font-size: 0.9rem;
-  /* background-color: #fff; */
-  transition: transform 0.3s ease-in-out;
-  position: fixed;
   height: 100vh;
   background-color: #f8f9fa;
   border-left: 1px solid #ddd;
   padding: 20px;
-  /* box-shadow: 2px 0 5px rgb(0 0 0 / 0.1); */
   box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
   top: 0;
-  /* bottom: 0; */
   right: 0;
   transform: translateX(0);
-  /* transition: transform 0.3s ease; */
-  /* transition: right 0.3s ease; */
   z-index: 1050;
+
+  /* فاصله دادن محتوا از اسکرول بار */
+  padding-right: 12px;
+
+  /* استایل اسکرول بار */
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+}
+
+/* Webkit (Chrome, Edge, Safari) */
+.sidebar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.15);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  transition: background-color 0.3s ease;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+body.dark .close{
+  color: white !important;
 }
 
 body.dark .sidebar{
@@ -131,7 +156,7 @@ body.dark .text-decoration-none{
 
 @media (min-width: 992px) {
   .dashboard-container.sidebar-open .navbar {
-    margin-inline-start: 280px; /* فاصله از سمت سایدبار */
+    margin-inline-start: 270px; /* فاصله از سمت سایدبار */
     width: auto; /* عرض کامل صفحه منهای سایدبار */
     transform: none; /* بدون کوچک شدن */
     border-radius: 0;
@@ -140,7 +165,7 @@ body.dark .text-decoration-none{
   }
 
   .dashboard-container.sidebar-open .main-content .content {
-      margin-inline-start: 300px; /* مارجین بیشتر برای main-content */
+      margin-inline-start: 278px;
       transition: margin-inline-start 0.3s ease;
     }
 
@@ -209,10 +234,6 @@ body.dark .navbar{
   background-color: var(--clr-grey-1);
 }
 
-/* نوبار */
-.navbar {
-  transition: background-color 0.3s ease;
-}
 
 /* نوبار */
 .navbar {
@@ -220,13 +241,26 @@ body.dark .navbar{
   justify-content: space-between;
   align-items: center;
   padding: 15px 20px;
-  line-height: 2.7rem;
+  line-height: 3.8rem;
   background-color: var(--clr-primary-5);
   border-bottom: 1px solid #ddd;
   position: sticky;
   top: 0;
   /* z-index: 1100; */
   padding: 0.5rem 1rem;
+  transition: background-color 0.3s ease;
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+box-shadow:
+    0 2px 4px rgba(138, 134, 134, 0.1),
+    0 8px 16px rgba(245, 242, 242, 0.2);
+}
+
+body.light .navbar{
+  box-shadow:
+    0 2px 4px rgba(28, 27, 27, 0.1),
+    0 8px 16px rgba(3, 3, 3, 0.2);
+
 }
 
 .menu-icon {
@@ -278,6 +312,8 @@ body.dark .hr-line{
   padding: 5px;
 }
 
+
+
 /* محتوای داخل داشبورد */
 .content {
   padding: 30px;
@@ -287,21 +323,82 @@ body.dark .hr-line{
 
 
 /*  */
+.custom-dropdown {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(6px);
+  border-radius: 12px;
+  padding: 1rem;
+  min-width: 220px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  animation: fadeDown 0.3s ease-in-out;
+}
+
+.dropdown-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  transition: background 0.2s ease;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background-color: rgba(0, 123, 255, 0.05);
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+}
+
+.user-details {
+  color: #6c757d;
+  font-size: 0.9rem;
+  margin-top: 4px;
+  margin-right: 24px;
+  user-select: none;
+  font-weight: bold;
+}
+
+.dropdown-divider {
+  border: none;
+  border-top: 1px solid #ddd;
+  margin: 0.5rem 0;
+}
+
+.logout-item {
+  color: #dc3545 !important;
+  gap: 8px;
+  display: flex;
+  align-items: center;
+}
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/*  */
 
 .user-dropdown {
   box-shadow: 0 0 10px rgba(0,0,0,0.1);
   border-radius: 0.5rem;
 }
 
-.dropdown-item {
+/* .dropdown-item {
   height: 40px;
   cursor: pointer;
   transition: background-color 0.2s ease-in-out;
-}
+} */
 
-.dropdown-item:hover {
+/* .dropdown-item:hover {
   background-color: #f0f0f0;
-}
+} */
 
 .dropdown-box{
   width: 250px;
@@ -320,6 +417,110 @@ body.dark .hr-line{
 body.dark .bg-white{
   color: #212529 !important;
 }
+
+/* جعبه اصلی */
+.custom-dropdown {
+  border-radius: 12px;
+  padding: 1rem;
+  min-width: 240px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  animation: fadeDown 0.3s ease-in-out;
+  backdrop-filter: blur(8px);
+  transition: background 0.3s ease;
+}
+
+/* حالت روشن */
+.custom-dropdown.light {
+  background: rgba(255, 255, 255, 0.9);
+  color: #212529;
+}
+
+/* حالت تاریک */
+.custom-dropdown.dark {
+  background: rgba(30, 30, 30, 0.9);
+  color: #f8f9fa;
+}
+
+/* آیتم‌های تکی */
+.dropdown-item-box {
+  background-color: rgba(255, 255, 255, 0.8);
+  padding: 1px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+
+.custom-dropdown.dark .dropdown-item-box {
+  background-color: rgba(50, 50, 50, 0.8);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.dropdown-item-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 123, 255, 0.25);
+}
+
+/* متن زیرنام کاربر */
+.user-details {
+  color: #6c757d;
+  font-size: 0.9rem;
+  margin-top: 4px;
+  margin-right: 24px;
+  user-select: none;
+  font-weight: bold;
+}
+
+body.dark .text-muted {
+    color: #6c757d !important;
+}
+
+.vip-subtext {
+  display: block;
+  font-size: 0.875rem;
+  color: #888;
+  margin-top: 4px;
+  text-align: center;
+  padding-left: 0;
+}
+
+.vertical-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+
+
+
+.dropdown-divider {
+  border-top: 1px solid rgba(200, 200, 200, 0.4);
+  margin: 0.5rem 0;
+}
+
+.custom-dropdown.dark .dropdown-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.logout-item {
+  color: #dc3545 !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 
 
 
@@ -633,7 +834,7 @@ background-color: var(--clr-white) !important;
   max-width: 500px;
   width: 100%;
   padding: 30px 40px;
-  font-family: "Vazir", sans-serif !important;
+  font-family: "Vazir",  -serif !important;
   color: #333 !important;
   user-select: none !important;
 }
@@ -1167,8 +1368,8 @@ border: 1px solid #495057 !important;
 }
 
 .modal-content {
-  background: white;
-  /* backdrop-filter: blur(40px) !important; */
+  background: white !important;
+  backdrop-filter: blur(70px) !important;
   border-radius: 20px;
   padding: 2rem;
   max-width: 400px;
@@ -1192,6 +1393,11 @@ border: 1px solid #495057 !important;
   font-weight: bold;
   font-size: 1.2rem;
   margin-bottom: 0.5rem;
+  padding-bottom: 10px !important;
+}
+
+body.dark .modal-title{
+  color: #333 !important;
 }
 
 .modal-text {
@@ -1297,7 +1503,36 @@ border: 1px solid #495057 !important;
   opacity: 0.7;
 }
 
-/*  */
+.glass-bg {
+  background: #cad2c5; /* شیشه‌ای با شفافیت مناسب */
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 8px 12px;
+  transition: background-color 0.3s ease;
+}
+
+.glass-bg:hover{
+  background-color: #84a98c;
+}
+
+body.dark .glass-bg:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+body.dark .glass-bg{
+    background: rgba(255, 255, 255, 0.15);
+  /* border-radius: 20px; */
+  backdrop-filter: blur(8px);
+  /* -webkit-backdrop-filter: blur(8px); */
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  /* padding: 8px 12px; */
+  /* transition: background-color 0.3s ease; */
+}
+
+
+
 
 
 

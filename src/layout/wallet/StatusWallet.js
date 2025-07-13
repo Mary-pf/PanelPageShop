@@ -30,6 +30,7 @@ const StatusWallet = () => {
       try {
         const res = await axios.get(`${API_BASE}/auth/`, {
           headers: { Authorization: `Bearer ${token}` },
+                    timeout:100000
         });
 
         // اگر اشتراک VIP وجود داشت از vip.wallet استفاده کن
@@ -53,31 +54,33 @@ const StatusWallet = () => {
 
   return (
     <div
-      className="dropdown-item d-flex justify-content-between align-items-center py-1 px-2"
+      className="dropdown-item d-flex justify-content-between align-items-center px-2"
       onClick={() => router.push("/wallet")}
       style={{ cursor: "pointer", fontSize: "0.85rem" }}
       title={remainingDays ? `اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده` : undefined}
     >
-      <div className="d-flex align-items-center gap-2">
-        <BsWallet2 size={18} />
-<span className="fw-semibold text-secondary small">
-  {isVip ? "کیف پول VIP" : "کیف پول"}
-</span>
+      <div className="vertical-stack">
+  <div className="d-flex align-items-center">
+    <BsWallet2 size={18} />
+    <span className="fw-semibold text-secondary small">
+      {isVip ? "کیف پول VIP" : "کیف پول"}
+    </span>
+  </div>
 
-      </div>
+  <div className="d-flex align-items-center">
+    {isVip && (
+      <BsStarFill
+        size={14}
+        color="#ffc107"
+        className="ms-1"
+        title={`اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده`}
+      />
+    )}
 
-      <div className="d-flex align-items-center gap-1">
-        {isVip && (
-  <BsStarFill
-    size={14}
-    color="#ffc107"
-    className="ms-1"
-    title={`اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده`}
-  />
-)}
+    <span className="text-muted small">{walletBalance.toLocaleString()} تومان</span>
+  </div>
+</div>
 
-        <span className="text-muted small">{walletBalance.toLocaleString()} تومان</span>
-      </div>
     </div>
   );
 };

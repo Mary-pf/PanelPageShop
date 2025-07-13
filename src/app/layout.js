@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" style={{ fontFamily: "'Vazir', sans-serif" }}>
+    <html lang="en" style={{ fontFamily: "'Vazir',  -serif" }}>
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -92,7 +92,7 @@ const CartPage = () => {
     <div
       className="container py-5"
       dir="rtl"
-      style={{ fontFamily: "'Vazir', sans-serif" }}
+      style={{ fontFamily: "'Vazir',  -serif" }}
     >
       <h2 className="mb-4 text-col fw-bold bg-col text-center">سبد خرید</h2>
 

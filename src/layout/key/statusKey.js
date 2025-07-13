@@ -21,6 +21,7 @@ const StatusKeys = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+           timeout:100000
         });
 
         if (res.data.keys !== undefined) {

@@ -41,6 +41,7 @@ const WalletRecharge = () => {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        
       });
       setWalletBalance(res.data.wallet || 0);
     } catch (error) {

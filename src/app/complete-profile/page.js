@@ -151,6 +151,7 @@ export default function CompleteProfile() {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+          
         }
       );
 

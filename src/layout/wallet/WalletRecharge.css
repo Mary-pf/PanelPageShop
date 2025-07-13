@@ -15,7 +15,7 @@
     max-width: 500px;
     width: 100%;
     padding: 30px 40px;
-    font-family: "Vazir", sans-serif;
+    font-family: "Vazir",  -serif;
     color: #333;
     user-select: none;
   }

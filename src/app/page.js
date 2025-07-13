@@ -61,6 +61,7 @@ const Login = () => {
       setLoading(true);
       const res = await axios.get(`${API_BASE}/auth/`, {
         params: { mobile: values.phone },
+        timeout:100000
       });
       if (res.status === 200) {
         setPhoneNumber(values.phone);

@@ -50,6 +50,7 @@ const VipStatus = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+                    timeout:100000
         });
 
         const vipData = res.data.vip;
@@ -92,29 +93,34 @@ const VipStatus = () => {
         transition: "all 0.3s ease",
       }}
     >
-      <div className="d-flex align-items-center gap-2">
-        <BsStars size={16} color={vipInfo?.textColor || "#888"} />
-        <span style={{ color: vipInfo?.textColor || "#333", fontWeight: "500" }}>
-          اشتراک VIP
-        </span>
-      </div>
+      <div className="d-flex align-items-center gap-1">
 
-      <span className="small d-flex align-items-center gap-2" style={{ color: vipInfo?.textColor || "#888" }}>
-        {vipActive ? (
-          <>
-            {/* مدال بر اساس نوع VIP */}
-            <FaMedal
+        {/* <BsStars size={16} color={vipInfo?.textColor || "#888"} /> */}
+       
+  <div>
+  <span
+    className="vip-title"
+    style={{ color: vipInfo?.textColor || "#333" }}
+  >
+                        <FaMedal
               size={16}
               color={vipInfo?.medalColor}
               title={`اشتراک ${vipInfo?.label}`}
               style={{ verticalAlign: "middle" }}
             />
-            {remainingDays} روز باقی‌مانده
-          </>
-        ) : (
-          "غیرفعال"
-        )}
-      </span>
+    اشتراک VIP
+  </span>
+
+  <span
+    className="vip-subtext"
+    style={{ color: vipInfo?.textColor || "#888", textAlign:"center" }}
+  >
+    {vipActive ? `${remainingDays} روز باقی‌مانده` : "غیرفعال"}
+  </span>
+</div>
+
+</div>
+
     </div>
   );
 };

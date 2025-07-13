@@ -1,27 +1,31 @@
 'use client';
-import dynamic from "next/dynamic";
-import React, { useState, useEffect, useRef } from "react";
-import { BsGridFill, BsPerson, BsList, BsBoxArrowRight } from "react-icons/bs";
-import { FaUserCircle } from "react-icons/fa";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import axios from "axios";
-import { Button, Modal } from "react-bootstrap";
-import Calendar from "react-calendar";
-const DashboardContent = dynamic(() => import("./DashboardContent"), { ssr: false });
-import ThemeToggle from "@/layout/ThemeToggle";
-import Notifications from "@/layout/Notification";
-import Cart from "@/layout/Cart";
-import VipStatus from "@/layout/vip/StatusVip";
-import StatusKeys from "@/layout/key/statusKey";
-import StatusWallet from "@/layout/wallet/StatusWallet";
-import ConfirmModal from "@/components/ConfirmModal";
+
+import dynamic from 'next/dynamic';
+import React, { useState, useEffect, useRef } from 'react';
+import { BsList, BsPerson, BsBoxArrowRight } from 'react-icons/bs';
+import { FaUserCircle } from 'react-icons/fa';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import axios from 'axios';
+import Calendar from 'react-calendar';
+import { Button, Modal } from 'react-bootstrap';
+
+import Sidebar from '@/components/Sidebar';
+import ThemeToggle from '@/layout/ThemeToggle';
+import Notifications from '@/layout/Notification';
+import Cart from '@/layout/Cart';
+import VipStatus from '@/layout/vip/StatusVip';
+import StatusKeys from '@/layout/key/statusKey';
+import StatusWallet from '@/layout/wallet/StatusWallet';
+import ConfirmModal from '@/components/ConfirmModal';
 
 import 'react-calendar/dist/Calendar.css';
 
+const DashboardContent = dynamic(() => import('./DashboardContent'), { ssr: false });
+
 const Dashboard = () => {
-  const [userName, setUserName] = useState("");
-  const [mobile, setMobile] = useState("");
+  const [userName, setUserName] = useState('');
+  const [mobile, setMobile] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dropdownUser, setDropdownUser] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -35,29 +39,30 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const token = localStorage.getItem("loginToken");
-        if (!token) {
-          router.push("/");
-          return;
-        }
-        const res = await axios.get("https://api.braintest.ir/v1/auth", {
+        const token = localStorage.getItem('loginToken');
+        if (!token) return router.push('/');
+        const res = await axios.get('https://api.braintest.ir/v1/auth', {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = res.data;
-        setUserName(data.name || "");
-        setMobile(data.mobile || "");
+        setUserName(data.name || '');
+        setMobile(data.mobile || '');
       } catch (error) {
-        console.error("خطا در دریافت اطلاعات کاربر:", error);
+        console.error('خطا در دریافت اطلاعات کاربر:', error);
       }
     };
     fetchUserData();
   }, [router]);
 
-  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') setDarkMode(true);
+  }, []);
 
-  const toggleDropdownUser = () => {
-    setDropdownUser(!dropdownUser);
-  };
+  useEffect(() => {
+    document.body.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+    localStorage.setItem('theme', darkMode ? 'dark' : 'light');
+  }, [darkMode]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -65,77 +70,35 @@ const Dashboard = () => {
         setDropdownUser(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "dark") setDarkMode(true);
-  }, []);
-
-  useEffect(() => {
-    document.body.setAttribute("data-theme", darkMode ? "dark" : "light");
-    localStorage.setItem("theme", darkMode ? "dark" : "light");
-  }, [darkMode]);
+  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
+  const toggleDropdownUser = () => setDropdownUser(!dropdownUser);
 
   const logoutHandler = async () => {
-    const token = localStorage.getItem("loginToken");
-    if (!token) {
-      router.push("/");
-      return;
-    }
-
+    const token = localStorage.getItem('loginToken');
+    if (!token) return router.push('/');
     try {
-      await axios.delete("https://api.braintest.ir/v1/auth/", {
+      await axios.delete('https://api.braintest.ir/v1/auth/', {
         headers: { Authorization: `Bearer ${token}` },
       });
       localStorage.clear();
-      router.push("/");
+      router.push('/');
     } catch (error) {
-      console.error("خطا هنگام خروج:", error);
+      console.error('خطا هنگام خروج:', error);
       localStorage.clear();
-      router.push("/");
+      router.push('/');
     }
   };
 
-  const getShortName = (name) => {
-    const words = name.split(" ");
-    return words.length > 2 ? words.slice(0, 2).join(" ") + " ..." : name;
-  };
-
   return (
-    <div className={`dashboard-container ${sidebarOpen ? "sidebar-open" : ""}`} dir="rtl">
-      {/* Sidebar */}
-      <div
-        className={`sidebar position-fixed top-0 end-0 h-100 bg-light shadow transition ${
-          sidebarOpen ? "translate-none" : "translate-sidebar"
-        }`}
-      >
-        <div className="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
-          <div className="logo">
-            <div>
-              <img src="/images/logo (2).png" className="logo-pic light-logo" alt="BrainTest Logo" />
-              <img src="/images/inverted_logo.png" className="logo-pic dark-logo" alt="BrainTest Logo" />
-            </div>
-            <h6 className="m-0 logo text-dark">BrainTest</h6>
-          </div>
-          <button onClick={toggleSidebar} className="btn-close" aria-label="بستن"></button>
-        </div>
-        <ul className="nav-links list-unstyled px-3 mt-3">
-          <li className="d-flex align-items-center gap-2 mb-1">
-            <BsGridFill />
-            <Link href="/" className="text-decoration-none text-dark">داشبورد</Link>
-          </li>
-          {/* بقیه لینک‌ها مشابه ... */}
-        </ul>
-      </div>
-
+    <div className={`dashboard-container ${sidebarOpen ? 'sidebar-open' : ''}`} dir="rtl">
+      <Sidebar sidebarOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
       {sidebarOpen && <div className="overlay" onClick={toggleSidebar}></div>}
 
-      {/* Main Content */}
       <div className="main-content">
-        {/* Navbar */}
         <div className="navbar d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
           <BsList size={24} className="menu-icon" onClick={toggleSidebar} />
           <div className="navbar-icons d-flex align-items-center gap-3 position-relative">
@@ -144,71 +107,60 @@ const Dashboard = () => {
             <Cart />
             <div
               className="user-icon position-relative d-flex align-items-center gap-2"
-              style={{ cursor: "pointer" }}
+              style={{ cursor: 'pointer' }}
               onClick={toggleDropdownUser}
               ref={userRef}
             >
               <BsPerson size={20} />
-              {dropdownUser && (
-                <div
-                  className="dropdown-box bg-white shadow rounded p-2 position-absolute"
-                  style={{ top: "50px", left: 0, minWidth: "200px", zIndex: 1000 }}
-                >
-                  <div
-                    className="dropdown-item d-flex flex-column my-2 px-2"
-                    onClick={() => router.push("/user")}
-                    style={{ cursor: "pointer", minHeight: "100px" }}
-                  >
-                    <div className="d-flex align-items-center">
-                      <FaUserCircle size={16} />
-                      <span style={{ fontWeight: "500" }}>اطلاعات کاربری</span>
-                    </div>
-                    <span
-                      style={{
-                        color: "#6c757d",
-                        fontSize: "1rem",
-                        fontWeight: "bold",
-                        marginTop: "6px",
-                        marginRight: "22px",
-                        userSelect: "none",
-                      }}
-                    >
-                      {userName || "تعریف نشده"} - {mobile || "تعریف نشده"}
-                    </span>
-                  </div>
+  {dropdownUser && (
+  <div
+    className={`dropdown-box custom-dropdown ${darkMode ? 'dark' : 'light'} position-absolute`}
+    style={{ top: '50px', left: 0, zIndex: 1000 }}
+  >
+    <div
+      className="dropdown-item-box"
+      onClick={() => router.push('/user')}
+    >
+      <div className="d-flex align-items-center gap-1">
+        <FaUserCircle size={18} />
+        <span className="fw-semibold">اطلاعات کاربری</span>
+      </div>
+      <span className="user-details">
+        {userName || 'تعریف نشده'} - {mobile || 'تعریف نشده'}
+      </span>
+    </div>
 
-                  <hr className="hr-line my-1" style={{ borderTop: "1px solid #555" }} />
-                  <StatusWallet />
-                  <hr className="hr-line my-1" />
-                  <StatusKeys />
-                  <hr className="hr-line my-1" />
-                  <VipStatus />
-                  <hr className="hr-line my-1" />
-                  <div
-                    className="dropdown-item d-flex align-items-center gap-2 py-1 px-2 text-danger"
-                    onClick={() => setShowLogoutModal(true)}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <BsBoxArrowRight size={16} />
-                    <span>خروج</span>
-                  </div>
-                </div>
-              )}
+    <hr className="dropdown-divider" />
+    <div className="dropdown-item-box"><StatusWallet /></div>
+    <hr className="dropdown-divider" />
+    <div className="dropdown-item-box"><StatusKeys /></div>
+    <hr className="dropdown-divider" />
+    <div className="dropdown-item-box"><VipStatus /></div>
+    <hr className="dropdown-divider" />
+
+    <div
+      className="dropdown-item-box logout-item"
+      onClick={() => setShowLogoutModal(true)}
+    >
+      <BsBoxArrowRight size={16} />
+      <span>خروج</span>
+    </div>
+  </div>
+)}
+
+
             </div>
           </div>
         </div>
 
-        {/* Content */}
-<DashboardContent
-  darkMode={darkMode}
-  showCalendarModal={showCalendarModal}
-  setShowCalendarModal={setShowCalendarModal}
-  selectedDate={selectedDate}
-  setSelectedDate={setSelectedDate}
-/>
+        <DashboardContent
+          darkMode={darkMode}
+          showCalendarModal={showCalendarModal}
+          setShowCalendarModal={setShowCalendarModal}
+          selectedDate={selectedDate}
+          setSelectedDate={setSelectedDate}
+        />
 
-
-        {/* مودال تقویم */}
         <Modal
           show={showCalendarModal}
           onHide={() => setShowCalendarModal(false)}
@@ -219,32 +171,24 @@ const Dashboard = () => {
           <Modal.Header closeButton>
             <Modal.Title>تقویم کاری</Modal.Title>
           </Modal.Header>
-          <Modal.Body style={{ backgroundColor: "#1e293b" }}>
+          <Modal.Body style={{ backgroundColor: '#1e293b' }}>
             <Calendar
               onChange={setSelectedDate}
               value={selectedDate}
               locale="fa-IR"
               className="rounded-4 shadow-lg"
             />
-            <div
-              className="mt-4 text-center"
-              style={{ fontWeight: "700", color: "#60a5fa", fontSize: "1.3rem" }}
-            >
-              تاریخ انتخاب‌شده: {selectedDate.toLocaleDateString("fa-IR")}
+            <div className="mt-4 text-center" style={{ fontWeight: '700', color: '#60a5fa', fontSize: '1.3rem' }}>
+              تاریخ انتخاب‌شده: {selectedDate.toLocaleDateString('fa-IR')}
             </div>
           </Modal.Body>
-          <Modal.Footer style={{ borderTop: "1px solid #2563eb" }}>
-            <Button
-              variant="outline-primary"
-              onClick={() => setShowCalendarModal(false)}
-              style={{ fontWeight: "600" }}
-            >
+          <Modal.Footer style={{ borderTop: '1px solid #2563eb' }}>
+            <Button variant="outline-primary" onClick={() => setShowCalendarModal(false)} style={{ fontWeight: '600' }}>
               بستن
             </Button>
           </Modal.Footer>
         </Modal>
 
-        {/* مودال تایید خروج */}
         {showLogoutModal && (
           <ConfirmModal
             show={showLogoutModal}

@@ -22,6 +22,7 @@ export default function useWalletInfo() {
           headers: {
             Authorization: `Token ${token}`,
           },
+           timeout:100000
         });
         setWalletInfo(res.data);
       } catch (err) {

@@ -44,6 +44,7 @@ const UserSettings = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+                    timeout:100000
         });
 
         const data = res.data;
@@ -86,6 +87,7 @@ const UserSettings = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+                    timeout:100000
         }
       );
 
