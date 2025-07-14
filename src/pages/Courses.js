@@ -202,7 +202,7 @@ const Courses = () => {
                       min={0}
                       value={customAmounts[exam.id] ?? 0}
                       onChange={(e) => handleCustomAmountChange(e, exam.id)}
-                      className="form-control"
+                      className="form-control input-form"
                       style={{
                         width: "44px",
                         height: "25px",

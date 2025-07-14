@@ -857,6 +857,14 @@ background-color: var(--clr-white) !important;
 font-size: 10px !important;
 }
 
+.txt-4{
+  color: #333 !important;
+}
+
+body.dark .txt-4{
+  color: #333 !important;
+}
+
 
 .amount-selection label,
 .payment-methods label {
@@ -1056,6 +1064,7 @@ font-size: 0.86rem;
 font-weight: 400;
 line-height: 1.5;
 }
+
 
 .label-input{
 font-size: 16px;
