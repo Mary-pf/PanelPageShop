@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { BsWallet2, BsStarFill } from "react-icons/bs";
-import axios from "axios";
+import axios from '@/lib/axiosInstance';
+import { useLoading } from "@/context/LoadingContext";
 
 const API_BASE = "https://api.braintest.ir/v1";
 
@@ -11,7 +12,9 @@ const StatusWallet = () => {
   const [walletBalance, setWalletBalance] = useState(0);
   const [vipExpireDate, setVipExpireDate] = useState(null);
   const [isVip, setIsVip] = useState(false);
+
   const router = useRouter();
+  const { showLoader } = useLoading();
 
   const calculateRemainingDays = (expireDateStr) => {
     if (!expireDateStr) return null;
@@ -30,10 +33,9 @@ const StatusWallet = () => {
       try {
         const res = await axios.get(`${API_BASE}/auth/`, {
           headers: { Authorization: `Bearer ${token}` },
-                    timeout:100000
+          timeout: 100000,
         });
 
-        // اگر اشتراک VIP وجود داشت از vip.wallet استفاده کن
         if (res.data.vip) {
           setIsVip(true);
           setWalletBalance(res.data.vip.wallet || 0);
@@ -55,32 +57,35 @@ const StatusWallet = () => {
   return (
     <div
       className="dropdown-item d-flex justify-content-between align-items-center px-2"
-      onClick={() => router.push("/wallet")}
+      onClick={() => {
+        showLoader("در حال ورود به کیف پول...");
+        router.push("/wallet");
+      }}
       style={{ cursor: "pointer", fontSize: "0.85rem" }}
       title={remainingDays ? `اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده` : undefined}
     >
       <div className="vertical-stack">
-  <div className="d-flex align-items-center">
-    <BsWallet2 size={18} />
-    <span className="fw-semibold text-secondary small">
-      {isVip ? "کیف پول VIP" : "کیف پول"}
-    </span>
-  </div>
+        <div className="d-flex align-items-center">
+          <BsWallet2 size={18} />
+          <span className="fw-semibold text-secondary small">
+            {isVip ? "کیف پول VIP" : "کیف پول"}
+          </span>
+        </div>
 
-  <div className="d-flex align-items-center">
-    {isVip && (
-      <BsStarFill
-        size={14}
-        color="#ffc107"
-        className="ms-1"
-        title={`اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده`}
-      />
-    )}
-
-    <span className="text-muted small">{walletBalance.toLocaleString()} تومان</span>
-  </div>
-</div>
-
+        <div className="d-flex align-items-center">
+          {isVip && (
+            <BsStarFill
+              size={14}
+              color="#ffc107"
+              className="ms-1"
+              title={`اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده`}
+            />
+          )}
+          <span className="text-muted small">
+            {walletBalance.toLocaleString()} تومان
+          </span>
+        </div>
+      </div>
     </div>
   );
 };

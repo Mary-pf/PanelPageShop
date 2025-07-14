@@ -6,7 +6,7 @@ import { BsList, BsPerson, BsBoxArrowRight } from 'react-icons/bs';
 import { FaUserCircle } from 'react-icons/fa';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import axios from 'axios';
+import axios from '@/lib/axiosInstance';
 import Calendar from 'react-calendar';
 import { Button, Modal } from 'react-bootstrap';
 
@@ -18,6 +18,7 @@ import VipStatus from '@/layout/vip/StatusVip';
 import StatusKeys from '@/layout/key/statusKey';
 import StatusWallet from '@/layout/wallet/StatusWallet';
 import ConfirmModal from '@/components/ConfirmModal';
+import { useLoading } from '@/context/LoadingContext';
 
 import 'react-calendar/dist/Calendar.css';
 
@@ -35,22 +36,32 @@ const Dashboard = () => {
 
   const router = useRouter();
   const userRef = useRef(null);
+  const { showLoader, hideLoader } = useLoading();
 
   useEffect(() => {
     const fetchUserData = async () => {
+      showLoader('در حال دریافت اطلاعات...');
       try {
         const token = localStorage.getItem('loginToken');
-        if (!token) return router.push('/');
+        if (!token) {
+          hideLoader();
+          return router.push('/');
+        }
+
         const res = await axios.get('https://api.braintest.ir/v1/auth', {
           headers: { Authorization: `Bearer ${token}` },
         });
+
         const data = res.data;
         setUserName(data.name || '');
         setMobile(data.mobile || '');
       } catch (error) {
         console.error('خطا در دریافت اطلاعات کاربر:', error);
+      } finally {
+        hideLoader();
       }
     };
+
     fetchUserData();
   }, [router]);
 
@@ -93,6 +104,13 @@ const Dashboard = () => {
     }
   };
 
+  const navigateWithLoading = (path, message = "در حال بارگذاری...") => {
+  showLoader(message);
+  router.push(path);
+  setDropdownUser(false); // بستن منو بعد از کلیک
+};
+
+
   return (
     <div className={`dashboard-container ${sidebarOpen ? 'sidebar-open' : ''}`} dir="rtl">
       <Sidebar sidebarOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
@@ -112,14 +130,14 @@ const Dashboard = () => {
               ref={userRef}
             >
               <BsPerson size={20} />
-  {dropdownUser && (
+             {dropdownUser && (
   <div
     className={`dropdown-box custom-dropdown ${darkMode ? 'dark' : 'light'} position-absolute`}
     style={{ top: '50px', left: 0, zIndex: 1000 }}
   >
     <div
       className="dropdown-item-box"
-      onClick={() => router.push('/user')}
+      onClick={() => navigateWithLoading('/user', 'در حال ورود به اطلاعات کاربری')}
     >
       <div className="d-flex align-items-center gap-1">
         <FaUserCircle size={18} />
@@ -131,23 +149,30 @@ const Dashboard = () => {
     </div>
 
     <hr className="dropdown-divider" />
-    <div className="dropdown-item-box"><StatusWallet /></div>
+    <div className="dropdown-item-box">
+      <StatusWallet />
+    </div>
     <hr className="dropdown-divider" />
-    <div className="dropdown-item-box"><StatusKeys /></div>
+    <div className="dropdown-item-box">
+      <StatusKeys />
+    </div>
     <hr className="dropdown-divider" />
-    <div className="dropdown-item-box"><VipStatus /></div>
+    <div className="dropdown-item-box">
+      <VipStatus />
+    </div>
     <hr className="dropdown-divider" />
 
     <div
       className="dropdown-item-box logout-item"
-      onClick={() => setShowLogoutModal(true)}
+      onClick={() => {
+        setShowLogoutModal(true);
+      }}
     >
       <BsBoxArrowRight size={16} />
       <span>خروج</span>
     </div>
   </div>
 )}
-
 
             </div>
           </div>
@@ -196,6 +221,7 @@ const Dashboard = () => {
             onConfirm={() => {
               setShowLogoutModal(false);
               logoutHandler();
+              showLoader("در حال خروج...");
             }}
             title="خروج از حساب"
             message="آیا مطمئن هستی که می‌خوای از حساب خارج بشی؟"

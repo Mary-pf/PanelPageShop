@@ -4,6 +4,14 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useUser } from "@/context/UserContext";
 import { Alert } from "@/utils/alerts";
+import { useLoading } from "@/context/LoadingContext";
+
+export default function ShopPage() {
+  const { hideLoader } = useLoading();
+
+  useEffect(() => {
+    hideLoader();  // همین‌جا لودینگ رو مخفی کن
+  }, []);
 
 const ALIAS_API = "<<URL>>/auth/alias/";
 

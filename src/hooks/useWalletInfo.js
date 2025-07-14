@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+// import axios from "axios";
+import axios from '@/lib/axiosInstance';
+
 
 const API_BASE = "https://api.braintest.ir/v1";
 

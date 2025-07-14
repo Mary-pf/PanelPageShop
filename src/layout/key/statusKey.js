@@ -3,13 +3,15 @@
 import React, { useEffect, useState } from "react";
 import { BsKey } from "react-icons/bs";
 import { useRouter } from "next/navigation";
-import axios from "axios";
+import axios from '@/lib/axiosInstance';
+import { useLoading } from "@/context/LoadingContext";
 
 const API_BASE = "https://api.braintest.ir/v1";
 
 const StatusKeys = () => {
   const [activeKeysCount, setActiveKeysCount] = useState(0);
   const router = useRouter();
+  const { showLoader } = useLoading();
 
   useEffect(() => {
     const fetchKeysCount = async () => {
@@ -21,7 +23,7 @@ const StatusKeys = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-           timeout:100000
+          timeout: 100000,
         });
 
         if (res.data.keys !== undefined) {
@@ -39,7 +41,10 @@ const StatusKeys = () => {
   return (
     <div
       className="dropdown-item d-flex justify-content-between align-items-center py-1 px-2"
-      onClick={() => router.push("/key")}
+      onClick={() => {
+        showLoader("در حال ورود به بخش کلیدها...");
+        router.push("/key");
+      }}
       style={{ cursor: "pointer" }}
     >
       <div className="d-flex align-items-center gap-2">

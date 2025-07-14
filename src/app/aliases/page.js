@@ -2,9 +2,15 @@
 
 import { useUser } from '@/context/UserContext';
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import axios from '@/lib/axiosInstance';
+
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
+
+import { Trash, PlusLg } from 'react-bootstrap-icons';
+
+import { useLoading } from "@/context/LoadingContext";
+ 
 
 const API_BASE = "https://api.braintest.ir/v1";
 
@@ -23,6 +29,10 @@ const validationSchema = Yup.object({
 });
 
 export default function AliasesPage() {
+    const { hideLoader } = useLoading();
+
+  
+
   const { user } = useUser();
   const [aliases, setAliases] = useState([]);
   const [showWelcome, setShowWelcome] = useState(true);
@@ -41,7 +51,7 @@ export default function AliasesPage() {
         headers: {
           Authorization: `Bearer ${user.token}`,
         },
-                            timeout:100000
+        timeout:100000
       });
       setAliases([...aliases, res.data.alias]);
       actions.resetForm();
@@ -66,6 +76,10 @@ export default function AliasesPage() {
       alert(err.response?.data?.message || "خطا در حذف شماره");
     }
   };
+
+  useEffect(() => {
+    hideLoader();
+  }, []);
 
   return (
     <>
@@ -99,10 +113,12 @@ export default function AliasesPage() {
                   <span className="fw-semibold">{a.mobile || "بدون شماره"}</span>
                   {a.id !== user.id && (
                     <button
-                      className="btn btn-sm btn-outline-danger"
+                      className="btn btn-sm btn-outline-danger d-flex align-items-center justify-content-center p-1"
                       onClick={() => handleDelete(a.id)}
+                      title="حذف"
+                      style={{ width: '32px', height: '32px', borderRadius: '6px' }}
                     >
-                      حذف
+                      <Trash size={18} />
                     </button>
                   )}
                 </li>
@@ -118,7 +134,7 @@ export default function AliasesPage() {
             onSubmit={handleAdd}
           >
             {({ isSubmitting, touched, errors, setFieldValue, values }) => (
-              <Form className="input-group">
+              <Form className="input-group" dir="rtl" style={{ gap: "0.25rem" }}>
                 <Field
                   type="text"
                   name="mobile"
@@ -127,16 +143,17 @@ export default function AliasesPage() {
                   value={values.mobile}
                   onChange={e => setFieldValue("mobile", toEnglishDigits(e.target.value))}
                   autoComplete="off"
+                  style={{ textAlign: 'right' }}
                 />
                 <button
-                  className="btn btn-primary rounded-end"
+                  className="btn btn-primary rounded-start d-flex align-items-center justify-content-center px-3"
                   type="submit"
                   disabled={isSubmitting}
-                  style={{ fontWeight: 'bold' }}
+                  title="افزودن"
                 >
-                  افزودن
+                  <PlusLg size={18} />
                 </button>
-                <ErrorMessage name="mobile" component="div" className="invalid-feedback" />
+                <ErrorMessage name="mobile" component="div" className="invalid-feedback" style={{ textAlign: 'right' }} />
               </Form>
             )}
           </Formik>
@@ -146,7 +163,7 @@ export default function AliasesPage() {
       <style jsx>{`
         .page-wrapper {
           height: 100vh;
-  background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
+          background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
           font-family: 'Vazir', sans-serif;
         }
         .aliases-box {
@@ -157,6 +174,7 @@ export default function AliasesPage() {
           box-shadow:
             0 10px 15px rgba(0, 0, 0, 0.1),
             0 4px 6px rgba(0, 0, 0, 0.05);
+          direction: rtl;
         }
         .welcome-modal-backdrop {
           position: fixed;

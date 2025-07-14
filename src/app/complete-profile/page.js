@@ -3,7 +3,9 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
-import axios from "axios";
+// import axios from "axios";
+import axios from '@/lib/axiosInstance';
+
 import "@/app/complete-profile/complete.css";
 
 export default function CompleteProfile() {

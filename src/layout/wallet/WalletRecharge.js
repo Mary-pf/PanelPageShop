@@ -1,14 +1,20 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+// import axios from "axios";
+import axios from '@/lib/axiosInstance';
+
 import "@/layout/wallet/WalletRecharge.css";
+
+import { useLoading } from '@/context/LoadingContext';
+
 
 const API_BASE = "https://api.braintest.ir/v1";
 
 const amounts = [50000, 100000, 200000, 500000];
 
 const paymentMethods = [
+  
   { id: 1, name: "درگاه بانک", logo: "/images/bank.svg", color: "#1E90FF" },
   {
     id: 2,
@@ -23,6 +29,13 @@ const toPersianNumber = (num) => {
   const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
   return num.toString().replace(/\d/g, (d) => persianDigits[d]);
 };
+
+  const { hideLoader } = useLoading();
+
+  useEffect(() => {
+    hideLoader();
+  }, []);
+
 
 const WalletRecharge = () => {
   const [walletBalance, setWalletBalance] = useState(0);

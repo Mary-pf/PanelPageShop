@@ -1,6 +1,14 @@
-import React from "react";
+"use client";
+import React, { useEffect } from "react";
+import { useLoading } from "@/context/LoadingContext";
+
 
 const Key = () => {
+  const { hideLoader } = useLoading();
+  
+  useEffect(() => {
+    hideLoader();  // همین‌جا لودینگ رو مخفی کن
+  }, []);
   const packages = [
     {
       id: 1,

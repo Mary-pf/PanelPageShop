@@ -1,5 +1,6 @@
+"use client";
+
 import React from "react";
-import Link from "next/link";
 import {
   BsGridFill,
   BsBasket,
@@ -15,37 +16,32 @@ import { useRouter } from "next/navigation";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from '@/context/UserContext';
 
-
-
 const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
-    const router = useRouter();
+  const router = useRouter();
   const { showLoader } = useLoading();
-
   const { user } = useUser();
-const isAdmin = user?.aliases?.some(alias => alias.id === user.id);
-
-
+  const isAdmin = user?.aliases?.some(alias => alias.id === user.id);
 
   const handleNavigate = (path) => {
     showLoader("در حال بارگذاری...");
     router.push(path);
   };
+
   return (
     <div
       className={`sidebar position-fixed top-0 end-0 h-100 bg-light shadow transition ${
         sidebarOpen ? "translate-none" : "translate-sidebar"
       }`}
     >
-        <div className="d-flex justify-content-end">
-
+      <div className="d-flex justify-content-end">
         <button
           onClick={toggleSidebar}
           className="border-0 bg-transparent text-dark fs-4 close"
           aria-label="بستن"
-          >
+        >
           <IoClose />
         </button>
-            </div>
+      </div>
       <div className="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
         <div className="logo">
           <div>
@@ -62,10 +58,9 @@ const isAdmin = user?.aliases?.some(alias => alias.id === user.id);
           </div>
           <h6 className="m-0 logo text-dark">BrainTest</h6>
         </div>
-        
       </div>
 
-       <ul className="nav-links list-unstyled px-3 mt-3">
+      <ul className="nav-links list-unstyled px-3 mt-3">
         <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/")}>
           <BsGridFill />
           <span className="text-dark" role="button">داشبورد</span>
@@ -101,16 +96,13 @@ const isAdmin = user?.aliases?.some(alias => alias.id === user.id);
               <BsMap />
               <span className="text-dark" role="button">نقشه‌های شناخت من</span>
             </li>
-
-          
-  <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/aliases")}>
-    <BsPerson />
-    <span className="text-dark" role="button">همکاران من</span>
-  </li>
-
-
           </ul>
         </div>
+
+        <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/aliases")}>
+          <BsPerson />
+          <span className="text-dark" role="button">همکاران من</span>
+        </li>
 
         <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/ai")}>
           <RiRobot3Line />

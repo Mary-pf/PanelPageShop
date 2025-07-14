@@ -5,6 +5,8 @@ import Courses from "@/pages/Courses";
 import CognitiveMap from "@/pages/CognitiveMap";
 import Key from "@/layout/key/Key";
 import VIP from "@/layout/vip/Vip";
+import { useLoading } from "@/context/LoadingContext";
+
 
 import { CartProvider } from "@/context/CartContext"; // مسیر را اگر لازم است اصلاح کنید
 
@@ -15,9 +17,14 @@ const Shop = () => {
     "نقشه‌های شناخت",
     "آزمون های روانشناختی",
   ];
-
+  
   // مقدار اولیه ثابت برای جلوگیری از ارور در SSR
   const [activeTab, setActiveTab] = useState("آزمون های روانشناختی");
+  const { hideLoader } = useLoading();
+  
+  useEffect(() => {
+    hideLoader();  // همین‌جا لودینگ رو مخفی کن
+  }, []);
 
   // پس از لود شدن کامپوننت در کلاینت، مقدار فعال ذخیره شده را بارگذاری کن
   useEffect(() => {

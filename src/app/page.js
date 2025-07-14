@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Formik, Form, Field } from "formik";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
-import axios from "axios";
+import axios from '@/lib/axiosInstance';
 import { Alert } from "@/utils/alerts";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from "@/context/UserContext";
@@ -24,20 +24,17 @@ const Login = () => {
   const [codeError, setCodeError] = useState("");
 
   // تبدیل اعداد فارسی و عربی به انگلیسی
-  function toEnglishDigits(input) {
+  const toEnglishDigits = (input) => {
     if (!input) return input;
     return input
       .replace(/[۰-۹]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1728))
       .replace(/[٠-٩]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1584));
-  }
+  };
 
-  // بررسی توکن ذخیره شده در localStorage (فقط رشته)
+  // بررسی توکن ذخیره شده در localStorage
   useEffect(() => {
     const token = localStorage.getItem("loginToken");
     if (token) {
-      // چون فقط توکن داریم، برای ریدایرکت نیاز به fetch اطلاعات داریم
-      // فرض کنیم اطلاعات کاربر در UserContext بارگذاری شده یا در اینجا ریدایرکت می‌کنیم به داشبورد
-      // بهتر است این منطق در UserProvider مدیریت شود.
       router.push("/dashboard");
     }
   }, []);
@@ -51,15 +48,17 @@ const Login = () => {
   const handleSendCode = async (values, actions) => {
     try {
       showLoader("در حال ارسال کد...");
+      const englishPhone = toEnglishDigits(values.phone);
+
       const res = await axios.get(`${API_BASE}/auth/`, {
-        params: { mobile: values.phone },
+        params: { mobile: englishPhone },
       });
 
       if (res.status === 200) {
-        setPhoneNumber(values.phone);
+        setPhoneNumber(englishPhone);
         setStep(2);
       } else {
-        Alert("خطا", res.data.message, "error");
+        Alert("خطا", res.data.message || "ارسال کد با خطا مواجه شد", "error");
       }
     } catch (err) {
       Alert("خطا", err?.response?.data?.message || "خطا در ارسال کد", "error");
@@ -89,26 +88,16 @@ const Login = () => {
 
       if (res.status === 200) {
         const userData = res.data;
-
-        // فقط توکن رو ذخیره کن (رشته ساده)
         localStorage.setItem("loginToken", userData.token);
 
-      setUser({
-        ...userData,
-        token: userData.token,
-      });
-
-        // اطلاعات کاربر رو داخل کانتکست ست کن
         setUser({
-  id: userData.id,
-  mobile: userData.mobile,
-  aliases: userData.aliases,
-  new_user: userData.new_user,
-  token: userData.token,  // ← اضافه کردن توکن به کانتکست
-});
+          id: userData.id,
+          mobile: userData.mobile,
+          aliases: userData.aliases,
+          new_user: userData.new_user,
+          token: userData.token,
+        });
 
-
-        // ریدایرکت بر اساس وضعیت تکمیل پروفایل
         const hasCompletedProfile = userData.new_user;
         router.push(hasCompletedProfile ? "/complete-profile" : "/dashboard");
       } else {
@@ -170,8 +159,9 @@ const Login = () => {
                               }
                             }}
                             onChange={(e) => {
+                              const english = toEnglishDigits(e.target.value);
+                              e.target.value = english;
                               handleChange(e);
-                              if (codeError) setCodeError("");
                             }}
                           />
                           {codeError && (
@@ -206,8 +196,9 @@ const Login = () => {
                               }
                             }}
                             onChange={(e) => {
+                              const english = toEnglishDigits(e.target.value);
+                              e.target.value = english;
                               handleChange(e);
-                              if (codeError) setCodeError("");
                             }}
                           />
                           {codeError && (

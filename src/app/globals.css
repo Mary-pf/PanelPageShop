@@ -12,6 +12,7 @@
   --clr-grey-3: rgb(241, 245, 248);
   --clr-white: #fff;
   --ff-primary: "vazir";
+  --bs-body-font-family: "vazir" !important;
   --transition: all 0.3s linear;
   --radius: 0.5rem;
   --light-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
@@ -56,7 +57,7 @@ body {
 
 /* سایدبار */
 .sidebar {
-  /* overflow-y: auto; */
+  overflow-y: auto;
   font-size: 0.9rem;
   height: 100vh;
   background-color: #f8f9fa;
@@ -569,6 +570,10 @@ body.dark .text-muted {
   align-items: center;
 }
 
+body.dark .sidebar .text-dark{
+  color: var(--clr-white) !important;
+}
+
 
 .card-e {
 /* background: linear-gradient(90deg, #84a98c 0%, #d8e1da); */
@@ -791,8 +796,12 @@ border-color: var(--clr-primary-3) !important;
 background-color: var(--clr-primary-5) !important;
 }
 
+body.dark .card-subtitle{
+  color: var(--clr-white) !important;
+}
+
 body.dark .bg-custom{
-  background-color: #50677a;
+  background-color: #50677a !important;
   /* color: var(--clr-white); */
 }
 
@@ -861,9 +870,6 @@ font-size: 10px !important;
   color: #333 !important;
 }
 
-body.dark .txt-4{
-  color: #333 !important;
-}
 
 
 .amount-selection label,
@@ -1541,8 +1547,13 @@ body.dark .glass-bg{
 }
 
 
+body.dark .txt-4{
+  color: #333 !important;
+}
 
-
+.bg-record{
+    background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
+}
 
 
 

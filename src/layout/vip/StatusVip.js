@@ -4,7 +4,8 @@ import React, { useEffect, useState } from "react";
 import { BsStars } from "react-icons/bs";
 import { FaMedal } from "react-icons/fa";
 import { useRouter } from "next/navigation";
-import axios from "axios";
+import axios from '@/lib/axiosInstance';
+import { useLoading } from "@/context/LoadingContext";
 
 const API_BASE = "https://api.braintest.ir/v1";
 
@@ -37,6 +38,7 @@ const vipStyles = {
 
 const VipStatus = () => {
   const router = useRouter();
+  const { showLoader } = useLoading();
   const [vipExpireDate, setVipExpireDate] = useState(null);
   const [vipType, setVipType] = useState(null);
 
@@ -50,7 +52,7 @@ const VipStatus = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-                    timeout:100000
+          timeout: 100000
         });
 
         const vipData = res.data.vip;
@@ -86,7 +88,10 @@ const VipStatus = () => {
   return (
     <div
       className="dropdown-item d-flex justify-content-between align-items-center py-1 px-2 rounded"
-      onClick={() => router.push("/vip")}
+      onClick={() => {
+        showLoader("در حال ورود به بخش VIP...");
+        router.push("/vip");
+      }}
       style={{
         cursor: "pointer",
         backgroundColor: vipInfo?.bgColor || "transparent",
@@ -94,33 +99,28 @@ const VipStatus = () => {
       }}
     >
       <div className="d-flex align-items-center gap-1">
-
-        {/* <BsStars size={16} color={vipInfo?.textColor || "#888"} /> */}
-       
-  <div>
-  <span
-    className="vip-title"
-    style={{ color: vipInfo?.textColor || "#333" }}
-  >
-                        <FaMedal
+        <div>
+          <span
+            className="vip-title"
+            style={{ color: vipInfo?.textColor || "#333" }}
+          >
+            <FaMedal
               size={16}
               color={vipInfo?.medalColor}
               title={`اشتراک ${vipInfo?.label}`}
               style={{ verticalAlign: "middle" }}
             />
-    اشتراک VIP
-  </span>
+            {" "}اشتراک VIP
+          </span>
 
-  <span
-    className="vip-subtext"
-    style={{ color: vipInfo?.textColor || "#888", textAlign:"center" }}
-  >
-    {vipActive ? `${remainingDays} روز باقی‌مانده` : "غیرفعال"}
-  </span>
-</div>
-
-</div>
-
+          <span
+            className="vip-subtext"
+            style={{ color: vipInfo?.textColor || "#888", textAlign: "center" }}
+          >
+            {vipActive ? `${remainingDays} روز باقی‌مانده` : "غیرفعال"}
+          </span>
+        </div>
+      </div>
     </div>
   );
 };

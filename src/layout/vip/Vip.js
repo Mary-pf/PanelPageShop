@@ -1,6 +1,10 @@
+"use client";
 import Link from "next/link";
-import React from "react";
+import React, { useEffect } from "react";
 import { FaCrown } from "react-icons/fa";
+
+import { useLoading } from "@/context/LoadingContext";
+
 
 const plans = [
   {
@@ -170,16 +174,28 @@ const plans = [
   },
 ];
 
-const toPersianNumber = (input) => {
-  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+  const { hideLoader } = useLoading();
 
+  useEffect(() => {
+    hideLoader();
+  }, []);
+
+
+const toPersianNumber = (input) => {
+  const { hideLoader } = useLoading();
+  
+  useEffect(() => {
+    hideLoader();  // همین‌جا لودینگ رو مخفی کن
+  }, []);
+  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+  
   return input.replace(/\d[\d,]*/g, (match) => {
     // حذف کاما و تبدیل به عدد
     const rawNumber = match.replace(/,/g, "");
     if (isNaN(rawNumber)) return match;
-
+    
     const formatted = Number(rawNumber).toLocaleString("en-US");
-
+    
     // تبدیل به فارسی
     return formatted.replace(/\d/g, (d) => persianDigits[d]);
   });
