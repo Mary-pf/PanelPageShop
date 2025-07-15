@@ -3,9 +3,11 @@
 import { useEffect } from "react";
 import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
+import { useLoading } from "@/context/LoadingContext";
 
 const MyRoadmaps = () => {
   const router = useRouter();
+        const { hideLoader } = useLoading();
 
   useEffect(() => {
     // اینجا چون useEffect فقط در کلاینت اجرا می‌شود، localStorage مشکلی ندارد
@@ -32,6 +34,7 @@ const MyRoadmaps = () => {
       });
     }
 
+
     window.history.pushState(null, document.title, window.location.href);
 
     const onPopState = () => {
@@ -46,6 +49,11 @@ const MyRoadmaps = () => {
         router.back();
       }
     };
+
+    
+      useEffect(() => {
+    hideLoader();
+  }, []);
 
     window.addEventListener("popstate", onPopState);
 

@@ -1,15 +1,22 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
-import Swal from "sweetalert2";
-import { useRouter } from "next/navigation";
+// import { useBoughtTests } from '@/context/BoughtTestsContext';
+import Swal from 'sweetalert2';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import moment from 'moment-jalaali';
+import { useBoughtTests } from '@/context/BoughtTestsContext';
+import { useLoading } from '@/context/LoadingContext';
+
 
 const Mycourses = () => {
+  const { boughtTests, loading } = useBoughtTests();
   const router = useRouter();
 
+      const { hideLoader } = useLoading();
+
   useEffect(() => {
-    const boughtTests = JSON.parse(localStorage.getItem("boughtTests")) || [];
-    if (!boughtTests.length) {
+    if (!loading && boughtTests.length === 0) {
       Swal.fire({
         icon: "warning",
         title: "!هیچ آزمونی خریداری نشده",
@@ -30,37 +37,36 @@ const Mycourses = () => {
         if (isConfirmed) router.push("/shop");
       });
     }
+  }, [loading, boughtTests]);
 
-    // اضافه کردن state به history
-    window.history.pushState(null, document.title, window.location.href);
+  useEffect(() => {
+    hideLoader();
+  }, []);
 
-    const onPopState = (event) => {
-      if (Swal.isVisible()) {
-        Swal.close();
-        // بعد از بستن swal کمی صبر کن و سپس به صفحه قبلی برگرد
-        setTimeout(() => {
-          router.back();
-        }, 100);
-
-        // مجدداً pushState کن تا مرورگر سریعاً به عقب نره
-        window.history.pushState(null, document.title, window.location.href);
-      } else {
-        // اگر swal باز نیست مستقیم برگرد
-        router.back();
-      }
-    };
-
-    window.addEventListener("popstate", onPopState);
-
-    return () => {
-      window.removeEventListener("popstate", onPopState);
-    };
-  }, [router]);
+  if (loading) return <div className="text-center p-5">در حال بارگذاری آزمون‌ها...</div>;
 
   return (
-    <div>
-      {/* <h4>آزمون‌های من</h4> */}
-      {/* محتوای آزمون‌های خریداری‌شده اینجا نمایش داده می‌شود */}
+    <div className="container">
+      <h4 className="mb-4">آزمون‌های من</h4>
+
+      {boughtTests.map((record) => (
+        <div key={record.token} className="card p-3 mb-3 shadow-sm">
+          <h5 className="text-primary">آزمون: {record.test.id}</h5>
+          <p><strong>وضعیت:</strong> {record.status}</p>
+          <p><strong>نام:</strong> {record.profile.name} — {record.profile.mobile}</p>
+          <p><strong>تاریخ ثبت:</strong> {record.submit_on ? moment(record.submit_on).format("jYYYY/jMM/jDD HH:mm") : 'ثبت نشده'}</p>
+
+          <button
+            className="btn btn-outline-primary mt-2"
+            onClick={() => {
+              localStorage.setItem('quizToken', record.token);
+              router.push(`/quiz/${record.token}/question/1`);
+            }}
+          >
+            {record.status === 'تمام شده' ? 'مشاهده نتیجه' : 'شروع آزمون'}
+          </button>
+        </div>
+      ))}
     </div>
   );
 };

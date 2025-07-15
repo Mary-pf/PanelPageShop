@@ -6,6 +6,7 @@ import 'bootstrap-icons/font/bootstrap-icons.css';
 import { LoadingProvider } from "@/context/LoadingContext";
 import { UserProvider } from "@/context/UserContext"; // ⬅️ اضافه شده
 import GlobalLayoutClient from "@/components/GlobalLayoutClient";
+import { BoughtTestsProvider } from '@/context/BoughtTestsContext';
 
 export const metadata = {
   title: 'Dashboard',
@@ -43,7 +44,9 @@ export default function RootLayout({ children }) {
       <body>
         <UserProvider>
           <LoadingProvider>
+             <BoughtTestsProvider>
             <GlobalLayoutClient>{children}</GlobalLayoutClient>
+             </BoughtTestsProvider>
           </LoadingProvider>
         </UserProvider>
 

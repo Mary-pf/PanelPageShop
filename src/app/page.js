@@ -39,6 +39,10 @@ const Login = () => {
     }
   }, []);
 
+  useEffect(() => {
+    hideLoader();
+  }, []);
+
   const Step1Schema = Yup.object({
     phone: Yup.string()
       .required("شماره موبایل الزامی است")
@@ -51,7 +55,8 @@ const Login = () => {
       const englishPhone = toEnglishDigits(values.phone);
 
       const res = await axios.get(`${API_BASE}/auth/`, {
-        params: { mobile: englishPhone },
+        params: { mobile: englishPhone },         
+        timeout:100000
       });
 
       if (res.status === 200) {
@@ -67,6 +72,7 @@ const Login = () => {
       actions.setSubmitting(false);
     }
   };
+
 
   const handleVerifyCode = async (values, actions) => {
     const englishCode = toEnglishDigits(values.code);

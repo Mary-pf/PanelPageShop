@@ -52,7 +52,34 @@ export default function AuthForm() {
       <div className="card shadow-lg rounded-4 p-4 w-100 text-end" style={{ maxWidth: '400px', background: '#fff' }}>
         <h2 className="text-center mb-4 fw-bold text-primary">احراز هویت</h2>
 
+<div className="mb-3">
+          <label className="form-label fw-semibold">نام و نام خانوادگی</label>
+          <input
+            type="text"
+            className="form-control text-end"
+            value={name}
+            onChange={e => setName(e.target.value)}
+            placeholder="مثلاً علیرضا رضایی"
+          />
+        </div>
+
         <div className="mb-3">
+          <label className="form-label fw-semibold">شماره موبایل</label>
+          <input
+            type="tel"
+            className="form-control text-end"
+            maxLength={11}
+            value={mobile}
+            onChange={e => setMobile(e.target.value)}
+            placeholder="مثلاً 09125698547"
+          />
+        </div>
+
+        
+
+
+
+        {/* <div className="mb-3">
           <input
             type="text"
             className="form-control text-end mb-2"
@@ -68,8 +95,24 @@ export default function AuthForm() {
             maxLength={11}
             onChange={e => setMobile(e.target.value)}
           />
-          <DatePickerJalali onChange={setBirthDate} inputClassName="form-control text-end" />
+        </div> */}
+
+        <div className="mb-3">
+          <label className="form-label fw-semibold">تاریخ تولد</label>
+          <div style={{ height: '44px', borderRadius: '8px', border: '2px solid #dee2e6', padding: 0 }}>
+            <DatePickerJalali
+              onChange={setBirthDate}
+              inputClassName="form-control text-end border-0 px-3 py-2"
+              style={{ border: 'none', height: '100%' }}
+            />
+          </div>
         </div>
+
+           <div className="mb-2">
+          <label htmlFor="birthDate" className="form-label fw-semibold">جنسیت</label>
+          
+        </div>
+
 
         <div className="mb-4 d-flex gap-2">
           <button
