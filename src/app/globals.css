@@ -1555,6 +1555,11 @@ body.dark .txt-4{
     background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
 }
 
+.btn-w :hover{
+  background: #2c3e50 !important;
+  color: var(--clr-white) !important;
+}
+
 
 
   
