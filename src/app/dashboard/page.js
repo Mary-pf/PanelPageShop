@@ -21,6 +21,7 @@ import ConfirmModal from '@/components/ConfirmModal';
 import { useLoading } from '@/context/LoadingContext';
 
 import 'react-calendar/dist/Calendar.css';
+import WhatsAppButton from '@/layout/Support';
 
 const DashboardContent = dynamic(() => import('./DashboardContent'), { ssr: false });
 
@@ -112,6 +113,8 @@ const Dashboard = () => {
 
 
   return (
+    <>
+
     <div className={`dashboard-container ${sidebarOpen ? 'sidebar-open' : ''}`} dir="rtl">
       <Sidebar sidebarOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
       {sidebarOpen && <div className="overlay" onClick={toggleSidebar}></div>}
@@ -131,10 +134,10 @@ const Dashboard = () => {
             >
               <BsPerson size={20} />
              {dropdownUser && (
-  <div
-    className={`dropdown-box custom-dropdown ${darkMode ? 'dark' : 'light'} position-absolute`}
-    style={{ top: '50px', left: 0, zIndex: 1000 }}
-  >
+               <div
+               className={`dropdown-box custom-dropdown ${darkMode ? 'dark' : 'light'} position-absolute`}
+               style={{ top: '50px', left: 0, zIndex: 1000 }}
+               >
     <div
       className="dropdown-item-box"
       onClick={() => navigateWithLoading('/user', 'در حال ورود به اطلاعات کاربری')}
@@ -216,19 +219,21 @@ const Dashboard = () => {
 
         {showLogoutModal && (
           <ConfirmModal
-            show={showLogoutModal}
-            onHide={() => setShowLogoutModal(false)}
-            onConfirm={() => {
-              setShowLogoutModal(false);
-              logoutHandler();
-              showLoader("در حال خروج...");
-            }}
-            title="خروج از حساب"
-            message="آیا مطمئن هستی که می‌خوای از حساب خارج بشی؟"
+          show={showLogoutModal}
+          onHide={() => setShowLogoutModal(false)}
+          onConfirm={() => {
+            setShowLogoutModal(false);
+            logoutHandler();
+            showLoader("در حال خروج...");
+          }}
+          title="خروج از حساب"
+          message="آیا مطمئن هستی که می‌خوای از حساب خارج بشی؟"
           />
         )}
       </div>
     </div>
+        <WhatsAppButton />
+        </>
   );
 };
 

@@ -6,12 +6,6 @@ import { useUser } from "@/context/UserContext";
 import { Alert } from "@/utils/alerts";
 import { useLoading } from "@/context/LoadingContext";
 
-export default function ShopPage() {
-  const { hideLoader } = useLoading();
-
-  useEffect(() => {
-    hideLoader();  // همین‌جا لودینگ رو مخفی کن
-  }, []);
 
 const ALIAS_API = "<<URL>>/auth/alias/";
 
@@ -21,6 +15,12 @@ const AliasesManager = () => {
   const [loading, setLoading] = useState(true);
   const [newMobile, setNewMobile] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const { hideLoader } = useLoading();
+
+  useEffect(() => {
+    hideLoader();  // مخفی کردن لودینگ
+  }, []);
 
   // فرضیه: user.isAdmin پرچم ادمین است؛ اگر نداری باید با user.id مقایسه کنی
   const isAdmin = user?.isAdmin === true;

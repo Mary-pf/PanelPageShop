@@ -12,7 +12,7 @@
   --clr-grey-3: rgb(241, 245, 248);
   --clr-white: #fff;
   --ff-primary: "vazir";
-  --bs-body-font-family: "vazir" !important;
+  --bs-body-font-family: 'Vazir', sans-serif !important;
   --transition: all 0.3s linear;
   --radius: 0.5rem;
   --light-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
@@ -21,7 +21,7 @@
 }
 
 @font-face {
-  font-family: "Vazir";
+  font-family: 'Vazir', sans-serif;
   src:
    /* url("/fonts/Vazir.woff2") format("woff2"), */
        url("/fonts/Vazir.woff") format("woff"),
@@ -40,7 +40,7 @@
 }
 
 body {
-  font-family: 'Vazir',  -serif;
+  font-family: 'Vazir', sans-serif;
   background: #fef8f6;
   /* font-family:  -serif; */
   /* text-align: center; */
