@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Alert } from '@/utils/alerts'; // اگر تو پروژه‌ت سیستم هشدار داری
+import { Alert } from '@/utils/alerts';
 
 const API_BASE = "https://api.braintest.ir/v1";
 
@@ -7,6 +7,16 @@ const axiosInstance = axios.create({
   baseURL: API_BASE,
   timeout: 15000,
 });
+
+// ارسال خودکار توکن در هر درخواست
+axiosInstance.interceptors.request.use((config) => {
+  const token = localStorage.getItem("loginToken");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 
 // پاسخ موفق
 axiosInstance.interceptors.response.use(
@@ -20,7 +30,7 @@ axiosInstance.interceptors.response.use(
     if (status === 401) {
       localStorage.removeItem("loginToken");
       if (typeof window !== "undefined") {
-        window.location.href = "/login";
+        window.location.href = "/";
       }
     }
 

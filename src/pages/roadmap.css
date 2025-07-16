@@ -1,0 +1,116 @@
+body {
+  background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
+  font-family: "Segoe UI", sans-serif;
+  margin: 0;
+}
+
+.infographic-container {
+  position: relative;
+  padding: 100px 20px;
+}
+
+.timeline-line {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  height: 90%;
+  width: 6px;
+  background: white;
+  transform: translateX(-50%);
+  z-index: 0;
+  border-radius: 3px;
+}
+
+
+.timeline-item {
+  position: relative;
+  width: 100%;
+  margin: 50px 0;
+  display: flex;
+  align-items: center;
+}
+
+.timeline-item.left {
+  justify-content: flex-start;
+  left: 210px;
+}
+
+.timeline-item.right {
+  justify-content: flex-end;
+  right: 210px;
+}
+
+.timeline-content-box {
+  display: flex;
+  width: 30%;
+  max-width: 600px;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(12px);        
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.timeline-icon {
+  width: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
+  border-radius: 0 30px 30px 0;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+
+.timeline-item.right .timeline-icon {
+  border-radius: 16px 0 0 16px;
+}
+
+.timeline-item.left .timeline-icon {
+  border-radius: 16px 0 0 16px;
+}
+
+.icon-inner {
+  text-align: center;
+}
+
+.timeline-number {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.timeline-text {
+  padding: 20px;
+  color: #ffff;
+  flex: 1;
+}
+
+/* -------- Responsive -------- */
+
+@media (max-width: 768px) {
+  .timeline-item {
+    justify-content: center !important;
+  }
+
+  .timeline-content-box {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .timeline-icon {
+    width: 100%;
+    border-radius: 20px 20px 0 0 !important;
+    padding: 15px 0;
+  }
+
+  .timeline-text {
+    padding: 15px;
+  }
+}

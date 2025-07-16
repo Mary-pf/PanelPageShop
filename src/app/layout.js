@@ -4,9 +4,10 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 import { LoadingProvider } from "@/context/LoadingContext";
-import { UserProvider } from "@/context/UserContext"; // ⬅️ اضافه شده
+import { UserProvider } from "@/context/UserContext";
 import GlobalLayoutClient from "@/components/GlobalLayoutClient";
-import { BoughtTestsProvider } from '@/context/BoughtTestsContext';
+import { QuizProvider } from '@/context/QuizContext';
+// import { BoughtTestsProvider } from '@/context/BoughtTestsContext';
 
 export const metadata = {
   title: 'Dashboard',
@@ -44,9 +45,11 @@ export default function RootLayout({ children }) {
       <body>
         <UserProvider>
           <LoadingProvider>
-             <BoughtTestsProvider>
+            <QuizProvider>
+             {/* <BoughtTestsProvider> */}
             <GlobalLayoutClient>{children}</GlobalLayoutClient>
-             </BoughtTestsProvider>
+             {/* </BoughtTestsProvider> */}
+            </QuizProvider>
           </LoadingProvider>
         </UserProvider>
 

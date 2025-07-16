@@ -4,11 +4,13 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import DatePickerJalali from './DatePickerJalali';
 import moment from 'moment-jalaali';
+import { useQuiz } from '@/context/QuizContext';
 
 const RECORD_TOKEN = "ee8467ce-0193-451e-af71-a2d6dbee05e6";
 
 export default function AuthForm() {
   const router = useRouter();
+  const { setQuestions } = useQuiz();
 
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
@@ -26,7 +28,7 @@ export default function AuthForm() {
     return { age, birthISO: birthMoment };
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!name.trim() || !mobile.trim() || !birthDate || gender === null) {
       setError('لطفاً تمام فیلدها را پر کنید');
       return;
@@ -41,10 +43,24 @@ export default function AuthForm() {
       is_male: gender,
       age,
     };
+
     localStorage.setItem('quizUserProfile', JSON.stringify(userProfile));
     localStorage.setItem('quizToken', RECORD_TOKEN);
 
-    router.push(`/quiz/${RECORD_TOKEN}/question/1`);
+    try {
+      const res = await fetch(`https://api.braintest.ir/v1/record/${RECORD_TOKEN}/`);
+      if (!res.ok) throw new Error('خطا در دریافت سوالات');
+      const data = await res.json();
+
+      setQuestions(data.questions || []);
+      localStorage.setItem('quizQuestions', JSON.stringify(data.questions || []));
+
+      router.push(`/quiz/${RECORD_TOKEN}/question/1`);
+      // router.push(`/record/${RECORD_TOKEN}/question/1`);
+    } catch (err) {
+      console.error(err);
+      setError('مشکلی در دریافت سوالات پیش آمده است.');
+    }
   };
 
   return (
@@ -52,7 +68,7 @@ export default function AuthForm() {
       <div className="card shadow-lg rounded-4 p-4 w-100 text-end" style={{ maxWidth: '400px', background: '#fff' }}>
         <h2 className="text-center mb-4 fw-bold text-primary">احراز هویت</h2>
 
-<div className="mb-3">
+        <div className="mb-3">
           <label className="form-label fw-semibold">نام و نام خانوادگی</label>
           <input
             type="text"
@@ -75,28 +91,6 @@ export default function AuthForm() {
           />
         </div>
 
-        
-
-
-
-        {/* <div className="mb-3">
-          <input
-            type="text"
-            className="form-control text-end mb-2"
-            placeholder="نام و نام خانوادگی"
-            value={name}
-            onChange={e => setName(e.target.value)}
-          />
-          <input
-            type="tel"
-            className="form-control text-end mb-2"
-            placeholder="شماره موبایل"
-            value={mobile}
-            maxLength={11}
-            onChange={e => setMobile(e.target.value)}
-          />
-        </div> */}
-
         <div className="mb-3">
           <label className="form-label fw-semibold">تاریخ تولد</label>
           <div style={{ height: '44px', borderRadius: '8px', border: '2px solid #dee2e6', padding: 0 }}>
@@ -108,11 +102,9 @@ export default function AuthForm() {
           </div>
         </div>
 
-           <div className="mb-2">
+        <div className="mb-2">
           <label htmlFor="birthDate" className="form-label fw-semibold">جنسیت</label>
-          
         </div>
-
 
         <div className="mb-4 d-flex gap-2">
           <button

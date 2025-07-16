@@ -1,3 +1,5 @@
+'use client';
+
 import Shop from "@/components/Shop";
 import WhatsAppButton from "@/layout/Support";
 

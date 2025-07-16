@@ -6,9 +6,7 @@ import { useLoading } from "@/context/LoadingContext";
 const Key = () => {
   const { hideLoader } = useLoading();
   
-  useEffect(() => {
-    hideLoader();  // همین‌جا لودینگ رو مخفی کن
-  }, []);
+  
   const packages = [
     {
       id: 1,
@@ -35,6 +33,10 @@ const Key = () => {
 
   const firstRow = packages.slice(0, 3);
   const secondRow = packages.slice(3);
+
+  useEffect(() => {
+    hideLoader();  // همین‌جا لودینگ رو مخفی کن
+  }, []);
 
   return (
     <div className="container my-4" dir="rtl">

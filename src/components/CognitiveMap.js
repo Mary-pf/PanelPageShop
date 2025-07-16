@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from "react";
 import { useCart } from "../context/CartContext";
 import { FaPlus, FaMinus } from "react-icons/fa";

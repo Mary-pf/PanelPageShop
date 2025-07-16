@@ -7,14 +7,14 @@ export function middleware(request) {
 
   if (pathname === '/') {
     if (!userCookie) {
-      return NextResponse.redirect(new URL('/login', request.url));
+      return NextResponse.redirect(new URL('/', request.url));
     }
 
     try {
       const user = JSON.parse(userCookie.value);
 
       if (!user?.token) {
-        return NextResponse.redirect(new URL('/login', request.url));
+        return NextResponse.redirect(new URL('/', request.url));
       }
 
       if (!user?.isProfileComplete) {

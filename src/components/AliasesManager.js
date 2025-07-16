@@ -7,7 +7,7 @@ import { Alert } from "@/utils/alerts";
 import { useLoading } from "@/context/LoadingContext";
 
 
-const ALIAS_API = "<<URL>>/auth/alias/";
+const ALIAS_API = "https://api.braintest.ir/v1/auth/alias/";
 
 const AliasesManager = () => {
   const { user } = useUser();

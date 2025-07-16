@@ -14,7 +14,7 @@ export const BoughtTestsProvider = ({ children }) => {
   useEffect(() => {
     async function fetchBoughtTests() {
       try {
-        const res = await axios.get('/record/'); // ✅ API واقعی
+        const res = await axios.get('/record/');
         const records = res.data.results.records || [];
         setBoughtTests(records);
       } catch (error) {

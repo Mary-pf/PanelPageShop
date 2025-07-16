@@ -182,11 +182,8 @@ const plans = [
 
 
 const toPersianNumber = (input) => {
-  const { hideLoader } = useLoading();
   
-  useEffect(() => {
-    hideLoader();  // همین‌جا لودینگ رو مخفی کن
-  }, []);
+
   const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
   
   return input.replace(/\d[\d,]*/g, (match) => {

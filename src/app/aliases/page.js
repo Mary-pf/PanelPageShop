@@ -29,12 +29,9 @@ const validationSchema = Yup.object({
 });
 
 export default function AliasesPage() {
-    const { hideLoader } = useLoading();
-
-  
-
   const { user } = useUser();
   const [aliases, setAliases] = useState([]);
+  const { hideLoader } = useLoading();
   const [showWelcome, setShowWelcome] = useState(true);
 
   useEffect(() => {

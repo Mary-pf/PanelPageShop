@@ -1,29 +1,11 @@
 'use client';
 
+import { useParams, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
-
-const API_TOKEN = "ee8467ce-0193-451e-af71-a2d6dbee05e6";
 
 export default function QuestionPage() {
-  const router = useRouter();
-  const { quizId, questionId } = useParams();
-
-  const [questions, setQuestions] = useState([]);
-  const [answers, setAnswers] = useState({});
-  const [textAnswer, setTextAnswer] = useState('');
-  // const [loading, setLoading] = useState(false);
-
-  const currentIndex = Number(questionId) - 1;
-
-  useEffect(() => {
-     if (questions.length > 0) return;
-    async function load() {
-      // setLoading(true);
-      const token = quizId || localStorage.getItem('quizToken');
-      // const res = await fetch(`https://api.braintest.ir/v1/record/${token}/`);
-      // const data = await res.json();
-const data = {
+    const router = useRouter();
+  const data = {
     "preface": null,
     "questions": [
         {
@@ -1708,10 +1690,15 @@ const data = {
         }
     ]
 }
-      setQuestions(data.questions || []);
-      // setLoading(false);
-    }
-    load();
+
+const { quizId } = useParams();
+  const [questions, setQuestions] = useState([]);
+  const [answers, setAnswers] = useState({});
+  const [textAnswer, setTextAnswer] = useState('');
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    setQuestions(data.questions || []);
   }, []);
 
   useEffect(() => {
@@ -1720,43 +1707,37 @@ const data = {
     }
   }, [currentIndex, questions]);
 
-  // if (loading) {
-  //   return (
-  //     <div className="min-vh-100 d-flex justify-content-center align-items-center">
-  //       در حال بارگذاری سوالات...
-  //     </div>
-  //   );
-  // }
 
-  if (!questions.length) {
-    return (
-      <div className="min-vh-100 d-flex justify-content-center align-items-center">
-        سوالی برای نمایش وجود ندارد
-      </div>
-    );
+
+  useEffect(() => {
+  if (!quizId) return;
+  if (currentIndex >= questions.length && questions.length > 0) {
+    localStorage.setItem('quizAnswers', JSON.stringify(answers));
+    router.push(`/quiz/${quizId}/result`);
   }
+}, [currentIndex, questions, answers, router, quizId]);
 
-  const currentQuestion = questions[currentIndex];
-
-  const navigateTo = (nextIndex) => {
-    if (nextIndex <= questions.length) {
-      router.push(`/quiz/${quizId}/question/${nextIndex}`);
-    } else {
-      localStorage.setItem('quizAnswers', JSON.stringify(answers));
-      router.push(`/quiz/${quizId}/result`);
-    }
-  };
 
   const handleAnswerChoice = (id) => {
-    setAnswers((prev) => ({ ...prev, [currentQuestion.num]: id }));
-    navigateTo(currentIndex + 2);
+    setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: id }));
+    setCurrentIndex((prev) => prev + 1);
   };
 
   const handleAnswerText = () => {
     if (!textAnswer.trim()) return;
-    setAnswers((prev) => ({ ...prev, [currentQuestion.num]: textAnswer.trim() }));
-    navigateTo(currentIndex + 2);
+    setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: textAnswer.trim() }));
+    setCurrentIndex((prev) => prev + 1);
   };
+
+  if (!questions.length) {
+    return <div>در حال بارگذاری سوالات...</div>;
+  }
+
+   if (currentIndex >= questions.length) return null; 
+
+
+
+  const currentQuestion = questions[currentIndex];
 
   return (
     <div className="min-vh-100 d-flex justify-content-center align-items-center bg-record px-3" dir="rtl">
@@ -1783,7 +1764,7 @@ const data = {
               {currentIndex > 0 && (
                 <button
                   className="btn custom-prev-btn px-4 py-2 rounded-pill d-flex justify-content-center mx-auto fw-semibold shadow-sm "
-                  onClick={() => navigateTo(currentIndex)}
+                  onClick={() => setCurrentIndex((prev) => prev - 1)}
                 >
                   سوال قبلی
                 </button>
@@ -1798,7 +1779,7 @@ const data = {
             </div>
           </>
         ) : (
-          <>  
+          <>
             <div className="d-grid gap-3">
               {currentQuestion.answer.options.map((opt) => (
                 <button
@@ -1814,7 +1795,7 @@ const data = {
               {currentIndex > 0 && (
                 <button
                   className="btn custom-prev-btn px-4 py-2 rounded-pill fw-semibold shadow-sm"
-                  onClick={() => navigateTo(currentIndex)}
+                  onClick={() => setCurrentIndex((prev) => prev - 1)}
                 >
                   سوال قبلی
                 </button>
@@ -1824,10 +1805,26 @@ const data = {
         )}
 
         <style jsx>{`
-          .custom-option-btn { border: 2px solid #ced4da; background-color: #fff; transition: all 0.2s ease-in-out; }
-          .custom-option-btn:hover { background-color: #f0f9ff; border-color: #3498db; color: #0d6efd; }
-          .custom-prev-btn { border: 2px solid #2c3e50; color: #2c3e50; background-color: #fff; transition: all 0.3s ease-in-out; }
-          .custom-prev-btn:hover { background-color: #2c3e50; color: #fff; }
+          .custom-option-btn {
+            border: 2px solid #ced4da;
+            background-color: #fff;
+            transition: all 0.2s ease-in-out;
+          }
+          .custom-option-btn:hover {
+            background-color: #f0f9ff;
+            border-color: #3498db;
+            color: #0d6efd;
+          }
+          .custom-prev-btn {
+            border: 2px solid #2c3e50;
+            color: #2c3e50;
+            background-color: #fff;
+            transition: all 0.3s ease-in-out;
+          }
+          .custom-prev-btn:hover {
+            background-color: #2c3e50;
+            color: #fff;
+          }
         `}</style>
       </div>
     </div>
