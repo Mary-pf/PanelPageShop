@@ -111,14 +111,14 @@ const CartPage = () => {
 
           {cartItems.map((item) => (
             <div
-  className="card mb-3 shadow-sm border-0 rounded-4 text-light"
+  className="card mb-3 border-0 rounded-4 text-light"
   key={item.id}
-  style={{
+style={{
     background: "rgba(255, 255, 255, 0.15)",
     backdropFilter: "blur(12px)",
     WebkitBackdropFilter: "blur(12px)",
     border: "1px solid rgba(255, 255, 255, 0.2)",
-    boxShadow: "inset -4px 2px 55px 18px rgba(234, 234, 240, 1)",
+    boxShadow: "inset -4px 2px 55px -7px rgba(234, 234, 240, 1)",
   }}
 >
 
@@ -190,7 +190,7 @@ const CartPage = () => {
     backdropFilter: "blur(12px)",
     WebkitBackdropFilter: "blur(12px)",
     border: "1px solid rgba(255, 255, 255, 0.2)",
-    boxShadow: "inset -4px 2px 55px 18px rgba(234, 234, 240, 1)",
+    boxShadow: "inset -4px 2px 55px -7px rgba(234, 234, 240, 1)",
   }}
 >
 
@@ -255,6 +255,13 @@ const CartPage = () => {
               {/* فعال سازی اشتراک */}
               <div className="form-check mb-2">
                 <input
+                style={{
+    background: "rgba(255, 255, 255, 0.15)",
+    backdropFilter: "blur(12px)",
+    WebkitBackdropFilter: "blur(12px)",
+    border: "1px solid rgba(255, 255, 255, 0.2)",
+    boxShadow: "inset -4px 60px 55px 18px rgba(234, 234, 240, 1)",
+  }}
                   className="form-check-input"
                   type="checkbox"
                   id="vipEnable"
