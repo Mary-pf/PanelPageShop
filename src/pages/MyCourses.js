@@ -143,26 +143,19 @@ const MyCourses = () => {
   return (
     <div className="container py-4" dir="rtl">
       <div
-        className="mb-4 px-4 py-3 rounded-4 shadow-sm text-center d-flex justify-content-center mx-auto"
+        className="mb-4 px-4 py-3 rounded-4 text-center d-flex justify-content-center mx-auto w-25"
         style={{
-          background: "#f1f5f9",
-          borderLeft: `5px solid #52796f`,
-          borderRight: `5px solid #2c3e50`,
           transition: "all 0.3s ease",
           display: "inline-block",
           textAlign: "center",
           width: "30vw",
-                background: "rgba(255, 255, 255, 0.25)",
-    backdropFilter: "blur(12px)",
-    WebkitBackdropFilter: "blur(12px)",
- 
+  boxShadow: "inset -4px 2px 55px 18px rgba(224, 224, 229, 1)",
         }}
       >
         <h4
           className="fw-bold mb-0"
           style={{
-            color: "#ecf0f4ff",
-            textShadow: `5px 1px 2px #2c3e50`,
+            color: "#2c3e50",
           }}
         >
           آزمون‌های من
@@ -180,7 +173,7 @@ const MyCourses = () => {
                 <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
                   {/* جلو کارت */}
                   <div
-  className="card h-100 shadow-sm rounded-3 d-flex flex-row flip-card-front"
+  className="card h-100 rounded-3 d-flex flex-row flip-card-front"
   style={{
     minHeight: "180px",
     background: "rgba(255, 255, 255, 0.25)",

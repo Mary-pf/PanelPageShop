@@ -30,14 +30,9 @@ const toPersianNumber = (num) => {
   return num.toString().replace(/\d/g, (d) => persianDigits[d]);
 };
 
-  const { hideLoader } = useLoading();
-
-  useEffect(() => {
-    hideLoader();
-  }, []);
-
 
 const WalletRecharge = () => {
+  const { hideLoader } = useLoading();
   const [walletBalance, setWalletBalance] = useState(0);
   const [selectedAmount, setSelectedAmount] = useState(null);
   const [customAmount, setCustomAmount] = useState("");
@@ -62,8 +57,13 @@ const WalletRecharge = () => {
     }
   };
 
+  
+useEffect(() => {
+  hideLoader();
+}, []);
+
   useEffect(() => {
-    fetchWallet(); // بار اول
+    fetchWallet();
   }, []);
 
   const handleAmountClick = (amount) => {

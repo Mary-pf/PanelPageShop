@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 
 export default function QuizResultPage() {
-  const { quizId } = useParams(); // اینجا همون RecordToken هست
+  const { quizId } = useParams();
   const [reportHtml, setReportHtml] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

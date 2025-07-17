@@ -1,5 +1,7 @@
+import Link from "next/link";
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
 
 const CartPage = () => {
   const initialItems = [
@@ -89,12 +91,15 @@ const CartPage = () => {
   const payableAmount = finalTotal - walletUsed;
 
   return (
+    <div 
+          style={{ fontFamily: "'Vazir',  -serif", background:"linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)" }}> 
+
+      
     <div
       className="container py-5"
       dir="rtl"
-      style={{ fontFamily: "'Vazir',  -serif" }}
     >
-      <h2 className="mb-4 text-col fw-bold bg-col text-center">سبد خرید</h2>
+      <h2 className="mb-4 text-light fw-bold bg-col text-center">سبد خرید</h2>
 
       <div className="row g-4">
         <div className="col-lg-8">
@@ -106,10 +111,17 @@ const CartPage = () => {
 
           {cartItems.map((item) => (
             <div
-              className="card mb-3 shadow-sm border-0 rounded-4"
-              key={item.id}
-              style={{ backgroundColor: "#f9f9f9" }}
-            >
+  className="card mb-3 shadow-sm border-0 rounded-4 text-light"
+  key={item.id}
+  style={{
+    background: "rgba(255, 255, 255, 0.15)",
+    backdropFilter: "blur(12px)",
+    WebkitBackdropFilter: "blur(12px)",
+    border: "1px solid rgba(255, 255, 255, 0.2)",
+    boxShadow: "inset -4px 2px 55px 18px rgba(234, 234, 240, 1)",
+  }}
+>
+
               <div className="row g-0 align-items-center">
                 <div className="col-md-3 p-3">
                   <img
@@ -120,17 +132,17 @@ const CartPage = () => {
                   />
                 </div>
                 <div className="col-md-6">
-                  <div className="card-body">
+                  <div className="card-body text-light">
                     <h5 className="card-title fw-bold">{item.title}</h5>
-                    <p className="card-text text-muted small">
+                    <p className="card-text small">
                       قیمت واحد:{" "}
-                      <span className="fw-semibold text-dark">
+                      <span className="fw-semibold">
                         {item.price.toLocaleString()} تومان
                       </span>
                     </p>
                     <div className="d-flex align-items-center gap-3">
                       <button
-                        className="btn btn-outline-secondary btn-sm rounded-circle"
+                        className="btn btn-outline-light btn-sm rounded-circle"
                         onClick={() => handleDecrease(item.id)}
                         disabled={item.quantity <= 1}
                         aria-label={`کاهش تعداد ${item.title}`}
@@ -138,13 +150,13 @@ const CartPage = () => {
                         −
                       </button>
                       <span
-                        className="border rounded-2 px-3 py-1"
-                        style={{ minWidth: 32, textAlign: "center" }}
+                        className="border rounded-2 px-3 py-1 text-light"
+                        style={{ minWidth: 32, textAlign: "center"}}
                       >
                         {item.quantity}
                       </span>
                       <button
-                        className="btn btn-outline-secondary btn-sm rounded-circle"
+                        className="btn btn-outline-light btn-sm rounded-circle"
                         onClick={() => handleIncrease(item.id)}
                         aria-label={`افزایش تعداد ${item.title}`}
                       >
@@ -154,7 +166,7 @@ const CartPage = () => {
                   </div>
                 </div>
                 <div className="col-md-3 text-start ps-4 pb-4">
-                  <p className="mt-3 fw-semibold fs-6 text-success">
+                  <p className="mt-3 fw-semibold fs-6 text-light">
                     {(item.price * item.quantity).toLocaleString()} تومان
                   </p>
                   <button
@@ -171,10 +183,17 @@ const CartPage = () => {
         </div>
 
         <div className="col-lg-4">
-          <div
-            className="card shadow p-4 rounded-4 border-0"
-            style={{ backgroundColor: "#fff" }}
-          >
+<div
+  className="card p-4 rounded-4 border-0 text-light"
+  style={{
+    background: "rgba(255, 255, 255, 0.15)",
+    backdropFilter: "blur(12px)",
+    WebkitBackdropFilter: "blur(12px)",
+    border: "1px solid rgba(255, 255, 255, 0.2)",
+    boxShadow: "inset -4px 2px 55px 18px rgba(234, 234, 240, 1)",
+  }}
+>
+
             <h5 className="mb-4 fw-bold text-col border-bottom pb-2">
               مجموع هزینه سفارش
             </h5>
@@ -182,9 +201,10 @@ const CartPage = () => {
             <ul className="list-group mb-3" style={{ fontSize: 14 }}>
               {cartItems.map((item) => (
                 <li
-                  key={item.id}
-                  className="list-group-item d-flex justify-content-between align-items-center"
-                >
+  key={item.id}
+  className="list-group-item d-flex justify-content-between align-items-center"
+>
+
                   <span>
                     {item.title} × {item.quantity}
                   </span>
@@ -363,6 +383,7 @@ const CartPage = () => {
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 };

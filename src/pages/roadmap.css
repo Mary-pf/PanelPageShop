@@ -1,78 +1,186 @@
+* {
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
 body {
   background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
-  font-family: "Segoe UI", sans-serif;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  color: #eee;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.bg-road {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 620px;
+  margin: 5rem auto 3rem;
+  padding: 25px 30px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset -10px -7px 50px -9px rgba(252, 255, 252, 0.9),
+    0 6px 30px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.15);
+  transition: background-color 0.3s ease;
+}
+
+.bg-road:hover {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset -15px -10px 70px -8px rgba(255, 255, 255, 0.9),
+    0 8px 40px rgba(0, 0, 0, 0.5);
+}
+
+.infographic-title {
+  text-align: center;
+  font-size: clamp(2rem, 3vw, 3.4rem);
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+  user-select: none;
+  font-family: 'Poppins', sans-serif;
 }
 
 .infographic-container {
   position: relative;
-  padding: 100px 20px;
+  padding: 3rem 1rem 6rem;
+  min-height: 700px;
+  max-width: 960px;
+  margin: 0 auto;
 }
 
-.timeline-line {
+/* مسیر مارپیچ SVG لپ‌تاپ و دسکتاپ */
+.timeline-svg {
   position: absolute;
   left: 50%;
-  top: 5%;
-  height: 90%;
-  width: 6px;
-  background: white;
+  top: 8%;
+  width: 240px;
+  height: 90vh;
+  max-height: 1040px;
   transform: translateX(-50%);
-  z-index: 0;
-  border-radius: 3px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.6));
 }
 
+/* خطوط عمودی وسط موبایل و تبلت */
+.timeline-vertical-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  background: linear-gradient(180deg, #fcb045, #f97b57);
+  transform: translateX(-50%);
+  z-index: 1;
+  border-radius: 10px;
+  box-shadow: 0 0 12px 1px rgba(252, 176, 69, 0.7);
+  transition: background 0.3s ease;
+}
 
+/* آیتم تایم‌لاین */
 .timeline-item {
   position: relative;
-  width: 100%;
-  margin: 50px 0;
+  margin: 70px 0;
   display: flex;
   align-items: center;
+  width: 100%;
+  max-width: 450px;
+  z-index: 2;
+  opacity: 1 !important; /* انیمیشن ورود حذف شده */
+  transform: none !important; /* انیمیشن ورود حذف شده */
+  /* animation: none; */
 }
 
 .timeline-item.left {
   justify-content: flex-start;
-  left: 210px;
+  margin-left: 0;
+  margin-right: auto;
 }
 
 .timeline-item.right {
   justify-content: flex-end;
-  right: 210px;
+  margin-right: 0;
+  margin-left: auto;
 }
 
+.timeline-item.center {
+  justify-content: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* باکس محتوا */
 .timeline-content-box {
   display: flex;
-  width: 30%;
+  width: 100%;
   max-width: 600px;
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(12px);        
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  border-radius: 32px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.15), /* شدت کمتر */
+    inset 0 0 25px rgba(255, 255, 255, 0.1); /* شدت کمتر */
   overflow: hidden;
-  z-index: 1;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: default;
+}
+.timeline-content-box:hover {
+  transform: scale(1.02);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.2),
+    inset 0 0 40px rgba(255, 255, 255, 0.2);
 }
 
+/* آیکون سمت چپ */
 .timeline-icon {
-  width: 130px;
+  width: 140px;
+  height: 140px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   flex-shrink: 0;
-  border-radius: 0 30px 30px 0;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0 50% 50% 0;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  border-right: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: none; /* حذف شد برای بهتر شدن عملکرد */
+  transition: background-color 0.4s ease;
+  cursor: default;
+}
+.timeline-icon:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  box-shadow: none;
 }
 
-
 .timeline-item.right .timeline-icon {
-  border-radius: 16px 0 0 16px;
+  order: 2;
+  border-radius: 50% 0 0 50%;
+  border-left: none;
+  border-right: 2px solid rgba(255, 255, 255, 0.3);
+  background-clip: padding-box;
+}
+
+.timeline-item.right .timeline-text {
+  order: 1;
+  padding-left: 25px;
+  padding-right: 30px;
+  text-align: right;
 }
 
 .timeline-item.left .timeline-icon {
-  border-radius: 16px 0 0 16px;
+  border-radius: 0 50% 50% 0 !important;
+  border-right: 2px solid rgba(255, 255, 255, 0.3);
+  border-left: none;
 }
 
 .icon-inner {
@@ -80,37 +188,122 @@ body {
 }
 
 .timeline-number {
-  font-size: 22px;
-  font-weight: bold;
-  margin-bottom: 10px;
+  font-size: 28px;
+  font-weight: 900;
+  margin-bottom: 12px;
+  text-shadow: 1px 1px 4px rgba(0,0,0,0.6);
+  user-select: none;
 }
 
 .timeline-text {
-  padding: 20px;
-  color: #ffff;
+  padding: 25px 30px;
+  color: #fff;
   flex: 1;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  text-shadow: 0 0 6px rgba(0,0,0,0.35);
+  user-select: text;
 }
 
-/* -------- Responsive -------- */
+/* انیمیشن ورود آیتم‌ها حذف شد */
 
-@media (max-width: 768px) {
-  .timeline-item {
-    justify-content: center !important;
-  }
-
+/* ======= ریسپانسیو ======= */
+@media (max-width: 1023px) {
   .timeline-content-box {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+    max-width: 360px;
+    width: 100%; /* اضافه شده */
   }
-
-  .timeline-icon {
-    width: 100%;
-    border-radius: 20px 20px 0 0 !important;
-    padding: 15px 0;
-  }
-
   .timeline-text {
-    padding: 15px;
+    padding: 20px 15px;
+    font-size: 1rem;
+    width: 100%; /* اضافه شده */
+    display: block !important; /* اطمینان از نمایش */
   }
+}
+@media (max-width: 480px) {
+  .timeline-content-box {
+    max-width: 280px;
+    width: 100%; /* اضافه شده */
+  }
+  .timeline-text {
+    font-size: 0.95rem;
+    padding: 18px 12px;
+    width: 100%; /* اضافه شده */
+  }
+}
+
+
+.timeline-line {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: calc(100% - 40px);
+  border-left: 2px dashed rgba(255, 255, 255, 0.3);
+  z-index: 1;
+}
+
+/* ردپا یا نقطه متحرک روی خط */
+.footprint {
+  position: absolute;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  background-color: #ffd166;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #ffd166;
+  top: 0; /* یا مقدار اولیه */
+  transform: translateX(-50%) translateY(0);
+  transition: transform 0.3s ease-out; /* حرکت نرم */
+  will-change: transform; /* کمک به رندر بهتر */
+}
+
+
+@keyframes footprint-move {
+  0% { transform: translateY(0) translateX(-50%); }
+  100% { transform: translateY(calc(100% - 20px)) translateX(-50%); }
+}
+
+
+.timeline-line-container {
+  position: relative;
+  width: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 20px;
+  user-select: none;
+}
+
+.glass-button {
+  display: inline-block;
+  padding: 8px 16px;
+  min-width: 120px; /* حداقل عرض */
+  text-align: center;
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  white-space: nowrap; /* جلوگیری از شکست متن */
+}
+
+@media (max-width: 1023px) {
+  .glass-button {
+    width: auto; /* به جای 100% */
+    padding: 8px 12px;
+  }
+}
+
+
+.glass-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
 }

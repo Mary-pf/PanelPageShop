@@ -555,8 +555,9 @@ body.dark .text-muted {
 
 /*  */
 
-.text-col{
-  color: var(--clr-primary-3) !important;
+
+.bg-record{
+    background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
 }
 
 .bg-col{
@@ -785,7 +786,7 @@ background-color: none;
 }
 
 .list-group-item{
-background: none !important;
+background-color: none !important;
 }
 
 .border-custom{
