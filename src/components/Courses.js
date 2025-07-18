@@ -3,6 +3,9 @@
 import React, { useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { FaPlus, FaMinus } from "react-icons/fa";
+import { useLoading } from "@/context/LoadingContext";
+import { useRouter } from "next/navigation";
+import CartControls from "./CartControls";
 
 const initialExams = [
   { id: 1, title: "IVA2", description: "ارزیابی دامنه توجه دیداری و شنیداری", price: 500000, image: "/images/IVA2.png", category: ["تخصصی", "ویژه کلینیک‌ها"] },
@@ -38,9 +41,11 @@ const toPersianDigits = (num) =>
   num.toString().replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
 
 const Courses = () => {
+   const router = useRouter();
   const { cartItems, addToCart, removeFromCart, updateQuantity } = useCart();
   const [showControls, setShowControls] = useState({});
   const [customAmounts, setCustomAmounts] = useState({});
+    const { showLoader, hideLoader } = useLoading();
   const [selectedCategory, setSelectedCategory] = useState("همه");
 
  const filteredExams =
@@ -62,6 +67,11 @@ const Courses = () => {
     addToCart(exam);
     setShowControls((prev) => ({ ...prev, [id]: true }));
     setCustomAmounts((prev) => ({ ...prev, [id]: getQuantity(id) + 1 }));
+  };
+
+  const handleNavigate = (path) => {
+    showLoader("در حال بارگذاری...");
+    router.push(path);
   };
 
   const handleRemoveClick = (id) => {
@@ -176,57 +186,7 @@ const Courses = () => {
                     className="d-flex align-items-center gap-2 mt-2 justify-content-end"
                     style={{ minHeight: "32px" }}
                   >
-                    <button
-                      className="btn btn-primary btn-sm"
-                      style={{ width: "100px" }}
-                      onClick={() => handleAddClick(exam.id, exam)}
-                    >
-                      سبد خرید
-                    </button>
-                    <button
-                      className="btn btn-outline-danger btn-sm d-flex align-items-center justify-content-center"
-                      onClick={() => handleRemoveClick(exam.id)}
-                      disabled={quantity === 0}
-                      style={{
-                        width: "20px",
-                        height: "25px",
-                        borderRadius: "6px",
-                      }}
-                      aria-label="کاهش تعداد"
-                    >
-                      <FaMinus />
-                    </button>
-
-                    <input
-                      type="text"
-                      dir="rtl"
-                      min={0}
-                      value={customAmounts[exam.id] ?? 0}
-                      onChange={(e) => handleCustomAmountChange(e, exam.id)}
-                      className="form-control input-form"
-                      style={{
-                        width: "44px",
-                        height: "25px",
-                        textAlign: "center",
-                        fontSize: "1rem",
-                        borderRadius: "6px",
-                        borderColor: "#ced4da",
-                      }}
-                      aria-label="تعداد"
-                    />
-
-                    <button
-                      className="btn btn-outline-primary btn-sm d-flex align-items-center justify-content-center"
-                      onClick={() => handleAddClick(exam.id, exam)}
-                      style={{
-                        width: "25px",
-                        height: "25px",
-                        borderRadius: "6px",
-                      }}
-                      aria-label="افزایش تعداد"
-                    >
-                      <FaPlus />
-                    </button>
+<CartControls item={exam} />
                   </div>
                   <div
                     className="d-flex align-items-center gap-2 mt-2 justify-content-end"

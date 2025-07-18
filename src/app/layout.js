@@ -7,6 +7,7 @@ import { LoadingProvider } from "@/context/LoadingContext";
 import { UserProvider } from "@/context/UserContext";
 import GlobalLayoutClient from "@/components/GlobalLayoutClient";
 import { QuizProvider } from '@/context/QuizContext';
+import { CartProvider } from '@/context/CartContext';
 // import { BoughtTestsProvider } from '@/context/BoughtTestsContext';
 
 export const metadata = {
@@ -43,11 +44,14 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
+          
         <UserProvider>
           <LoadingProvider>
             <QuizProvider>
              {/* <BoughtTestsProvider> */}
+        <CartProvider>
             <GlobalLayoutClient>{children}</GlobalLayoutClient>
+        </CartProvider>
              {/* </BoughtTestsProvider> */}
             </QuizProvider>
           </LoadingProvider>

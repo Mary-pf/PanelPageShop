@@ -7,6 +7,7 @@ import axios from '@/lib/axiosInstance';
 import "@/layout/wallet/WalletRecharge.css";
 
 import { useLoading } from '@/context/LoadingContext';
+import { useSearchParams } from 'next/navigation';
 
 
 const API_BASE = "https://api.braintest.ir/v1";
@@ -32,12 +33,15 @@ const toPersianNumber = (num) => {
 
 
 const WalletRecharge = () => {
+  const searchParams = useSearchParams();
   const { hideLoader } = useLoading();
   const [walletBalance, setWalletBalance] = useState(0);
   const [selectedAmount, setSelectedAmount] = useState(null);
   const [customAmount, setCustomAmount] = useState("");
   const [selectedMethod, setSelectedMethod] = useState(null);
   const [message, setMessage] = useState(null);
+
+   const topupAmountFromQuery = searchParams.get('topupAmount');
 
   // ✅ دریافت موجودی از سرور
   const fetchWallet = async () => {
@@ -57,6 +61,11 @@ const WalletRecharge = () => {
     }
   };
 
+   useEffect(() => {
+    if (topupAmountFromQuery) {
+      setSelectedAmount(Number(topupAmountFromQuery));
+    }
+  }, [topupAmountFromQuery]);
   
 useEffect(() => {
   hideLoader();

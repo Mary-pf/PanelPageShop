@@ -1,28 +1,66 @@
 import React, { useRef, useState } from "react";
 import { BsCart } from "react-icons/bs";
+import { useCart } from "@/context/CartContext";  // حتما آدرس درست کانتکستت رو بزار
+import { useRouter } from "next/navigation";
 
 const Cart = () => {
   const [dropdownCart, setDropdownCart] = useState(false);
   const [dropdownUser, setDropdownUser] = useState(false);
-  const [cartItems, setCartItems] = useState([]);
+
+  const { cartItems } = useCart();  // گرفتن محصولات از کانتکست
+
+  const router = useRouter();
 
   const toggleDropdownCart = () => {
     setDropdownCart(!dropdownCart);
     setDropdownUser(false);
-    // حذف یا تعریف setDropdownNotif در صورت نیاز
   };
 
   const cartRef = useRef(null);
+
+  // جمع تعداد کل آیتم‌ها
+  const totalQuantity = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  // وقتی روی آیکون کلیک شد، به صفحه سبد خرید می‌ریم و در صورت باز بودن دکمه‌ها رو مدیریت کن
+  const handleCartClick = () => {
+    router.push("/cart"); // یا آدرس سبد خرید تو
+  };
 
   return (
     <div
       className="cart-icon position-relative"
       style={{ cursor: "pointer" }}
-      onClick={toggleDropdownCart}
+      onClick={handleCartClick}
       ref={cartRef}
+      title="رفتن به سبد خرید"
     >
       <BsCart size={20} />
-      {dropdownCart && (
+      {totalQuantity > 0 && (
+  <span
+    className="position-absolute badge rounded-pill"
+    style={{
+       backgroundColor: "#FF7043",
+      fontSize: "0.7rem",
+      top: "8px",
+      left: "14px",
+      transform: "none",
+      minWidth: "18px",
+      height: "18px",
+      lineHeight: "18px",
+      padding: "0 5px",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+    }}
+  >
+    {totalQuantity}
+    <span className="visually-hidden">تعداد محصولات در سبد خرید</span>
+  </span>
+)}
+
+
+      {/* اگر لازم داری در صورت کلیک روی آیکون، دراپ‌دان باز بشه می‌تونی این کد رو فعال کنی */}
+      {/*dropdownCart && (
         <div
           className="dropdown-box bg-white shadow rounded p-2 position-absolute"
           style={{
@@ -50,12 +88,14 @@ const Cart = () => {
                 ))}
               </ul>
               <div className="mt-3 d-grid px-2">
-                <button className="btn btn-success btn-sm">تسویه حساب</button>
+                <button className="btn btn-success btn-sm" onClick={() => router.push("/cart")}>
+                  تسویه حساب
+                </button>
               </div>
             </>
           )}
         </div>
-      )}
+      )*/}
     </div>
   );
 };

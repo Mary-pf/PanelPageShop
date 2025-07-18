@@ -6,7 +6,6 @@ import CognitiveMap from "@/components/CognitiveMap";
 import Key from "@/layout/key/Key";
 import VIP from "@/layout/vip/Vip";
 import { useLoading } from "@/context/LoadingContext";
-import { CartProvider } from "@/context/CartContext";
 
 const Shop = () => {
   const tabs = [
@@ -55,7 +54,8 @@ const Shop = () => {
   };
 
   return (
-    <CartProvider>
+    
+
       <div className="mb-4" dir="ltr" >
         <div
           className="d-flex flex-wrap shop-color justify-content-center gap-2 sticky-top-tabs shadow-sm"
@@ -88,7 +88,6 @@ const Shop = () => {
 
         <div className="w-100">{renderTabContent()}</div>
       </div>
-    </CartProvider>
   );
 };
 

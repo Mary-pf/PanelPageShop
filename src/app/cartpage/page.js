@@ -1,4 +1,4 @@
-import CartPage from "@/pages/CartPage";
+import CartPage from "@/app/cart/page";
 import WhatsAppButton from "@/layout/Support";
 
 export default function CartPageComponent() {

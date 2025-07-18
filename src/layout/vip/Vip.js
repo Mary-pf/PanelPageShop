@@ -2,14 +2,16 @@
 import Link from "next/link";
 import React, { useEffect } from "react";
 import { FaCrown } from "react-icons/fa";
+import { useRouter } from "next/navigation";
 
 import { useLoading } from "@/context/LoadingContext";
 
-
 const plans = [
   {
+    id: "free",
     title: "رایگان (بدون اشتراک)",
     price: "مدت بسته: نامحدود",
+    priceValue: 0,
     image: "/images/free.jpg",
     features: [
       "مدل زئوس: بله",
@@ -23,8 +25,10 @@ const plans = [
     highlight: false,
   },
   {
+    id: "soil",
     title: "بسته خاکی",
     price: "90 روز",
+    priceValue: 649000,
     image: "/images/soil-logo.png",
     features: [
       "مدل زئوس: بله",
@@ -38,8 +42,10 @@ const plans = [
     highlight: true,
   },
   {
+    id: "water",
     title: "بسته آبی",
     price: "90 روز",
+    priceValue: 849000,
     image: "/images/water-logo.png",
     features: [
       "مدل زئوس: -",
@@ -53,8 +59,10 @@ const plans = [
     highlight: false,
   },
   {
+    id: "turquoise",
     title: "بسته فیروزه‌ای",
     price: "180 روز",
+    priceValue: 1000000,
     image: "/images/turquoise-logo.png",
     features: [
       "مدل زئوس: بله",
@@ -68,8 +76,10 @@ const plans = [
     highlight: true,
   },
   {
+    id: "jade",
     title: "بسته یشمی",
     price: "180 روز",
+    priceValue: 2500000,
     image: "/images/jade-logo.png",
     features: [
       "مدل زئوس: بله",
@@ -83,8 +93,10 @@ const plans = [
     highlight: false,
   },
   {
+    id: "ruby",
     title: "بسته یاقوتی",
     price: "180 روز",
+    priceValue: 5000000,
     image: "/images/ruby-logo.png",
     features: [
       "مدل زئوس: بله",
@@ -98,8 +110,10 @@ const plans = [
     highlight: true,
   },
   {
+    id: "carbon",
     title: "بسته کربنی",
     price: "365 روز",
+    priceValue: 7000000,
     image: "/images/carbon-logo.png",
     features: [
       "مدل زئوس: بله",
@@ -113,8 +127,10 @@ const plans = [
     highlight: false,
   },
   {
+    id: "leather",
     title: "بسته چرمی",
     price: "365 روز",
+    priceValue: 17000000,
     image: "/images/leather-logo.png",
     features: [
       "مدل زئوس: بله",
@@ -128,8 +144,10 @@ const plans = [
     highlight: true,
   },
   {
+    id: "bronze",
     title: "بسته برنزی",
     price: "365 روز",
+    priceValue: 35000000,
     image: "/images/bronze-logo.png",
     features: [
       "مدل زئوس: بله",
@@ -143,8 +161,10 @@ const plans = [
     highlight: false,
   },
   {
+    id: "silver",
     title: "بسته نقره‌ای",
     price: "365 روز",
+    priceValue: 75000000,
     image: "/images/silver-logo.png",
     features: [
       "مدل زئوس: بله",
@@ -158,8 +178,10 @@ const plans = [
     highlight: true,
   },
   {
+    id: "gold",
     title: "بسته طلایی",
     price: "365 روز",
+    priceValue: 215000000,
     image: "/images/gold-logo.png",
     features: [
       "مدل زئوس: بله",
@@ -174,31 +196,42 @@ const plans = [
   },
 ];
 
-  const { hideLoader } = useLoading();
-
-  useEffect(() => {
-    hideLoader();
-  }, []);
-
-
+// تبدیل اعداد به فارسی
 const toPersianNumber = (input) => {
-  
-
   const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
-  
+
   return input.replace(/\d[\d,]*/g, (match) => {
-    // حذف کاما و تبدیل به عدد
     const rawNumber = match.replace(/,/g, "");
     if (isNaN(rawNumber)) return match;
-    
+
     const formatted = Number(rawNumber).toLocaleString("en-US");
-    
-    // تبدیل به فارسی
+
     return formatted.replace(/\d/g, (d) => persianDigits[d]);
   });
 };
 
 const VIP = () => {
+  const { hideLoader } = useLoading();
+  const router = useRouter();
+
+  useEffect(() => {
+    hideLoader();
+  }, []);
+
+  const handleBuyClick = (plan) => {
+    const item = {
+      id: plan.id,               // اضافه کردن id یکتا
+      title: plan.title,
+      price: plan.priceValue || 0,
+      quantity: 1,
+      type: "vip",
+      image: plan.image,         // بهتره تصویر هم بفرستی
+    };
+
+    localStorage.setItem("pendingCartItem", JSON.stringify(item));
+    router.push("/cart");
+  };
+
   return (
     <div className="container my-5" dir="rtl">
       <h4 className="text-center mb-4 ">
@@ -213,8 +246,8 @@ const VIP = () => {
         از تخفیف استثنائی محصولات ما بهره‌مند خواهید شد!
       </p>
       <div className="row justify-content-center">
-        {plans.map((plan, index) => (
-          <div className="col-md-4 mb-4" key={index}>
+        {plans.map((plan) => (
+          <div className="col-md-4 mb-4" key={plan.id}>
             <div
               className={`card h-100 shadow-sm ${
                 plan.highlight ? "border-custom border-2" : "bg-custom"
@@ -244,9 +277,12 @@ const VIP = () => {
                     </li>
                   ))}
                 </ul>
-                <Link href="/wallet">
-                  <button className="btn btn-outline">خرید</button>
-                </Link>
+                <button
+                  className="btn btn-outline"
+                  onClick={() => handleBuyClick(plan)}
+                >
+                  {plan.priceValue === 0 ? "رایگان" : "خرید"}
+                </button>
               </div>
             </div>
           </div>

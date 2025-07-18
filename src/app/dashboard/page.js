@@ -23,6 +23,7 @@ import { useLoading } from '@/context/LoadingContext';
 import 'react-calendar/dist/Calendar.css';
 import WhatsAppButton from '@/layout/Support';
 
+
 const DashboardContent = dynamic(() => import('./DashboardContent'), { ssr: false });
 
 const Dashboard = () => {

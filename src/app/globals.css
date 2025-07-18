@@ -18,6 +18,7 @@
   --light-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
   --dark-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
   --max-width: 1170px;
+  --bs-list-group-bg: transparent;
 }
 
 @font-face {
@@ -786,7 +787,8 @@ background-color: none;
 }
 
 .list-group-item{
-background-color: none !important;
+background-color: transparent !important;
+
 }
 
 .border-custom{
