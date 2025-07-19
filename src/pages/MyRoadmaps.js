@@ -7,6 +7,7 @@ import { useLoading } from "@/context/LoadingContext";
 import Link from "next/link";
 import { TbArrowBackUpDouble } from "react-icons/tb";
 import "@/components/cognitiveMap.css";
+import DashboardLayout from "@/components/layouts/DashboardLayout";
 
 const toPersianDigits = (num) =>
   num.toString().replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
@@ -64,22 +65,42 @@ const MyRoadmaps = () => {
     setTests(staticTests);
   }, []);
 
+  // useEffect(() => {
+  //   if (tests.length === 0) {
+  //     Swal.fire({
+  //       icon: "warning",
+  //       title: "!هیچ نقشه شناختی خریداری نشده",
+  //       text: "برای مشاهده نقشه شناخت‌ها کلیک کنید",
+  //       confirmButtonText: "خرید نقشه شناخت",
+  //       showCancelButton: true,
+  //       cancelButtonText: "برگشت",
+  //       reverseButtons: true,
+  //       width: "390px",
+  //     }).then(({ isConfirmed }) => {
+  //       if (isConfirmed) router.push("/shop");
+  //     });
+  //   }
+  // }, [tests, router]);
+
+
   useEffect(() => {
-    if (tests.length === 0) {
-      Swal.fire({
-        icon: "warning",
-        title: "!هیچ نقشه شناختی خریداری نشده",
-        text: "برای مشاهده نقشه شناخت‌ها کلیک کنید",
-        confirmButtonText: "خرید نقشه شناخت",
-        showCancelButton: true,
-        cancelButtonText: "برگشت",
-        reverseButtons: true,
-        width: "390px",
-      }).then(({ isConfirmed }) => {
-        if (isConfirmed) router.push("/shop");
-      });
-    }
-  }, [tests, router]);
+  const hasRealTests = staticTests.some(test => test.status || test.doneDate);
+
+  if (!hasRealTests) {
+    Swal.fire({
+      icon: "warning",
+      title: "!هیچ نقشه شناختی خریداری نشده",
+      text: "برای مشاهده نقشه شناخت‌ها کلیک کنید",
+      confirmButtonText: "خرید نقشه شناخت",
+      showCancelButton: true,
+      cancelButtonText: "برگشت",
+      reverseButtons: true,
+      width: "390px",
+    }).then(({ isConfirmed }) => {
+      if (isConfirmed) router.push("/shop");
+    });
+  }
+}, []);
 
   const toggleFlip = (id) => {
     setFlippedCards((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -131,6 +152,8 @@ const MyRoadmaps = () => {
   };
 
   return (
+    <DashboardLayout>
+
     <div className="container py-4" dir="rtl">
       <div
         className="mb-4 px-4 py-3 rounded-4 text-center d-flex justify-content-center mx-auto"
@@ -139,9 +162,9 @@ const MyRoadmaps = () => {
           display: "inline-block",
           textAlign: "center",
           width: "30vw",
-
-  boxShadow: "inset -4px 2px 38px 18px rgba(248, 248, 250, 1)",
- 
+          
+          boxShadow: "inset -4px 2px 38px 18px rgba(248, 248, 250, 1)",
+          
         }}
       >
         <h4
@@ -149,7 +172,7 @@ const MyRoadmaps = () => {
           style={{
             color: "#2c3e50",
           }}
-        >
+          >
           نقشه شناخت‌های من
         </h4>
       </div>
@@ -158,36 +181,36 @@ const MyRoadmaps = () => {
         {tests.map((test) => {
           const isFlipped = flippedCards[test.id] || false;
           return (
-                  <div key={test.id || test.slug} className="col-md-6 col-lg-4">
+            <div key={test.id || test.slug} className="col-md-6 col-lg-4">
 {/* <div key={test.id || test.slug || Math.random()} className="col-md-6 col-lg-4"> */}
               <div className="flip-card-container">
                 <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
                   {/* جلو کارت */}
                   <div
   className="card h-100 shadow-sm rounded-3 d-flex flex-row flip-card-front"
-style={{
-  minHeight: "180px",
-  background: "rgba(255, 255, 255, 0.25)",
-  backdropFilter: "blur(12px)",
-  WebkitBackdropFilter: "blur(12px)",
-  border: "1px solid rgba(255, 255, 255, 0.2)",
-  boxShadow: "inset -4px 2px 55px 18px rgba(248, 248, 250, 1)",
-}}
+  style={{
+    minHeight: "180px",
+    background: "rgba(255, 255, 255, 0.25)",
+    backdropFilter: "blur(12px)",
+    WebkitBackdropFilter: "blur(12px)",
+    border: "1px solid rgba(255, 255, 255, 0.2)",
+    boxShadow: "inset -4px 2px 55px 18px rgba(248, 248, 250, 1)",
+  }}
 >
 
                     {test.image && (
                       <img
-                        src={test.image}
-                        alt={test.title}
-                        className="img-fluid rounded-circle me-4 align-self-center"
-                        style={{
-                          width: "100px",
+                      src={test.image}
+                      alt={test.title}
+                      className="img-fluid rounded-circle me-4 align-self-center"
+                      style={{
+                        width: "100px",
                           height: "100px",
                           objectFit: "cover",
                         }}
                         loading="lazy"
-                      />
-                    )}
+                        />
+                      )}
                     <div className="card-body d-flex flex-column justify-content-between">
                       <div className="d-flex justify-content-between align-items-start">
                         <div>
@@ -208,7 +231,7 @@ style={{
                             whiteSpace: "nowrap",
                           }}
                           onClick={() => toggleFlip(test.id)}
-                        >
+                          >
                           راهنما
                         </button>
                       </div>
@@ -219,12 +242,12 @@ style={{
                           <span
                             className={`badge rounded-pill ${
                               test.status === "انجام‌شده"
-                                ? "bg-success"
-                                : test.status === "در انتظار"
-                                ? "bg-warning text-dark"
-                                : "bg-secondary"
+                              ? "bg-success"
+                              : test.status === "در انتظار"
+                              ? "bg-warning text-dark"
+                              : "bg-secondary"
                             }`}
-                          >
+                            >
                             {test.status}
                           </span>
                         </p>
@@ -277,7 +300,7 @@ style={{
                     <button
                       className="btn btn-sm mt-2 btn-outline-light"
                       onClick={() => toggleFlip(test.id)}
-                    >
+                      >
                       <TbArrowBackUpDouble size={24} />
                     </button>
                   </div>
@@ -288,6 +311,7 @@ style={{
         })}
       </div>
     </div>
+        </DashboardLayout>
   );
 };
 

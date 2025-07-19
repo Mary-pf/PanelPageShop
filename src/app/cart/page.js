@@ -8,6 +8,7 @@ import { useCart } from "@/context/CartContext";
 import axios from "@/lib/axiosInstance";
 import { useLoading } from "@/context/LoadingContext";
 import { useRouter } from "next/navigation";
+import DashboardLayout from "@/components/layouts/DashboardLayout";
 
 const vipOptions = [
   { id: "vip1", label: "بسته یشمی", day: 180, price: 1000000 },
@@ -144,13 +145,16 @@ const CartPage = () => {
   };
 
   return (
+    <DashboardLayout>
+
     <div
+    className="rounded-3"
       style={{
         fontFamily: "'Vazir',  -serif",
         background:
-          "linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)",
+        "linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)",
       }}
-    >
+      >
       <div className="container py-5" dir="rtl">
         <h2 className="mb-4 text-light fw-bold text-center">سبد خرید</h2>
 
@@ -196,20 +200,20 @@ const CartPage = () => {
                           onClick={() => handleDecrease(item.id)}
                           disabled={item.quantity <= 1}
                           aria-label={`کاهش تعداد ${item.title}`}
-                        >
+                          >
                           −
                         </button>
                         <span
                           className="border rounded-2 px-3 py-1 text-light"
                           style={{ minWidth: 32, textAlign: "center" }}
-                        >
+                          >
                           {item.quantity}
                         </span>
                         <button
                           className="btn btn-outline-light btn-sm rounded-circle"
                           onClick={() => handleIncrease(item.id)}
                           aria-label={`افزایش تعداد ${item.title}`}
-                        >
+                          >
                           +
                         </button>
                       </div>
@@ -223,7 +227,7 @@ const CartPage = () => {
                       className="btn btn-outline-danger text-start btn-sm rounded-pill"
                       onClick={() => handleRemove(item.id)}
                       aria-label={`حذف ${item.title} از سبد`}
-                    >
+                      >
                       حذف
                     </button>
                   </div>
@@ -243,15 +247,15 @@ const CartPage = () => {
                 boxShadow: "inset -4px 2px 55px -7px rgba(234,234,240,1)",
               }}
             >
-              <h5 className="mb-4 fw-bold text-col border-bottom pb-2">
+              <h5 className="mb-4 fw-bold text-col text-light border-bottom pb-2">
                 مجموع هزینه سفارش
               </h5>
 
               <ul className="list-group mb-3" style={{ fontSize: 14 }}>
                 {cartItems.map((item) => (
                   <li
-                    key={item.id}
-                    className="list-group-item d-flex justify-content-between align-items-center"
+                  key={item.id}
+                  className="list-group-item d-flex justify-content-between align-items-center"
                   >
                     <span className="text-light">
                       {item.title} × {item.quantity}
@@ -264,8 +268,8 @@ const CartPage = () => {
 
                 {vipEnabled && selectedVip && (
                   <li
-                    key={selectedVip.id}
-                    className="list-group-item d-flex justify-content-between align-items-center text-col fw-semibold"
+                  key={selectedVip.id}
+                  className="list-group-item d-flex justify-content-between align-items-center text-col fw-semibold"
                   >
                     <span>{selectedVip.label}</span>
                     <span>{selectedVip.day.toLocaleString()} روز</span>
@@ -273,8 +277,8 @@ const CartPage = () => {
                 )}
                 {activationKeyEnabled && activationKey.trim() && (
                   <li
-                    key="activation-key"
-                    className="list-group-item d-flex justify-content-between align-items-center text-col fw-bold"
+                  key="activation-key"
+                  className="list-group-item d-flex justify-content-between align-items-center text-col fw-bold"
                   >
                     <span>کلید فعال‌سازی</span>
                     <span>{activationKey}</span>
@@ -282,8 +286,8 @@ const CartPage = () => {
                 )}
                 {discountAmount > 0 && (
                   <li
-                    key="discount"
-                    className="list-group-item d-flex justify-content-between align-items-center text-success fw-semibold"
+                  key="discount"
+                  className="list-group-item d-flex justify-content-between align-items-center text-success fw-semibold"
                   >
                     <span>تخفیف</span>
                     <span>-{discountAmount.toLocaleString()} تومان</span>
@@ -291,8 +295,8 @@ const CartPage = () => {
                 )}
                 {useWallet && walletUsed > 0 && (
                   <li
-                    key="wallet"
-                    className="list-group-item d-flex justify-content-between align-items-center text-info fw-semibold"
+                  key="wallet"
+                  className="list-group-item d-flex justify-content-between align-items-center text-info fw-semibold"
                   >
                     <span>پرداخت از کیف پول</span>
                     <span>-{walletUsed.toLocaleString()} تومان</span>
@@ -312,11 +316,11 @@ const CartPage = () => {
                       setVipEnabled(!vipEnabled);
                       if (vipEnabled) setSelectedVip(null);
                     }}
-                  />
+                    />
                   <label
-                    className="form-check-label fw-bold text-col"
+                    className="form-check-label fw-bold text-light"
                     htmlFor="vipEnable"
-                  >
+                    >
                     انتخاب اشتراک VIP
                   </label>
                 </div>
@@ -331,7 +335,7 @@ const CartPage = () => {
                           id={vip.id}
                           checked={selectedVip?.id === vip.id}
                           onChange={() => setSelectedVip(vip)}
-                        />
+                          />
                         <label className="form-check-label" htmlFor={vip.id}>
                           {vip.label} - {vip.day.toLocaleString()} روز
                         </label>
@@ -352,11 +356,11 @@ const CartPage = () => {
                     id="activationKeyEnable"
                     checked={activationKeyEnabled}
                     onChange={() => setActivationKeyEnabled(!activationKeyEnabled)}
-                  />
+                    />
                   <label
-                    className="form-check-label fw-bold text-col"
+                    className="form-check-label fw-bold text-light"
                     htmlFor="activationKeyEnable"
-                  >
+                    >
                     استفاده از کلید
                   </label>
                 </div>
@@ -365,7 +369,7 @@ const CartPage = () => {
                     <div
                       className="mb-3 d-flex justify-content-between align-items-center text-light"
                       style={{ fontSize: 12 }}
-                    >
+                      >
                       <span>کلیدهای موجود: </span>
                       <span>{userActivationKeyCount}</span>
                     </div>
@@ -384,12 +388,12 @@ const CartPage = () => {
                   placeholder="کد تخفیف"
                   value={discountCode}
                   onChange={(e) => setDiscountCode(e.target.value)}
-                />
+                  />
                 <button
                   className="btn btn-success"
                   type="button"
                   onClick={handleApplyDiscount}
-                >
+                  >
                   اعمال
                 </button>
               </div>
@@ -403,7 +407,7 @@ const CartPage = () => {
                   checked={useWallet}
                   onChange={() => setUseWallet(!useWallet)}
                   disabled={walletBalance <= 0}
-                />
+                  />
                 <label className="form-check-label" htmlFor="useWallet">
                   مبلغ قابل برداشت از کیف پول({walletBalance.toLocaleString()} تومان)
                 </label>
@@ -420,7 +424,7 @@ const CartPage = () => {
                 className="btn btn-primary w-100 rounded-pill mt-3"
                 onClick={handleCheckout}
                 disabled={cartItems.length === 0 || payableAmount <= 0}
-              >
+                >
                 پرداخت نهایی
               </button>
             </div>
@@ -428,6 +432,7 @@ const CartPage = () => {
         </div>
       </div>
     </div>
+                </DashboardLayout>
   );
 };
 

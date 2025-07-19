@@ -10,6 +10,7 @@ import * as Yup from 'yup';
 import { Trash, PlusLg } from 'react-bootstrap-icons';
 
 import { useLoading } from "@/context/LoadingContext";
+import DashboardLayout from '@/components/layouts/DashboardLayout';
  
 
 const API_BASE = "https://api.braintest.ir/v1";
@@ -80,6 +81,8 @@ export default function AliasesPage() {
 
   return (
     <>
+    <DashboardLayout>
+
       {/* پیام خوش آمدگویی */}
       {showWelcome && (
         <div className="welcome-modal-backdrop" onClick={() => setShowWelcome(false)}>
@@ -89,7 +92,7 @@ export default function AliasesPage() {
             <button
               className="btn btn-primary mt-3 px-4"
               onClick={() => setShowWelcome(false)}
-            >
+              >
               تایید
             </button>
           </div>
@@ -129,7 +132,7 @@ export default function AliasesPage() {
             initialValues={{ mobile: '' }}
             validationSchema={validationSchema}
             onSubmit={handleAdd}
-          >
+            >
             {({ isSubmitting, touched, errors, setFieldValue, values }) => (
               <Form className="input-group" dir="rtl" style={{ gap: "0.25rem" }}>
                 <Field
@@ -141,13 +144,13 @@ export default function AliasesPage() {
                   onChange={e => setFieldValue("mobile", toEnglishDigits(e.target.value))}
                   autoComplete="off"
                   style={{ textAlign: 'right' }}
-                />
+                  />
                 <button
                   className="btn btn-primary rounded-start d-flex align-items-center justify-content-center px-3"
                   type="submit"
                   disabled={isSubmitting}
                   title="افزودن"
-                >
+                  >
                   <PlusLg size={18} />
                 </button>
                 <ErrorMessage name="mobile" component="div" className="invalid-feedback" style={{ textAlign: 'right' }} />
@@ -156,14 +159,15 @@ export default function AliasesPage() {
           </Formik>
         </div>
       </div>
+      </DashboardLayout>
 
       <style jsx>{`
         .page-wrapper {
           height: 100vh;
           background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
           font-family: 'Vazir', sans-serif;
-        }
-        .aliases-box {
+          }
+          .aliases-box {
           background: white;
           width: 100%;
           max-width: 450px;

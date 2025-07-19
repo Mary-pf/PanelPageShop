@@ -1,3 +1,5 @@
+'use client'
+
 import React, { useEffect, useState } from "react";
 import {
   FaCalendarAlt,
@@ -537,7 +539,8 @@ icon={<FaCalendarAlt />} title="تقویم روزهای کاری" value="مشا�
             className="rounded-4 shadow-lg"
           />
           <div className="mt-4 text-center" style={{ fontWeight: "700", color: accentColor, fontSize: "1.3rem" }}>
-            تاریخ انتخاب‌شده: {selectedDate.toLocaleDateString("fa-IR")}
+            تاریخ انتخاب‌شده: <span>{selectedDate ? selectedDate.toLocaleDateString('fa-IR') : 'تاریخی انتخاب نشده'}</span>
+
           </div>
         </Modal.Body>
         <Modal.Footer style={{ borderTop: `1px solid ${accentColor}` }}>

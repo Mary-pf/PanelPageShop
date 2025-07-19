@@ -61,7 +61,7 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
       </div>
 
       <ul className="nav-links list-unstyled px-3 mt-3">
-        <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/")}>
+        <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/dashboard")}>
           <BsGridFill />
           <span className="text-dark" role="button">داشبورد</span>
         </li>

@@ -2,10 +2,12 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
+import Swal from 'sweetalert2';
+import "@/app/quiz/[quizId]/question/[questionId]/question.css"
 
 export default function QuestionPage() {
-    const router = useRouter();
-  const data = {
+  const router = useRouter();
+    const data = {
     "preface": null,
     "questions": [
         {
@@ -1691,7 +1693,8 @@ export default function QuestionPage() {
     ]
 }
 
-const { quizId } = useParams();
+const staticToken = 'ee8467ce-0193-451e-af71-a2d6dbee05e6'
+  const { quizId } = useParams();
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
   const [textAnswer, setTextAnswer] = useState('');
@@ -1707,13 +1710,56 @@ const { quizId } = useParams();
     }
   }, [currentIndex, questions]);
 
+    useEffect(() => {
+  if (!quizId || questions.length === 0) return;
 
+  if (currentIndex >= questions.length) {
+    const postData = async () => {
+      try {
+        const record = questions.map((q) => {
+          const answer = answers[q.num];
+          return typeof answer === 'number' ? answer : null;
+        });
 
-  useEffect(() => {
-  if (!quizId) return;
-  if (currentIndex >= questions.length && questions.length > 0) {
-    localStorage.setItem('quizAnswers', JSON.stringify(answers));
-    router.push(`/quiz/${quizId}/result`);
+        if (!record.some((r) => r !== null)) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'هشدار',
+            text: 'هیچ پاسخ معتبری برای ارسال وجود ندارد.',
+          });
+          return;
+        }
+
+        const res = await fetch(`https://api.braintest.ir/v1/record/${staticToken}/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({ record }),
+        });
+
+        if (!res.ok) throw new Error('خطا در ذخیره آزمون');
+
+        Swal.fire({
+          icon: 'success',
+          title: 'آزمون ثبت شد',
+          text: `اگر خودتون برگزارکننده هستید در پنل خود مشاهده کنید در غیر این‌صورت از برگزار کننده آزمون پیگیری کنید.`,
+          confirmButtonText: 'مشاهده نتیجه',
+        }).then(() => {
+          router.push(`/quiz/${quizId}/result`);
+        });
+      } catch (error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'خطا در ثبت آزمون',
+          text: 'مشکلی در ارسال داده‌ها رخ داد. لطفاً دوباره تلاش کنید.',
+        });
+        console.error('Error:', error);
+      }
+    };
+
+    postData();
   }
 }, [currentIndex, questions, answers, router, quizId]);
 
@@ -1725,7 +1771,8 @@ const { quizId } = useParams();
 
   const handleAnswerText = () => {
     if (!textAnswer.trim()) return;
-    setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: textAnswer.trim() }));
+    // اگر متن مجاز نیست، مثلاً مقدار عددی ثابت مثل 1 بفرست:
+    setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: 1 }));
     setCurrentIndex((prev) => prev + 1);
   };
 
@@ -1733,17 +1780,33 @@ const { quizId } = useParams();
     return <div>در حال بارگذاری سوالات...</div>;
   }
 
-   if (currentIndex >= questions.length) return null; 
-
-
+  if (currentIndex >= questions.length) return null;
 
   const currentQuestion = questions[currentIndex];
+
+  const hasAudio = !!currentQuestion.question.audio;
+const hasVideo = !!currentQuestion.question.video;
+
 
   return (
     <div className="min-vh-100 d-flex justify-content-center align-items-center bg-record px-3" dir="rtl">
       <div className="card rounded-4 p-4 w-100 text-end" style={{ maxWidth: '600px', background: '#fff' }}>
         <h2 className="text-center mb-3 fw-bold text-primary">سوال {currentQuestion.num}</h2>
         <p className="text-center fs-5 mb-4">{currentQuestion.question.text}</p>
+        {hasAudio && (
+  <audio controls className="w-100 my-3">
+    <source src={currentQuestion.question.audio} type="audio/mpeg" />
+    مرورگر شما از پخش صوت پشتیبانی نمی‌کند.
+  </audio>
+)}
+
+{hasVideo && (
+  <video controls className="w-100 my-3" style={{ maxHeight: '400px' }}>
+    <source src={currentQuestion.question.video} type="video/mp4" />
+    مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+  </video>
+)}
+
 
         {currentQuestion.answer.text === true ? (
           <>
@@ -1758,7 +1821,15 @@ const { quizId } = useParams();
               }}
               className="form-control text-end rounded-4 shadow-sm border border-2 border-light-subtle"
               placeholder="پاسخ خود را وارد کنید..."
-              style={{ resize: 'none', overflow: 'hidden', fontSize: '1rem', padding: '12px 16px', lineHeight: 1.8, minHeight: '45px', maxHeight: '250px' }}
+              style={{
+                resize: 'none',
+                overflow: 'hidden',
+                fontSize: '1rem',
+                padding: '12px 16px',
+                lineHeight: 1.8,
+                minHeight: '45px',
+                maxHeight: '250px',
+              }}
             />
             <div className="d-flex justify-content-between mt-4">
               {currentIndex > 0 && (
@@ -1803,29 +1874,6 @@ const { quizId } = useParams();
             </div>
           </>
         )}
-
-        <style jsx>{`
-          .custom-option-btn {
-            border: 2px solid #ced4da;
-            background-color: #fff;
-            transition: all 0.2s ease-in-out;
-          }
-          .custom-option-btn:hover {
-            background-color: #f0f9ff;
-            border-color: #3498db;
-            color: #0d6efd;
-          }
-          .custom-prev-btn {
-            border: 2px solid #2c3e50;
-            color: #2c3e50;
-            background-color: #fff;
-            transition: all 0.3s ease-in-out;
-          }
-          .custom-prev-btn:hover {
-            background-color: #2c3e50;
-            color: #fff;
-          }
-        `}</style>
       </div>
     </div>
   );

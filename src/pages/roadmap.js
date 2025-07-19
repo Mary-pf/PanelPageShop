@@ -133,7 +133,7 @@ export default function InfographicPage() {
 
 
     window.addEventListener("scroll", handleScroll);
-    handleScroll(); // اجرای اولیه
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 

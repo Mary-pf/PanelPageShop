@@ -8,47 +8,51 @@ import Link from "next/link";
 import { useLoading } from "@/context/LoadingContext";
 import { TbArrowBackUpDouble } from "react-icons/tb";
 import "@/components/cognitiveMap.css";
+import DashboardLayout from "@/components/layouts/DashboardLayout";
 
-const staticTests = [
-  {
-    id: "1",
-    slug: "test1",
-    title: "آزمون هوش کلامی",
-    description: "این آزمون توانایی‌های کلامی شما را می‌سنجد.",
-    price: 120000,
-    image: "/assets/dash/IVA2.png",
-    desc: "این آزمون توانایی‌های کلامی شما را به صورت دقیق می‌سنجد.",
-    status: "در انتظار",
-    smsStatus: "...",
-    expireDate: "۱۴۰۳/۰۵/۲۰",
-    doneDate: "۱۴۰۳/۰۵/۱۸ - ۱۰:۳۰",
-  },
-  {
-    id: "2",
-    slug: "test2",
-    title: "آزمون نئو",
-    description: "بررسی ویژگی‌های شخصیتی با مدل پنج‌عاملی",
-    price: 150000,
-    image: "/assets/dash/NEO.png",
-    desc: "شامل پنج بعد اصلی شخصیت با گزارش تحلیلی",
-    status: "انجام‌شده",
-    smsStatus: " ... ",
-    expireDate: "۱۴۰۳/۰۵/۲۵",
-    doneDate: "۱۴۰۳/۰۵/۱۹ - ۱۶:۴۵",
-  },
-  {
-    id: "3",
-    slug: "test3",
-    title: "آزمون گاردنر",
-    description: "سنجش هوش‌های چندگانه",
-    price: 90000,
-    image: "/assets/dash/GARDNER.png",
-    desc: "شامل بررسی هوش کلامی، فضایی، موسیقایی و ...",
-    status: "پایان اشتراک",
-    smsStatus: "...",
-    expireDate: "۱۴۰۳/۰۵/۱۵",
-  },
-];
+const STATIC_TOKEN = "ee8467ce-0193-451e-af71-a2d6dbee05e6";
+       const token = 'ee8467ce-0193-451e-af71-a2d6dbee05e6'; // یا از API بگیر
+
+// const staticTests = [
+//   {
+//     id: "1",
+//     slug: "test1",
+//     title: "آزمون هوش کلامی",
+//     description: "این آزمون توانایی‌های کلامی شما را می‌سنجد.",
+//     price: 120000,
+//     image: "/assets/dash/IVA2.png",
+//     desc: "این آزمون توانایی‌های کلامی شما را به صورت دقیق می‌سنجد.",
+//     status: "در انتظار",
+//     smsStatus: "...",
+//     expireDate: "۱۴۰۳/۰۵/۲۰",
+//     doneDate: "۱۴۰۳/۰۵/۱۸ - ۱۰:۳۰",
+//   },
+//   {
+//     id: "2",
+//     slug: "test2",
+//     title: "آزمون نئو",
+//     description: "بررسی ویژگی‌های شخصیتی با مدل پنج‌عاملی",
+//     price: 150000,
+//     image: "/assets/dash/NEO.png",
+//     desc: "شامل پنج بعد اصلی شخصیت با گزارش تحلیلی",
+//     status: "انجام‌شده",
+//     smsStatus: " ... ",
+//     expireDate: "۱۴۰۳/۰۵/۲۵",
+//     doneDate: "۱۴۰۳/۰۵/۱۹ - ۱۶:۴۵",
+//   },
+//   {
+//     id: "3",
+//     slug: "test3",
+//     title: "آزمون گاردنر",
+//     description: "سنجش هوش‌های چندگانه",
+//     price: 90000,
+//     image: "/assets/dash/GARDNER.png",
+//     desc: "شامل بررسی هوش کلامی، فضایی، موسیقایی و ...",
+//     status: "پایان اشتراک",
+//     smsStatus: "...",
+//     expireDate: "۱۴۰۳/۰۵/۱۵",
+//   },
+// ];
 
 const MyCourses = () => {
   const router = useRouter();
@@ -59,47 +63,77 @@ const MyCourses = () => {
 
   useEffect(() => {
     const fetchBoughtTests = async () => {
-      try {
-        const token = localStorage.getItem("loginToken");
-        if (!token) {
-          await Swal.fire({
-            icon: "info",
-            title: "وارد نشده‌اید",
-            text: "برای مشاهده آزمون‌های خریداری‌شده، ابتدا وارد شوید.",
-            confirmButtonText: "ورود",
-          });
-          router.push("/login");
-          return;
-        }
+  try {
+    const token = localStorage.getItem("loginToken");
+    if (!token) {
+      await Swal.fire({
+        icon: "info",
+        title: "وارد نشده‌اید",
+        text: "برای مشاهده آزمون‌های خریداری‌شده، ابتدا وارد شوید.",
+        confirmButtonText: "ورود",
+      });
+      router.push("/login");
+      return;
+    }
 
-        const response = await axios.get("https://api.braintest.ir/v1/record/", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+    const response = await axios.get("https://api.braintest.ir/v1/record/", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
 
-        const tests = response.data?.results?.records || [];
-        setBoughtTests(tests.length ? tests : staticTests);
+    const records = response.data?.results?.records || [];
+    if (records.length === 0) {
+      const result = await Swal.fire({
+        icon: "warning",
+        title: "هیچ آزمونی خریداری نشده",
+        text: "برای مشاهده آزمون‌ها، ابتدا آزمونی خریداری کنید.",
+        confirmButtonText: "رفتن به فروشگاه",
+        showCancelButton: true,
+        cancelButtonText: "برگشت",
+        reverseButtons: true,
+        width: 390,
+      });
+      if (result.isConfirmed) router.push("/shop");
+    }
 
-        if (!tests.length) {
-          const result = await Swal.fire({
-            icon: "warning",
-            title: "هیچ آزمونی خریداری نشده",
-            text: "برای مشاهده آزمون‌ها، ابتدا آزمونی خریداری کنید.",
-            confirmButtonText: "رفتن به فروشگاه",
-            showCancelButton: true,
-            cancelButtonText: "برگشت",
-            reverseButtons: true,
-            width: 390,
-          });
-          if (result.isConfirmed) router.push("/shop");
-        }
-      } catch (error) {
-        console.error("خطا در دریافت آزمون‌ها:", error);
-        setBoughtTests(staticTests);
-      } finally {
-        setLoading(false);
-        hideLoader();
-      }
-    };
+    const mappedTests = records.map((record) => ({
+      id: record.test?.id || record.token,
+      token: record.token,
+      slug: record.test?.id?.toLowerCase(),
+      title: `آزمون ${record.test?.id}`,
+      description: `وضعیت: ${record.status}`,
+      price: 0,
+      image: `/assets/dash/${record.test?.id}.png`,
+      desc: `مناسب برای سنین ${record.test?.min_age} به بالا`,
+      status: record.submit_on ? "انجام‌شده" : record.status === "آماده آزمون" ? "در انتظار" : "پایان اشتراک",
+      smsStatus: record.sms ? "ارسال شده" : "...",
+      doneDate: record.submit_on
+        ? new Date(record.submit_on).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" })
+        : null,
+      expireDate: null,
+    }));
+
+    setBoughtTests(mappedTests);
+  } catch (error) {
+
+    console.error("خطا در دریافت آزمون‌ها:", error);
+if (error.response) {
+  console.log("response data:", error.response.data);
+  console.log("status:", error.response.status);
+  console.log("headers:", error.response.headers);
+} else if (error.request) {
+  console.log("no response received:", error.request);
+} else {
+  console.log("Error setting up request:", error.message);
+}
+    setBoughtTests(staticTests); // fallback
+  } finally {
+    setLoading(false);
+    hideLoader();
+  }
+};
+
+
+
 
     fetchBoughtTests();
   }, [router]);
@@ -111,18 +145,20 @@ const MyCourses = () => {
   const getStatusButton = (test) => {
     if (test.status === "انجام‌شده") {
       return (
-        <Link
-          href={`/report/${test.id}`}
-          className="btn btn-success btn-sm"
-          style={{ width: "100px" }}
-        >
-          مشاهده گزارش
-        </Link>
+
+<Link href={`/quiz/result/${token}`} 
+className="btn btn-success btn-sm text-light"
+          style={{ width: "100px" }}>
+  مشاهده گزارش
+</Link>
+
+
+
       );
     } else if (test.status === "در انتظار") {
       return (
         <Link
-          href={`/verify/${test.id}`}
+          href={'/quiz'}
           className="btn btn-dark btn-sm text-light"
           style={{ width: "100px" }}
         >
@@ -141,6 +177,8 @@ const MyCourses = () => {
   if (loading) return <p className="text-center mt-5">در حال بارگذاری آزمون‌ها ...</p>;
 
   return (
+    <DashboardLayout>
+
     <div className="container py-4" dir="rtl">
       <div
         className="mb-4 px-4 py-3 rounded-4 text-center d-flex justify-content-center mx-auto w-25"
@@ -149,7 +187,7 @@ const MyCourses = () => {
           display: "inline-block",
           textAlign: "center",
           width: "30vw",
-  boxShadow: "inset -4px 2px 55px 18px rgba(224, 224, 229, 1)",
+          boxShadow: "inset -4px 2px 55px 18px rgba(224, 224, 229, 1)",
         }}
       >
         <h4
@@ -157,17 +195,19 @@ const MyCourses = () => {
           style={{
             color: "#2c3e50",
           }}
-        >
+          >
           آزمون‌های من
         </h4>
       </div>
 
       <div className="row g-3">
-        {boughtTests.map((test) => {
+        {boughtTests.map((test, index) => {
+          const key = test.token || `${test.id}-${index}`;
           const isFlipped = flippedCards[test.id] || false;
-
+          
           return (
-                        <div key={test.id || test.slug} className="col-md-6 col-lg-4">
+                        // <div key={test.id || test.slug} className="col-md-6 col-lg-4">
+                        <div key={key} className="col-md-6 col-lg-4">
 {/* <div key={test.id || test.slug || Math.random()} className="col-md-6 col-lg-4"> */}
               <div className="flip-card-container">
                 <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
@@ -194,7 +234,7 @@ const MyCourses = () => {
                           objectFit: "cover",
                         }}
                         loading="lazy"
-                      />
+                        />
                     )}
                     <div className="card-body d-flex flex-column justify-content-between">
                       <div className="d-flex justify-content-between align-items-start">
@@ -227,10 +267,10 @@ const MyCourses = () => {
                           <span
                             className={`badge rounded-pill ${
                               test.status === "انجام‌شده"
-                                ? "bg-success"
-                                : test.status === "در انتظار"
-                                ? "bg-warning text-dark"
-                                : "bg-secondary"
+                              ? "bg-success"
+                              : test.status === "در انتظار"
+                              ? "bg-warning text-dark"
+                              : "bg-secondary"
                             }`}
                           >
                             {test.status}
@@ -285,7 +325,7 @@ const MyCourses = () => {
                     <button
                       className="btn btn-sm mt-2 btn-outline-light"
                       onClick={() => toggleFlip(test.id)}
-                    >
+                      >
                       <TbArrowBackUpDouble size={24} />
                     </button>
                   </div>
@@ -296,6 +336,7 @@ const MyCourses = () => {
         })}
       </div>
     </div>
+          </DashboardLayout>
   );
 };
 
