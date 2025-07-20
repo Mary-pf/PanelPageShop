@@ -145,7 +145,8 @@ export default function QuestionPage() {
     }
   }, [currentIndex, questions, answers, router, quizId]);
 
-  useEffect(() => {
+
+    useEffect(() => {
   if (!htmlContent) return; // TODO -> 
 
   // اول jQuery رو لود می‌کنیم
@@ -171,6 +172,7 @@ export default function QuestionPage() {
 }, [htmlContent]);
 
 
+
   const handleAnswerChoice = (id) => {
     setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: id }));
     setCurrentIndex((prev) => prev + 1);
@@ -184,17 +186,25 @@ export default function QuestionPage() {
 
   if (loading) return <div>در حال بارگذاری سوالات...</div>;
 
- if (htmlContent) {
-  return (
-    <div
-      id="html-container"
-      className="container mt-4"
-      dangerouslySetInnerHTML={{ __html: htmlContent }}
-      style={{ direction: 'rtl' }}
-    />
-  );
-}
+   if (htmlContent) {
 
+  return (
+
+    <div
+
+      id="html-container"
+
+      className="container mt-4"
+
+      dangerouslySetInnerHTML={{ __html: htmlContent }}
+
+      style={{ direction: 'rtl' }}
+
+    />
+
+  );
+
+}
 
   if (!questions.length) return <div>سوالی یافت نشد.</div>;
 

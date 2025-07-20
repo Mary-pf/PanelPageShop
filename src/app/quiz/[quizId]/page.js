@@ -1,163 +1,221 @@
 'use client';
 
-import { useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import DatePickerJalali from './DatePickerJalali';
-import moment from 'moment-jalaali';
-import { useQuiz } from '@/context/QuizContext';
-import axios from 'axios';
+import { useState, useEffect } from 'react';
+import Swal from 'sweetalert2';
+import "@/app/quiz/[quizId]/question/[questionId]/question.css";
 
-const validateMobile = (mobile) => {
-  const re = /^09\d{9}$/; // فرمت شماره موبایل ایران
-  return re.test(mobile);
-};
+export default function QuestionPage() {
+  const router = useRouter();
+  const { quizId } = useParams();
+  const searchParams = useSearchParams();
+  const token = searchParams.get('token');
 
-export default function AuthForm() {
-const router = useRouter();
-const searchParams = useSearchParams();
-const params = useParams(); // اضافه شده برای گرفتن quizId
+  const [questions, setQuestions] = useState([]);
+  const [htmlContent, setHtmlContent] = useState('');
+  const [answers, setAnswers] = useState({});
+  const [textAnswer, setTextAnswer] = useState('');
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
 
-// دریافت پارامترهای recordToken و quizId از URL
-const recordToken = searchParams.get('token'); // قبلاً اشتباه بود: 'recordToken'
-const quizId = params.quizId; // از route گرفته می‌شه مثل /quiz/[quizId]
+  useEffect(() => {
+    const fetchQuestions = async () => {
+      if (!token) {
+        Swal.fire({ icon: 'error', title: 'خطا', text: 'توکن آزمون یافت نشد.' });
+        setLoading(false);
+        return;
+      }
 
-const { setQuestions } = useQuiz();
+      try {
+        console.log('token:', token);
+        const res = await fetch(`https://api.braintest.ir/v1/record/${token}/`);
+        const contentType = res.headers.get('content-type');
+        const text = await res.text();
 
-const [name, setName] = useState('');
-const [mobile, setMobile] = useState('');
-const [birthDate, setBirthDate] = useState('');
-const [gender, setGender] = useState(null);
-const [error, setError] = useState('');
-const [loading, setLoading] = useState(false);
+        console.log('status:', res.status);
+        console.log('content-type:', contentType);
+        console.log('response text:', text);
 
-const calculateAge = (birthDateStr) => {
-  const birthMoment = moment(birthDateStr, 'jYYYY/jMM/jDD').format('YYYY-MM-DD');
-  const birth = new Date(birthMoment);
-  const today = new Date();
-  let age = today.getFullYear() - birth.getFullYear();
-  const m = today.getMonth() - birth.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-  return { age, birthISO: birthMoment };
-};
+        if (!res.ok) {
+          throw new Error(`خطا از سرور: ${text}`);
+        }
 
+        if (contentType?.includes('application/json')) {
+          try {
+            const data = JSON.parse(text);
+            setQuestions(data.questions || []);
+            setHtmlContent('');
+          } catch (e) {
+            console.error('خطا در پارس JSON:', e);
+            Swal.fire({ icon: 'error', title: 'خطا', text: 'پاسخ سرور قابل خواندن نیست.' });
+            setQuestions([]);
+            setHtmlContent('');
+          }
+        } else if (contentType?.includes('text/html')) {
+          console.warn('پاسخ HTML دریافت شد، ممکن است خطا باشد.');
+          setHtmlContent(text);
+          setQuestions([]);
+          Swal.fire({
+            icon: 'info',
+            title: 'توجه',
+            text: 'پاسخ سرور به صورت HTML دریافت شد و نمایش داده می‌شود.',
+          });
+        } else {
+          console.warn('پاسخ با فرمت ناشناخته دریافت شد.');
+          setQuestions([]);
+          setHtmlContent('');
+        }
+      } catch (error) {
+        Swal.fire({ icon: 'error', title: 'خطا', text: 'مشکلی در دریافت سوالات پیش آمده است.' });
+        console.error(error);
+        setQuestions([]);
+        setHtmlContent('');
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const handleSubmit = async () => {
-  if (!recordToken || !quizId) {
-    setError('توکن آزمون یا شناسه آزمون یافت نشد.');
-    return;
-  }
+    fetchQuestions();
+  }, [quizId, router, token]);
 
-  if (!name.trim() || !mobile.trim() || !birthDate || gender === null) {
-    setError('لطفاً تمام فیلدها را پر کنید');
-    return;
-  }
+  // ریست متن پاسخ وقتی سوال جدید میاد
+  useEffect(() => {
+    if (questions.length > 0 && questions[currentIndex]?.answer?.text !== true) {
+      setTextAnswer('');
+    }
+  }, [currentIndex, questions]);
 
-  if (!validateMobile(mobile)) {
-    setError('شماره موبایل معتبر نیست');
-    return;
-  }
+  // وقتی همه سوال‌ها پاس داده شد، ارسال نتایج
+  useEffect(() => {
+    if (!quizId || questions.length === 0 || currentIndex < questions.length) return;
 
-  setError('');
-  setLoading(true);
+    const postData = async () => {
+      try {
+        const record = questions.map((q) => {
+          const ans = answers[q.num];
+          return typeof ans === 'number' ? ans : null;
+        });
 
-  const { age, birthISO } = calculateAge(birthDate);
-  const userProfile = {
-    name: name.trim(),
-    mobile,
-    birth: birthISO,
-    is_male: gender,
-    age,
+        if (!record.some((r) => r !== null)) {
+          Swal.fire({ icon: 'warning', title: 'هشدار', text: 'هیچ پاسخ معتبری برای ارسال وجود ندارد.' });
+          return;
+        }
+
+        if (!token) throw new Error('توکن آزمون یافت نشد.');
+
+        const res = await fetch(`https://api.braintest.ir/v1/record/${token}/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ record }),
+        });
+
+        if (!res.ok) {
+          const errorText = await res.text();
+          throw new Error(`خطا در ذخیره آزمون: ${errorText}`);
+        }
+
+        Swal.fire({
+          icon: 'success',
+          title: 'آزمون ثبت شد',
+          text: 'نتایج شما با موفقیت ثبت شد.',
+          confirmButtonText: 'مشاهده نتیجه',
+        }).then(() => {
+          router.push(`/quiz/${quizId}/result?token=${token}`);
+        });
+      } catch (error) {
+        Swal.fire({ icon: 'error', title: 'خطا در ثبت آزمون', text: 'مشکلی در ارسال داده‌ها رخ داد.' });
+        console.error(error);
+      }
+    };
+
+    postData();
+  }, [currentIndex, questions, answers, router, quizId, token]);
+
+  const handleAnswerChoice = (id) => {
+    setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: id }));
+    setCurrentIndex((prev) => prev + 1);
   };
 
-  try {
-    // ذخیره اطلاعات کاربر در localStorage (اختیاری)
-    localStorage.setItem('quizUserProfile', JSON.stringify(userProfile));
+  const handleAnswerText = () => {
+    if (!textAnswer.trim()) return;
+    setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: 1 }));
+    setCurrentIndex((prev) => prev + 1);
+  };
 
-    // ارسال اطلاعات کاربر به API
-    await axios.patch(`https://api.braintest.ir/v1/record/${recordToken}/`, userProfile);
+  if (loading) return <div>در حال بارگذاری سوالات...</div>;
+  if (htmlContent) return (
+    <div className="container mt-4" dangerouslySetInnerHTML={{ __html: htmlContent }} style={{ direction: 'rtl' }} />
+  );
+  if (!questions.length) return <div>سوالی یافت نشد.</div>;
+  if (currentIndex >= questions.length) return null;
 
-    // هدایت به صفحه سوالات
-    router.push(`/quiz/${quizId}/question/1?token=${recordToken}`);
-  } catch (err) {
-    setError(err.response?.data?.message || err.message || 'خطا در ارسال اطلاعات.');
-  } finally {
-    setLoading(false);
-  }
-};
-
+  const currentQuestion = questions[currentIndex];
+  const hasAudio = !!currentQuestion.question.audio;
+  const hasVideo = !!currentQuestion.question.video;
 
   return (
     <div className="min-vh-100 d-flex justify-content-center align-items-center bg-record px-3" dir="rtl">
-      <div className="card shadow-lg rounded-4 p-4 w-100 text-end" style={{ maxWidth: '400px', background: '#fff' }}>
-        <h2 className="text-center mb-4 fw-bold text-primary">اطلاعات آزمون</h2>
+      <div className="card rounded-4 p-4 w-100 text-end" style={{ maxWidth: '600px', background: '#fff' }}>
+        <h2 className="text-center mb-3 fw-bold text-primary">سوال {currentQuestion.num}</h2>
+        <p className="text-center fs-5 mb-4">{currentQuestion.question.text}</p>
 
-        <div className="mb-3">
-          <label className="form-label fw-semibold">نام و نام خانوادگی</label>
-          <input
-            type="text"
-            className="form-control text-end"
-            value={name}
-            onChange={e => setName(e.target.value)}
-            placeholder="مثلاً علیرضا رضایی"
-            disabled={loading}
-          />
-        </div>
+        {hasAudio && (
+          <audio controls className="w-100 my-3">
+            <source src={currentQuestion.question.audio} type="audio/mpeg" />
+            مرورگر شما از پخش صوت پشتیبانی نمی‌کند.
+          </audio>
+        )}
 
-        <div className="mb-3">
-          <label className="form-label fw-semibold">شماره موبایل</label>
-          <input
-            type="tel"
-            className="form-control text-end"
-            maxLength={11}
-            value={mobile}
-            onChange={e => setMobile(e.target.value)}
-            placeholder="مثلاً 09125698547"
-            disabled={loading}
-          />
-        </div>
+        {hasVideo && (
+          <video controls className="w-100 my-3" style={{ maxHeight: '400px' }}>
+            <source src={currentQuestion.question.video} type="video/mp4" />
+            مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+          </video>
+        )}
 
-        <div className="mb-3">
-          <label className="form-label fw-semibold">تاریخ تولد</label>
-          <div style={{ height: '44px', borderRadius: '8px', border: '2px solid #dee2e6', padding: 0 }}>
-            <DatePickerJalali
-              onChange={setBirthDate}
-              inputClassName="form-control text-end border-0 px-3 py-2"
-              style={{ border: 'none', height: '100%' }}
-              disabled={loading}
+        {currentQuestion.answer.text === true ? (
+          <>
+            <textarea
+              rows={1}
+              value={textAnswer}
+              onChange={(e) => setTextAnswer(e.target.value)}
+              onInput={(e) => {
+                e.target.style.height = 'auto';
+                e.target.style.height = `${e.target.scrollHeight}px`;
+              }}
+              className="form-control text-end rounded-4 shadow-sm border border-2 border-light-subtle"
+              placeholder="پاسخ خود را وارد کنید..."
+              style={{ resize: 'none', overflow: 'hidden', fontSize: '1rem', padding: '12px 16px', lineHeight: 1.8, minHeight: '45px', maxHeight: '250px' }}
             />
-          </div>
-        </div>
-
-        <div className="mb-2">
-          <label className="form-label fw-semibold">جنسیت</label>
-        </div>
-
-        <div className="mb-4 d-flex gap-2">
-          <button
-            className={`btn ${gender === true ? 'btn-primary' : 'btn-outline-secondary'}`}
-            onClick={() => setGender(true)}
-            disabled={loading}
-          >
-            مرد
-          </button>
-          <button
-            className={`btn ${gender === false ? 'btn-primary' : 'btn-outline-secondary'}`}
-            onClick={() => setGender(false)}
-            disabled={loading}
-          >
-            زن
-          </button>
-        </div>
-
-        {error && <div className="alert alert-danger text-center mb-2">{error}</div>}
-
-        <button
-          className="btn btn-success w-100 py-2"
-          onClick={handleSubmit}
-          disabled={loading}
-        >
-          {loading ? 'در حال ارسال...' : 'شروع آزمون'}
-        </button>
+            <div className="d-flex justify-content-between mt-4">
+              {currentIndex > 0 && (
+                <button className="btn custom-prev-btn px-4 py-2 rounded-pill mx-auto fw-semibold shadow-sm" onClick={() => setCurrentIndex(currentIndex - 1)}>
+                  سوال قبلی
+                </button>
+              )}
+              <button className="btn btn-primary px-5 py-2 rounded-pill fw-semibold shadow-sm" onClick={handleAnswerText} disabled={!textAnswer.trim()}>
+                ادامه
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="d-grid gap-3">
+              {currentQuestion.answer.options.map((opt) => (
+                <button key={opt.id} className="btn text-end fw-semibold rounded-3 btn-outline-secondary custom-option-btn" onClick={() => handleAnswerChoice(opt.id)}>
+                  {opt.text}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 d-flex justify-content-start">
+              {currentIndex > 0 && (
+                <button className="btn custom-prev-btn px-4 py-2 rounded-pill fw-semibold shadow-sm" onClick={() => setCurrentIndex(currentIndex - 1)}>
+                  سوال قبلی
+                </button>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
