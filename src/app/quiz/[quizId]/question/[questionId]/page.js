@@ -1,8 +1,10 @@
 'use client';
 
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Swal from 'sweetalert2';
+import HTMLRenderer from './components/HTMLRenderer';
+import QuestionsRenderer from './components/QuestionsRenderer';
 import "@/app/quiz/[quizId]/question/[questionId]/question.css";
 
 export default function QuestionPage() {
@@ -12,67 +14,61 @@ export default function QuestionPage() {
   const token = searchParams.get('token');
 
   const [questions, setQuestions] = useState([]);
-  const [answers, setAnswers] = useState({});
-  const [textAnswer, setTextAnswer] = useState('');
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [htmlContent, setHtmlContent] = useState('');
   const [loading, setLoading] = useState(true);
 
+  // دریافت سوالات و تعیین حالت JSON یا HTML
   useEffect(() => {
-  const fetchQuestions = async () => {
-    if (!token) {
-      Swal.fire({ icon: 'error', title: 'خطا', text: 'توکن آزمون یافت نشد.' });
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const res = await fetch(`https://api.braintest.ir/v1/record/${token}/`);
-      const contentType = res.headers.get('content-type');
-      const text = await res.text();
-
-      if (!res.ok) {
-        throw new Error(`خطا از سرور: ${text}`);
+    const fetchQuestions = async () => {
+      if (!token) {
+        Swal.fire({ icon: 'error', title: 'خطا', text: 'توکن آزمون یافت نشد.' });
+        setLoading(false);
+        return;
       }
 
-      if (contentType?.includes('application/json')) {
-        const data = JSON.parse(text);
-        setQuestions(data.questions || []);
-         
-      } else if (contentType?.includes('text/html')) {
-router.replace(`/quiz/${quizId}/html?token=${token}`);
-  return;
-}
- else {
+      try {
+        const res = await fetch(`https://api.braintest.ir/v1/record/${token}/`);
+        const contentType = res.headers.get('content-type') || '';
+        const text = await res.text();
+
+        if (!res.ok) {
+          throw new Error(`خطا از سرور: ${text}`);
+        }
+
+        if (contentType.includes('application/json')) {
+          const data = JSON.parse(text);
+          setQuestions(data.questions || []);
+          setHtmlContent('');
+        } else if (contentType.includes('text/html')) {
+          setHtmlContent(text);
+          setQuestions([]);
+          Swal.fire({
+            icon: 'info',
+            title: 'توجه',
+            text: 'پاسخ سرور به صورت HTML دریافت شد و نمایش داده می‌شود.',
+          });
+        } else {
+          setQuestions([]);
+          setHtmlContent('');
+          Swal.fire({ icon: 'warning', title: 'هشدار', text: 'فرمت پاسخ ناشناخته است.' });
+        }
+      } catch (error) {
+        Swal.fire({ icon: 'error', title: 'خطا', text: 'مشکلی در دریافت سوالات پیش آمده است.' });
+        console.error(error);
         setQuestions([]);
-         
-        Swal.fire({ icon: 'error', title: 'خطا', text: 'فرمت پاسخ ناشناخته است.' });
+        setHtmlContent('');
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      Swal.fire({ icon: 'error', title: 'خطا', text: 'مشکلی در دریافت سوالات پیش آمده است.' });
-      console.error(error);
-      setQuestions([]);
-       
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
 
-  fetchQuestions();
-}, [quizId, router, token]);
+    fetchQuestions();
+  }, [token]);
 
-
-  // ریست متن پاسخ وقتی سوال جدید میاد
-  useEffect(() => {
-    if (questions.length > 0 && questions[currentIndex]?.answer?.text !== true) {
-      setTextAnswer('');
-    }
-  }, [currentIndex, questions]);
-
-  // وقتی همه سوال‌ها پاس داده شد، ارسال نتایج
-  useEffect(() => {
-    if (!quizId || questions.length === 0 || currentIndex < questions.length) return;
-
-    const postData = async () => {
+  // ارسال نتایج به سرور
+  const handleSaveAnswers = useCallback(
+    async (answers) => {
+      if (!quizId) return;
       try {
         const record = questions.map((q) => {
           const ans = answers[q.num];
@@ -109,122 +105,15 @@ router.replace(`/quiz/${quizId}/html?token=${token}`);
         Swal.fire({ icon: 'error', title: 'خطا در ثبت آزمون', text: 'مشکلی در ارسال داده‌ها رخ داد.' });
         console.error(error);
       }
-    };
-
-    postData();
-  }, [currentIndex, questions, answers, router, quizId, token]);
-
-useEffect(() => {
-  if (!htmlContent) return;
-
-  // اول jQuery رو لود می‌کنیم
-  const loadJquery = document.createElement('script');
-  loadJquery.src = "https://code.jquery.com/jquery-3.6.0.min.js";
-  loadJquery.onload = () => {
-    const container = document.getElementById('html-container');
-    if (!container) return;
-
-    // بعدش اسکریپت‌های داخل HTML رو اجرا می‌کنیم
-    const scripts = container.getElementsByTagName('script');
-    for (let i = 0; i < scripts.length; i++) {
-      const newScript = document.createElement('script');
-      if (scripts[i].src) {
-        newScript.src = scripts[i].src;
-      } else {
-        newScript.text = scripts[i].text;
-      }
-      document.body.appendChild(newScript);
-    }
-  };
-  document.head.appendChild(loadJquery);
-}, [htmlContent]);
-
-
-  const handleAnswerChoice = (id) => {
-    setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: id }));
-    setCurrentIndex((prev) => prev + 1);
-  };
-
-  const handleAnswerText = () => {
-    if (!textAnswer.trim()) return;
-    setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: 1 }));
-    setCurrentIndex((prev) => prev + 1);
-  };
+    },
+    [quizId, questions, router, token]
+  );
 
   if (loading) return <div>در حال بارگذاری سوالات...</div>;
- 
 
-  if (!questions.length) return <div>سوالی یافت نشد.</div>;
-  if (currentIndex >= questions.length) return null;
+  if (htmlContent) {
+    return <HTMLRenderer htmlContent={htmlContent} />;
+  }
 
-  const currentQuestion = questions[currentIndex];
-  const hasAudio = !!currentQuestion.question.audio;
-  const hasVideo = !!currentQuestion.question.video;
-
-  return (
-    <div className="min-vh-100 d-flex justify-content-center align-items-center bg-record px-3" dir="rtl">
-      <div className="card rounded-4 p-4 w-100 text-end" style={{ maxWidth: '600px', background: '#fff' }}>
-        <h2 className="text-center mb-3 fw-bold text-primary">سوال {currentQuestion.num}</h2>
-        <p className="text-center fs-5 mb-4">{currentQuestion.question.text}</p>
-
-        {hasAudio && (
-          <audio controls className="w-100 my-3">
-            <source src={currentQuestion.question.audio} type="audio/mpeg" />
-            مرورگر شما از پخش صوت پشتیبانی نمی‌کند.
-          </audio>
-        )}
-
-        {hasVideo && (
-          <video controls className="w-100 my-3" style={{ maxHeight: '400px' }}>
-            <source src={currentQuestion.question.video} type="video/mp4" />
-            مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
-          </video>
-        )}
-
-        {currentQuestion.answer.text === true ? (
-          <>
-            <textarea
-              rows={1}
-              value={textAnswer}
-              onChange={(e) => setTextAnswer(e.target.value)}
-              onInput={(e) => {
-                e.target.style.height = 'auto';
-                e.target.style.height = `${e.target.scrollHeight}px`;
-              }}
-              className="form-control text-end rounded-4 shadow-sm border border-2 border-light-subtle"
-              placeholder="پاسخ خود را وارد کنید..."
-              style={{ resize: 'none', overflow: 'hidden', fontSize: '1rem', padding: '12px 16px', lineHeight: 1.8, minHeight: '45px', maxHeight: '250px' }}
-            />
-            <div className="d-flex justify-content-between mt-4">
-              {currentIndex > 0 && (
-                <button className="btn custom-prev-btn px-4 py-2 rounded-pill mx-auto fw-semibold shadow-sm" onClick={() => setCurrentIndex(currentIndex - 1)}>
-                  سوال قبلی
-                </button>
-              )}
-              <button className="btn btn-primary px-5 py-2 rounded-pill fw-semibold shadow-sm" onClick={handleAnswerText} disabled={!textAnswer.trim()}>
-                ادامه
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="d-grid gap-3">
-              {currentQuestion.answer.options.map((opt) => (
-                <button key={opt.id} className="btn text-end fw-semibold rounded-3 btn-outline-secondary custom-option-btn" onClick={() => handleAnswerChoice(opt.id)}>
-                  {opt.text}
-                </button>
-              ))}
-            </div>
-            <div className="mt-3 d-flex justify-content-start">
-              {currentIndex > 0 && (
-                <button className="btn custom-prev-btn px-4 py-2 rounded-pill fw-semibold shadow-sm" onClick={() => setCurrentIndex(currentIndex - 1)}>
-                  سوال قبلی
-                </button>
-              )}
-            </div>
-          </>
-        )}
-      </div>
-    </div>
-  );
+  return <QuestionsRenderer questions={questions} onSave={handleSaveAnswers} />;
 }

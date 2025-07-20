@@ -22,6 +22,12 @@ export default function RootLayout({ children }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" type="image/svg+xml" href="/vite.svg" />
 
+         <link rel="stylesheet" href="https://analyst.braintest.ir/media/css/all.css" />
+        <link rel="stylesheet" href="https://analyst.braintest.ir/media/css/bootstrap.rtl.min.css" />
+        <link rel="stylesheet" href="https://analyst.braintest.ir/media/css/animate.min.css" />
+        <link rel="stylesheet" href="https://analyst.braintest.ir/media/records/IVA2/css/vazir.css" />
+        <link rel="stylesheet" href="https://analyst.braintest.ir/media/records/IVA2/css/styles.css" />
+
         <link
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet"
