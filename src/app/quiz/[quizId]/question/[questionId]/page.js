@@ -145,6 +145,32 @@ export default function QuestionPage() {
     }
   }, [currentIndex, questions, answers, router, quizId]);
 
+  useEffect(() => {
+  if (!htmlContent) return; // TODO -> 
+
+  // اول jQuery رو لود می‌کنیم
+  const loadJquery = document.createElement('script');
+  loadJquery.src = "https://code.jquery.com/jquery-3.6.0.min.js";
+  loadJquery.onload = () => {
+    const container = document.getElementById('html-container');
+    if (!container) return;
+
+    // بعدش اسکریپت‌های داخل HTML رو اجرا می‌کنیم
+    const scripts = container.getElementsByTagName('script');
+    for (let i = 0; i < scripts.length; i++) {
+      const newScript = document.createElement('script');
+      if (scripts[i].src) {
+        newScript.src = scripts[i].src;
+      } else {
+        newScript.text = scripts[i].text;
+      }
+      document.body.appendChild(newScript);
+    }
+  };
+  document.head.appendChild(loadJquery);
+}, [htmlContent]);
+
+
   const handleAnswerChoice = (id) => {
     setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: id }));
     setCurrentIndex((prev) => prev + 1);
@@ -158,15 +184,17 @@ export default function QuestionPage() {
 
   if (loading) return <div>در حال بارگذاری سوالات...</div>;
 
-  if (htmlContent) {
-    return (
-      <div
-        className="container mt-4"
-        dangerouslySetInnerHTML={{ __html: htmlContent }}
-        style={{ direction: 'rtl' }}
-      />
-    );
-  }
+ if (htmlContent) {
+  return (
+    <div
+      id="html-container"
+      className="container mt-4"
+      dangerouslySetInnerHTML={{ __html: htmlContent }}
+      style={{ direction: 'rtl' }}
+    />
+  );
+}
+
 
   if (!questions.length) return <div>سوالی یافت نشد.</div>;
 
