@@ -12,71 +12,54 @@ export default function QuestionPage() {
   const token = searchParams.get('token');
 
   const [questions, setQuestions] = useState([]);
-  const [htmlContent, setHtmlContent] = useState('');
   const [answers, setAnswers] = useState({});
   const [textAnswer, setTextAnswer] = useState('');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchQuestions = async () => {
-      if (!token) {
-        Swal.fire({ icon: 'error', title: 'خطا', text: 'توکن آزمون یافت نشد.' });
-        setLoading(false);
-        return;
+  const fetchQuestions = async () => {
+    if (!token) {
+      Swal.fire({ icon: 'error', title: 'خطا', text: 'توکن آزمون یافت نشد.' });
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const res = await fetch(`https://api.braintest.ir/v1/record/${token}/`);
+      const contentType = res.headers.get('content-type');
+      const text = await res.text();
+
+      if (!res.ok) {
+        throw new Error(`خطا از سرور: ${text}`);
       }
 
-      try {
-        console.log('token:', token);
-        const res = await fetch(`https://api.braintest.ir/v1/record/${token}/`);
-        const contentType = res.headers.get('content-type');
-        const text = await res.text();
-
-        console.log('status:', res.status);
-        console.log('content-type:', contentType);
-        console.log('response text:', text);
-
-        if (!res.ok) {
-          throw new Error(`خطا از سرور: ${text}`);
-        }
-
-        if (contentType?.includes('application/json')) {
-          try {
-            const data = JSON.parse(text);
-            setQuestions(data.questions || []);
-            setHtmlContent('');
-          } catch (e) {
-            console.error('خطا در پارس JSON:', e);
-            Swal.fire({ icon: 'error', title: 'خطا', text: 'پاسخ سرور قابل خواندن نیست.' });
-            setQuestions([]);
-            setHtmlContent('');
-          }
-        } else if (contentType?.includes('text/html')) {
-          console.warn('پاسخ HTML دریافت شد، ممکن است خطا باشد.');
-          setHtmlContent(text);
-          setQuestions([]);
-          Swal.fire({
-            icon: 'info',
-            title: 'توجه',
-            text: 'پاسخ سرور به صورت HTML دریافت شد و نمایش داده می‌شود.',
-          });
-        } else {
-          console.warn('پاسخ با فرمت ناشناخته دریافت شد.');
-          setQuestions([]);
-          setHtmlContent('');
-        }
-      } catch (error) {
-        Swal.fire({ icon: 'error', title: 'خطا', text: 'مشکلی در دریافت سوالات پیش آمده است.' });
-        console.error(error);
+      if (contentType?.includes('application/json')) {
+        const data = JSON.parse(text);
+        setQuestions(data.questions || []);
+         
+      } else if (contentType?.includes('text/html')) {
+router.replace(`/quiz/${quizId}/html?token=${token}`);
+  return;
+}
+ else {
         setQuestions([]);
-        setHtmlContent('');
-      } finally {
-        setLoading(false);
+         
+        Swal.fire({ icon: 'error', title: 'خطا', text: 'فرمت پاسخ ناشناخته است.' });
       }
-    };
+    } catch (error) {
+      Swal.fire({ icon: 'error', title: 'خطا', text: 'مشکلی در دریافت سوالات پیش آمده است.' });
+      console.error(error);
+      setQuestions([]);
+       
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchQuestions();
-  }, [quizId, router, token]);
+  fetchQuestions();
+}, [quizId, router, token]);
+
 
   // ریست متن پاسخ وقتی سوال جدید میاد
   useEffect(() => {
@@ -169,16 +152,7 @@ useEffect(() => {
   };
 
   if (loading) return <div>در حال بارگذاری سوالات...</div>;
-  if (htmlContent) {
-  return (
-    <div
-      id="html-container"
-      className="container mt-4"
-      dangerouslySetInnerHTML={{ __html: htmlContent }}
-      style={{ direction: 'rtl' }}
-    />
-  );
-}
+ 
 
   if (!questions.length) return <div>سوالی یافت نشد.</div>;
   if (currentIndex >= questions.length) return null;
