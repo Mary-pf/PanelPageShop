@@ -3,1766 +3,147 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import Swal from 'sweetalert2';
-import "@/app/quiz/[quizId]/question/[questionId]/question.css"
+import "@/app/quiz/[quizId]/question/[questionId]/question.css";
 
 export default function QuestionPage() {
   const router = useRouter();
-    const data = {
-    "preface": null,
-    "questions": [
-        {
-            "num": "1",
-            "question": {
-                "text": "مسایلی مانند پس انداز، مخارج زندگی، مسکن، امنیت مالی و ... تا چه اندازه ذهن شما را مشغول میدارد؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "2",
-            "question": {
-                "text": "تا چه اندازه به سلامت جسمانی، بهداشت و احتمال ابتلاء به بیماری فکر میکنید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "3",
-            "question": {
-                "text": "میل جنسی خود را چگونه ارزیابی میکنید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "4",
-            "question": {
-                "text": "در انجام کارها و اقدامات مخاطره آمیز تا چه اندازه محتاطانه عمل میکنید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "5",
-            "question": {
-                "text": "از روبه رویی با تجارب جدید و شروع راههای ناشناخته تا چه اندازه اجتناب میکنید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "6",
-            "question": {
-                "text": "از نظر دوستان و همکاران خود تا چه اندازه وقت شناس، با نظم و ترتیب و قابل اعتماد هستید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "7",
-            "question": {
-                "text": "تا چه اندازه امنیت شغلی و داشتن شغل ثابت برایتان اهمیت دارد؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "8",
-            "question": {
-                "text": "احساس میکنید به چه میزان عشق، صمیمیت و مهرورزی نیاز دارید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "9",
-            "question": {
-                "text": "تا چه اندازه رفاه و سعادت انسانهای دیگر برایتان مهم است؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "10",
-            "question": {
-                "text": "چه مقدار نیاز دارید که دیگران شما را پذیرفته و دوستتان بدارند؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "11",
-            "question": {
-                "text": "چه مقدار نیاز دارید که دیگران شما را مورد لطف و مهر و محبت قرار داده و شما نیز متقابلا به آنها محبت کنید و به آنها احساس تعلق نمایید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "12",
-            "question": {
-                "text": "چه اندازه نیاز دارید که با دیگران مراوده داشته باشید و در مجالس، مراسم و فعالیتهای گروهی فعالانه شرکت کنید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "13",
-            "question": {
-                "text": "از نظر دوستان و همکاران خود تا چه اندازه گرم، صمیمی، دلسوز و مهربان هستید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "14",
-            "question": {
-                "text": "داشتن روابط خوب با عزیزان و اطرافیان تا چه اندازه برایتان مهم است؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "15",
-            "question": {
-                "text": "تا چه میزان نیاز دارید که تمام چیزهایی را که انجام میدهید را حتما خودتان انتخاب کنید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "16",
-            "question": {
-                "text": "تا چه میزان اعتقاد دارید که هیچکس نباید به شما بگوید که چگونه زندگی خود را اداره کنید(یعنی بگوید چه بکنید و چه نکنید)",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "17",
-            "question": {
-                "text": "تا چه میزان تمایل دارید آنچه را که میخواهی، بدون توجه به دخالتها و فشارهای همسرتان/ شریکتان حتما به انجام رسانید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "18",
-            "question": {
-                "text": "تا چه میزان اصرار دارید آنچه را که میخواهید بدون توجه به محدودیتهای درونی و بیرونی حتما به انجام برسانید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "19",
-            "question": {
-                "text": "فکر میکنید تا چه اندازه نیاز دارید که بدون دخالت و مزاحمت و حتی حضور دیگران زمانهایی را برای خودتان در اختیار داشته باشید که هرگونه دلتان میخواهد وقت بگذرانید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "20",
-            "question": {
-                "text": "تا چه اندازه تمایل دارید که به مکانهای جدید سفر کنید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "21",
-            "question": {
-                "text": "همواره به دنبال تغییر و چیزهای نو هستم و از محیطهای کاری ثابت و یکسان که تغییر نمیکنند احساس کسالت میکنم.",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "22",
-            "question": {
-                "text": "تا چه اندازه تلاش میکنید در زمینه کار خود به عنوان یک فرد توانمند و با لیاقت خود را نشان دهید و معروف شوید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "23",
-            "question": {
-                "text": "تا چه اندازه دوست دارید که به دیگران دستور بدهید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "24",
-            "question": {
-                "text": "فکر میکنید تا چه اندازه اهل رقابت هستید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "25",
-            "question": {
-                "text": "تا چه اندازه دوست دارید که دیگران (اعم از فرزند، همسر و یا دوستانتان) به حرف شما گوش دهند و از آن پیروی کنند؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "26",
-            "question": {
-                "text": "تا چه میزان تلاش میکنید تا ثابت کنید ایده، فکر و یا راه شما درست است و اصرار دارید که دیگران را متقاعد کنید که آن را قبول کنند؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "27",
-            "question": {
-                "text": "تا چه اندازه دغدغه رشد و پیشرفت دارید و در زندگی شخصی و حرفهایتان به دنبال شکوفایی هستید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "28",
-            "question": {
-                "text": "تا چه اندازه زمانتان را صرف یادگیری چیزهای جدید در زمینه‌های مختلف میکنید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "29",
-            "question": {
-                "text": "چقدر به شوخی، مزاح و لطیفه‌گویی علاقه مندید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "30",
-            "question": {
-                "text": "تا چه میزان به اوقات فراغت و سرگرمی‌های مخصوص به خودتان نیاز دارید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "31",
-            "question": {
-                "text": "میزان شوخ طبعی و خوش مشربی خود را چگونه ارزیابی می‌کنید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "32",
-            "question": {
-                "text": "تا چه میزان احساس می‌کنید که نیاز دارید به کارهای غیرجدی و غیررسمی از قبیل دوچرخه‌سواری، ماهیگیری، تماشای فیلم و دیگر سرگرمی‌های لذت‌بخش بپردازید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "33",
-            "question": {
-                "text": "تا چه اندازه به دنبال اوقات سرگرم کننده و موقعیت‌های شادی‌بخش از قبیل جشن ها، مهمانی‌ها، مراسم سرگرم‌کننده و بازی و ... هستید؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "34",
-            "question": {
-                "text": "خندیدن و خنداندن تا چه میزان در زندگی شما مهم است؟",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        },
-        {
-            "num": "35",
-            "question": {
-                "text": "از نظر من تفریح و بازی و شادی کردن جزء مهمی از زندگی است.",
-                "audio": null,
-                "image": null
-            },
-            "answer": {
-                "text": false,
-                "options": [
-                    {
-                        "num": "1",
-                        "id": 0,
-                        "text": "بسیار زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "2",
-                        "id": 1,
-                        "text": "زیاد",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "3",
-                        "id": 2,
-                        "text": "متوسط",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "4",
-                        "id": 3,
-                        "text": "کم",
-                        "audio": null,
-                        "image": null
-                    },
-                    {
-                        "num": "5",
-                        "id": 4,
-                        "text": "بسیار کم",
-                        "audio": null,
-                        "image": null
-                    }
-                ]
-            }
-        }
-    ]
-}
-
-const staticToken = 'ee8467ce-0193-451e-af71-a2d6dbee05e6'
   const { quizId } = useParams();
+
   const [questions, setQuestions] = useState([]);
+  const [htmlContent, setHtmlContent] = useState('');
   const [answers, setAnswers] = useState({});
   const [textAnswer, setTextAnswer] = useState('');
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setQuestions(data.questions || []);
-  }, []);
+    const fetchQuestions = async () => {
+      try {
+        const token = localStorage.getItem('quizToken');
+        console.log('token:', token);
+
+        const res = await fetch(`https://api.braintest.ir/v1/record/${token}/`);
+        const contentType = res.headers.get('content-type');
+        const text = await res.text();
+
+        console.log('status:', res.status);
+        console.log('content-type:', contentType);
+        console.log('response text:', text);
+
+        if (!res.ok) {
+          throw new Error(`خطا از سرور: ${text}`);
+        }
+
+        if (contentType && contentType.includes('application/json')) {
+          try {
+            const data = JSON.parse(text);
+            setQuestions(data.questions || []);
+            setHtmlContent('');
+          } catch (e) {
+            console.error('خطا در پارس JSON:', e);
+            Swal.fire({
+              icon: 'error',
+              title: 'خطا',
+              text: 'پاسخ سرور قابل خواندن نیست.',
+            });
+            setQuestions([]);
+            setHtmlContent('');
+          }
+        } else if (contentType && contentType.includes('text/html')) {
+          console.warn('پاسخ HTML دریافت شد، ممکن است خطا باشد.');
+          setHtmlContent(text);
+          setQuestions([]);
+          Swal.fire({
+            icon: 'info',
+            title: 'توجه',
+            text: 'پاسخ سرور به صورت HTML دریافت شد و نمایش داده می‌شود.',
+          });
+        } else {
+          console.warn('پاسخ با فرمت ناشناخته دریافت شد.');
+          setQuestions([]);
+          setHtmlContent('');
+        }
+      } catch (error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'خطا',
+          text: 'مشکلی در دریافت سوالات پیش آمده است.',
+        });
+        console.error(error);
+        setQuestions([]);
+        setHtmlContent('');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchQuestions();
+  }, [quizId, router]);
 
   useEffect(() => {
-    if (questions[currentIndex]?.answer?.text !== true) {
+    if (questions.length > 0 && questions[currentIndex]?.answer?.text !== true) {
       setTextAnswer('');
     }
   }, [currentIndex, questions]);
 
-    useEffect(() => {
-  if (!quizId || questions.length === 0) return;
+  useEffect(() => {
+    if (!quizId || questions.length === 0) return;
 
-  if (currentIndex >= questions.length) {
-    const postData = async () => {
-      try {
-        const record = questions.map((q) => {
-          const answer = answers[q.num];
-          return typeof answer === 'number' ? answer : null;
-        });
-
-        if (!record.some((r) => r !== null)) {
-          Swal.fire({
-            icon: 'warning',
-            title: 'هشدار',
-            text: 'هیچ پاسخ معتبری برای ارسال وجود ندارد.',
+    if (currentIndex >= questions.length) {
+      const postData = async () => {
+        try {
+          const record = questions.map((q) => {
+            const answer = answers[q.num];
+            return typeof answer === 'number' ? answer : null;
           });
-          return;
+
+          if (!record.some((r) => r !== null)) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'هشدار',
+              text: 'هیچ پاسخ معتبری برای ارسال وجود ندارد.',
+            });
+            return;
+          }
+
+          const token = localStorage.getItem('quizToken');
+          if (!token) throw new Error('توکن آزمون یافت نشد.');
+
+          const res = await fetch(`https://api.braintest.ir/v1/record/${token}/`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({ record }),
+          });
+
+          if (!res.ok) {
+            const errorText = await res.text();
+            throw new Error(`خطا در ذخیره آزمون: ${errorText}`);
+          }
+
+          Swal.fire({
+            icon: 'success',
+            title: 'آزمون ثبت شد',
+            text: `اگر خودتون برگزارکننده هستید در پنل خود مشاهده کنید در غیر این‌صورت از برگزار کننده آزمون پیگیری کنید.`,
+            confirmButtonText: 'مشاهده نتیجه',
+          }).then(() => {
+            router.push(`/quiz/${quizId}/result`);
+          });
+        } catch (error) {
+          Swal.fire({
+            icon: 'error',
+            title: 'خطا در ثبت آزمون',
+            text: 'مشکلی در ارسال داده‌ها رخ داد. لطفاً دوباره تلاش کنید.',
+          });
+          console.error('Error:', error);
         }
+      };
 
-        const res = await fetch(`https://api.braintest.ir/v1/record/${staticToken}/`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({ record }),
-        });
-
-        if (!res.ok) throw new Error('خطا در ذخیره آزمون');
-
-        Swal.fire({
-          icon: 'success',
-          title: 'آزمون ثبت شد',
-          text: `اگر خودتون برگزارکننده هستید در پنل خود مشاهده کنید در غیر این‌صورت از برگزار کننده آزمون پیگیری کنید.`,
-          confirmButtonText: 'مشاهده نتیجه',
-        }).then(() => {
-          router.push(`/quiz/${quizId}/result`);
-        });
-      } catch (error) {
-        Swal.fire({
-          icon: 'error',
-          title: 'خطا در ثبت آزمون',
-          text: 'مشکلی در ارسال داده‌ها رخ داد. لطفاً دوباره تلاش کنید.',
-        });
-        console.error('Error:', error);
-      }
-    };
-
-    postData();
-  }
-}, [currentIndex, questions, answers, router, quizId]);
-
+      postData();
+    }
+  }, [currentIndex, questions, answers, router, quizId]);
 
   const handleAnswerChoice = (id) => {
     setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: id }));
@@ -1771,42 +152,49 @@ const staticToken = 'ee8467ce-0193-451e-af71-a2d6dbee05e6'
 
   const handleAnswerText = () => {
     if (!textAnswer.trim()) return;
-    // اگر متن مجاز نیست، مثلاً مقدار عددی ثابت مثل 1 بفرست:
     setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: 1 }));
     setCurrentIndex((prev) => prev + 1);
   };
 
-  if (!questions.length) {
-    return <div>در حال بارگذاری سوالات...</div>;
+  if (loading) return <div>در حال بارگذاری سوالات...</div>;
+
+  if (htmlContent) {
+    return (
+      <div
+        className="container mt-4"
+        dangerouslySetInnerHTML={{ __html: htmlContent }}
+        style={{ direction: 'rtl' }}
+      />
+    );
   }
+
+  if (!questions.length) return <div>سوالی یافت نشد.</div>;
 
   if (currentIndex >= questions.length) return null;
 
   const currentQuestion = questions[currentIndex];
-
   const hasAudio = !!currentQuestion.question.audio;
-const hasVideo = !!currentQuestion.question.video;
-
+  const hasVideo = !!currentQuestion.question.video;
 
   return (
     <div className="min-vh-100 d-flex justify-content-center align-items-center bg-record px-3" dir="rtl">
       <div className="card rounded-4 p-4 w-100 text-end" style={{ maxWidth: '600px', background: '#fff' }}>
         <h2 className="text-center mb-3 fw-bold text-primary">سوال {currentQuestion.num}</h2>
         <p className="text-center fs-5 mb-4">{currentQuestion.question.text}</p>
+
         {hasAudio && (
-  <audio controls className="w-100 my-3">
-    <source src={currentQuestion.question.audio} type="audio/mpeg" />
-    مرورگر شما از پخش صوت پشتیبانی نمی‌کند.
-  </audio>
-)}
+          <audio controls className="w-100 my-3">
+            <source src={currentQuestion.question.audio} type="audio/mpeg" />
+            مرورگر شما از پخش صوت پشتیبانی نمی‌کند.
+          </audio>
+        )}
 
-{hasVideo && (
-  <video controls className="w-100 my-3" style={{ maxHeight: '400px' }}>
-    <source src={currentQuestion.question.video} type="video/mp4" />
-    مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
-  </video>
-)}
-
+        {hasVideo && (
+          <video controls className="w-100 my-3" style={{ maxHeight: '400px' }}>
+            <source src={currentQuestion.question.video} type="video/mp4" />
+            مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+          </video>
+        )}
 
         {currentQuestion.answer.text === true ? (
           <>

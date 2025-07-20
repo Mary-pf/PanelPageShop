@@ -157,10 +157,13 @@ if (error.response) {
   };
 
   const getStatusButton = (test) => {
+  // فرض می‌کنیم quizId همون test.id یا test.token هست
+  const quizId = test.id || test.token;
+
   if (test.status === "تمام شده") {
     return (
       <Link
-        href={`/quiz/result/${test.token}`} // ✅ دقت: استفاده از token درست برای هر آزمون
+        href={`/quiz/result/${test.token}`} // مشاهده گزارش با token
         className="btn btn-success btn-sm text-light"
         style={{ width: "100px" }}
       >
@@ -169,13 +172,10 @@ if (error.response) {
     );
   } else if (test.status === "آماده انجام") {
     return (
-      <Link
-        href={`/quiz/start/${test.token}`} // 🔄 مسیر شروع آزمون رو تنظیم کن
-        className="btn btn-dark btn-sm text-light"
-        style={{ width: "100px" }}
-      >
-        شروع آزمون
-      </Link>
+      <Link href={`/quiz/${quizId}?token=${test.token}`}>
+  شروع آزمون
+</Link>
+
     );
   } else {
     return (
@@ -189,6 +189,7 @@ if (error.response) {
     );
   }
 };
+
 
 
   if (loading) return <p className="text-center mt-5">در حال بارگذاری آزمون‌ها ...</p>;
@@ -219,138 +220,134 @@ if (error.response) {
 
       <div className="row g-3">
         {boughtTests.map((test, index) => {
-          const key = test.token || `${test.id}-${index}`;
-          const isFlipped = flippedCards[test.id] || false;
-          
-          return (
-                        // <div key={test.id || test.slug} className="col-md-6 col-lg-4">
-                        <div key={key} className="col-md-6 col-lg-4">
-{/* <div key={test.id || test.slug || Math.random()} className="col-md-6 col-lg-4"> */}
-              <div className="flip-card-container">
-                <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
-                  {/* جلو کارت */}
-                  <div
-  className="card h-100 rounded-3 d-flex flex-row flip-card-front"
-  style={{
-    minHeight: "180px",
-    background: "rgba(255, 255, 255, 0.25)",
-    backdropFilter: "blur(12px)",
-    WebkitBackdropFilter: "blur(12px)",
-    border: "1px solid rgba(255, 255, 255, 0.2)",
-  }}
->
+  const key = test.token || `${test.id}-${index}`;
+  const isFlipped = flippedCards[test.id] || false;
 
-                    {test.image && (
-                      <img
-                        src={test.image}
-                        alt={test.title}
-                        className="img-fluid rounded-circle me-4 align-self-center"
-                        style={{
-                          width: "100px",
-                          height: "100px",
-                          objectFit: "cover",
-                        }}
-                        loading="lazy"
-                        />
-                    )}
-                    <div className="card-body d-flex flex-column justify-content-between">
-                      <div className="d-flex justify-content-between align-items-start">
-                        <div>
-                          <h5 className="card-title fs-6 mb-1">{test.title}</h5>
-                          <p className="card-text small mb-2 text-secondary">
-                            {test.description}
-                          </p>
-                        </div>
-                        <button
-                          className="btn btn-sm btn-light ms-1 mt-1"
-                          style={{
-                            borderRadius: "12px",
-                            color: "#f39c12",
-                            fontWeight: "bold",
-                            minWidth: "60px",
-                            padding: "0.25rem 0.5rem",
-                            fontSize: "0.8rem",
-                            whiteSpace: "nowrap",
-                          }}
-                          onClick={() => toggleFlip(test.id)}
-                        >
-                          راهنما
-                        </button>
-                      </div>
-
-                      <div className="mb-2">
-                        <p className="mb-1 small">
-                          <strong>وضعیت آزمون: </strong>
-                          <span
-                            className={`badge rounded-pill ${
-                              test.status === "انجام‌شده"
-                              ? "bg-success"
-                              : test.status === "در انتظار"
-                              ? "bg-warning text-dark"
-                              : "bg-secondary"
-                            }`}
-                          >
-                            {test.status}
-                          </span>
-                        </p>
-                        <p className="mb-1 small">
-                          <strong>وضعیت پیامک: </strong>
-                          <span className="badge bg-white text-dark">
-                            {test.smsStatus || "نامشخص"}
-                          </span>
-                        </p>
-                        {test.doneDate && (
-                          <p className="mb-1 small">
-                            <strong>تاریخ انجام: </strong>
-                            {test.doneDate}
-                          </p>
-                        )}
-                        {test.expireDate && (
-                          <p className="mb-1 small">
-                            <strong>تاریخ انقضا: </strong>
-                            {test.expireDate}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="d-flex align-items-center gap-2 mt-2 justify-content-end">
-                        {getStatusButton(test)}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* پشت کارت */}
-<div
-  className="flip-card-back p-4 rounded text-white"
-  style={{
-    background: "rgba(82, 121, 111, 0.35)", // ⬅️ همون رنگ قبلی با شفافیت
-    backdropFilter: "blur(20px)",
-    WebkitBackdropFilter: "blur(20px)",
-    border: "1px solid rgba(255, 255, 255, 0.15)",
-  }}
->
-
-
-                    <p className="mb-3" style={{ fontSize: "13px" }}>
-                      <strong>{test.desc ?? "توضیحات وجود ندارد."}</strong>
-                    </p>
-
-                    <Link href={`/tests/${test.slug}`} className="btn btn-light btn-sm">
-                      معرفی آزمون
-                    </Link>
-
-                    <button
-                      className="btn btn-sm mt-2 btn-outline-light"
-                      onClick={() => toggleFlip(test.id)}
-                      >
-                      <TbArrowBackUpDouble size={24} />
-                    </button>
-                  </div>
+  return (
+    <div key={key} className="col-md-6 col-lg-4">
+      <div className="flip-card-container">
+        <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
+          {/* جلو کارت */}
+          <div
+            className="card h-100 rounded-3 d-flex flex-row flip-card-front"
+            style={{
+              minHeight: "180px",
+              background: "rgba(255, 255, 255, 0.25)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+              border: "1px solid rgba(255, 255, 255, 0.2)",
+            }}
+          >
+            {test.image && (
+              <img
+                src={test.image}
+                alt={test.title}
+                className="img-fluid rounded-circle me-4 align-self-center"
+                style={{
+                  width: "100px",
+                  height: "100px",
+                  objectFit: "cover",
+                }}
+                loading="lazy"
+              />
+            )}
+            <div className="card-body d-flex flex-column justify-content-between">
+              <div className="d-flex justify-content-between align-items-start">
+                <div>
+                  <h5 className="card-title fs-6 mb-1">{test.title}</h5>
+                  <p className="card-text small mb-2 text-secondary">
+                    {test.description}
+                  </p>
                 </div>
+                <button
+                  className="btn btn-sm btn-light ms-1 mt-1"
+                  style={{
+                    borderRadius: "12px",
+                    color: "#f39c12",
+                    fontWeight: "bold",
+                    minWidth: "60px",
+                    padding: "0.25rem 0.5rem",
+                    fontSize: "0.8rem",
+                    whiteSpace: "nowrap",
+                  }}
+                  onClick={() => toggleFlip(test.id)}
+                >
+                  راهنما
+                </button>
+              </div>
+
+              <div className="mb-2">
+                <p className="mb-1 small">
+                  <strong>وضعیت آزمون: </strong>
+                  <span
+                    className={`badge rounded-pill ${
+                      test.status === "انجام‌شده"
+                        ? "bg-success"
+                        : test.status === "در انتظار"
+                        ? "bg-warning text-dark"
+                        : "bg-secondary"
+                    }`}
+                  >
+                    {test.status}
+                  </span>
+                </p>
+                <p className="mb-1 small">
+                  <strong>وضعیت پیامک: </strong>
+                  <span className="badge bg-white text-dark">
+                    {test.smsStatus || "نامشخص"}
+                  </span>
+                </p>
+                {test.doneDate && (
+                  <p className="mb-1 small">
+                    <strong>تاریخ انجام: </strong>
+                    {test.doneDate}
+                  </p>
+                )}
+                {test.expireDate && (
+                  <p className="mb-1 small">
+                    <strong>تاریخ انقضا: </strong>
+                    {test.expireDate}
+                  </p>
+                )}
+              </div>
+
+              <div className="d-flex align-items-center gap-2 mt-2 justify-content-end">
+                {getStatusButton(test)}
               </div>
             </div>
-          );
-        })}
+          </div>
+
+          {/* پشت کارت */}
+          <div
+            className="flip-card-back p-4 rounded text-white"
+            style={{
+              background: "rgba(82, 121, 111, 0.35)",
+              backdropFilter: "blur(20px)",
+              WebkitBackdropFilter: "blur(20px)",
+              border: "1px solid rgba(255, 255, 255, 0.15)",
+            }}
+          >
+            <p className="mb-3" style={{ fontSize: "13px" }}>
+              <strong>{test.desc ?? "توضیحات وجود ندارد."}</strong>
+            </p>
+
+            <Link href={`/tests/${test.slug}`} className="btn btn-light btn-sm">
+              معرفی آزمون
+            </Link>
+
+            <button
+              className="btn btn-sm mt-2 btn-outline-light"
+              onClick={() => toggleFlip(test.id)}
+            >
+              بازگشت
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+})}
+
       </div>
     </div>
           </DashboardLayout>
