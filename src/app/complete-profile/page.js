@@ -3,18 +3,15 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
-// import axios from "axios";
-import axios from '@/lib/axiosInstance';
+import axios from "axios"; // 🔄 اصلاح شد: axios معمولی
 
 import "@/app/complete-profile/complete.css";
 
 export default function CompleteProfile() {
   const router = useRouter();
 
-  // لیست واژه‌های ممنوع در نام
   const forbiddenWords = ["کلینیک", "موسسه", "پایگاه"];
 
-  // اسکیما اعتبارسنجی نام
   const validationSchema = Yup.object({
     fullName: Yup.string()
       .required("وارد کردن نام الزامی است")
@@ -59,10 +56,7 @@ export default function CompleteProfile() {
       setTouchedFields((prev) => ({ ...prev, address: true }));
 
       if (!formData.address.trim()) {
-        setErrors((prev) => ({
-          ...prev,
-          address: "آدرس را وارد کنید.",
-        }));
+        setErrors((prev) => ({ ...prev, address: "آدرس را وارد کنید." }));
       } else {
         setErrors((prev) => {
           const { address, ...rest } = prev;
@@ -153,7 +147,6 @@ export default function CompleteProfile() {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-          
         }
       );
 

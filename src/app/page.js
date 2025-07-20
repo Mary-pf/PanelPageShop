@@ -1,15 +1,18 @@
 "use client";
 
+"use client";
+
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Formik, Form, Field } from "formik";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
-import axios from '@/lib/axiosInstance';
+import axios from 'axios'; // ✅ استفاده مستقیم از axios
 import { Alert } from "@/utils/alerts";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from "@/context/UserContext";
 import "./css/stylelogin.css";
+
 
 const API_BASE = "https://api.braintest.ir/v1";
 

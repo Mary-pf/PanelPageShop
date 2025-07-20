@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
-import axios from "@/lib/axiosInstance";
+import axios from "axios";
 import Link from "next/link";
 import { useLoading } from "@/context/LoadingContext";
 import { TbArrowBackUpDouble } from "react-icons/tb";
@@ -95,22 +95,36 @@ const MyCourses = () => {
       if (result.isConfirmed) router.push("/shop");
     }
 
-    const mappedTests = records.map((record) => ({
-      id: record.test?.id || record.token,
-      token: record.token,
-      slug: record.test?.id?.toLowerCase(),
-      title: `آزمون ${record.test?.id}`,
-      description: `وضعیت: ${record.status}`,
-      price: 0,
-      image: `/assets/dash/${record.test?.id}.png`,
-      desc: `مناسب برای سنین ${record.test?.min_age} به بالا`,
-      status: record.submit_on ? "انجام‌شده" : record.status === "آماده آزمون" ? "در انتظار" : "پایان اشتراک",
-      smsStatus: record.sms ? "ارسال شده" : "...",
-      doneDate: record.submit_on
-        ? new Date(record.submit_on).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" })
-        : null,
-      expireDate: null,
-    }));
+const statusTextMap = {
+  0: "عدم اشتراک",
+  1: "تمام شده",
+  2: "آماده انجام",
+};
+
+const mappedTests = records.map((record) => {
+  const statusCode = record.status;
+
+  const statusText = statusTextMap[statusCode] || "نامشخص";
+
+  return {
+    id: record.test?.id || record.token,
+    token: record.token,
+    slug: record.test?.id?.toLowerCase(),
+    title: `آزمون ${record.test?.id}`,
+    description: `وضعیت: ${statusText}`,
+    price: 0,
+    image: `/assets/dash/${record.test?.id}.png`,
+    desc: `مناسب برای سنین ${record.test?.min_age} به بالا`,
+    status: statusText, // 👈 این مقدار نهایی فارسی‌شده
+    smsStatus: record.sms ? "ارسال شده" : "...",
+    doneDate: record.submit_on
+      ? new Date(record.submit_on).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" })
+      : null,
+    expireDate: null,
+  };
+});
+
+
 
     setBoughtTests(mappedTests);
   } catch (error) {
@@ -143,36 +157,39 @@ if (error.response) {
   };
 
   const getStatusButton = (test) => {
-    if (test.status === "انجام‌شده") {
-      return (
+  if (test.status === "تمام شده") {
+    return (
+      <Link
+        href={`/quiz/result/${test.token}`} // ✅ دقت: استفاده از token درست برای هر آزمون
+        className="btn btn-success btn-sm text-light"
+        style={{ width: "100px" }}
+      >
+        مشاهده گزارش
+      </Link>
+    );
+  } else if (test.status === "آماده انجام") {
+    return (
+      <Link
+        href={`/quiz/start/${test.token}`} // 🔄 مسیر شروع آزمون رو تنظیم کن
+        className="btn btn-dark btn-sm text-light"
+        style={{ width: "100px" }}
+      >
+        شروع آزمون
+      </Link>
+    );
+  } else {
+    return (
+      <button
+        className="btn btn-danger btn-sm"
+        disabled
+        style={{ width: "100px" }}
+      >
+        پایان اشتراک
+      </button>
+    );
+  }
+};
 
-<Link href={`/quiz/result/${token}`} 
-className="btn btn-success btn-sm text-light"
-          style={{ width: "100px" }}>
-  مشاهده گزارش
-</Link>
-
-
-
-      );
-    } else if (test.status === "در انتظار") {
-      return (
-        <Link
-          href={'/quiz'}
-          className="btn btn-dark btn-sm text-light"
-          style={{ width: "100px" }}
-        >
-          شروع آزمون
-        </Link>
-      );
-    } else {
-      return (
-        <button className="btn btn-danger btn-sm" disabled style={{ width: "100px" }}>
-          پایان اشتراک
-        </button>
-      );
-    }
-  };
 
   if (loading) return <p className="text-center mt-5">در حال بارگذاری آزمون‌ها ...</p>;
 

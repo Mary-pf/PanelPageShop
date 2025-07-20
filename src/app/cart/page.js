@@ -5,10 +5,11 @@ import React, { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { useCart } from "@/context/CartContext";
-import axios from "@/lib/axiosInstance";
+import axios from "axios"; // ✅ استفاده مستقیم از axios
 import { useLoading } from "@/context/LoadingContext";
 import { useRouter } from "next/navigation";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
+
 
 const vipOptions = [
   { id: "vip1", label: "بسته یشمی", day: 180, price: 1000000 },

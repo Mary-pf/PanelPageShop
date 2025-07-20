@@ -2,7 +2,7 @@
 
 import { useUser } from '@/context/UserContext';
 import { useState, useEffect } from 'react';
-import axios from '@/lib/axiosInstance';
+import axios from 'axios'; // ✅ استفاده از axios خام
 
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
@@ -11,6 +11,7 @@ import { Trash, PlusLg } from 'react-bootstrap-icons';
 
 import { useLoading } from "@/context/LoadingContext";
 import DashboardLayout from '@/components/layouts/DashboardLayout';
+
  
 
 const API_BASE = "https://api.braintest.ir/v1";

@@ -2,7 +2,7 @@
 
 import { useUser } from '@/context/UserContext';
 import { useState, useEffect } from 'react';
-import axios from '@/lib/axiosInstance';
+import axios from "axios";
 
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';

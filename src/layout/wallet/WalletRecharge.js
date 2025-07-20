@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import axios from "@/lib/axiosInstance";
+import axios from "axios";
 import "@/layout/wallet/WalletRecharge.css";
 import { AiFillHome } from "react-icons/ai";
 import { useRouter, useSearchParams } from "next/navigation";

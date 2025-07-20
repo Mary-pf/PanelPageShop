@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect } from 'react';
-import axios from '@/lib/axiosInstance';
+import axios from 'axios'; // ایمپورت axios معمولی
 
 const BoughtTestsContext = createContext();
 
@@ -14,8 +14,21 @@ export const BoughtTestsProvider = ({ children }) => {
   useEffect(() => {
     async function fetchBoughtTests() {
       try {
-        const res = await axios.get('/record/');
-        const records = res.data.results.records || [];
+        const token = localStorage.getItem('quizToken'); // یا loginToken بسته به استفاده
+        if (!token) {
+          console.warn('توکن پیدا نشد');
+          setBoughtTests([]);
+          setLoading(false);
+          return;
+        }
+
+        const res = await axios.get('https://api.braintest.ir/v1/record/', {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const records = res.data.results?.records || [];
         setBoughtTests(records);
       } catch (error) {
         console.error('خطا در دریافت آزمون‌ها:', error);

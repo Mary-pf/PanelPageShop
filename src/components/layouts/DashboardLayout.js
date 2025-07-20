@@ -1,4 +1,3 @@
-// components/layouts/DashboardLayout.jsx
 'use client';
 
 import dynamic from 'next/dynamic';
@@ -8,7 +7,7 @@ import { FaUserCircle } from 'react-icons/fa';
 import { useRouter } from 'next/navigation';
 import Calendar from 'react-calendar';
 import { Button, Modal } from 'react-bootstrap';
-
+import axios from 'axios';
 import Sidebar from '@/components/Sidebar';
 import ThemeToggle from '@/layout/ThemeToggle';
 import Notifications from '@/layout/Notification';

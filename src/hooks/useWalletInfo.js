@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-// import axios from "axios";
-import axios from '@/lib/axiosInstance';
-
+import axios from "axios";
 
 const API_BASE = "https://api.braintest.ir/v1";
 
@@ -24,7 +22,7 @@ export default function useWalletInfo() {
           headers: {
             Authorization: `Token ${token}`,
           },
-           timeout:100000
+          timeout: 100000,
         });
         setWalletInfo(res.data);
       } catch (err) {

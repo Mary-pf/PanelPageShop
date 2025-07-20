@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import axiosInstance from '@/lib/axiosInstance';
+import axios from 'axios'; // استفاده از axios معمولی
 
 export default function QuizResultPage() {
   const { recordToken } = useParams();
@@ -18,12 +18,14 @@ export default function QuizResultPage() {
           return;
         }
 
-        // توکن را به‌صورت دستی در هدر قرار می‌دهیم (اگر توکن quizToken با loginToken فرق دارد)
-        const res = await axiosInstance.get(`/record/result/${recordToken}/`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const res = await axios.get(
+          `https://api.braintest.ir/v1/record/result/${recordToken}/`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
         setReportData(res.data);
       } catch (err) {

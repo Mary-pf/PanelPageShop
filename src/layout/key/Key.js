@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useLoading } from "@/context/LoadingContext";
 import { useRouter } from "next/navigation";
-import axios from '@/lib/axiosInstance';
+import axios from 'axios';
 import Swal from 'sweetalert2';
 
 const API_BASE = "https://api.braintest.ir/v1";

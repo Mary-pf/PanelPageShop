@@ -3,12 +3,10 @@
 import React, { useEffect, useState } from "react";
 import { Form, Card, Button } from "react-bootstrap";
 import { PencilSquare, CheckCircle, XCircle } from "react-bootstrap-icons";
-import axios from "@/lib/axiosInstance";
+import axios from "axios";
 import { useRouter } from "next/navigation";
 
 import { useLoading } from "@/context/LoadingContext";
-
-
 
 const UserSettings = () => {
   const router = useRouter();
@@ -116,7 +114,7 @@ const UserSettings = () => {
     <div
       className="d-flex justify-content-center align-items-center min-vh-100 bg-light"
       dir="rtl"
-      style={{  background:"linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)",}}
+      style={{ background: "linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)" }}
     >
       <Card
         className="shadow-lg border-0 rounded-5 p-4"
@@ -132,84 +130,81 @@ const UserSettings = () => {
           <h4 className="text-center mb-4 fw-bold text-primary">ویرایش اطلاعات کاربری</h4>
 
           <Form>
-  <div className="d-flex flex-column gap-3">
+            <div className="d-flex flex-column gap-3">
+              <Form.Group>
+                <Form.Label className="fw-semibold">نوع کاربری</Form.Label>
+                <Form.Select
+                  value={clinicId}
+                  onChange={(e) => setClinicId(e.target.value)}
+                  disabled={!editing}
+                  className="shadow-sm w-100"
+                >
+                  <option value="">انتخاب کنید</option>
+                  {clinics.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Form.Group>
 
-    <Form.Group>
-      <Form.Label className="fw-semibold">نوع کاربری</Form.Label>
-      <Form.Select
-        value={clinicId}
-        onChange={(e) => setClinicId(e.target.value)}
-        disabled={!editing}
-        className="shadow-sm w-100"
-      >
-        <option value="">انتخاب کنید</option>
-        {clinics.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </Form.Select>
-    </Form.Group>
+              <Form.Group>
+                <Form.Label className="fw-semibold">نام کامل</Form.Label>
+                <Form.Control
+                  type="text"
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
+                  disabled={!editing}
+                  className="shadow-sm w-100"
+                />
+              </Form.Group>
 
-    <Form.Group>
-      <Form.Label className="fw-semibold">نام کامل</Form.Label>
-      <Form.Control
-        type="text"
-        value={userName}
-        onChange={(e) => setUserName(e.target.value)}
-        disabled={!editing}
-        className="shadow-sm w-100"
-      />
-    </Form.Group>
+              <Form.Group>
+                <Form.Label className="fw-semibold">آدرس محل کار</Form.Label>
+                <Form.Control
+                  type="text"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  disabled={!editing}
+                  className="shadow-sm w-100"
+                />
+              </Form.Group>
+            </div>
 
-    <Form.Group>
-      <Form.Label className="fw-semibold">آدرس محل کار</Form.Label>
-      <Form.Control
-        type="text"
-        value={address}
-        onChange={(e) => setAddress(e.target.value)}
-        disabled={!editing}
-        className="shadow-sm w-100"
-      />
-    </Form.Group>
-
-  </div>
-
-  <div className="mt-4">
-    {editing ? (
-      <div className="d-flex justify-content-between">
-        <Button
-          variant="success"
-          onClick={handleSave}
-          className="d-flex align-items-center gap-2 w-50 me-2"
-        >
-          <CheckCircle size={18} />
-          ذخیره اطلاعات
-        </Button>
-        <Button
-          variant="outline-secondary"
-          onClick={handleCancel}
-          className="d-flex align-items-center gap-2 w-50"
-        >
-          <XCircle size={18} />
-          لغو تغییرات
-        </Button>
-      </div>
-    ) : (
-      <div className="text-center">
-        <Button
-          variant="outline-primary"
-          onClick={() => setEditing(true)}
-          className="d-flex align-items-center gap-2 px-4"
-        >
-          <PencilSquare size={18} />
-          ویرایش اطلاعات
-        </Button>
-      </div>
-    )}
-  </div>
-</Form>
-
+            <div className="mt-4">
+              {editing ? (
+                <div className="d-flex justify-content-between">
+                  <Button
+                    variant="success"
+                    onClick={handleSave}
+                    className="d-flex align-items-center gap-2 w-50 me-2"
+                  >
+                    <CheckCircle size={18} />
+                    ذخیره اطلاعات
+                  </Button>
+                  <Button
+                    variant="outline-secondary"
+                    onClick={handleCancel}
+                    className="d-flex align-items-center gap-2 w-50"
+                  >
+                    <XCircle size={18} />
+                    لغو تغییرات
+                  </Button>
+                </div>
+              ) : (
+                <div className="text-center">
+                  <Button
+                    variant="outline-primary"
+                    onClick={() => setEditing(true)}
+                    className="d-flex align-items-center gap-2 px-4"
+                  >
+                    <PencilSquare size={18} />
+                    ویرایش اطلاعات
+                  </Button>
+                </div>
+              )}
+            </div>
+          </Form>
         </Card.Body>
       </Card>
     </div>
