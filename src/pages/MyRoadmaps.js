@@ -90,7 +90,7 @@ const [filters, setFilters] = useState({
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      const records = response.data?.results?.records || [];
+const records = response.data?.results?.roadmaps || [];
       if (records.length === 0) {
         setLoading(false);
         hideLoader();
@@ -112,30 +112,39 @@ const [filters, setFilters] = useState({
       };
 
       const mappedTests = await Promise.all(
-        records.map(async (record) => {
-          const statusCode = record.status;
-          const statusText = statusTextMap[statusCode] || "نامشخص";
+  records.flatMap((roadmapItem) =>
+    roadmapItem.test_records.map(async (record) => {
+      const statusCode = roadmapItem.status;
+      const statusTextMap = {
+        0: "عدم اشتراک",
+        1: "تمام شده",
+        2: "آماده انجام",
+        3: "در حال انجام",
+      };
+      const statusText = statusTextMap[statusCode] || "نامشخص";
 
-          return {
-            id: record.test?.id || record.token,
-            token: record.token,
-            slug: record.test?.id?.toLowerCase(),
-            title: `آزمون ${record.test?.id}`,
-            description: `وضعیت: ${statusText}`,
-            price: 0,
-            image: await resolveImage(record.test?.id),
-            desc: `مناسب برای سنین ${record.test?.min_age} به بالا`,            
-            status: statusText,
-            smsStatus: record.sms ? "ارسال شده" : "...",
-            doneDate: record.submit_on
-              ? new Date(record.submit_on).toLocaleString("fa-IR", {
-                  timeZone: "Asia/Tehran",
-                })
-              : null,
-            expireDate: null,
-          };
-        })
-      );
+      return {
+        id: record.test?.id,
+        token: record.token,
+        slug: record.test?.id?.toLowerCase(),
+        title: roadmapItem.roadmap?.title || `آزمون ${record.test?.id}`,
+        description: `وضعیت: ${statusText}`,
+        price: 0,
+        image: await resolveImage(record.test?.id),
+        desc: `مناسب برای سنین ${record.test?.min_age} به بالا`,
+        status: statusText,
+        smsStatus: roadmapItem.sms ? "ارسال شده" : "ارسال نشده",
+        doneDate: record.submit_on
+          ? new Date(record.submit_on).toLocaleString("fa-IR", {
+              timeZone: "Asia/Tehran",
+            })
+          : null,
+        expireDate: null,
+      };
+    })
+  )
+);
+
 
       setBoughtTests(mappedTests);
     } catch (error) {
@@ -164,7 +173,7 @@ const [filters, setFilters] = useState({
   };
 
   const getStatusButton = (test) => {
-    const quizId = test.id || test.token;
+    const RecordToken = test.id || test.token;
 
     if (test.status === "تمام شده") {
       return (
@@ -179,7 +188,7 @@ const [filters, setFilters] = useState({
     } else if (test.status === "آماده انجام" || test.status === "در حال انجام") {
       return (
         <Link
-          href={`/quiz/${quizId}?token=${test.token}`}
+          href={`/record/${RecordToken}?token=${test.token}`}
           className="btn btn-dark btn-sm text-light"
         >
           شروع آزمون

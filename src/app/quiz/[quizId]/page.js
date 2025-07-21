@@ -8,7 +8,7 @@ import { useQuiz } from '@/context/QuizContext';
 import axios from 'axios';
 
 const validateMobile = (mobile) => {
-  const re = /^09\d{9}$/; // فرمت شماره موبایل ایران
+  const re = /^09\d{9}$/;
   return re.test(mobile);
 };
 

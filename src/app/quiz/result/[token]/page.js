@@ -1,46 +1,77 @@
+'use client';
 
-import { headers } from "next/headers";
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import Swal from 'sweetalert2';
 
-// توجه: این کاملاً در سرور اجرا میشه (Server Component)
-export async function generateMetadata({ params }) {
+export default function HtmlRenderPage() {
+  const searchParams = useSearchParams();
+  // const token = searchParams.get('token');
 
-  return {
-    title: `دریافت ${params.token}`,
-  };
-}
+const { token } = useParams();
 
-export default async function Page({ params }) {
-  const { token } = params;
 
-  // فرض: آدرس سایت مقصد که قراره توکن بهش داده بشه:
-  const externalURL = `https://api.braintest.ir/v1/record/result/${token}/`;
+  const [htmlContent, setHtmlContent] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  // دریافت HTML از سایت خارجی:
-  const res = await fetch(externalURL, {
-    method: "GET",
-    headers: {
-      // هدر دلخواه مثلاً:
-      "User-Agent": "Next-Server",
-    },
-    cache: "no-store", // اگه نمی‌خوای کش بشه
-  });
+  useEffect(() => {
+    const fetchHtml = async () => {
+      if (!token) {
+        Swal.fire({ icon: 'error', title: 'خطا', text: 'توکن یافت نشد.' });
+        setLoading(false);
+        return;
+      }
 
-  if (!res.ok) {
-    return (
-      <div>
-        <h1>خطا در دریافت HTML</h1>
-        <p>کد: {res.status}</p>
-      </div>
-    );
-  }
+      try {
+        const res = await fetch(`https://api.braintest.ir/v1/record/result/${token}/`);
+        const contentType = res.headers.get('content-type');
+        const text = await res.text();
 
-  const htmlContent = await res.text();
+        if (!res.ok) throw new Error(`خطا در دریافت: ${text}`);
 
-  // نمایش مستقیم HTML (توجه به XSS در محیط واقعی مهمه)
+        if (contentType?.includes('text/html')) {
+          setHtmlContent(text);
+        } else {
+          Swal.fire({ icon: 'error', title: 'خطا', text: 'پاسخ HTML نبود.' });
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'خطا', text: 'مشکل در دریافت HTML.' });
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchHtml();
+  }, [token]);
+
+  useEffect(() => {
+    if (!htmlContent) return;
+
+    const loadJquery = document.createElement('script');
+    loadJquery.src = "https://code.jquery.com/jquery-3.6.0.min.js";
+    loadJquery.onload = () => {
+      const container = document.getElementById('html-container');
+      if (!container) return;
+      const scripts = container.getElementsByTagName('script');
+      for (let i = 0; i < scripts.length; i++) {
+        const newScript = document.createElement('script');
+        if (scripts[i].src) {
+          newScript.src = scripts[i].src;
+        } else {
+          newScript.text = scripts[i].text;
+        }
+        document.body.appendChild(newScript);
+      }
+    };
+    document.head.appendChild(loadJquery);
+  }, [htmlContent]);
+
+  if (loading) return <div>در حال بارگذاری...</div>;
+  if (!htmlContent) return <div>محتوایی یافت نشد.</div>;
+
   return (
-    <div
-      dangerouslySetInnerHTML={{ __html: htmlContent }}
-      style={{ direction: "rtl" }}
-    />
+    <div id="html-container" className="container mt-4" dangerouslySetInnerHTML={{ __html: htmlContent }} style={{ direction: 'rtl' }} />
   );
 }
