@@ -27,7 +27,8 @@ export default function QuestionPage() {
       }
 
       try {
-        const res = await fetch(`https://api.braintest.ir/v1/record/${token}/`);
+        const target = `https://api.braintest.ir/v1/record/${token}/` 
+        const res = await fetch(target);
         const contentType = res.headers.get('content-type') || '';
         const text = await res.text();
 
@@ -40,13 +41,7 @@ export default function QuestionPage() {
           setQuestions(data.questions || []);
           setHtmlContent('');
         } else if (contentType.includes('text/html')) {
-          setHtmlContent(text);
-          setQuestions([]);
-          Swal.fire({
-            icon: 'info',
-            title: 'توجه',
-            text: 'پاسخ سرور به صورت HTML دریافت شد و نمایش داده می‌شود.',
-          });
+          router.push(`/quiz/render/${token}/`);
         } else {
           setQuestions([]);
           setHtmlContent('');
@@ -99,7 +94,7 @@ export default function QuestionPage() {
           text: 'نتایج شما با موفقیت ثبت شد.',
           confirmButtonText: 'مشاهده نتیجه',
         }).then(() => {
-          router.push(`/quiz/${quizId}/result?token=${token}`);
+          router.push(`/quiz/result/${token}`);
         });
       } catch (error) {
         Swal.fire({ icon: 'error', title: 'خطا در ثبت آزمون', text: 'مشکلی در ارسال داده‌ها رخ داد.' });

@@ -141,7 +141,7 @@ export default function CompleteProfile() {
       };
 
       const response = await axios.put(
-        "https://api.braintest.ir/v1/auth",
+        "https://api.braintest.ir/v1/auth/",
         payload,
         {
           headers: {

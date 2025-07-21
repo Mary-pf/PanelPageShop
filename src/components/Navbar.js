@@ -34,7 +34,7 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
           return router.push("/");
         }
 
-        const res = await fetch("https://api.braintest.ir/v1/auth", {
+        const res = await fetch("https://api.braintest.ir/v1/auth/", {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) throw new Error("Failed to fetch user data");

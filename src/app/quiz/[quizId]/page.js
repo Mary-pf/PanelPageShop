@@ -98,7 +98,7 @@ const calculateAge = (birthDateStr) => {
             className="form-control text-end"
             value={name}
             onChange={e => setName(e.target.value)}
-            placeholder="مثلاً علیرضا رضایی"
+            // placeholder="مثلاً علیرضا رضایی"
             disabled={loading}
           />
         </div>
@@ -111,7 +111,7 @@ const calculateAge = (birthDateStr) => {
             maxLength={11}
             value={mobile}
             onChange={e => setMobile(e.target.value)}
-            placeholder="مثلاً 09125698547"
+            // placeholder="مثلاً 09125698547"
             disabled={loading}
           />
         </div>

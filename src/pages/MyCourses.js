@@ -111,10 +111,10 @@ const MyCourses = () => {
           title: `آزمون ${record.test?.id}`,
           description: `وضعیت: ${statusText}`,
           price: 0,
-          image: `/assets/dash/${record.test?.id}.png`,
+          image: `/images/${record.test?.id}.png`,
           desc: `مناسب برای سنین ${record.test?.min_age} به بالا`,
           status: statusText,
-          smsStatus: record.sms ? "ارسال شده" : "...",
+          smsStatus: record.sms ? "ارسال شده" : "ارسال نشده",
           doneDate: record.submit_on
             ? new Date(record.submit_on).toLocaleString("fa-IR", {
                 timeZone: "Asia/Tehran",

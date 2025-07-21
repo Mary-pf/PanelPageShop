@@ -45,7 +45,7 @@ const DashboardLayout = ({ children }) => {
           return router.push('/');
         }
 
-        const res = await axios.get('https://api.braintest.ir/v1/auth', {
+        const res = await axios.get('https://api.braintest.ir/v1/auth/', {
           headers: { Authorization: `Bearer ${token}` },
         });
 
