@@ -1,77 +1,119 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import Swal from 'sweetalert2';
 
-export default function HtmlRenderPage() {
-  const searchParams = useSearchParams();
-  // const token = searchParams.get('token');
-
-const { token } = useParams();
-
-
+export default function Page() {
+  const params = useParams();
   const [htmlContent, setHtmlContent] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
+  // پیکربندی سه نمودار به صورت آرایه‌ای از آبجکت‌ها
+  const charts = [
+    {
+      id: 'Chart1',
+      type: 'line',
+      labels: ['ژانویه', 'فوریه', 'مارس', 'آوریل'],
+      data: [10, 25, 15, 30],
+      title: 'نمودار خطی فروش',
+    },
+    {
+      id: 'Chart2',
+      type: 'bar',
+      labels: ['A', 'B', 'C', 'D'],
+      data: [12, 19, 3, 5],
+      title: 'نمودار میله‌ای نمونه',
+    },
+    {
+      id: 'Chart3',
+      type: 'pie',
+      labels: ['قرمز', 'آبی', 'زرد'],
+      data: [30, 50, 20],
+      title: 'نمودار دایره‌ای درصد‌ها',
+    },
+  ];
+
+  // ۱) دریافت HTML از API
   useEffect(() => {
-    const fetchHtml = async () => {
-      if (!token) {
-        Swal.fire({ icon: 'error', title: 'خطا', text: 'توکن یافت نشد.' });
-        setLoading(false);
-        return;
-      }
+    const token = params?.token;
+    const authToken = localStorage.getItem('loginToken');
+    if (!authToken) {
+      setError('احراز هویت انجام نشده است.');
+      return;
+    }
+    if (!token) return;
 
-      try {
-        const res = await fetch(`https://api.braintest.ir/v1/record/result/${token}/`);
-        const contentType = res.headers.get('content-type');
-        const text = await res.text();
+    fetch(`https://api.braintest.ir/v1/record/result/${token}`, {
+      headers: { Authorization: `Bearer ${authToken}` },
+    })
+      .then(res => {
+        if (!res.ok) throw new Error(`Status ${res.status}`);
+        return res.text();
+      })
+      .then(html => setHtmlContent(html))
+      .catch(() => setError('خطای شبکه یا دریافت HTML.'));
+  }, [params]);
 
-        if (!res.ok) throw new Error(`خطا در دریافت: ${text}`);
-
-        if (contentType?.includes('text/html')) {
-          setHtmlContent(text);
-        } else {
-          Swal.fire({ icon: 'error', title: 'خطا', text: 'پاسخ HTML نبود.' });
-        }
-      } catch (err) {
-        Swal.fire({ icon: 'error', title: 'خطا', text: 'مشکل در دریافت HTML.' });
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchHtml();
-  }, [token]);
-
+  // ۲) پس از آپدیت htmlContent، لود Chart.js و رندر نمودارها
   useEffect(() => {
     if (!htmlContent) return;
 
-    const loadJquery = document.createElement('script');
-    loadJquery.src = "https://code.jquery.com/jquery-3.6.0.min.js";
-    loadJquery.onload = () => {
-      const container = document.getElementById('html-container');
-      if (!container) return;
-      const scripts = container.getElementsByTagName('script');
-      for (let i = 0; i < scripts.length; i++) {
-        const newScript = document.createElement('script');
-        if (scripts[i].src) {
-          newScript.src = scripts[i].src;
-        } else {
-          newScript.text = scripts[i].text;
-        }
-        document.body.appendChild(newScript);
+    (async () => {
+      // اگر Chart.js قبلاً بارگذاری نشده، از CDN لود کن
+      if (typeof Chart === 'undefined') {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+          script.onload = resolve;
+          script.onerror = reject;
+          document.body.appendChild(script);
+        });
       }
-    };
-    document.head.appendChild(loadJquery);
+
+      // حلقه روی هر کانواس و ایجاد نمودار
+      charts.forEach(cfg => {
+        const canvas = document.getElementById(cfg.id);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        new Chart(ctx, {
+          type: cfg.type,
+          data: {
+            labels: cfg.labels,
+            datasets: [
+              {
+                label: cfg.title,
+                data: cfg.data,
+                fill: cfg.type === 'line' ? false : undefined,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { position: 'bottom' },
+              title: { display: true, text: cfg.title },
+            },
+          },
+        });
+      });
+    })();
   }, [htmlContent]);
 
-  if (loading) return <div>در حال بارگذاری...</div>;
-  if (!htmlContent) return <div>محتوایی یافت نشد.</div>;
+  if (error) {
+    return (
+      <div>
+        <h1>❌ خطا</h1>
+        <p>{error}</p>
+      </div>
+    );
+  }
 
   return (
-    <div id="html-container" className="container mt-4" dangerouslySetInnerHTML={{ __html: htmlContent }} style={{ direction: 'rtl' }} />
+    <div
+      dangerouslySetInnerHTML={{ __html: htmlContent }}
+      style={{ direction: 'rtl' }}
+    />
   );
 }
