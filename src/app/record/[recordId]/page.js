@@ -27,10 +27,12 @@ export default function ProfileForm() {
 
   const searchParams = useSearchParams();
 
+  
   const [savedForms, setSavedForms] = useState([]);
   const router = useRouter();
-const params = useParams();
-const recordToken = searchParams.get('token');
+  const params = useParams();
+  const recordToken = searchParams.get('token');
+  const recordId = params.recordId;
 
 console.log("params:", params);
 console.log("recordToken:", recordToken);
@@ -51,7 +53,7 @@ console.log("recordToken:", recordToken);
   }, []);
 
   const saveToLocalStorage = (newData) => {
-    // حذف داده تکراری با موبایل یا اسم برای جلوگیری از چندتا شدن
+
     const filtered = savedForms.filter(
       (f) => f.mobile !== newData.mobile || f.name !== newData.name
     );
@@ -66,28 +68,33 @@ console.log("recordToken:", recordToken);
         name: values.name,
         mobile: convertToEnglishNumbers(values.mobile),
         birth: moment(values.birth).format('YYYY-MM-DD'),
-        is_male: values.is_male === 'true',  // تبدیل رشته به بولین
+        is_male: values.is_male === 'true',
       },
     };
 
     saveToLocalStorage(payload.profile);
+if (!recordId || !recordToken) {
+  alert('شناسه نقشه یا توکن یافت نشد!');
+  return;
+}
 
     // TODO
-const res = await fetch(`https://api.braintest.ir/v1/roadmap/${recordToken}/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+const res = await fetch(`https://api.braintest.ir/v1/roadmap/${recordToken}`, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify(payload),
+});
 
     if (res.ok) {
   alert('اطلاعات ثبت شد!');
-    router.push('/record/');
+router.push(`/record?token=${recordToken}`);
 } else {
   alert('خطا در ارسال اطلاعات');
 }
-
   };
-
+  
   return (
     <div className="container mt-5" dir="rtl">
       {/* نمایش اطلاعات ذخیره‌شده */}

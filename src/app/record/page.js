@@ -3,13 +3,13 @@
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useState, useEffect, useCallback } from 'react';
 import Swal from 'sweetalert2';
-import HTMLRenderer from './components/HTMLRenderer';
-import QuestionsRenderer from './components/QuestionsRenderer';
+import HTMLRenderer from './[recordId]/components/HTMLRenderer';
+import QuestionsRenderer from './[recordId]/components/QuestionsRenderer';
 import "@/app/quiz/[quizId]/question/[questionId]/question.css";
 
 export default function QuestionPage() {
   const router = useRouter();
-  const { quizId } = useParams();
+  const { recordId } = useParams();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
 
@@ -27,7 +27,7 @@ export default function QuestionPage() {
       }
 
       try {
-        const target = `https://api.braintest.ir/v1/record/${token}/` 
+        const target = `https://api.braintest.ir/v1/roadmap/${token}/` 
         const res = await fetch(target);
         const contentType = res.headers.get('content-type') || '';
         const text = await res.text();
@@ -63,7 +63,7 @@ export default function QuestionPage() {
   // ارسال نتایج به سرور
   const handleSaveAnswers = useCallback(
     async (answers) => {
-      if (!quizId) return;
+      if (!recordId) return;
       try {
         const record = questions.map((q) => {
           const ans = answers[q.num];
@@ -77,10 +77,10 @@ export default function QuestionPage() {
 
         if (!token) throw new Error('توکن آزمون یافت نشد.');
 
-        const res = await fetch(`https://api.braintest.ir/v1/record/${token}/`, {
+        const res = await fetch(`https://api.braintest.ir/v1/roadmap/${token}/`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ record }),
+          body: JSON.stringify({ roadmap }),
         });
 
         if (!res.ok) {
@@ -101,7 +101,7 @@ export default function QuestionPage() {
         console.error(error);
       }
     },
-    [quizId, questions, router, token]
+    [recordId, questions, router, token]
   );
 
   if (loading) return <div>در حال بارگذاری سوالات...</div>;

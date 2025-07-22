@@ -173,7 +173,7 @@ const records = response.data?.results?.roadmaps || [];
   };
 
   const getStatusButton = (test) => {
-    const RecordToken = test.id || test.token;
+    const recordId = test.id || test.token;
 
     if (test.status === "تمام شده") {
       return (
@@ -188,7 +188,7 @@ const records = response.data?.results?.roadmaps || [];
     } else if (test.status === "آماده انجام" || test.status === "در حال انجام") {
       return (
         <Link
-          href={`/record/${RecordToken}?token=${test.token}`}
+          href={`/record/${recordId}?token=${test.token}`}
           className="btn btn-dark btn-sm text-light"
         >
           شروع آزمون
@@ -407,9 +407,9 @@ const records = response.data?.results?.roadmaps || [];
                             <h5 className="card-title fs-6 mb-1">
                               {test.title}
                             </h5>
-                            <p className="card-text small mb-2 text-secondary">
+                            {/* <p className="card-text small mb-2 text-secondary">
                               {test.description}
-                            </p>
+                            </p> */}
                           </div>
                           <button
                             className="btn btn-sm btn-light ms-1 mt-1"

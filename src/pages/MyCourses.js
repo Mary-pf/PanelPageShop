@@ -401,9 +401,9 @@ const MyCourses = () => {
                             <h5 className="card-title fs-6 mb-1">
                               {test.title}
                             </h5>
-                            <p className="card-text small mb-2 text-secondary">
+                            {/* <p className="card-text small mb-2 text-secondary">
                               {test.description}
-                            </p>
+                            </p> */}
                           </div>
                           <button
                             className="btn btn-sm btn-light ms-1 mt-1"
