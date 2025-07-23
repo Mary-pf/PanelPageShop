@@ -8,7 +8,7 @@ export default function DatePickerJalali({ onChange, inputClassName = '', disabl
   const months = Array.from({ length: 12 }, (_, i) => i + 1);
   const [daysInMonth, setDaysInMonth] = useState(31);
 
-  const [year, setYear] = useState(1400);
+  const [year, setYear] = useState(1380);
   const [month, setMonth] = useState(1);
   const [day, setDay] = useState(1);
 
@@ -21,66 +21,56 @@ export default function DatePickerJalali({ onChange, inputClassName = '', disabl
   useEffect(() => {
     const formatted = `${year}/${month.toString().padStart(2, '0')}/${day.toString().padStart(2, '0')}`;
     onChange && onChange(formatted);
-  }, [year, month, day, onChange]);
-
-  const selectStyle = {
-    minWidth: 80,
-    cursor: disabled ? 'not-allowed' : 'pointer',
-    transition: 'border-color 0.3s',
-    paddingRight: '32px', // فضای بیشتر برای فلش
-    appearance: 'none',   // مخفی کردن فلش پیشفرض مرورگر
-    WebkitAppearance: 'none',
-    MozAppearance: 'none',
-    backgroundImage: `url("data:image/svg+xml,%3Csvg fill='none' stroke='%23006bff' stroke-width='2' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E")`,
-    backgroundRepeat: 'no-repeat',
-    backgroundPosition: 'right 10px center',
-    backgroundSize: '16px 16px',
-  };
+  }, [year, month, day]);
 
   return (
-    <div className={`d-flex gap-2 align-items-center ${disabled ? 'opacity-50' : ''}`} style={{ userSelect: 'none' }}>
-      {/* سال */}
+    <div
+      className={`d-flex justify-content-between align-items-center p-2 rounded-4 shadow-sm ${disabled ? 'opacity-50' : ''}`}
+      style={{
+        background: 'rgba(255, 255, 255, 0.6)',
+        backdropFilter: 'blur(8px)',
+        border: '1px solid #dee2e6',
+        gap: '8px',
+        userSelect: 'none',
+        transition: 'all 0.3s ease-in-out',
+      }}
+    >
+      {/* Icon */}
+      <div style={{ color: '#0d6efd', fontSize: '18px', paddingLeft: '8px' }}>
+        📅
+      </div>
+
+      {/* Selects */}
       <select
-        className={`form-select form-select-sm shadow-sm border-primary rounded-3 ${inputClassName}`}
+        className={`form-select border-0 bg-transparent text-center ${inputClassName}`}
+        style={{ width: '80px', fontWeight: '500', color: '#212529' }}
         value={year}
         onChange={e => setYear(Number(e.target.value))}
         disabled={disabled}
-        aria-label="انتخاب سال"
-        style={selectStyle}
-        onFocus={e => (e.target.style.borderColor = '#0d6efd')}
-        onBlur={e => (e.target.style.borderColor = '')}
       >
         {years.map(y => (
           <option key={y} value={y}>{y}</option>
         ))}
       </select>
 
-      {/* ماه */}
       <select
-        className={`form-select form-select-sm shadow-sm border-primary rounded-3 ${inputClassName}`}
+        className={`form-select border-0 bg-transparent text-center ${inputClassName}`}
+        style={{ width: '65px', fontWeight: '500', color: '#212529' }}
         value={month}
         onChange={e => setMonth(Number(e.target.value))}
         disabled={disabled}
-        aria-label="انتخاب ماه"
-        style={{ ...selectStyle, minWidth: 60 }}
-        onFocus={e => (e.target.style.borderColor = '#0d6efd')}
-        onBlur={e => (e.target.style.borderColor = '')}
       >
         {months.map(m => (
           <option key={m} value={m}>{m}</option>
         ))}
       </select>
 
-      {/* روز */}
       <select
-        className={`form-select form-select-sm shadow-sm border-primary rounded-3 ${inputClassName}`}
+        className={`form-select border-0 bg-transparent text-center ${inputClassName}`}
+        style={{ width: '65px', fontWeight: '500', color: '#212529' }}
         value={day}
         onChange={e => setDay(Number(e.target.value))}
         disabled={disabled}
-        aria-label="انتخاب روز"
-        style={{ ...selectStyle, minWidth: 60 }}
-        onFocus={e => (e.target.style.borderColor = '#0d6efd')}
-        onBlur={e => (e.target.style.borderColor = '')}
       >
         {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(d => (
           <option key={d} value={d}>{d}</option>

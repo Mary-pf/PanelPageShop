@@ -17,7 +17,7 @@ const router = useRouter();
 const searchParams = useSearchParams();
 const params = useParams(); // اضافه شده برای گرفتن quizId
 
-// دریافت پارامترهای recordToken و quizId از URL
+
 const recordToken = searchParams.get('token'); // قبلاً اشتباه بود: 'recordToken'
 const quizId = params.quizId; // از route گرفته می‌شه مثل /quiz/[quizId]
 
@@ -128,20 +128,20 @@ const calculateAge = (birthDateStr) => {
           </div>
         </div>
 
-        <div className="mb-2">
+        <div className="mt-4 mb-2">
           <label className="form-label fw-semibold">جنسیت</label>
         </div>
 
-        <div className="mb-4 d-flex gap-2">
+        <div className="mb-4 d-flex gap-2 justify-content-center">
           <button
-            className={`btn ${gender === true ? 'btn-primary' : 'btn-outline-secondary'}`}
+            className={`btn rounded-4 ${gender === true ? 'btn-primary' : 'btn-outline-secondary'}`}
             onClick={() => setGender(true)}
             disabled={loading}
           >
             مرد
           </button>
           <button
-            className={`btn ${gender === false ? 'btn-primary' : 'btn-outline-secondary'}`}
+            className={`btn rounded-4 ${gender === false ? 'btn-primary' : 'btn-outline-secondary'}`}
             onClick={() => setGender(false)}
             disabled={loading}
           >
