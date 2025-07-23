@@ -22,7 +22,7 @@ export default function ProfileForm() {
     name: '',
     mobile: '',
     birth: '',
-    is_male: 'true',  // حالا رشته است
+    is_male: 'true',
   });
 
   const searchParams = useSearchParams();

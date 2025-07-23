@@ -7,6 +7,7 @@ export default function QuestionsRenderer({ questions, onSave }) {
   const [textAnswer, setTextAnswer] = useState('');
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  // پاک کردن متن پاسخ هنگام تغییر سوال
   useEffect(() => {
     if (questions.length > 0 && questions[currentIndex]?.answer?.text !== true) {
       setTextAnswer('');

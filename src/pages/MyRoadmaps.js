@@ -32,31 +32,18 @@ const MyRoadmaps = () => {
     textIndent: "1.5rem",
   };
 
-
-const [filters, setFilters] = useState({
-  q: "",
-  filter__profile__is_male: "",
-  filter__status: ""  // اکنون برای وضعیت کدها 0-3
-});
-
+  const [filters, setFilters] = useState({
+    q: "",
+    filter__profile__is_male: "",
+    filter__status: "", // 0-3
+  });
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
   };
 
-  const resolveImage = async (testId) => {
-    const base = `/images/${testId}`;
-    const extensions = ['.webp', '.jpg', '.jpeg', '.png', '.gif'];
-    for (let ext of extensions) {
-      const url = `${base}${ext}`;
-      try {
-        const res = await fetch(url, { method: 'HEAD' });
-        if (res.ok) return url;
-      } catch (_) {}
-    }
-    return '/images/default.jpg';
-  };
+  const resolveImage = async (testId) => `/images/${testId}.png`;
 
   const fetchBoughtTests = async () => {
     setLoading(true);
@@ -90,8 +77,9 @@ const [filters, setFilters] = useState({
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-const records = response.data?.results?.roadmaps || [];
-      if (records.length === 0) {
+      // اینجا فقط از خود roadmaps استفاده میکنیم، نه test_records
+      const roadmaps = response.data?.results?.roadmaps || [];
+      if (roadmaps.length === 0) {
         setLoading(false);
         hideLoader();
         await Swal.fire({
@@ -103,48 +91,34 @@ const records = response.data?.results?.roadmaps || [];
         return;
       }
 
-      // اضافه کردن وضعیت جدید برای کد ۳
-      const statusTextMap = {
-        0: "عدم اشتراک",
-        1: "تمام شده",
-        2: "آماده انجام",
-        3: "در حال انجام",
-      };
-
+      // تبدیل داده‌ها برای نمایش
       const mappedTests = await Promise.all(
-  records.flatMap((roadmapItem) =>
-    roadmapItem.test_records.map(async (record) => {
-      const statusCode = roadmapItem.status;
-      const statusTextMap = {
-        0: "عدم اشتراک",
-        1: "تمام شده",
-        2: "آماده انجام",
-        3: "در حال انجام",
-      };
-      const statusText = statusTextMap[statusCode] || "نامشخص";
+        roadmaps.map(async (roadmapItem) => {
+          const statusCode = roadmapItem.status;
+          const statusTextMap = {
+            0: "عدم اشتراک",
+            1: "تمام شده",
+            2: "آماده انجام",
+            3: "در حال انجام",
+          };
+          const statusText = statusTextMap[statusCode] || "نامشخص";
 
-      return {
-        id: record.test?.id,
-        token: record.token,
-        slug: record.test?.id?.toLowerCase(),
-        title: roadmapItem.roadmap?.title || `آزمون ${record.test?.id}`,
-        description: `وضعیت: ${statusText}`,
-        price: 0,
-        image: await resolveImage(record.test?.id),
-        desc: `مناسب برای سنین ${record.test?.min_age} به بالا`,
-        status: statusText,
-        smsStatus: roadmapItem.sms ? "ارسال شده" : "ارسال نشده",
-        doneDate: record.submit_on
-          ? new Date(record.submit_on).toLocaleString("fa-IR", {
-              timeZone: "Asia/Tehran",
-            })
-          : null,
-        expireDate: null,
-      };
-    })
-  )
-);
-
+          return {
+            id: roadmapItem.id,
+            token: roadmapItem.token,
+            slug: roadmapItem.roadmap?.id?.toLowerCase() || roadmapItem.id,
+            title: roadmapItem.roadmap?.title || `آزمون ${roadmapItem.id}`,
+            description: `وضعیت: ${statusText}`,
+            price: 0,
+            image: await resolveImage(roadmapItem.id),
+            desc: `مناسب برای سنین -`, // اگر این داده نیست، حذف یا مقدار دیگه بذار
+            status: statusText,
+            smsStatus: roadmapItem.sms ? "ارسال شده" : "ارسال نشده",
+            doneDate: null,  // چون داده مربوط به رکورد نیست، این رو null میذاریم
+            expireDate: null,
+          };
+        })
+      );
 
       setBoughtTests(mappedTests);
     } catch (error) {
@@ -213,160 +187,162 @@ const records = response.data?.results?.roadmaps || [];
   return (
     <DashboardLayout>
       <div className="container py-4" dir="rtl">
-        <div className="mb-4 px-4 py-3 rounded-4 text-center d-flex justify-content-center mx-auto w-25" style={{
+        <div
+          className="mb-4 px-4 py-3 rounded-4 text-center d-flex justify-content-center mx-auto w-25"
+          style={{
             transition: "all 0.3s ease",
             display: "inline-block",
             textAlign: "center",
             width: "30vw",
             boxShadow: "inset -4px 2px 55px 18px rgba(224, 224, 229, 1)",
-          }}>        
+          }}
+        >
           <h4 className="fw-bold mb-0" style={{ color: "#2c3e50" }}>
             نقشه‌های شناخت من
           </h4>
         </div>
+
         {/* فیلترها */}
+        <div
+          className="mb-4"
+          style={{ maxWidth: "100%", padding: "0 1rem", margin: "0 auto" }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "1.5rem",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            {/* جستجو */}
+            <div style={{ flex: "1 1 280px" }}>
+              <input
+                type="text"
+                className="form-control"
+                name="q"
+                value={filters.q}
+                onChange={handleFilterChange}
+                placeholder="جستجو"
+                style={{
+                  width: "100%",
+                  borderRadius: "0.8rem",
+                  padding: "0.5rem 0.6rem",
+                  fontSize: "1.1rem",
+                  boxShadow: "0 6px 12px rgba(0,0,0,0.12)",
+                  border: "1px solid #ddd",
+                  transition: "box-shadow 0.3s ease, border-color 0.3s ease",
+                  backgroundColor: "#fff",
+                  color: "#333",
+                }}
+                onFocus={(e) => {
+                  e.currentTarget.style.boxShadow =
+                    "0 8px 16px rgba(0,123,255,0.3)";
+                  e.currentTarget.style.borderColor = "#007bff";
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.boxShadow = "0 6px 12px rgba(0,0,0,0.12)";
+                  e.currentTarget.style.borderColor = "#ddd";
+                }}
+              />
+            </div>
 
-<div className="mb-4" style={{ maxWidth: "100%", padding: "0 1rem", margin: "0 auto" }}>
-  <div
-    style={{
-      display: "flex",
-      flexWrap: "wrap",
-      gap: "1.5rem",
-      justifyContent: "center",
-      alignItems: "center",
-    }}
-  >
-    {/* جستجو */}
-    <div style={{ flex: "1 1 280px" }}>
-      <input
-        type="text"
-        className="form-control"
-        name="q"
-        value={filters.q}
-        onChange={handleFilterChange}
-        placeholder="جستجو"
-        style={{
-          width: "100%",
-          borderRadius: "0.8rem",
-          padding: "0.5rem 0.6rem",
-          fontSize: "1.1rem",
-          boxShadow: "0 6px 12px rgba(0,0,0,0.12)",
-          border: "1px solid #ddd",
-          transition: "box-shadow 0.3s ease, border-color 0.3s ease",
-          backgroundColor: "#fff",
-          color: "#333",
-        }}
-        onFocus={(e) => {
-          e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,123,255,0.3)";
-          e.currentTarget.style.borderColor = "#007bff";
-        }}
-        onBlur={(e) => {
-          e.currentTarget.style.boxShadow = "0 6px 12px rgba(0,0,0,0.12)";
-          e.currentTarget.style.borderColor = "#ddd";
-        }}
-      />
-    </div>
+            {/* فیلترها */}
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "1rem",
+                justifyContent: "center",
+                flex: "1 1 280px",
+              }}
+            >
+              {/* جنسیت */}
+              <select
+                className="form-select"
+                name="filter__profile__is_male"
+                value={filters.filter__profile__is_male}
+                onChange={handleFilterChange}
+                style={selectStyle}
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = "#007bff";
+                  e.currentTarget.style.boxShadow = "0 0 6px #007bff";
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = "#ccc";
+                  e.currentTarget.style.boxShadow =
+                    "inset 0 2px 6px rgba(0,0,0,0.05)";
+                }}
+              >
+                <option value="">جنسیت</option>
+                <option value="true">مرد</option>
+                <option value="false">زن</option>
+              </select>
 
-    {/* فیلترها */}
-    <div
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        gap: "1rem",
-        justifyContent: "center",
-        flex: "1 1 280px",
-      }}
-    >
-      {/* جنسیت */}
-      <select
-        className="form-select"
-        name="filter__profile__is_male"
-        value={filters.filter__profile__is_male}
-        onChange={handleFilterChange}
-        style={selectStyle}
-        onFocus={(e) => {
-          e.currentTarget.style.borderColor = "#007bff";
-          e.currentTarget.style.boxShadow = "0 0 6px #007bff";
-        }}
-        onBlur={(e) => {
-          e.currentTarget.style.borderColor = "#ccc";
-          e.currentTarget.style.boxShadow = "inset 0 2px 6px rgba(0,0,0,0.05)";
-        }}
-      >
-        <option value="">جنسیت</option>
-        <option value="true">مرد</option>
-        <option value="false">زن</option>
-      </select>
+              {/* وضعیت */}
+              <select
+                name="filter__status"
+                value={filters.filter__status}
+                onChange={handleFilterChange}
+                style={selectStyle}
+              >
+                <option value="">وضعیت</option>
+                <option value="0">عدم اشتراک</option>
+                <option value="1">تمام شده</option>
+                <option value="2">آماده انجام</option>
+                <option value="3">در حال انجام</option>
+              </select>
+            </div>
 
-      {/* وضعیت */}
-      <select
-  name="filter__status"
-  value={filters.filter__status}
-  onChange={handleFilterChange}
-  style={selectStyle}
->
-  <option value="">وضعیت</option>
-  <option value="0">عدم اشتراک</option>
-  <option value="1">تمام شده</option>
-  <option value="2">آماده انجام</option>
-  <option value="3">در حال انجام</option>
-</select>
+            {/* دکمه‌ها */}
+            <div
+              style={{
+                display: "flex",
+                gap: "1rem",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                flex: "1 1 280px",
+              }}
+            >
+              <button
+                className="btn btn-primary fw-semibold px-5"
+                onClick={fetchBoughtTests}
+                style={{
+                  borderRadius: "0.75rem",
+                  color: "white",
+                  paddingBlock: "0.6rem",
+                  paddingInline: "3rem",
+                  fontSize: "1.05rem",
+                  boxShadow: "0 3px 8px rgba(0, 123, 255, 0.5)",
+                }}
+              >
+                جستجو
+              </button>
 
-    </div>
-
-    {/* دکمه‌ها */}
-    <div
-      style={{
-        display: "flex",
-        gap: "1rem",
-        flexWrap: "wrap",
-        justifyContent: "center",
-        flex: "1 1 280px",
-      }}
-    >
-      <button
-  className="btn btn-primary fw-semibold px-5"
-  onClick={fetchBoughtTests}
-  style={{
-    borderRadius: "0.75rem",
-    color: "white",
-    paddingBlock: "0.6rem",    
-    paddingInline: "3rem",    
-    fontSize: "1.05rem",
-    boxShadow: "0 3px 8px rgba(0, 123, 255, 0.5)",
-  }}
->
-  جستجو
-</button>
-
-
-      <button
-        className="btn btn-outline-light d-flex align-items-center gap-2 fw-semibold"
-        onClick={() =>
-          setFilters({ q: "", filter__profile__is_male: "", filter__is_finished: "" })
-        }
-        title="ریست فیلترها"
-        type="button"
-        style={{
-          borderRadius: "0.75rem",
-          borderColor: "rgba(255, 255, 255, 0.8)",
-          color: "white",
-          padding: "0.6rem 1.8rem",
-          fontSize: "1.05rem",
-          backdropFilter: "blur(10px)",
-          boxShadow: "0 3px 8px rgba(255, 255, 255, 0.25)",
-        }}
-      >
-        <FiRefreshCcw size={22} />
-        <span>ریست فیلتر</span>
-      </button>
-    </div>
-  </div>
-</div>
-
-
-
-
+              <button
+                className="btn btn-outline-light d-flex align-items-center gap-2 fw-semibold"
+                onClick={() =>
+                  setFilters({ q: "", filter__profile__is_male: "", filter__status: "" })
+                }
+                title="ریست فیلترها"
+                type="button"
+                style={{
+                  borderRadius: "0.75rem",
+                  borderColor: "rgba(255, 255, 255, 0.8)",
+                  color: "white",
+                  padding: "0.6rem 1.8rem",
+                  fontSize: "1.05rem",
+                  backdropFilter: "blur(10px)",
+                  boxShadow: "0 3px 8px rgba(255, 255, 255, 0.25)",
+                }}
+              >
+                <FiRefreshCcw size={22} />
+                <span>ریست فیلتر</span>
+              </button>
+            </div>
+          </div>
+        </div>
 
         <div className="row g-3">
           {boughtTests.map((test, index) => {
@@ -388,7 +364,8 @@ const records = response.data?.results?.roadmaps || [];
                         border: "1px solid rgba(255, 255, 255, 0.2)",
                       }}
                     >
-                      {test.image && (
+                      {/* تصویر اگر خواستی فعالش کن */}
+                      {/* {test.image && (
                         <img
                           src={test.image}
                           alt={test.title}
@@ -400,16 +377,12 @@ const records = response.data?.results?.roadmaps || [];
                           }}
                           loading="lazy"
                         />
-                      )}
+                      )} */}
                       <div className="card-body d-flex flex-column justify-content-between">
                         <div className="d-flex justify-content-between align-items-start">
                           <div>
-                            <h5 className="card-title fs-6 mb-1">
-                              {test.title}
-                            </h5>
-                            {/* <p className="card-text small mb-2 text-secondary">
-                              {test.description}
-                            </p> */}
+                            <h5 className="card-title fs-6 mb-1">{test.title}</h5>
+                            {/* توضیح حذف شده، در صورت نیاز اضافه کن */}
                           </div>
                           <button
                             className="btn btn-sm btn-light ms-1 mt-1"
@@ -433,9 +406,9 @@ const records = response.data?.results?.roadmaps || [];
                             <strong>وضعیت آزمون: </strong>
                             <span
                               className={`badge rounded-pill ${
-                                test.status === "انجام‌شده"
+                                test.status === "تمام شده"
                                   ? "bg-success"
-                                  : test.status === "در انتظار"
+                                  : test.status === "در حال انجام"
                                   ? "bg-warning text-dark"
                                   : "bg-secondary"
                               }`}
@@ -483,10 +456,7 @@ const records = response.data?.results?.roadmaps || [];
                         <strong>{test.desc ?? "توضیحات وجود ندارد."}</strong>
                       </p>
 
-                      <Link
-                        href={`/tests/${test.slug}`}
-                        className="btn btn-light btn-sm"
-                      >
+                      <Link href={`/tests/${test.slug}`} className="btn btn-light btn-sm">
                         معرفی آزمون
                       </Link>
 

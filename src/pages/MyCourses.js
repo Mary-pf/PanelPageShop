@@ -360,8 +360,6 @@ const MyCourses = () => {
 
 
 
-
-
         <div className="row g-3">
           {boughtTests.map((test, index) => {
             const key = test.token || `${test.id}-${index}`;
