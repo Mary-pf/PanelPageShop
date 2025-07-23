@@ -197,36 +197,52 @@ export default function InfographicPage() {
           <p style={{ whiteSpace: "pre-line", textAlign: "right" }}>{item.description}</p>
 
           {item.link && (
-            item.link.startsWith("http") ? (
-              <a
-                href={item.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="glass-button btn btn-primary mt-2"
-                style={{ display: "inline-block", width: "120px" }}
-              >
-                شروع
-              </a>
-            ) : (
-              <button
-                onClick={() => {
-                  if (recordToken && test) {
-                    router.push(`/quiz/${test.test?.id}?token=${test.token}`);
-                  } else {
-                    alert("توکن یا آزمون یافت نشد!");
-                  }
-                }}
-                className="glass-button btn btn-primary mt-2"
-                style={{
-                  display: "inline-block",
-                  width: "120px",
-                  cursor: "pointer",
-                }}
-              >
-                شروع
-              </button>
-            )
-          )}
+  item.link.startsWith("http") ? (
+    <a
+      href={item.link}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="glass-button btn btn-primary mt-2"
+      style={{ display: "inline-block", width: "120px" }}
+    >
+      شروع
+    </a>
+  ) : (
+    test?.is_finished ? (
+      <button
+        className="glass-button btn btn-success mt-2"
+        style={{
+          display: "inline-block",
+          width: "120px",
+          cursor: "default",
+          opacity: 0.8,
+        }}
+        disabled
+      >
+        انجام شده ✅
+      </button>
+    ) : (
+      <button
+        onClick={() => {
+          if (recordToken && test) {
+            router.push(`/quiz/${test.test?.id}?token=${test.token}`);
+          } else {
+            alert("توکن یا آزمون یافت نشد!");
+          }
+        }}
+        className="glass-button btn btn-primary mt-2"
+        style={{
+          display: "inline-block",
+          width: "120px",
+          cursor: "pointer",
+        }}
+      >
+        شروع
+      </button>
+    )
+  )
+)}
+
         </div>
       </div>
     </div>
