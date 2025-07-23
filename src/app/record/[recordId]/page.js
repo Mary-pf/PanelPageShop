@@ -89,7 +89,7 @@ const res = await fetch(`https://api.braintest.ir/v1/roadmap/${recordToken}`, {
 
     if (res.ok) {
   alert('اطلاعات ثبت شد!');
-router.push(`/record?token=${recordToken}`);
+router.push(`/roadmap?token=${recordToken}`);
 } else {
   alert('خطا در ارسال اطلاعات');
 }

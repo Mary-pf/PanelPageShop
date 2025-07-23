@@ -1,8 +1,9 @@
 "use client";
+
 import Head from "next/head";
 import "./roadmap.css";
-import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const items = [
   {
@@ -17,20 +18,15 @@ const items = [
     color: "#64c963",
     icon: "fas fa-phone",
     title: "گام اول",
-    description: `آماده شو برای یه گام جذاب دیگه!
-زمان تقریبی: 20 دقیقه`,
-    link: "https://example.com/start",
+    description: `آماده شو برای یه گام جذاب دیگه!\nزمان تقریبی: 20 دقیقه`,
+    link: "/record",
   },
   {
     id: 3,
     color: "#3cc2e6",
     icon: "fas fa-file-alt",
     title: "وقتشه استراحت کنی",
-    description: `بیا یه بازی باحال کنیم تا ذهنت خنک بشه.
-کافیه صدایی که می‌شنوی رو تکرار کنی.
-اگر درست انجام بدی، شلیک موفق داری، وگرنه می‌میری!
-یه کم بازی کن و برگرد پیش من تا ادامه بدیم.
-اگر هم آماده‌ای، می‌تونی مستقیماً از این مرحله رد بشی!`,
+    description: `بیا یه بازی باحال کنیم تا ذهنت خنک بشه.`,
     link: "https://play.js13kgames.com/space-war/",
   },
   {
@@ -38,20 +34,15 @@ const items = [
     color: "#f97b57",
     icon: "fas fa-home",
     title: "گام دوم",
-    description: `آماده شو برای یه گام جذاب دیگه!
-زمان تقریبی: 5 دقیقه`,
-    link: "https://example.com/start",
+    description: `آماده شو برای یه گام جذاب دیگه!\nزمان تقریبی: 5 دقیقه`,
+    link: "/record",
   },
   {
     id: 5,
     color: "#8757f9ff",
     icon: "fas fa-home",
     title: "وقتشه استراحت کنی",
-    description: `بیا یه بازی باحال کنیم تا ذهنت خنک بشه.
-کافیه صدایی که می‌شنوی رو تکرار کنی.
-اگر درست انجام بدی، شلیک موفق داری، وگرنه می‌میری!
-یه کم بازی کن و برگرد پیش من تا ادامه بدیم.
-اگر هم آماده‌ای، می‌تونی مستقیماً از این مرحله رد بشی!`,
+    description: `یه کم بازی کن و برگرد پیش من تا ادامه بدیم.`,
     link: "https://play.js13kgames.com/space-war/",
   },
   {
@@ -59,28 +50,19 @@ const items = [
     color: "#8e44ad",
     icon: "fas fa-globe",
     title: "گام سوم",
-    description: `آماده شو برای یه گام جذاب دیگه!
-زمان تقریبی: 30 دقیقه`,
-    link: "https://example.com/start",
+    description: `آماده شو برای یه گام جذاب دیگه!\nزمان تقریبی: 30 دقیقه`,
+    link: "/record",
   },
-  {
-    id: 8,
-    color: "#d68b13ff",
-    icon: "fas fa-globe",
-    title: "یکم از خودت بگو",
-    description: "جنسیت آزمون‌دهنده را انتخاب کنید",
-    buttonType: "gender",
-    link: "https://example.com/start",
-  },
-  {
-    id: 7,
-    color: "#ad4455ff",
-    icon: "fas fa-globe",
-    title: "یکم از خودت بگو",
-    description: "جنسیت آزمون‌دهنده را انتخاب کنید",
-    link: "https://example.com/start",
-  },
+  // {
+  //   id: 7,
+  //   color: "#ad4455ff",
+  //   icon: "fas fa-globe",
+  //   title: "یکم از خودت بگو",
+  //   description: "جنسیت آزمون‌دهنده را انتخاب کنید",
+  //   link: "/record",
+  // },
 ];
+
 
 const hexToRgba = (hex, alpha = 0.8) => {
   const r = parseInt(hex.slice(1, 3), 16);
@@ -91,17 +73,17 @@ const hexToRgba = (hex, alpha = 0.8) => {
 
 export default function InfographicPage() {
   const searchParams = useSearchParams();
-  const rawTitle = searchParams.get("title");
-  const displayTitle = rawTitle ? `نقشه شناختی ${rawTitle}` : "نقشه شناختی";
+  const router = useRouter();
+  const recordToken = searchParams.get("token");
 
+  const [roadmapData, setRoadmapData] = useState(null);
+  const [tests, setTests] = useState([]);
   const [isWideScreen, setIsWideScreen] = useState(false);
   const footprintRef = useRef(null);
   const containerRef = useRef(null);
 
   useEffect(() => {
-    const handleResize = () => {
-      setIsWideScreen(window.innerWidth >= 1024);
-    };
+    const handleResize = () => setIsWideScreen(window.innerWidth >= 1024);
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -109,50 +91,71 @@ export default function InfographicPage() {
 
   useEffect(() => {
     const handleScroll = () => {
-  if (!containerRef.current || !footprintRef.current) return;
+      if (!containerRef.current || !footprintRef.current) return;
 
-  const containerRect = containerRef.current.getBoundingClientRect();
-  const containerHeight = containerRect.height;
-  const footprintHeight = footprintRef.current.offsetHeight;
+      const containerRect = containerRef.current.getBoundingClientRect();
+      const containerHeight = containerRect.height;
+      const footprintHeight = footprintRef.current.offsetHeight;
+      const offsetStart = 150;
 
-  // offset اضافه برای شروع حرکت زودتر
-  const offsetStart = 150; // پیکسل (این مقدار رو می‌تونی تغییر بدی)
+      let scrollInside = Math.min(
+        Math.max(-(containerRect.top - offsetStart), 0),
+        containerHeight
+      );
 
-  // فاصله اسکرول از بالای کانتینر با offset
-  let scrollInside = Math.min(
-    Math.max(-(containerRect.top - offsetStart), 0),
-    containerHeight
-  );
+      const scrollPercent = scrollInside / containerHeight;
+      const maxTranslateY = containerHeight - footprintHeight;
+      const translateY = maxTranslateY * scrollPercent;
 
-  const scrollPercent = scrollInside / containerHeight;
-  const maxTranslateY = containerHeight - footprintHeight;
-  const translateY = maxTranslateY * scrollPercent;
-
-  footprintRef.current.style.transform = `translateX(-50%) translateY(${translateY}px)`;
-};
-
+      footprintRef.current.style.transform = `translateX(-50%) translateY(${translateY}px)`;
+    };
 
     window.addEventListener("scroll", handleScroll);
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // دریافت داده roadmap و آزمون‌ها
+  useEffect(() => {
+    if (!recordToken) return;
+
+    const fetchRoadmap = async () => {
+      try {
+        const res = await fetch(`https://api.braintest.ir/v1/roadmap/${recordToken}/`);
+        if (!res.ok) throw new Error("خطا در دریافت داده نقشه شناخت");
+        const data = await res.json();
+        setRoadmapData(data.roadmap);
+
+        if (data.roadmap?.test_records) {
+          setTests(data.roadmap.test_records);
+        }
+      } catch (error) {
+        console.error(error);
+        alert("خطا در دریافت داده‌ها");
+      }
+    };
+
+    fetchRoadmap();
+  }, [recordToken]);
+
   return (
     <>
-      {/* <Head>
-        <title>{displayTitle}</title>
-        <link
-          rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-        />
-      </Head> */}
+      <Head>
+<title>
+  {roadmapData?.roadmap?.title
+    ? `نقشه شناختی ${roadmapData.roadmap.title}`
+    : "نقشه شناختی"}
+</title>
+
+      </Head>
 
       <div className="bg-road">
-        <h2 className="infographic-title">{displayTitle}</h2>
+        <h2 className="infographic-title">
+          {roadmapData?.roadmap?.title ? `نقشه شناختی ${roadmapData.roadmap.title}` : "نقشه شناختی"}
+        </h2>
       </div>
 
       <div ref={containerRef} className="infographic-container">
-
         {isWideScreen ? (
           <div className="timeline-line">
             <div ref={footprintRef} className="footprint" />
@@ -161,61 +164,136 @@ export default function InfographicPage() {
           <div className="timeline-vertical-line" />
         )}
 
-        {items.map((item, index) => (
-          <div
-            key={item.id}
-            className={`timeline-item ${
-              isWideScreen ? (index % 2 === 0 ? "left" : "right") : "center"
-            }`}
-            style={{ position: "relative", zIndex: 2 }}
-          >
-            <div
-              className="timeline-content-box"
-              style={{ borderColor: hexToRgba(item.color, 0.4) }}
-            >
-              <div
-                className="timeline-icon"
+        {items.map((item, index) => {
+  const test = tests[index]; // یا: find بر اساس id یا مشخصه دیگر
+
+  return (
+    <div
+      key={item.id}
+      className={`timeline-item ${
+        isWideScreen ? (index % 2 === 0 ? "left" : "right") : "center"
+      }`}
+      style={{ position: "relative", zIndex: 2 }}
+    >
+      <div
+        className="timeline-content-box"
+        style={{ borderColor: hexToRgba(item.color, 0.4) }}
+      >
+        <div
+          className="timeline-icon"
+          style={{
+            backgroundColor: hexToRgba(item.color),
+            boxShadow: `0 0 12px 3px ${hexToRgba(item.color, 0.5)}`,
+          }}
+        >
+          <div className="icon-inner">
+            <div className="timeline-number">0{item.id}</div>
+            <i className={`${item.icon} fa-lg`}></i>
+          </div>
+        </div>
+
+        <div className="timeline-text">
+          <h4 style={{ textAlign: "right" }}>{item.title}</h4>
+          <p style={{ whiteSpace: "pre-line", textAlign: "right" }}>{item.description}</p>
+
+          {item.link && (
+            item.link.startsWith("http") ? (
+              <a
+                href={item.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="glass-button btn btn-primary mt-2"
+                style={{ display: "inline-block", width: "120px" }}
+              >
+                شروع
+              </a>
+            ) : (
+              <button
+                onClick={() => {
+                  if (recordToken && test) {
+                    router.push(`/quiz/${test.test?.id}?token=${test.token}`);
+                  } else {
+                    alert("توکن یا آزمون یافت نشد!");
+                  }
+                }}
+                className="glass-button btn btn-primary mt-2"
                 style={{
-                  backgroundColor: hexToRgba(item.color),
-                  boxShadow: `0 0 12px 3px ${hexToRgba(item.color, 0.5)}`,
+                  display: "inline-block",
+                  width: "120px",
+                  cursor: "pointer",
                 }}
               >
-                <div className="icon-inner">
-                  <div className="timeline-number">0{item.id}</div>
-                  <i className={`${item.icon} fa-lg`}></i>
-                </div>
-              </div>
-              <div className="timeline-text">
-                <h4 style={{ textAlign: "right" }}>{item.title}</h4>
-                <p style={{ textAlign: "right" }}>{item.description}</p>
+                شروع
+              </button>
+            )
+          )}
+        </div>
+      </div>
+    </div>
+  );
+})}
 
-                {item.buttonType === "gender" ? (
-  <a
-    onClick={() => alert("نمایش فرم انتخاب جنسیت")}
-      className="glass-button btn btn-primary mt-2"
-      style={{ display: "inline-block", width: "120px" }}
-  >
-    تعیین جنسیت
-  </a>
-) : (
-  item.link && (
-    <a
-      href={item.link}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="glass-button btn btn-primary mt-2"
-      style={{ display: "inline-block", width: "120px" }}
-    >
-      شروع
-    </a>
-  )
+
+
+      </div>
+
+{roadmapData?.is_finished && allTestsFinished && (
+  <div style={{ textAlign: "center", marginTop: "40px" }}>
+    {roadmapData?.in_generate_ai_waitlist ? (
+      <button
+        className="glass-button btn btn-secondary"
+        style={{
+          width: "220px",
+          fontSize: "18px",
+          padding: "10px 20px",
+          opacity: 0.7,
+          cursor: "not-allowed",
+        }}
+        disabled
+      >
+        گزارش در حال آماده‌سازی است...
+      </button>
+    ) : (
+      <button
+        className="glass-button btn btn-success"
+        style={{
+          width: "220px",
+          fontSize: "18px",
+          padding: "10px 20px",
+        }}
+        onClick={() => {
+          router.push(`/report/${recordToken}`);
+        }}
+      >
+        مشاهده گزارش نهایی
+      </button>
+    )}
+  </div>
 )}
 
-              </div>
-            </div>
+
+
+      {/* لیست آزمون‌ها */}
+      {/* <div className="container mt-5" dir="rtl" style={{ textAlign: "right" }}>
+        <h4>آزمون‌های مرتبط با مسیر:</h4>
+        {tests.length === 0 && <p>هیچ آزمونی یافت نشد.</p>}
+        {tests.map((test) => (
+          <div key={test.token} style={{ marginBottom: "10px" }}>
+            <strong>{test.test?.id || "نامشخص"}</strong> -{" "}
+            {test.is_finished ? (
+              <span className="badge bg-success ms-2">تمام شده</span>
+            ) : (
+              <span className="badge bg-warning ms-2">در حال انجام</span>
+            )}
+            <button
+              className="btn btn-primary btn-sm ms-3"
+              onClick={() => router.push(`/quiz/${test.test?.id}?token=${test.token}`)}
+            >
+              شروع آزمون
+            </button>
           </div>
         ))}
-      </div>
+      </div> */}
     </>
   );
 }

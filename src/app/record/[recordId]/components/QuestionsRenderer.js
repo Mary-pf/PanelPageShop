@@ -3,6 +3,9 @@
 import { useState, useEffect } from 'react';
 
 export default function QuestionsRenderer({ questions, onSave }) {
+
+  console.log("📌 سوالات دریافتی:", questions);
+
   const [answers, setAnswers] = useState({});
   const [textAnswer, setTextAnswer] = useState('');
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -37,6 +40,9 @@ export default function QuestionsRenderer({ questions, onSave }) {
   const currentQuestion = questions[currentIndex];
   const hasAudio = !!currentQuestion.question.audio;
   const hasVideo = !!currentQuestion.question.video;
+
+
+
 
   return (
     <div className="min-vh-100 d-flex justify-content-center align-items-center bg-record px-3" dir="rtl">

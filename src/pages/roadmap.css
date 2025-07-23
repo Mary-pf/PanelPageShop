@@ -259,7 +259,6 @@ body {
   will-change: transform; /* کمک به رندر بهتر */
 }
 
-
 @keyframes footprint-move {
   0% { transform: translateY(0) translateX(-50%); }
   100% { transform: translateY(calc(100% - 20px)) translateX(-50%); }

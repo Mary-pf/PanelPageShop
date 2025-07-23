@@ -8,6 +8,7 @@ import QuestionsRenderer from './[recordId]/components/QuestionsRenderer';
 import "@/app/quiz/[quizId]/question/[questionId]/question.css";
 
 export default function QuestionPage() {
+  
   const router = useRouter();
   const { recordId } = useParams();
   const searchParams = useSearchParams();
@@ -18,91 +19,150 @@ export default function QuestionPage() {
   const [loading, setLoading] = useState(true);
 
   // دریافت سوالات و تعیین حالت JSON یا HTML
-  useEffect(() => {
-    const fetchQuestions = async () => {
+useEffect(() => {
+  const fetchQuestions = async () => {
+    try {
       if (!token) {
-        Swal.fire({ icon: 'error', title: 'خطا', text: 'توکن آزمون یافت نشد.' });
-        setLoading(false);
+        throw new Error("توکن یافت نشد.");
+      }
+
+      const res = await fetch(`https://api.braintest.ir/v1/roadmap/${token}/`);
+      if (!res.ok) {
+        throw new Error("خطا در دریافت سوالات");
+      }
+
+      const data = await res.json();
+      console.log("✅ داده سوالات:", data);
+
+      // فرض می‌کنیم سوالات داخل data.questions است
+      // اگر ساختار فرق داره، بر اساسش تنظیم کن
+      if (!data.questions || !Array.isArray(data.questions)) {
+        throw new Error("سوالات یافت نشد");
+      }
+
+      setQuestions(data.questions);
+      setLoading(false);
+    } catch (error) {
+      console.error(error);
+      setLoading(false);
+      Swal.fire({ icon: "error", title: "خطا", text: error.message });
+    }
+  };
+
+  fetchQuestions();
+}, [token]);
+
+
+  // ارسال نتایج به سرور
+ const handleSaveAnswers = useCallback(
+  async (answers) => {
+    if (!recordId) return;
+
+    try {
+      const payload = questions.map((q) => ({
+        question_num: q.num,
+        answer: answers[q.num] ?? null,
+      }));
+
+      if (!payload.some((p) => p.answer !== null)) {
+        Swal.fire({
+          icon: "warning",
+          title: "هشدار",
+          text: "هیچ پاسخ معتبری برای ارسال وجود ندارد.",
+        });
         return;
       }
 
-      try {
-        const target = `https://api.braintest.ir/v1/roadmap/${token}/` 
-        const res = await fetch(target);
-        const contentType = res.headers.get('content-type') || '';
-        const text = await res.text();
+      if (!token) throw new Error("توکن آزمون یافت نشد.");
 
-        if (!res.ok) {
-          throw new Error(`خطا از سرور: ${text}`);
-        }
+      // ارسال پاسخ‌ها
+      const res = await fetch(`https://api.braintest.ir/v1/roadmap/${token}/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ answers: payload }),
+      });
 
-        if (contentType.includes('application/json')) {
-          const data = JSON.parse(text);
-          setQuestions(data.questions || []);
-          setHtmlContent('');
-        } else if (contentType.includes('text/html')) {
-          router.push(`/quiz/render/${token}/`);
-        } else {
-          setQuestions([]);
-          setHtmlContent('');
-          Swal.fire({ icon: 'warning', title: 'هشدار', text: 'فرمت پاسخ ناشناخته است.' });
-        }
-      } catch (error) {
-        Swal.fire({ icon: 'error', title: 'خطا', text: 'مشکلی در دریافت سوالات پیش آمده است.' });
-        console.error(error);
-        setQuestions([]);
-        setHtmlContent('');
-      } finally {
-        setLoading(false);
+      if (!res.ok) {
+        const errorText = await res.text();
+        throw new Error(`خطا در ذخیره آزمون: ${errorText}`);
       }
-    };
 
-    fetchQuestions();
-  }, [token]);
+      // بررسی مقدار in_generate_ai_waitlist
+      const responseData = await res.json();
+      const inGenerateWaitlist = responseData?.in_generate_ai_waitlist;
 
-  // ارسال نتایج به سرور
-  const handleSaveAnswers = useCallback(
-    async (answers) => {
-      if (!recordId) return;
-      try {
-        const record = questions.map((q) => {
-          const ans = answers[q.num];
-          return typeof ans === 'number' ? ans : null;
-        });
+      // اگر باید گزارش AI ساخته بشه
+      if (inGenerateWaitlist === false) {
+        // ارسال PATCH برای شروع تولید گزارش AI
+        try {
+          const reportRes = await fetch(
+            `https://api.braintest.ir/v1/roadmap/${token}/`,
+            {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+              },
+            }
+          );
 
-        if (!record.some((r) => r !== null)) {
-          Swal.fire({ icon: 'warning', title: 'هشدار', text: 'هیچ پاسخ معتبری برای ارسال وجود ندارد.' });
-          return;
+          if (!reportRes.ok) {
+            const errorMsg = await reportRes.text();
+            throw new Error(`خطا در تولید گزارش AI: ${errorMsg}`);
+          }
+
+          // نمایش پیام موفقیت با انتظار
+          Swal.fire({
+            icon: "success",
+            title: "آزمون ثبت شد",
+            html: `
+              نتایج شما با موفقیت ثبت شد.<br />
+              گزارش تحلیلی هوش مصنوعی در حال تولید است.<br />
+              این فرایند حدود ۷ تا ۱۰ دقیقه زمان می‌برد.
+            `,
+            confirmButtonText: "مشاهده نتیجه",
+          }).then(() => {
+            router.push(`/quiz/result/${token}`);
+          });
+
+        } catch (reportErr) {
+          console.error("❌ خطا در ارسال PATCH تولید گزارش:", reportErr);
+          Swal.fire({
+            icon: "warning",
+            title: "ثبت شد، اما گزارش AI تولید نشد",
+            text: "پاسخ‌ها ثبت شدند اما مشکلی در ایجاد گزارش رخ داد. لطفاً بعداً بررسی کنید.",
+            confirmButtonText: "رفتن به صفحه نتیجه",
+          }).then(() => {
+            router.push(`/quiz/result/${token}`);
+          });
         }
-
-        if (!token) throw new Error('توکن آزمون یافت نشد.');
-
-        const res = await fetch(`https://api.braintest.ir/v1/roadmap/${token}/`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ roadmap }),
-        });
-
-        if (!res.ok) {
-          const errorText = await res.text();
-          throw new Error(`خطا در ذخیره آزمون: ${errorText}`);
-        }
-
+      } else {
+        // کاربر قبلاً در لیست انتظار بوده
         Swal.fire({
-          icon: 'success',
-          title: 'آزمون ثبت شد',
-          text: 'نتایج شما با موفقیت ثبت شد.',
-          confirmButtonText: 'مشاهده نتیجه',
+          icon: "info",
+          title: "آزمون ثبت شد",
+          text: "پاسخ‌های شما قبلاً ثبت شده‌اند و گزارش در حال تولید است. لطفاً بعداً صفحه نتیجه را بررسی کنید.",
+          confirmButtonText: "مشاهده نتیجه",
         }).then(() => {
           router.push(`/quiz/result/${token}`);
         });
-      } catch (error) {
-        Swal.fire({ icon: 'error', title: 'خطا در ثبت آزمون', text: 'مشکلی در ارسال داده‌ها رخ داد.' });
-        console.error(error);
       }
-    },
-    [recordId, questions, router, token]
-  );
+
+    } catch (error) {
+      Swal.fire({
+        icon: "error",
+        title: "خطا در ثبت آزمون",
+        text: "مشکلی در ارسال داده‌ها رخ داد.",
+      });
+      console.error(error);
+    }
+  },
+  [recordId, questions, router, token]
+);
+
 
   if (loading) return <div>در حال بارگذاری سوالات...</div>;
 
