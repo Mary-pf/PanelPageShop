@@ -8,14 +8,14 @@ import persian from 'react-date-object/calendars/persian';
 import persian_fa from 'react-date-object/locales/persian_fa';
 import 'react-multi-date-picker/styles/colors/purple.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { useParams, useRouter,  useSearchParams } from 'next/navigation';
-
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 
 const LOCAL_KEY = 'latest_forms';
 
 const convertToEnglishNumbers = (str) =>
-  str.replace(/[\u06F0-\u06F9]/g, (d) => d.charCodeAt(0) - 1776)
-     .replace(/[\u0660-\u0669]/g, (d) => d.charCodeAt(0) - 1632);
+  str
+    .replace(/[\u06F0-\u06F9]/g, (d) => d.charCodeAt(0) - 1776)
+    .replace(/[\u0660-\u0669]/g, (d) => d.charCodeAt(0) - 1632);
 
 export default function ProfileForm() {
   const [initialValues, setInitialValues] = useState({
@@ -25,35 +25,19 @@ export default function ProfileForm() {
     is_male: 'true',
   });
 
-  const searchParams = useSearchParams();
-
-  
   const [savedForms, setSavedForms] = useState([]);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const params = useParams();
   const recordToken = searchParams.get('token');
   const recordId = params.recordId;
 
-console.log("params:", params);
-console.log("recordToken:", recordToken);
-
-
   useEffect(() => {
     const saved = JSON.parse(localStorage.getItem(LOCAL_KEY)) || [];
-    // برای مقدار اولیه، اگر چیزی هست رشته بساز
-    if (saved.length > 0) {
-      const first = saved[0];
-      setInitialValues({
-        ...first,
-        is_male: first.is_male ? 'true' : 'false',
-        birth: first.birth ? moment(first.birth, 'YYYY-MM-DD').toDate() : '',
-      });
-    }
     setSavedForms(saved);
   }, []);
 
   const saveToLocalStorage = (newData) => {
-
     const filtered = savedForms.filter(
       (f) => f.mobile !== newData.mobile || f.name !== newData.name
     );
@@ -73,39 +57,46 @@ console.log("recordToken:", recordToken);
     };
 
     saveToLocalStorage(payload.profile);
-if (!recordId || !recordToken) {
-  alert('شناسه نقشه یا توکن یافت نشد!');
-  return;
-}
 
-    // TODO
-const res = await fetch(`https://api.braintest.ir/v1/roadmap/${recordToken}`, {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify(payload),
-});
+    if (!recordId || !recordToken) {
+      alert('شناسه نقشه یا توکن یافت نشد!');
+      return;
+    }
+
+    const res = await fetch(`https://api.braintest.ir/v1/roadmap/${recordToken}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
 
     if (res.ok) {
-  alert('اطلاعات ثبت شد!');
-router.push(`/roadmap?token=${recordToken}`);
-} else {
-  alert('خطا در ارسال اطلاعات');
-}
+      alert('اطلاعات ثبت شد!');
+      router.push(`/roadmap?token=${recordToken}`);
+    } else {
+      alert('خطا در ارسال اطلاعات');
+    }
   };
-  
+
   return (
-    <div className="container mt-5" dir="rtl">
-      {/* نمایش اطلاعات ذخیره‌شده */}
+    <div
+      className="container mt-5 card p-5 shadow"
+      dir="rtl"
+      style={{ maxWidth: '700px', fontFamily: "'Vazirmatn', sans-serif",   borderRadius: '15px',
+          background: 'linear-gradient(to right, #ffffff, #eaf0ff)',
+          boxShadow: '0 10px 25px rgba(100, 115, 255, 0.15)', }}
+    >
+      {/* بخش نمایش پروفایل‌های ذخیره شده */}
       {savedForms.length > 0 && (
-        <div className="mb-4">
-          <h5 className="text-muted mb-3">اطلاعات پروفایل ذخیره شده</h5>
+        <div className="mb-5">
+          <h5 className="text-primary mb-3" style={{ fontWeight: '700', fontSize: '1.3rem' }}>
+            پروفایل‌های ذخیره شده
+          </h5>
           <div className="d-flex gap-3 flex-wrap">
             {savedForms.map((item, index) => (
               <div
                 key={index}
-                className="card p-3 border-primary"
                 role="button"
                 onClick={() => {
                   setInitialValues({
@@ -113,59 +104,155 @@ router.push(`/roadmap?token=${recordToken}`);
                     is_male: item.is_male ? 'true' : 'false',
                     birth: item.birth ? moment(item.birth, 'YYYY-MM-DD').toDate() : '',
                   });
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
+                className="shadow-sm"
                 style={{
-                  minWidth: '200px',
-                  background: 'linear-gradient(45deg, #f0f0ff, #e6e6ff)',
+                  minWidth: '180px',
+                  background: 'linear-gradient(135deg, #d9e8ff, #b3c7ff)',
+                  borderRadius: '10px',
+                  padding: '15px 20px',
+                  cursor: 'pointer',
+                  userSelect: 'none',
+                  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'scale(1.05)';
+                  e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.15)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'scale(1)';
+                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
                 }}
               >
-                <strong>{item.name}</strong>
-                <div className="text-muted small">{item.mobile}</div>
-                <div>{moment(item.birth).format('jYYYY/jMM/jDD')}</div>
-                <div>{item.is_male ? 'مرد' : 'زن'}</div>
+                <h6 style={{ marginBottom: '6px', color: '#2c3e50', fontWeight: '700' }}>
+                  {item.name}
+                </h6>
+                <p
+                  className="text-muted"
+                  style={{ margin: 0, fontSize: '0.9rem', direction: 'ltr' }}
+                >
+                  {item.mobile}
+                </p>
               </div>
             ))}
           </div>
         </div>
       )}
 
+<hr style={{boxShadow: '10px 4px 6px rgba(19, 18, 18, 0.3)', height: '1px;'}} />
+
       {/* فرم اصلی */}
       <div
-        className="card shadow-lg p-4"
-        style={{ background: 'linear-gradient(to right, #ffffff, #f2f2ff)' }}
+        // className="card p-5 shadow"
+        // // style={{
+        // //   borderRadius: '15px',
+        // //   background: 'linear-gradient(to right, #ffffff, #eaf0ff)',
+        // //   boxShadow: '0 10px 25px rgba(100, 115, 255, 0.15)',
+        // // }}
       >
+        <h3
+          className="mb-4 text-center"
+          style={{ fontWeight: '700', color: '#4255ff', letterSpacing: '1.2px' }}
+        >
+          فرم اطلاعات پروفایل
+        </h3>
+
         <Formik initialValues={initialValues} enableReinitialize onSubmit={handleSubmit}>
           {({ setFieldValue, values }) => (
             <Form>
-              <div className="mb-3">
-                <label className="form-label">نام</label>
-                <Field name="name" className="form-control" placeholder="مثلاً علیرضا" />
+              <div className="mb-4">
+                <label
+                  className="form-label"
+                  style={{ fontWeight: '600', color: '#35478c', fontSize: '1rem' }}
+                >
+                  نام
+                </label>
+                <Field
+                  name="name"
+                  className="form-control shadow-sm"
+                  placeholder="مثلاً علیرضا"
+                  autoComplete="off"
+                  style={{
+                    borderRadius: '10px',
+                    borderColor: '#ced4da',
+                    fontSize: '1rem',
+                    padding: '12px 15px',
+                    transition: 'border-color 0.3s ease',
+                  }}
+                />
               </div>
 
-              <div className="mb-3">
-                <label className="form-label">شماره موبایل</label>
+              <div className="mb-4">
+                <label
+                  className="form-label"
+                  style={{ fontWeight: '600', color: '#35478c', fontSize: '1rem' }}
+                >
+                  شماره موبایل
+                </label>
                 <Field
                   name="mobile"
-                  className="form-control"
+                  className="form-control shadow-sm"
                   placeholder="مثلاً ۰۹۱۲..."
-                  onChange={(e) => setFieldValue('mobile', e.target.value.replace(/[^\d۰-۹٠-٩]/g, ''))}
+                  autoComplete="off"
+                  onChange={(e) =>
+                    setFieldValue('mobile', e.target.value.replace(/[^\d۰-۹٠-٩]/g, ''))
+                  }
+                  style={{
+                    borderRadius: '10px',
+                    borderColor: '#ced4da',
+                    fontSize: '1rem',
+                    padding: '12px 15px',
+                    transition: 'border-color 0.3s ease',
+                  }}
                 />
               </div>
 
-              <div className="mb-3">
-                <label className="form-label">تاریخ تولد (شمسی)</label>
-                <DatePicker
-                  calendar={persian}
-                  locale={persian_fa}
-                  calendarPosition="bottom-right"
-                  value={values.birth}
-                  onChange={(date) => setFieldValue('birth', date?.toDate())}
-                  className="purple"
-                />
-              </div>
+      <div className="mb-4">
+  <label
+    htmlFor="birth"
+    className="form-label"
+    style={{
+      fontWeight: '600',
+      color: '#35478c',
+      fontSize: '1rem',
+      display: 'block',
+    }}
+  >
+    تاریخ تولد
+  </label>
+  <DatePicker
+    id="birth"
+    calendar={persian}
+    locale={persian_fa}
+    calendarPosition="bottom-right"
+    value={values.birth}
+    onChange={(date) => setFieldValue('birth', date?.toDate())}
+    className="purple shadow-sm"
+    inputClass="form-control"
+    placeholder="انتخاب تاریخ"
+    style={{
+      borderRadius: '10px',
+      fontSize: '1rem',
+      padding: '10px 15px',
+      boxShadow: '0 0 8px rgba(100, 115, 255, 0.1)',
+      border: '1px solid #ced4da',
+      width: '100%',         // تمام عرض فرم
+      maxWidth: '480px',     // نهایتاً ۴۸۰ پیکسل
+    }}
+  />
+</div>
 
-              <div className="mb-3">
-                <label className="form-label d-block">جنسیت</label>
+
+
+              <div className="mb-4">
+                <label
+                  className="form-label d-block"
+                  style={{ fontWeight: '600', color: '#35478c', fontSize: '1rem' }}
+                >
+                  جنسیت
+                </label>
                 <div className="form-check form-check-inline">
                   <Field
                     type="radio"
@@ -190,7 +277,24 @@ router.push(`/roadmap?token=${recordToken}`);
                 </div>
               </div>
 
-              <button type="submit" className="btn btn-primary w-100 mt-3">
+              <button
+                type="submit"
+                className="btn btn-gradient w-100 mt-4"
+                style={{
+                  background:
+                    'linear-gradient(90deg, rgba(66,85,255,1) 0%, rgba(100,115,255,1) 100%)',
+                  border: 'none',
+                  fontWeight: '700',
+                  fontSize: '1.1rem',
+                  padding: '12px 0',
+                  borderRadius: '12px',
+                  boxShadow: '0 6px 15px rgba(66,85,255,0.5)',
+                  color: 'white',
+                  transition: 'background 0.3s ease',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = 'linear-gradient(90deg, #4255ff, #6073ff)')}
+                onMouseLeave={(e) => (e.currentTarget.style.background = 'linear-gradient(90deg, rgba(66,85,255,1) 0%, rgba(100,115,255,1) 100%)')}
+              >
                 ثبت اطلاعات
               </button>
             </Form>

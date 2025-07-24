@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import Link from "next/link";
-import { FiRefreshCcw } from "react-icons/fi";
+import { FiRefreshCcw , FiCopy, FiShare2 } from "react-icons/fi";
 import { useLoading } from "@/context/LoadingContext";
 import "@/components/cognitiveMap.css";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
@@ -152,39 +152,235 @@ const MyCourses = () => {
   };
 
   const getStatusButton = (test) => {
-    const quizId = test.id || test.token;
+  const quizId = test.id || test.token;
 
-    if (test.status === "تمام شده") {
-      return (
+  const handleShare = async () => {
+  try {
+    const token = localStorage.getItem("loginToken");
+    const res = await axios.get(
+      `https://api.braintest.ir/v1/record/share/${test.token}/`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+
+    const shareLink = res.data.link;
+
+   await Swal.fire({
+  title: "لینک اشتراک‌گذاری",
+  html: `
+    <div style="direction: ltr; text-align: left; font-family: sans-serif;">
+
+      <div style="position: relative; margin-bottom: 1rem;">
+        <button id="closeBtn" aria-label="بستن" style="
+  position: absolute;
+  top: -30px;
+  right: -5px;
+  background: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  color: black;
+  // box-shadow: 0 0 4px rgba(0,0,0,0.2);
+  transition: background 0.2s ease;
+">×</button>
+
+
+      </div>
+
+      <div style="
+        position: relative; 
+        display: flex; 
+        align-items: center; 
+        border: 1px solid #ddd; 
+        border-radius: 6px; 
+        padding: 8px 40px 8px 12px; 
+        font-size: 13px; 
+        background-color: #f9f9f9;
+        user-select: all;
+      ">
+        <a href="${shareLink}" target="_blank" rel="noopener noreferrer" style="
+          color: #3085d6; 
+          text-decoration: underline; 
+          white-space: nowrap; 
+          overflow: hidden; 
+          text-overflow: ellipsis; 
+          flex-grow: 1;
+        ">
+          ${shareLink}
+        </a>
+        <button id="copyBtn" title="کپی لینک" style="
+          position: absolute; 
+          right: 8px; 
+          background: none; 
+          border: none; 
+          cursor: pointer; 
+          color: #3085d6;
+          padding: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          height: 22px;
+          width: 22px;
+        ">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+            <path d="M10 1.5v1h1.5a.5.5 0 0 1 0 1H10v1.5a.5.5 0 0 1-1 0V4h-1.5a.5.5 0 0 1 0-1H9v-1a.5.5 0 0 1 1 0z"/>
+            <path d="M4 1.5A1.5 1.5 0 0 0 2.5 3v10A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V3A1.5 1.5 0 0 0 12 1.5H4zm8 1a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5h8z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div style="margin-top: 1.2rem; overflow-x: auto; white-space: nowrap; padding-bottom: 10px;">
+        <!-- لیست اپ‌ها برای اشتراک‌گذاری -->
+        <button class="share-app" data-app="whatsapp" title="واتساپ" style="all:unset; cursor:pointer; display: inline-block; width: 64px; margin: 0 10px; text-align: center; color: #25D366;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" viewBox="0 0 24 24"><path d="M20.5 3.5c-1.7-1.6-3.9-2-6-1.3-4 1.2-7 5-7 9.7 0 1.7.6 3.2 1.7 4.4l-1.3 4.7 4.7-1.3c1.2 1.2 2.7 1.7 4.4 1.7 4.8 0 8.7-3.7 9.7-7 0-.2 0-.4 0-.6-.7-2.2-1.4-4.4-3-6zm-3.2 11c-.2.4-1.2.7-1.6.7-.4 0-.7 0-1-.3-1.7-1-2.9-2.5-3.3-3-.4-.5-.7-.7-.6-1.1 0-.4.3-.7.5-1 .2-.2.3-.3.5-.3.2 0 .4 0 .6.3.2.2.7.7.9 1.1.2.4.4.5.6.8.3.3.6.2.9 0 .3-.3.5-.5.7-.7.3-.2.2-.4.1-.7-.1-.2-.7-1-1-1.3-.3-.3-.7-.3-1-.3-.4 0-.7 0-1 0-.4 0-.7-.1-1-.3-.3-.1-.6-.5-.8-.8-.2-.4-.2-.9 0-1.3.3-.6 1.1-1.2 2-1.3.6 0 1.3.1 2 .6.5.4.8 1.1 1 1.5.3.8.1 1.8-.6 2.7z"/></svg>
+          <div style="font-size: 11px; margin-top: 4px;">واتساپ</div>
+        </button>
+
+        <button class="share-app" data-app="telegram" title="تلگرام" style="all:unset; cursor:pointer; display: inline-block; width: 64px; margin: 0 10px; text-align: center; color: #0088cc;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2c-5.523 0-10 4.477-10 10 0 5.523 4.477 10 10 10 5.522 0 10-4.477 10-10 0-5.523-4.478-10-10-10zm4.6 7.17-1.74 8.22c-.13.56-.44.69-.9.43l-2.5-1.84-1.21 1.16c-.13.13-.24.24-.5.24l.18-2.5 4.56-4.14c.2-.18-.04-.28-.31-.1l-5.64 3.56-2.43-.76c-.53-.17-.54-.53.11-.78l9.53-3.66c.44-.15.83.1.68.76z"/></svg>
+          <div style="font-size: 11px; margin-top: 4px;">تلگرام</div>
+        </button>
+
+        <button class="share-app" data-app="email" title="ایمیل" style="all:unset; cursor:pointer; display: inline-block; width: 64px; margin: 0 10px; text-align: center; color: #D44638;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4l-8 5-8-5V6l8 5 8-5z"/></svg>
+          <div style="font-size: 11px; margin-top: 4px;">ایمیل</div>
+        </button>
+
+        <button class="share-app" data-app="sms" title="پیامک" style="all:unset; cursor:pointer; display: inline-block; width: 64px; margin: 0 10px; text-align: center; color: #008000;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" viewBox="0 0 24 24"><path d="M4 4h16v12H5.17L4 17.17V4zm0 16h12l4 4V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v16l4-4z"/></svg>
+          <div style="font-size: 11px; margin-top: 4px;">پیامک</div>
+        </button>
+
+        <button class="share-app" data-app="copy" title="کپی" style="all:unset; cursor:pointer; display: inline-block; width: 64px; margin: 0 10px; text-align: center; color: #555;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" viewBox="0 0 16 16"><path d="M10 1.5v1h1.5a.5.5 0 0 1 0 1H10v1.5a.5.5 0 0 1-1 0V4h-1.5a.5.5 0 0 1 0-1H9v-1a.5.5 0 0 1 1 0z"/><path d="M4 1.5A1.5 1.5 0 0 0 2.5 3v10A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V3A1.5 1.5 0 0 0 12 1.5H4zm8 1a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5h8z"/></svg>
+          <div style="font-size: 11px; margin-top: 4px;">کپی</div>
+        </button>
+
+        <!-- اینجا می‌تونی اپ‌های بیشتر اضافه کنی -->
+      </div>
+    </div>
+  `,
+  showConfirmButton: false,
+  showCloseButton: false, // چون خودمون دکمه بستن گذاشتیم
+  didOpen: () => {
+    const copyBtn = document.getElementById("copyBtn");
+    copyBtn?.addEventListener("click", () => {
+      navigator.clipboard.writeText(shareLink).then(() => {
+        Swal.fire({
+          icon: "success",
+          title: "کپی شد!",
+          text: "لینک در کلیپ‌بورد ذخیره شد.",
+          timer: 1500,
+          showConfirmButton: false,
+        });
+      });
+    });
+
+    const closeBtn = document.getElementById("closeBtn");
+    closeBtn?.addEventListener("click", () => {
+      Swal.close();
+    });
+
+    // مدیریت اشتراک‌گذاری برای هر اپ:
+    document.querySelectorAll(".share-app").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const app = btn.getAttribute("data-app");
+        let url = "";
+        const encodedLink = encodeURIComponent(shareLink);
+
+        switch (app) {
+          case "whatsapp":
+            url = `https://wa.me/?text=${encodedLink}`;
+            break;
+          case "telegram":
+            url = `https://t.me/share/url?url=${encodedLink}`;
+            break;
+          case "email":
+            url = `mailto:?subject=لینک اشتراک‌گذاری&body=${encodedLink}`;
+            break;
+          case "sms":
+            url = `sms:?body=${encodedLink}`;
+            break;
+          case "copy":
+            navigator.clipboard.writeText(shareLink).then(() => {
+              Swal.fire({
+                icon: "success",
+                title: "کپی شد!",
+                text: "لینک در کلیپ‌بورد ذخیره شد.",
+                timer: 1500,
+                showConfirmButton: false,
+              });
+            });
+            return; // از اینجا خارج شویم چون کاری انجام شد
+          default:
+            return;
+        }
+
+        window.open(url, "_blank");
+      });
+    });
+  },
+});
+
+
+  } catch (err) {
+    Swal.fire({
+      icon: "error",
+      title: "خطا",
+      text: "مشکلی در دریافت لینک رخ داد.",
+    });
+  }
+};
+
+
+
+  if (test.status === "تمام شده") {
+    return (
+      <div className="d-flex gap-2 flex-wrap">
         <Link
           href={`/quiz/result/${test.token}`}
           className="btn btn-success btn-sm text-light"
-          style={{ width: "100px" }}
+          style={{ whiteSpace: "nowrap" }}
         >
           مشاهده گزارش
         </Link>
-      );
-    } else if (test.status === "آماده انجام") {
-      return (
-        <Link
-          href={`/quiz/${quizId}?token=${test.token}`}
-          className="btn btn-dark btn-sm text-light"
-        >
-          شروع آزمون
-        </Link>
-      );
-    } else {
-      return (
+
         <button
-          className="btn btn-danger btn-sm"
-          disabled
-          style={{ width: "100px" }}
+          className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
+          onClick={handleShare}
         >
-          پایان اشتراک
+          <FiShare2 />
+          اشتراک‌گذاری
         </button>
-      );
-    }
-  };
+      </div>
+    );
+  } else if (test.status === "آماده انجام") {
+    return (
+      <Link
+        href={`/quiz/${quizId}?token=${test.token}`}
+        className="btn btn-dark btn-sm text-light"
+      >
+        شروع آزمون
+      </Link>
+    );
+  } else {
+    return (
+      <button
+        className="btn btn-danger btn-sm"
+        disabled
+        style={{ width: "100px" }}
+      >
+        پایان اشتراک
+      </button>
+    );
+  }
+};
+
 
   if (loading)
     return <p className="text-center mt-5">در حال بارگذاری آزمون‌ها ...</p>;
