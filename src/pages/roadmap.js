@@ -63,6 +63,23 @@ const items = [
   // },
 ];
 
+const estimateDuration = (testId) => {
+  switch (testId) {
+    case "MBTI":
+      return 20;
+    case "SII":
+      return 5;
+    case "HOLLAND":
+      return 15;
+    case "GARDNER":
+      return 10;
+    default:
+      return 10;
+  }
+};
+
+
+
 
 const hexToRgba = (hex, alpha = 0.8) => {
   const r = parseInt(hex.slice(1, 3), 16);
@@ -115,38 +132,184 @@ export default function InfographicPage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // دریافت داده roadmap و آزمون‌ها
-  useEffect(() => {
-    if (!recordToken) return;
 
-    const fetchRoadmap = async () => {
-      try {
-        const res = await fetch(`https://api.braintest.ir/v1/roadmap/${recordToken}/`);
-        if (!res.ok) throw new Error("خطا در دریافت داده نقشه شناخت");
-        const data = await res.json();
-        setRoadmapData(data.roadmap);
+  const patchAnswers = async () => {
+  try {
+    const token = localStorage.getItem("loginToken");
 
-        if (data.roadmap?.test_records) {
-          setTests(data.roadmap.test_records);
-        }
-      } catch (error) {
-        console.error(error);
-        alert("خطا در دریافت داده‌ها");
-      }
+    if (!token) {
+      console.warn("❌ توکن یافت نشد!");
+      return;
+    }
+
+    const payload = tests.map((t) => ({
+      id: t.id,
+      answer: t.answer,
+    }));
+
+    const res = await fetch(`https://api.braintest.ir/v1/roadmap/${recordToken}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ answers: payload }),
+    });
+
+    if (!res.ok) throw new Error("❌ PATCH پاسخ‌ها با خطا مواجه شد");
+
+    console.log("✅ همه پاسخ‌ها با موفقیت ارسال شد");
+  } catch (err) {
+    console.error("❌ خطا در patchAnswers:", err);
+  }
+};
+
+const fetchResult = async () => {
+  try {
+    const token = localStorage.getItem("loginToken");
+
+    // const res = await fetch(`https://api.braintest.ir/v1/roadmap/result/${recordToken}/`, {
+    const res = await fetch(`https://api.braintest.ir/v1/roadmap/${recordToken}/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.ok) throw new Error("❌ خطا در دریافت گزارش نهایی");
+
+    const data = await res.json();
+    console.log("✅ گزارش نهایی:", data);
+    // اینجا می‌تونی data رو توی state ذخیره کنی یا به صفحه report هدایت بشی
+  } catch (err) {
+    console.error(err);
+  }
+};
+
+useEffect(() => {
+  const allFinished = tests.length > 0 && tests.every(t => t.is_finished);
+
+  if (allFinished) {
+    const runAfterFinish = async () => {
+      await patchAnswers();
+      await fetchResult();
     };
 
-    fetchRoadmap();
-  }, [recordToken]);
+    runAfterFinish();
+  }
+}, [tests]);
+
+
+  const [items, setItems] = useState([]);
+useEffect(() => {
+  if (!recordToken) return;
+
+  const fetchRoadmap = async () => {
+    try {
+      const res = await fetch(`https://api.braintest.ir/v1/roadmap/${recordToken}/`);
+      if (!res.ok) throw new Error("خطا در دریافت داده نقشه شناخت");
+      const data = await res.json();
+      const roadmap = data.roadmap;
+      setRoadmapData(roadmap);
+
+      // فقط رکوردهای آزمون واقعی، نه بازی‌ها یا استراحت
+      const testRecords = (roadmap.test_records || []).filter(
+        t => t.test?.id && !["BREAK", "GAME"].includes(t.test.id)
+      );
+      setTests(testRecords);
+
+      const dynamicItems = [];
+
+      // مرحله اول ثابت
+      dynamicItems.push({
+        id: 1,
+        color: "#fcb045",
+        icon: "fas fa-address-book",
+        title: "شروع راه",
+        description: "آماده یه سفر مهیج با Braintest هستی؟ پس بزن بریم!",
+      });
+
+      const restColors = ["#3cc2e6", "#8757f9ff"];
+      const restGames = [
+        "https://play.js13kgames.com/space-war/",
+        "https://play.js13kgames.com/space-war/",
+      ];
+
+      // حالا تو dynamicItems، تست‌ها + آیتم‌های استراحت رو اضافه کن
+      (roadmap.test_records || []).forEach((test, index) => {
+        dynamicItems.push({
+          id: dynamicItems.length + 1,
+          color: "#64c963",
+          icon: "fas fa-phone",
+          title: `گام ${index + 1}`,
+          description: `آماده شو برای یه گام جذاب دیگه!\nزمان تقریبی: ${estimateDuration(test.test?.id)} دقیقه`,
+          link: "/record",
+          test,
+        });
+
+        if (index < (roadmap.test_records.length - 1)) {
+          dynamicItems.push({
+            id: dynamicItems.length + 1,
+            color: restColors[index % restColors.length],
+            icon: "fas fa-gamepad",
+            title: "وقت استراحته!",
+            description: "بیا یه بازی باحال کنیم تا ذهنت خنک بشه.",
+            link: restGames[index % restGames.length],
+          });
+        }
+      });
+
+      setItems(dynamicItems);
+    } catch (error) {
+      console.error(error);
+      alert("خطا در دریافت داده‌ها");
+    }
+  };
+
+  fetchRoadmap();
+
+  
+}, [recordToken]);
+
+
+  // دریافت داده roadmap و آزمون‌ها
+  // useEffect(() => {
+  //   if (!recordToken) return;
+
+  //   const fetchRoadmap = async () => {
+  //     try {
+  //       const res = await fetch(`https://api.braintest.ir/v1/roadmap/${recordToken}/`);
+  //       if (!res.ok) throw new Error("خطا در دریافت داده نقشه شناخت");
+  //       const data = await res.json();
+  //       setRoadmapData(data.roadmap);
+
+  //       if (data.roadmap?.test_records) {
+  //         setTests(data.roadmap.test_records);
+  //       }
+  //     } catch (error) {
+  //       console.error(error);
+  //       alert("خطا در دریافت داده‌ها");
+  //     }
+  //   };
+
+  //   fetchRoadmap();
+  // }, [recordToken]);
+
+  // چک کردن اینکه آیا همه تست‌ها تموم شده‌اند (مثلاً برای نمایش دکمه گزارش)
+  const allTestsFinished = tests.length > 0 && tests.every((test) => test.is_finished);
+useEffect(() => {
+  console.log("roadmapData:", roadmapData);
+  console.log("tests:", tests);
+  console.log("allTestsFinished:", tests.length > 0 && tests.every(t => t.is_finished));
+}, [roadmapData, tests]);
 
   return (
     <>
       <Head>
-<title>
-  {roadmapData?.roadmap?.title
-    ? `نقشه شناختی ${roadmapData.roadmap.title}`
-    : "نقشه شناختی"}
-</title>
-
+        <title>
+          {roadmapData?.roadmap?.title
+            ? `نقشه شناختی ${roadmapData.roadmap.title}`
+            : "نقشه شناختی"}
+        </title>
       </Head>
 
       <div className="bg-road">
@@ -155,105 +318,7 @@ export default function InfographicPage() {
         </h2>
       </div>
 
-      <div ref={containerRef} className="infographic-container">
-        {isWideScreen ? (
-          <div className="timeline-line">
-            <div ref={footprintRef} className="footprint" />
-          </div>
-        ) : (
-          <div className="timeline-vertical-line" />
-        )}
-
-        {items.map((item, index) => {
-  const test = tests[index]; // یا: find بر اساس id یا مشخصه دیگر
-
-  return (
-    <div
-      key={item.id}
-      className={`timeline-item ${
-        isWideScreen ? (index % 2 === 0 ? "left" : "right") : "center"
-      }`}
-      style={{ position: "relative", zIndex: 2 }}
-    >
-      <div
-        className="timeline-content-box"
-        style={{ borderColor: hexToRgba(item.color, 0.4) }}
-      >
-        <div
-          className="timeline-icon"
-          style={{
-            backgroundColor: hexToRgba(item.color),
-            boxShadow: `0 0 12px 3px ${hexToRgba(item.color, 0.5)}`,
-          }}
-        >
-          <div className="icon-inner">
-            <div className="timeline-number">0{item.id}</div>
-            <i className={`${item.icon} fa-lg`}></i>
-          </div>
-        </div>
-
-        <div className="timeline-text">
-          <h4 style={{ textAlign: "right" }}>{item.title}</h4>
-          <p style={{ whiteSpace: "pre-line", textAlign: "right" }}>{item.description}</p>
-
-          {item.link && (
-  item.link.startsWith("http") ? (
-    <a
-      href={item.link}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="glass-button btn btn-primary mt-2"
-      style={{ display: "inline-block", width: "120px" }}
-    >
-      شروع
-    </a>
-  ) : (
-    test?.is_finished ? (
-      <button
-        className="glass-button btn btn-success mt-2"
-        style={{
-          display: "inline-block",
-          width: "120px",
-          cursor: "default",
-          opacity: 0.8,
-        }}
-        disabled
-      >
-        انجام شده ✅
-      </button>
-    ) : (
-      <button
-        onClick={() => {
-          if (recordToken && test) {
-            router.push(`/quiz/${test.test?.id}?token=${test.token}`);
-          } else {
-            alert("توکن یا آزمون یافت نشد!");
-          }
-        }}
-        className="glass-button btn btn-primary mt-2"
-        style={{
-          display: "inline-block",
-          width: "120px",
-          cursor: "pointer",
-        }}
-      >
-        شروع
-      </button>
-    )
-  )
-)}
-
-        </div>
-      </div>
-    </div>
-  );
-})}
-
-
-
-      </div>
-
-{roadmapData?.is_finished && allTestsFinished && (
+  {/* {roadmapData?.is_finished && tests.length > 0 && tests.every(t => t.is_finished) && (
   <div style={{ textAlign: "center", marginTop: "40px" }}>
     {roadmapData?.in_generate_ai_waitlist ? (
       <button
@@ -285,31 +350,143 @@ export default function InfographicPage() {
       </button>
     )}
   </div>
+)} */}
+
+{tests.length > 0 && tests.every(t => t.is_finished) && (
+  <div style={{ textAlign: "center", marginTop: "40px" }}>
+    {roadmapData?.in_generate_ai_waitlist ? (
+      <button
+        className="glass-button btn btn-secondary"
+        style={{
+          width: "220px",
+          fontSize: "18px",
+          padding: "10px 20px",
+          opacity: 0.7,
+          cursor: "not-allowed",
+        }}
+        disabled
+      >
+        گزارش در حال آماده‌سازی است...
+      </button>
+    ) : (
+      <button
+        className="glass-button btn btn-success"
+        style={{
+          width: "220px",
+          fontSize: "18px",
+          padding: "10px 20px",
+        }}
+        onClick={() => {
+                    router.push(`/record/result/${recordToken}`);
+        }}
+      >
+
+        
+        مشاهده گزارش نهایی
+      </button>
+    )}
+  </div>
 )}
 
 
-
-      {/* لیست آزمون‌ها */}
-      {/* <div className="container mt-5" dir="rtl" style={{ textAlign: "right" }}>
-        <h4>آزمون‌های مرتبط با مسیر:</h4>
-        {tests.length === 0 && <p>هیچ آزمونی یافت نشد.</p>}
-        {tests.map((test) => (
-          <div key={test.token} style={{ marginBottom: "10px" }}>
-            <strong>{test.test?.id || "نامشخص"}</strong> -{" "}
-            {test.is_finished ? (
-              <span className="badge bg-success ms-2">تمام شده</span>
-            ) : (
-              <span className="badge bg-warning ms-2">در حال انجام</span>
-            )}
-            <button
-              className="btn btn-primary btn-sm ms-3"
-              onClick={() => router.push(`/quiz/${test.test?.id}?token=${test.token}`)}
-            >
-              شروع آزمون
-            </button>
+      <div ref={containerRef} className="infographic-container">
+        {isWideScreen ? (
+          <div className="timeline-line">
+            <div ref={footprintRef} className="footprint" />
           </div>
-        ))}
-      </div> */}
+        ) : (
+          <div className="timeline-vertical-line" />
+        )}
+
+        {items.map((item, index) => {
+          // const test = tests[index]; // میشه دقیق‌تر هم کرد اگر لازم بود
+          const test = item.test;
+
+
+          return (
+            <div
+              key={item.id}
+              className={`timeline-item ${
+                isWideScreen ? (index % 2 === 0 ? "left" : "right") : "center"
+              }`}
+              style={{ position: "relative", zIndex: 2 }}
+            >
+              <div
+                className="timeline-content-box"
+                style={{ borderColor: hexToRgba(item.color, 0.4) }}
+              >
+                <div
+                  className="timeline-icon"
+                  style={{
+                    backgroundColor: hexToRgba(item.color),
+                    boxShadow: `0 0 12px 3px ${hexToRgba(item.color, 0.5)}`,
+                  }}
+                >
+                  <div className="icon-inner">
+                    <div className="timeline-number">0{item.id}</div>
+                    <i className={`${item.icon} fa-lg`}></i>
+                  </div>
+                </div>
+
+                <div className="timeline-text">
+                  <h4 style={{ textAlign: "right" }}>{item.title}</h4>
+                  <p style={{ whiteSpace: "pre-line", textAlign: "right" }}>{item.description}</p>
+
+                  {item.link && (
+  item.link.startsWith("http") ? (
+    <a
+      href={item.link}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="glass-button btn btn-primary mt-2"
+      style={{ display: "inline-block", width: "120px" }}
+    >
+      برو بریم
+    </a>
+  ) : test?.is_finished ? (
+    <button
+      className="glass-button btn btn-success mt-2"
+      style={{
+        display: "inline-block",
+        width: "120px",
+        cursor: "default",
+        opacity: 0.8,
+      }}
+      disabled
+    >
+      بریم مرحله بعدی
+    </button>
+  ) : (
+    <button
+      onClick={() => {
+        if (recordToken && test) {
+          router.push(
+            `/quiz/${test.test?.id}?token=${test.token}&role=${test.role}`
+          );
+        } else {
+          alert("توکن یا آزمون یافت نشد!");
+        }
+      }}
+      className="glass-button btn btn-primary mt-2"
+      style={{
+        display: "inline-block",
+        width: "120px",
+        cursor: "pointer",
+      }}
+    >
+      شروع
+    </button>
+  )
+)}
+
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+     
     </>
   );
 }

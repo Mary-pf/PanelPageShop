@@ -13,78 +13,77 @@ const validateMobile = (mobile) => {
 };
 
 export default function AuthForm() {
-const router = useRouter();
-const searchParams = useSearchParams();
-const params = useParams(); // اضافه شده برای گرفتن quizId
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const params = useParams(); // برای گرفتن quizId از مسیر
 
+  const recordToken = searchParams.get('token');  // گرفتن token از کوئری
+  const role = searchParams.get('role');          // گرفتن role از کوئری (به صورت رشته)
+  const quizId = params.quizId;                    // گرفتن quizId از مسیر
 
-const recordToken = searchParams.get('token'); // قبلاً اشتباه بود: 'recordToken'
-const quizId = params.quizId; // از route گرفته می‌شه مثل /quiz/[quizId]
+  const { setQuestions } = useQuiz();
 
-const { setQuestions } = useQuiz();
+  const [name, setName] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [gender, setGender] = useState(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-const [name, setName] = useState('');
-const [mobile, setMobile] = useState('');
-const [birthDate, setBirthDate] = useState('');
-const [gender, setGender] = useState(null);
-const [error, setError] = useState('');
-const [loading, setLoading] = useState(false);
-
-const calculateAge = (birthDateStr) => {
-  const birthMoment = moment(birthDateStr, 'jYYYY/jMM/jDD').format('YYYY-MM-DD');
-  const birth = new Date(birthMoment);
-  const today = new Date();
-  let age = today.getFullYear() - birth.getFullYear();
-  const m = today.getMonth() - birth.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-  return { age, birthISO: birthMoment };
-};
-
-
-  const handleSubmit = async () => {
-  if (!recordToken || !quizId) {
-    setError('توکن آزمون یا شناسه آزمون یافت نشد.');
-    return;
-  }
-
-  if (!name.trim() || !mobile.trim() || !birthDate || gender === null) {
-    setError('لطفاً تمام فیلدها را پر کنید');
-    return;
-  }
-
-  if (!validateMobile(mobile)) {
-    setError('شماره موبایل معتبر نیست');
-    return;
-  }
-
-  setError('');
-  setLoading(true);
-
-  const { age, birthISO } = calculateAge(birthDate);
-  const userProfile = {
-    name: name.trim(),
-    mobile,
-    birth: birthISO,
-    is_male: gender,
-    age,
+  const calculateAge = (birthDateStr) => {
+    const birthMoment = moment(birthDateStr, 'jYYYY/jMM/jDD').format('YYYY-MM-DD');
+    const birth = new Date(birthMoment);
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+    return { age, birthISO: birthMoment };
   };
 
-  try {
-    // ذخیره اطلاعات کاربر در localStorage (اختیاری)
-    localStorage.setItem('quizUserProfile', JSON.stringify(userProfile));
+  const handleSubmit = async () => {
+    if (!recordToken || !quizId) {
+      setError('توکن آزمون یا شناسه آزمون یافت نشد.');
+      return;
+    }
 
-    // ارسال اطلاعات کاربر به API
-    await axios.patch(`https://api.braintest.ir/v1/record/${recordToken}/`, userProfile);
+    if (!name.trim() || !mobile.trim() || !birthDate || gender === null) {
+      setError('لطفاً تمام فیلدها را پر کنید');
+      return;
+    }
 
-    // هدایت به صفحه سوالات
-    router.push(`/quiz/${quizId}/question/1?token=${recordToken}`);
-  } catch (err) {
-    setError(err.response?.data?.message || err.message || 'خطا در ارسال اطلاعات.');
-  } finally {
-    setLoading(false);
-  }
-};
+    if (!validateMobile(mobile)) {
+      setError('شماره موبایل معتبر نیست');
+      return;
+    }
 
+    setError('');
+    setLoading(true);
+
+    const { age, birthISO } = calculateAge(birthDate);
+    const userProfile = {
+      name: name.trim(),
+      mobile,
+      birth: birthISO,
+      is_male: gender,
+      age,
+      role: role ? Number(role) : null,  // تبدیل role به عدد اگر هست
+    };
+
+    try {
+      // ذخیره اطلاعات در localStorage (اختیاری)
+      localStorage.setItem('quizUserProfile', JSON.stringify(userProfile));
+
+      // ارسال PATCH به API
+      await axios.patch(`https://api.braintest.ir/v1/record/${recordToken}/`, userProfile);
+
+      // هدایت به صفحه سوالات با ارسال token و role در کوئری
+      router.push(`/quiz/${quizId}/question/1?token=${recordToken}${role ? `&role=${role}` : ''}`);
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'خطا در ارسال اطلاعات.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-vh-100 d-flex justify-content-center align-items-center bg-record px-3" dir="rtl">
@@ -98,7 +97,6 @@ const calculateAge = (birthDateStr) => {
             className="form-control text-end"
             value={name}
             onChange={e => setName(e.target.value)}
-            // placeholder="مثلاً علیرضا رضایی"
             disabled={loading}
           />
         </div>
@@ -111,7 +109,6 @@ const calculateAge = (birthDateStr) => {
             maxLength={11}
             value={mobile}
             onChange={e => setMobile(e.target.value)}
-            // placeholder="مثلاً 09125698547"
             disabled={loading}
           />
         </div>

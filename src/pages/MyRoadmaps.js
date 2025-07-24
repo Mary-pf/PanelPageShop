@@ -152,7 +152,7 @@ const MyRoadmaps = () => {
     if (test.status === "تمام شده") {
       return (
         <Link
-          href={`/quiz/result/${test.token}`}
+          href={`/record/${recordId}?token=${test.token}`}
           className="btn btn-success btn-sm text-light"
           style={{ width: "100px" }}
         >
