@@ -56,10 +56,10 @@ export default function Page() {
 
   // ۲) پس از آپدیت htmlContent، لود Chart.js و رندر نمودارها
   useEffect(() => {
-    if (!htmlContent) return;
+  if (!htmlContent) return;
 
-    (async () => {
-      // اگر Chart.js قبلاً بارگذاری نشده، از CDN لود کن
+  const timeout = setTimeout(async () => {
+    try {
       if (typeof Chart === 'undefined') {
         await new Promise((resolve, reject) => {
           const script = document.createElement('script');
@@ -70,36 +70,48 @@ export default function Page() {
         });
       }
 
-      // حلقه روی هر کانواس و ایجاد نمودار
-      charts.forEach(cfg => {
-        const canvas = document.getElementById(cfg.id);
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
+      // جستجوی تمام المنت‌های canvas
+      const allCanvas = document.querySelectorAll("canvas");
+
+      allCanvas.forEach((canvas, index) => {
+        const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
+        // داده‌های فرضی نمونه – تو می‌تونی بر اساس دیتا تگ یا className، نوع چارت و دیتا رو استخراج کنی
+        const type = canvas.dataset.type || "bar";
+        const labels = JSON.parse(canvas.dataset.labels || "[]");
+        const data = JSON.parse(canvas.dataset.data || "[]");
+        const title = canvas.dataset.title || "نمودار";
+
         new Chart(ctx, {
-          type: cfg.type,
+          type,
           data: {
-            labels: cfg.labels,
+            labels,
             datasets: [
               {
-                label: cfg.title,
-                data: cfg.data,
-                fill: cfg.type === 'line' ? false : undefined,
+                label: title,
+                data,
+                fill: type === "line" ? false : undefined,
               },
             ],
           },
           options: {
             responsive: true,
             plugins: {
-              legend: { position: 'bottom' },
-              title: { display: true, text: cfg.title },
+              legend: { position: "bottom" },
+              title: { display: true, text: title },
             },
           },
         });
       });
-    })();
-  }, [htmlContent]);
+    } catch (err) {
+      console.error("خطا در رندر چارت:", err);
+    }
+  }, 100); // 100 میلی‌ثانیه تأخیر برای اطمینان از رندر HTML
+
+  return () => clearTimeout(timeout);
+}, [htmlContent]);
+
 
   if (error) {
     return (

@@ -1,0 +1,19 @@
+/* دکمه‌ها داخل کارت */
+.card-body .btn {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+
+/* کادر کلی کارت */
+.flip-card-front {
+  min-width: 0; /* این مقدار کمک می‌کند flexbox محتوا را به درستی برش دهد */
+}
+
+/* محدود کردن عرض کل کارت */
+.flip-card-container {
+  max-width: 100%;
+  overflow: hidden;
+}
