@@ -5,17 +5,22 @@ import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import Link from "next/link";
-import { FiRefreshCcw , FiCopy, FiShare2 } from "react-icons/fi";
+import { FiRefreshCcw, FiShare2, FiSearch, FiFilter, FiX } from "react-icons/fi";
 import { useLoading } from "@/context/LoadingContext";
 import "@/components/cognitiveMap.css";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
+import "bootstrap/dist/css/bootstrap.min.css";
+import { IoIosArrowRoundForward } from "react-icons/io";
+import "./sweetAlert.css"
 
 const MyRoadmaps = () => {
   const router = useRouter();
   const [boughtTests, setBoughtTests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [flippedCards, setFlippedCards] = useState({});
+  const [showFilters, setShowFilters] = useState(false);
   const { showLoader, hideLoader } = useLoading();
+  const [isStatusOpen, setIsStatusOpen] = useState(false);
 
   const selectStyle = {
     borderRadius: "0.7rem",
@@ -35,12 +40,16 @@ const MyRoadmaps = () => {
   const [filters, setFilters] = useState({
     q: "",
     filter__profile__is_male: "",
-    filter__status: "", // 0-3
+    filter__status: "",
   });
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") fetchBoughtTests();
   };
 
   const resolveImage = async (testId) => `/images/${testId}.png`;
@@ -61,7 +70,7 @@ const MyRoadmaps = () => {
           text: "برای مشاهده آزمون‌های خریداری‌شده، ابتدا وارد شوید.",
           confirmButtonText: "ورود",
         });
-        router.push("/login");
+        router.push("/");
         return;
       }
 
@@ -92,7 +101,7 @@ const MyRoadmaps = () => {
       }
 
       // تبدیل داده‌ها برای نمایش
-      const mappedTests = await Promise.all(
+     const mappedTests = await Promise.all(
         roadmaps.map(async (roadmapItem) => {
           const statusCode = roadmapItem.status;
           const statusTextMap = {
@@ -119,32 +128,33 @@ const MyRoadmaps = () => {
           };
         })
       );
-
-      setBoughtTests(mappedTests);
-    } catch (error) {
-      console.error("خطا در دریافت آزمون‌ها:", error);
-      setBoughtTests([]);
-      setLoading(false);
-      hideLoader();
-      await Swal.fire({
-        icon: "error",
-        title: "خطا در دریافت داده‌ها",
-        text: "مشکلی در ارتباط با سرور رخ داده است. دوباره تلاش کنید.",
-        confirmButtonText: "تأیید",
-      });
-    } finally {
-      setLoading(false);
-      hideLoader();
-    }
-  };
-
-  useEffect(() => {
-    fetchBoughtTests();
-  }, [router]);
+           setBoughtTests(mappedTests);
+         } catch (error) {
+           console.error("خطا در دریافت آزمون‌ها:", error);
+           setBoughtTests([]);
+           await Swal.fire({
+             icon: "error",
+             title: "خطا در دریافت داده‌ها",
+             text: "مشکلی در ارتباط با سرور رخ داده است.",
+             confirmButtonText: "تأیید",
+           });
+         } finally {
+           setLoading(false);
+           hideLoader();
+         }
+       };
+     
+       useEffect(() => {
+         fetchBoughtTests();
+       }, [router]);
 
   const toggleFlip = (id) => {
     setFlippedCards((prev) => ({ ...prev, [id]: !prev[id] }));
   };
+
+   const handleBulkPaste = () => {
+ router.push('/sendSmsRoadmap');
+  }
 
   const getStatusButton = (test) => {
     const recordId = test.id || test.token;
@@ -351,281 +361,301 @@ const MyRoadmaps = () => {
             نقشه‌های شناخت من
           </h4>
         </div>
-
+</div>
         {/* فیلترها */}
-        <div
-          className="mb-4"
-          style={{ maxWidth: "100%", padding: "0 1rem", margin: "0 auto" }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "1.5rem",
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-          >
-            {/* جستجو */}
-            <div style={{ flex: "1 1 280px" }}>
-              <input
-                type="text"
-                className="form-control"
-                name="q"
-                value={filters.q}
-                onChange={handleFilterChange}
-                placeholder="جستجو"
-                style={{
-                  width: "100%",
-                  borderRadius: "0.8rem",
-                  padding: "0.5rem 0.6rem",
-                  fontSize: "1.1rem",
-                  boxShadow: "0 6px 12px rgba(0,0,0,0.12)",
-                  border: "1px solid #ddd",
-                  transition: "box-shadow 0.3s ease, border-color 0.3s ease",
-                  backgroundColor: "#fff",
-                  color: "#333",
-                }}
-                onFocus={(e) => {
-                  e.currentTarget.style.boxShadow =
-                    "0 8px 16px rgba(0,123,255,0.3)";
-                  e.currentTarget.style.borderColor = "#007bff";
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.boxShadow = "0 6px 12px rgba(0,0,0,0.12)";
-                  e.currentTarget.style.borderColor = "#ddd";
-                }}
-              />
-            </div>
-
-            {/* فیلترها */}
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "1rem",
-                justifyContent: "center",
-                flex: "1 1 280px",
-              }}
-            >
-              {/* جنسیت */}
-              <select
-                className="form-select"
-                name="filter__profile__is_male"
-                value={filters.filter__profile__is_male}
-                onChange={handleFilterChange}
-                style={selectStyle}
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = "#007bff";
-                  e.currentTarget.style.boxShadow = "0 0 6px #007bff";
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = "#ccc";
-                  e.currentTarget.style.boxShadow =
-                    "inset 0 2px 6px rgba(0,0,0,0.05)";
-                }}
+         <div
+                className="container py-4 d-flex"
+                dir="rtl"
+                style={{ maxWidth: "1180px" }}
               >
-                <option value="">جنسیت</option>
-                <option value="true">مرد</option>
-                <option value="false">زن</option>
-              </select>
-
-              {/* وضعیت */}
-              <select
-                name="filter__status"
-                value={filters.filter__status}
-                onChange={handleFilterChange}
-                style={selectStyle}
-              >
-                <option value="">وضعیت</option>
-                <option value="0">عدم اشتراک</option>
-                <option value="1">تمام شده</option>
-                <option value="2">آماده انجام</option>
-                <option value="3">در حال انجام</option>
-              </select>
-            </div>
-
-            {/* دکمه‌ها */}
-            <div
-              style={{
-                display: "flex",
-                gap: "1rem",
-                flexWrap: "wrap",
-                justifyContent: "center",
-                flex: "1 1 280px",
-              }}
-            >
-              <button
-                className="btn btn-primary fw-semibold px-5"
-                onClick={fetchBoughtTests}
-                style={{
-                  borderRadius: "0.75rem",
-                  color: "white",
-                  paddingBlock: "0.6rem",
-                  paddingInline: "3rem",
-                  fontSize: "1.05rem",
-                  boxShadow: "0 3px 8px rgba(0, 123, 255, 0.5)",
-                }}
-              >
-                جستجو
-              </button>
-
-              <button
-                className="btn btn-outline-light d-flex align-items-center gap-2 fw-semibold"
-                onClick={() =>
-                  setFilters({ q: "", filter__profile__is_male: "", filter__status: "" })
-                }
-                title="ریست فیلترها"
-                type="button"
-                style={{
-                  borderRadius: "0.75rem",
-                  borderColor: "rgba(255, 255, 255, 0.8)",
-                  color: "white",
-                  padding: "0.6rem 1.8rem",
-                  fontSize: "1.05rem",
-                  backdropFilter: "blur(10px)",
-                  boxShadow: "0 3px 8px rgba(255, 255, 255, 0.25)",
-                }}
-              >
-                <FiRefreshCcw size={22} />
-                <span>ریست فیلتر</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="row g-3">
-          {boughtTests.map((test, index) => {
-            const key = test.token || `${test.id}-${index}`;
-            const isFlipped = flippedCards[test.id] || false;
-
-            return (
-              <div key={key} className="col-md-6 col-lg-4">
-                <div className="flip-card-container">
-                  <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
-                    {/* جلو کارت */}
-                    <div
-                      className="card h-100 rounded-3 d-flex flex-row flip-card-front"
-                      style={{
-                        minHeight: "180px",
-                        background: "rgba(255, 255, 255, 0.25)",
-                        backdropFilter: "blur(12px)",
-                        WebkitBackdropFilter: "blur(12px)",
-                        border: "1px solid rgba(255, 255, 255, 0.2)",
-                      }}
+                {/* سایدبار فیلترها */}
+                {showFilters && (
+                  <div
+                    className="border rounded-3 p-3 shadow-sm animate__animated"
+                    style={{
+                      background: "rgba(255, 255, 255, 0.15)",
+                      backdropFilter: "blur(18px)",
+                      WebkitBackdropFilter: "blur(18px)",
+                      borderRadius: "1rem",
+                      boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+                      border: "1px solid rgba(255, 255, 255, 0.25)",
+        
+                      width: "250px",
+                      position: "sticky",
+                      top: "1rem",
+                      marginLeft: "1rem",
+                      flexShrink: 0,
+                      zIndex: 10,
+                    }}
+                  >
+                    <button
+                      className="btn btn-outline-danger mb-3 w-100"
+                      onClick={() =>
+                        setFilters({ q: "", filter__profile__is_male: "", filter__is_finished: "" })
+                      }
                     >
-                      {/* تصویر اگر خواستی فعالش کن */}
-                      {/* {test.image && (
-                        <img
-                          src={test.image}
-                          alt={test.title}
-                          className="img-fluid rounded-circle me-4 align-self-center"
-                          style={{
-                            width: "100px",
-                            height: "100px",
-                            objectFit: "cover",
-                          }}
-                          loading="lazy"
-                        />
-                      )} */}
-                      <div className="card-body d-flex flex-column justify-content-between">
-                        <div className="d-flex justify-content-between align-items-start">
-                          <div>
-                            <h5 className="card-title fs-6 mb-1">{test.title}</h5>
-                            {/* توضیح حذف شده، در صورت نیاز اضافه کن */}
-                          </div>
-                          <button
-                            className="btn btn-sm btn-light ms-1 mt-1"
-                            style={{
-                              borderRadius: "12px",
-                              color: "#f39c12",
-                              fontWeight: "bold",
-                              minWidth: "60px",
-                              padding: "0.25rem 0.5rem",
-                              fontSize: "0.8rem",
-                              whiteSpace: "nowrap",
-                            }}
-                            onClick={() => toggleFlip(test.id)}
-                          >
-                            راهنما
-                          </button>
-                        </div>
-
-                        <div className="mb-2">
-                          <p className="mb-1 small">
-                            <strong>وضعیت آزمون: </strong>
-                            <span
-                              className={`badge rounded-pill ${
-                                test.status === "تمام شده"
-                                  ? "bg-success"
-                                  : test.status === "در حال انجام"
-                                  ? "bg-warning text-dark"
-                                  : "bg-secondary"
-                              }`}
-                            >
-                              {test.status}
-                            </span>
-                          </p>
-                          <p className="mb-1 small">
-                            <strong>وضعیت پیامک: </strong>
-                            <span className="badge bg-white text-dark">
-                              {test.smsStatus || "نامشخص"}
-                            </span>
-                          </p>
-                          {test.doneDate && (
-                            <p className="mb-1 small">
-                              <strong>تاریخ انجام: </strong>
-                              {test.doneDate}
-                            </p>
-                          )}
-                          {test.expireDate && (
-                            <p className="mb-1 small">
-                              <strong>تاریخ انقضا: </strong>
-                              {test.expireDate}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="d-flex align-items-center gap-2 mt-2 justify-content-end">
-                          {getStatusButton(test)}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* پشت کارت */}
-                    <div
-                      className="flip-card-back p-4 rounded text-white"
-                      style={{
-                        background: "rgba(82, 121, 111, 0.35)",
-                        backdropFilter: "blur(20px)",
-                        WebkitBackdropFilter: "blur(20px)",
-                        border: "1px solid rgba(255, 255, 255, 0.15)",
-                      }}
+                      حذف فیلترها
+                    </button>
+        
+                    <select
+                      name="filter__profile__is_male"
+                      value={filters.filter__profile__is_male}
+                      onChange={handleFilterChange}
+                      className="form-select mb-3"
+                      style={{ borderRadius: "0.7rem" }}
                     >
-                      <p className="mb-3" style={{ fontSize: "13px" }}>
-                        <strong>{test.desc ?? "توضیحات وجود ندارد."}</strong>
-                      </p>
-
-                      <Link href={`/tests/${test.slug}`} className="btn btn-light btn-sm">
-                        معرفی آزمون
-                      </Link>
-
+                      <option value="">جنسیت</option>
+                      <option value="true">مرد</option>
+                      <option value="false">زن</option>
+                    </select>
+        
+                    <select
+                      name="filter__is_finished"
+                      value={filters.filter__is_finished}
+                      onChange={handleFilterChange}
+                      className="form-select"
+                      style={{ borderRadius: "0.7rem" }}
+                    >
+                      <option value="">وضعیت</option>
+                      <option value="true">تمام شده</option>
+                      <option value="false">در حال انجام</option>
+                    </select>
+                  </div>
+                )}
+        
+                <div style={{ flex: 1 }}>
+                  {/* بخش اصلی جستجو و لیست */}
+                  <div
+                    className="mb-4 px-4 py-3 rounded-4 mx-auto"
+                    style={{
+                      flex: 1,
+                      width: "100%",
+                      background: "rgba(255, 255, 255, 0.15)",
+                      backdropFilter: "blur(18px)",
+                      WebkitBackdropFilter: "blur(18px)",
+                      borderRadius: "1rem",
+                      boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+                      border: "1px solid rgba(255, 255, 255, 0.25)",
+                    }}
+                  >
+                    {/* نوار بالای جستجو و دکمه‌ها */}
+                    <div className="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
                       <button
-                        className="btn btn-sm mt-2 btn-outline-light"
-                        onClick={() => toggleFlip(test.id)}
+                        className="btn btn-outline-dark d-flex align-items-center gap-1"
+                        onClick={() => setShowFilters(!showFilters)}
+                        style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
+                        aria-label={showFilters ? "بستن فیلترها" : "نمایش فیلترها"}
                       >
-                        بازگشت
+                        {showFilters ? <FiX /> : <FiFilter />}
+                        فیلترها
+                      </button>
+        
+                      <button
+                        className="btn btn-outline-dark d-flex align-items-center gap-1"
+                        style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
+              onClick={handleBulkPaste}
+                      >
+                        <IoIosArrowRoundForward /> ارسال آزمون
+                      </button>
+        
+                      <div className="position-relative" style={{ flex: "1 1 280px" }}>
+                        <input
+                          type="text"
+                          name="q"
+                          value={filters.q}
+                          onChange={handleFilterChange}
+                          onKeyDown={handleKeyDown}
+                          placeholder="جستجو بر اساس عنوان آزمون"
+                          className="form-control pe-5"
+                          style={{
+                            borderRadius: "0.8rem",
+                            padding: "0.6rem 1rem",
+                            fontSize: "1rem",
+                            boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
+                          }}
+                        />
+                        <FiSearch
+                          style={{
+                            position: "absolute",
+                            top: "50%",
+                            right: "1rem",
+                            transform: "translateY(-50%)",
+                            color: "#888",
+                          }}
+                        />
+                      </div>
+        
+                      <button
+                        className="btn btn-primary px-4"
+                        onClick={fetchBoughtTests}
+                        style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
+                      >
+                        جستجو
                       </button>
                     </div>
                   </div>
+        
+                  {/* لیست آزمون‌ها */}
+                  <div
+                    className={`row g-3 ${
+                      showFilters ? "row-cols-1 row-cols-md-2" : "row-cols-1 row-cols-md-3"
+                    }`}
+                  >
+                    {boughtTests.map((test, index) => {
+                      const key = test.token || `${test.id}-${index}`;
+                      const isFlipped = flippedCards[test.id] || false;
+
+       return (
+                      <div key={key} className="col">
+                        <div className="flip-card-container">
+                          <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
+                            {/* جلو کارت */}
+                            <div
+                              className="card h-100 rounded-3 d-flex flex-row flip-card-front"
+                              style={{
+                                minHeight: "180px",
+                                background: "rgba(255, 255, 255, 0.25)",
+                                backdropFilter: "blur(12px)",
+                                WebkitBackdropFilter: "blur(12px)",
+                                border: "1px solid rgba(255, 255, 255, 0.2)",
+                              }}
+                            >
+                              {test.image && (
+                                <img
+                                  src={test.image}
+                                  alt={test.title}
+                                  className="img-fluid rounded-circle me-4 align-self-center"
+                                  style={{
+                                    width: "100px",
+                                    height: "100px",
+                                    objectFit: "cover",
+                                  }}
+                                  loading="lazy"
+                                />
+                              )}
+                              <div className="card-body d-flex flex-column justify-content-between">
+                                <div className="d-flex justify-content-between align-items-start">
+                                  <div>
+                                    <h5 className="card-title fs-6 mb-1">{test.title}</h5>
+                                    {/* <p className="card-text small mb-2 text-secondary">
+                                      {test.description}
+                                    </p> */}
+                                  </div>
+                                  <button
+                                    className="btn btn-sm btn-light ms-1 mt-1"
+                                    style={{
+                                      borderRadius: "12px",
+                                      color: "#f39c12",
+                                      fontWeight: "bold",
+                                      minWidth: "60px",
+                                      padding: "0.25rem 0.5rem",
+                                      fontSize: "0.8rem",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                    onClick={() => toggleFlip(test.id)}
+                                  >
+                                    راهنما
+                                  </button>
+                                </div>
+      
+                                <div className="mb-2">
+                                  <p className="mb-1 small">
+                                    <strong>وضعیت آزمون: </strong>
+                                    <span
+                                      className={`badge rounded-pill ${
+                                        test.status === "انجام‌شده"
+                                          ? "bg-success"
+                                          : test.status === "در انتظار"
+                                          ? "bg-warning text-dark"
+                                          : "bg-secondary"
+                                      }`}
+                                    >
+                                      {test.status}
+                                    </span>
+                                  </p>
+                                  <p className="mb-1 small">
+                                    <strong>وضعیت پیامک: </strong>
+                                    <span className="badge bg-white text-dark">
+                                      {test.smsStatus || "نامشخص"}
+                                    </span>
+                                  </p>
+                                  {test.doneDate && (
+                                    <p className="mb-1 small">
+                                      <strong>تاریخ انجام: </strong>
+                                      {test.doneDate}
+                                    </p>
+                                  )}
+                                  {test.expireDate && (
+                                    <p className="mb-1 small">
+                                      <strong>تاریخ انقضا: </strong>
+                                      {test.expireDate}
+                                    </p>
+                                  )}
+                                </div>
+      
+                                <div className="d-flex align-items-center gap-2 mt-2 justify-content-end">
+                                  {getStatusButton(test)}
+                                </div>
+                              </div>
+                            </div>
+      
+                            {/* پشت کارت */}
+                            <div
+                              className="flip-card-back p-4 rounded text-white"
+                              style={{
+                                background: "rgba(82, 121, 111, 0.35)",
+                                backdropFilter: "blur(20px)",
+                                WebkitBackdropFilter: "blur(20px)",
+                                border: "1px solid rgba(255, 255, 255, 0.15)",
+                              }}
+                            >
+                              <p className="mb-3" style={{ fontSize: "13px" }}>
+                                <strong>{test.desc ?? "توضیحات وجود ندارد."}</strong>
+                              </p>
+      
+                              <Link href={`/tests/${test.slug}`} className="btn btn-light btn-sm">
+                                معرفی آزمون
+                              </Link>
+      
+                              <button
+                                className="btn btn-sm mt-2 btn-outline-light"
+                                onClick={() => toggleFlip(test.id)}
+                              >
+                                بازگشت
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            );
-          })}
-        </div>
-      </div>
-    </DashboardLayout>
-  );
-};
-
+            </div>
+      
+            {/* استایل ریسپانسیو داخلی */}
+            <style jsx>{`
+              @media (max-width: 767.98px) {
+                .container.d-flex {
+                  flex-direction: column !important;
+                }
+      
+                .container.d-flex > div:first-child {
+                  width: 100% !important;
+                  margin-left: 0 !important;
+                  position: relative !important;
+                  top: auto !important;
+                  margin-bottom: 1rem;
+                }
+      
+                .row.row-cols-1.row-cols-md-2,
+                .row.row-cols-1.row-cols-md-3 {
+                  --bs-columns: 1 !important;
+                }
+              }
+            `}</style>
+          </DashboardLayout>
+        );
+      };
+      
 export default MyRoadmaps;

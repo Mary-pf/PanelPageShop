@@ -29,7 +29,7 @@ const MyCourses = () => {
   });
 
   const handleBulkPaste = () => {
- router.push(`/bulk-sms?token=${test.token}`);
+ router.push('/sendSmsRecord');
   }
 
   const handleFilterChange = (e) => {
@@ -56,7 +56,7 @@ const MyCourses = () => {
           text: "برای مشاهده آزمون‌های خریداری‌شده، ابتدا وارد شوید.",
           confirmButtonText: "ورود",
         });
-        router.push("/login");
+        router.push("/");
         return;
       }
 
