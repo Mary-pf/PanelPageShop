@@ -175,7 +175,7 @@ const handleRemoveExam = (rowIndex, examId) => {
   };
 
   try {
-    const res = await fetch("https://api.braintest.ir/v1/record/share", {
+    const res = await fetch("https://api.braintest.ir/v1/record/share/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -222,7 +222,7 @@ const handleRemoveExam = (rowIndex, examId) => {
                   className="form-control"
                   value={row.id}
                   onPaste={handlePaste}
- onFocus={() => setFocusedCell({ row: index, column: 'name' })}
+ onFocus={() => setFocusedCell({ row: index, column: 'id' })}
                   onChange={(e) => {
                     const updated = [...rows];
                     updated[index].id = e.target.value;
@@ -247,10 +247,10 @@ const handleRemoveExam = (rowIndex, examId) => {
                   className="form-control"
                   value={row.phone}
                   onPaste={handlePaste}
-  onFocus={() => setFocusedCell({ row: index, column: 'name' })}
+  onFocus={() => setFocusedCell({ row: index, column: 'phone' })}
                   onChange={(e) => {
                     const updated = [...rows];
-                    updated[index].name = e.target.value;
+                    updated[index].phone = e.target.value;
                     setRows(updated);
                   }}
                 />
