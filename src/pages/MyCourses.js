@@ -28,6 +28,10 @@ const MyCourses = () => {
     filter__is_finished: "",
   });
 
+  const handleBulkPaste = () => {
+ router.push(`/bulk-sms?token=${test.token}`);
+  }
+
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
@@ -455,9 +459,9 @@ const MyCourses = () => {
               <button
                 className="btn btn-outline-dark d-flex align-items-center gap-1"
                 style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
-                onClick={() => alert("ارسال پیامک گروهی")}
+      onClick={handleBulkPaste}
               >
-                <IoIosArrowRoundForward /> ارسال پیامک گروهی
+                <IoIosArrowRoundForward /> ارسال آزمون
               </button>
 
               <div className="position-relative" style={{ flex: "1 1 280px" }}>
