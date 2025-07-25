@@ -9,7 +9,7 @@ const BulkSMSPage = () => {
 const [rows, setRows] = useState([
   { id: "", name: "", phone: "", exams: [] } // به جای examId و exam، آرایه exams داریم
 ]);
-
+  const [focusedCell, setFocusedCell] = useState({ row: null, column: null });
   const [allExams, setAllExams] = useState([]);
   const [currentRowIndex, setCurrentRowIndex] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -38,30 +38,40 @@ const [rows, setRows] = useState([
     }
   };
 
-  const handlePaste = (event) => {
-  event.preventDefault();
+  const handlePaste = (e) => {
+  e.preventDefault(); // جلو paste شدن پیش‌فرض در input رو می‌گیریم
 
-  // گرفتن متن از clipboard
-  const clipboardData = event.clipboardData || window.clipboardData;
-  const pastedData = clipboardData.getData('Text');
+  const text = e.clipboardData.getData('text');
+  const lines = text.split('\n');
 
-  // جداکردن ردیف‌ها با \n یا \r\n
-  const rowsData = pastedData.trim().split(/\r?\n/);
+  const newRows = lines
+    .map((line) => {
+      const [id, name, phone] = line.split('\t');
+      return {
+        id: id?.trim() || '',
+        name: name?.trim() || '',
+        phone: phone?.trim() || '',
+        exam: null,
+      };
+    })
+    .filter((r) => r.id || r.name || r.phone);
 
-  // تبدیل به آرایه آبجکت‌ها
-  const newRows = rowsData.map(row => {
-    // جداکردن ستون‌ها با \t
-    const cols = row.split('\t');
-    return {
-      id: cols[0] || "",
-      name: cols[1] || "",
-      phone: cols[2] || "",
-      exams: [], // فعلا خالی، میتونی بعدا انتخاب کنی
-    };
+  const updated = [...rows];
+  let start = focusedCell.row ?? rows.length;
+
+  newRows.forEach((newRow, i) => {
+    const targetIndex = start + i;
+    if (updated[targetIndex]) {
+      updated[targetIndex] = {
+        ...updated[targetIndex],
+        ...newRow,
+      };
+    } else {
+      updated.push(newRow);
+    }
   });
 
-  // جایگزین کردن rows با داده‌های جدید یا ادغام کردن
-setRows(prev => [...prev, ...newRows]);
+  setRows(updated);
 };
 
 
@@ -211,22 +221,21 @@ const handleRemoveExam = (rowIndex, examId) => {
                 <input
                   className="form-control"
                   value={row.id}
-                  onFocus={() => setCurrentRowIndex(index)}
                   onPaste={handlePaste}
-                  onChange={e => {
+ onFocus={() => setFocusedCell({ row: index, column: 'name' })}
+                  onChange={(e) => {
                     const updated = [...rows];
                     updated[index].id = e.target.value;
                     setRows(updated);
-                  }}
-                />
+                  }}                />
               </td>
               <td>
                 <input
                   className="form-control"
                   value={row.name}
-                  onFocus={() => setCurrentRowIndex(index)}
                   onPaste={handlePaste}
-                  onChange={e => {
+  onFocus={() => setFocusedCell({ row: index, column: 'name' })}
+                  onChange={(e) => {
                     const updated = [...rows];
                     updated[index].name = e.target.value;
                     setRows(updated);
@@ -237,11 +246,11 @@ const handleRemoveExam = (rowIndex, examId) => {
                 <input
                   className="form-control"
                   value={row.phone}
-                  onFocus={() => setCurrentRowIndex(index)}
                   onPaste={handlePaste}
-                  onChange={e => {
+  onFocus={() => setFocusedCell({ row: index, column: 'name' })}
+                  onChange={(e) => {
                     const updated = [...rows];
-                    updated[index].phone = e.target.value;
+                    updated[index].name = e.target.value;
                     setRows(updated);
                   }}
                 />
