@@ -1,0 +1,86 @@
+/* app/not-found.module.css */
+.container404 {
+  /* font-family: Vazir, sans-serif; */
+  background: linear-gradient(to bottom right, #2f3e46, #84a98c, #cad2c5);
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2rem;
+}
+
+.scene {
+  width: 200px;
+  height: 200px;
+  perspective: 600px;
+  margin-bottom: 2rem;
+}
+
+.cube {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: rotateCube 6s infinite linear;
+}
+
+.cubeFace {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-weight: bold;
+  background: rgba(0, 0, 0, 0.2);
+  border: 2px solid #fff;
+  backdrop-filter: blur(3px);
+}
+
+.front  { transform: translateZ(100px); }
+.back   { transform: rotateY(180deg) translateZ(100px); }
+.right  { transform: rotateY(90deg) translateZ(100px); }
+.left   { transform: rotateY(-90deg) translateZ(100px); }
+.top    { transform: rotateX(90deg) translateZ(100px); }
+.bottom { transform: rotateX(-90deg) translateZ(100px); }
+
+@keyframes rotateCube {
+  0% { transform: rotateX(0deg) rotateY(0deg); }
+  100% { transform: rotateX(360deg) rotateY(360deg); }
+}
+
+.message {
+  text-align: center;
+  max-width: 600px;
+}
+
+.quote {
+  margin-top: 30px;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: #ddd;
+}
+
+.btns {
+  margin-top: 25px;
+}
+
+.btns a {
+  margin: 0 8px;
+}
+
+@media (max-width: 576px) {
+  .cubeFace {
+    font-size: 2rem;
+    width: 150px;
+    height: 150px;
+  }
+  .scene {
+    width: 150px;
+    height: 150px;
+  }
+}

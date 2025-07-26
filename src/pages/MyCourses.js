@@ -298,53 +298,65 @@ const MyCourses = () => {
 
     let mainButton;
 
-    if (test.status === "تمام شده") {
-      mainButton = (
-        <Link
-          href={`/quiz/result/${test.token}`}
-          className="btn btn-success btn-sm text-light"
-          style={{ whiteSpace: "nowrap" }}
-        >
-          مشاهده گزارش
-        </Link>
-      );
-    } else if (test.status === "آماده انجام") {
-      mainButton = (
-        <Link
-          href={`/quiz/${quizId}?token=${test.token}`}
-          className="btn btn-dark btn-sm text-light"
-          style={{ whiteSpace: "nowrap" }}
-        >
-          شروع آزمون
-        </Link>
-      );
-    } else {
-      mainButton = (
-        <button
-          className="btn btn-danger btn-sm"
-          disabled
-          style={{ width: "100px", whiteSpace: "nowrap" }}
-        >
-          پایان اشتراک
-        </button>
-      );
-    }
+   if (test.status === "تمام شده") {
+  return (
+    <div
+      className="d-flex align-items-center justify-content-end"
+      style={{
+        gap: "0.5rem",
+        flexWrap: "nowrap",
+        overflowX: "auto",
+      }}
+    >
+      <Link
+        href={`/quiz/result/${test.token}`}
+        className="btn btn-success btn-sm text-light"
+        style={{
+          whiteSpace: "nowrap",
+          minWidth: "110px",
+          flexShrink: 0,
+        }}
+      >
+        مشاهده گزارش
+      </Link>
 
+      <button
+        className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
+        onClick={handleShare}
+        style={{
+          whiteSpace: "nowrap",
+          minWidth: "110px",
+          flexShrink: 0,
+        }}
+      >
+        <FiShare2 />
+        اشتراک‌گذاری
+      </button>
+    </div>
+  );
+}
+ else if (test.status === "آماده انجام") {
     return (
-      <div className="d-flex gap-2 align-items-center">
-        {mainButton}
-
-        <button
-          className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
-          onClick={handleShare}
-          style={{ whiteSpace: "nowrap" }}
-        >
-          <FiShare2 />
-          اشتراک‌گذاری
-        </button>
-      </div>
+      <Link
+        href={`/quiz/${quizId}?token=${test.token}`}
+        className="btn btn-dark btn-sm text-light"
+      >
+        شروع آزمون
+      </Link>
     );
-  };
+  } else {
+    return (
+      <button
+        className="btn btn-danger btn-sm"
+        disabled
+        style={{ width: "100px" }}
+      >
+        پایان اشتراک
+      </button>
+    );
+  }
+};
+
 
   if (loading) return <p className="text-center mt-5">در حال بارگذاری آزمون‌ها ...</p>;
 
@@ -356,7 +368,7 @@ const MyCourses = () => {
           transition: "all 0.3s ease",
           display: "inline-block",
           textAlign: "center",
-          width: "40vw",
+          width: "50vw",
           boxShadow: "inset -4px 2px 55px 18px rgba(224, 224, 229, 1)",
         }}
       >

@@ -294,53 +294,65 @@ const MyRoadmaps = () => {
 
   let mainButton;
 
-    if (test.status === "تمام شده") {
-          mainButton = (
-        <Link
-  href={`/record/${recordId}?token=${test.token}`}
-          className="btn btn-success btn-sm text-light"
-          style={{ whiteSpace: "nowrap" }}
-        >
-          مشاهده گزارش
-        </Link>
-          );
-           } else if (test.status === "آماده انجام" || test.status === "در حال انجام") {
-                mainButton = (
-        <Link
-          href={`/record/${recordId}?token=${test.token}`}
-          className="btn btn-dark btn-sm text-light"
-        >
-          شروع آزمون
-        </Link>
-      );
-    } else {
-          mainButton = (
-        <button
-          className="btn btn-danger btn-sm"
-          disabled
-          style={{ width: "100px" }}
-        >
-          پایان اشتراک
-        </button>
-      );
-    }
+     if (test.status === "تمام شده") {
+  return (
+    <div
+      className="d-flex align-items-center justify-content-end"
+      style={{
+        gap: "0.5rem",
+        flexWrap: "nowrap",
+        overflowX: "auto",
+      }}
+    >
+      <Link
+        href={`/record/result/${test.token}`}
+        className="btn btn-success btn-sm text-light"
+        style={{
+          whiteSpace: "nowrap",
+          minWidth: "110px",
+          flexShrink: 0,
+        }}
+      >
+        مشاهده گزارش
+      </Link>
 
+      <button
+        className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
+        onClick={handleShare}
+        style={{
+          whiteSpace: "nowrap",
+          minWidth: "110px",
+          flexShrink: 0,
+        }}
+      >
+        <FiShare2 />
+        اشتراک‌گذاری
+      </button>
+    </div>
+  );
+} else if (test.status === "آماده انجام") {
     return (
-        <div className="d-flex gap-2 align-items-center">
-          {mainButton}
-    
-          <button
-            className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
-            onClick={handleShare}
-            style={{ whiteSpace: "nowrap" }}
-          >
-            <FiShare2 />
-            اشتراک‌گذاری
-          </button>
-        </div>
-      );
-  };
+      <Link
+        href={`/quiz/${quizId}?token=${test.token}`}
+        className="btn btn-dark btn-sm text-light"
+      >
+        شروع آزمون
+      </Link>
+    );
+  } else {
+    return (
+      <button
+        className="btn btn-danger btn-sm"
+        disabled
+        style={{ width: "100px" }}
+      >
+        پایان اشتراک
+      </button>
+    );
+  }
+};
 
+  
   if (loading)
     return <p className="text-center mt-5"> ... در حال بارگذاری نقشه شناخت</p>;
 

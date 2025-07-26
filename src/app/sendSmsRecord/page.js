@@ -17,6 +17,8 @@ const [rows, setRows] = useState([
   const [genderFilter, setGenderFilter] = useState("");
   const [isFinishedFilter, setIsFinishedFilter] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [sentExamIds, setSentExamIds] = useState([]);
+
 
 const regenerateRowIds = (rowsWithoutId) => {
   return rowsWithoutId.map((row, index) => ({
@@ -98,14 +100,15 @@ const regenerateRowIds = (rowsWithoutId) => {
   // ترکیب همه آزمون‌های انتخاب شده برای حذف از لیست
   const selectedExamIds = [...selectedExamIdsInOtherRows, ...selectedExamIdsInCurrentRow];
 
- return allExams
+  return allExams
   .filter(exam => !selectedExamIds.includes(exam.id))
   .filter(exam =>
-    exam.status === 2 &&  // فقط آزمون‌های انجام نشده
+    exam.status === 2 &&
+    !sentExamIds.includes(exam.id) &&
     (!searchQuery || exam.test.id.toLowerCase().includes(searchQuery.toLowerCase())) &&
     (genderFilter === "" || String(exam.profile?.is_male) === genderFilter)
-    // حذف فیلتر isFinishedFilter چون با شرط status=2 پوشش داده شد
   );
+
 
 };
 
@@ -246,6 +249,20 @@ const payload = { receivers, ids: validExamIds };
     }
 
     alert("✅ پیامک با موفقیت ارسال شد");
+
+// خالی کردن ردیف‌هایی که آزمون معتبر داشتند و ارسال شده‌اند
+const updatedRows = rows.map((row) => {
+  const hasSentExam = row.exams.some(exam => validExamIds.includes(exam.id));
+  if (hasSentExam) {
+    return { ...row, name: "", phone: "", exams: [] };
+  }
+  return row;
+});
+setRows(regenerateRowIds(updatedRows));
+
+// ذخیره آزمون‌هایی که ارسال شده‌اند در استیت
+setSentExamIds(prev => [...new Set([...prev, ...validExamIds])]);
+
   } catch (err) {
     console.error("خطا در ارسال:", err);
     alert("❌ ارسال پیامک با خطا مواجه شد: " + err.message);
@@ -416,7 +433,7 @@ const payload = { receivers, ids: validExamIds };
                 {(row.id || row.name || row.phone) && (
                   <button
                     onClick={() => handleDeleteRow(index)}
-                    style={{ ...secondaryButtonStyle, marginLeft: '8px' }}
+                    style={{ ...secondaryButtonStyle, marginLeft: '8px', marginRight: "10px" }}
                     title="حذف ردیف"
                   >
                     <FiTrash2 />
