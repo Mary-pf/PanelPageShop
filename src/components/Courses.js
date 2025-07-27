@@ -8,24 +8,24 @@ import { useRouter } from "next/navigation";
 import CartControls from "./CartControls";
 
 const initialExams = [
-  { id: "IVA2", title: "IVA2", description: "ارزیابی دامنه توجه دیداری و شنیداری", price: 500000, image: "/images/IVA2.png", category: ["تخصصی", "ویژه کلینیک‌ها"] },
-  { id: "YEMSQ", title: "YEMSQ", description: "طرحواره ناسازگار", price: 210000, image: "/images/YEMSQ.png", category: ["تخصصی", "ویژه کلینیک‌ها"] },
-  { id: "NEO", title: "NEO", description: "شخصیت نئو", price: 210000, image: "/images/NEO.png", category: ["بزرگسالان 16 سال و بزرگتر", "ویژه کلینیک‌ها"] },
-  { id: "GARDNER", title: "GARDNER", description: "هوش چندگانه گاردنر", price: 210000, image: "/images/GARDNER.png", category: ["ویژه مدارس", "کودک و نوجوان"]  },
-  { id: "MMPI", title: "MMPI", description: "شخصیت مینه سوتا", price: 210000, image: "/images/MMPI.png", category: ["بزرگسالان 16 سال و بزرگتر", "ویژه کلینیک‌ها"] },
-  { id: "SII", title: "SII", description: "رغبت سنج شغلی و تحصیلی استرانگ", price: 210000, image: "/images/SII.png", category: ["ویژه مدارس", "بزرگسالان 16 سال و بزرگتر"] },
-  { id: "MCMI", title: "MCMI", description: "چند محوری میلون ۴", price: 210000, image: "/images/MCMI.png", category: ["بزرگسالان 16 سال و بزرگتر", "تخصصی"] },
-  { id: "HOLLAND", title: "HOLLAND", description: "هالند", price: 210000, image: "/images/HOLLAND.png", category: ["بزرگسالان 16 سال و بزرگتر", "ویژه مدارس"] },
-  { id: "MBTI", title: "MBTI", description: "سنخ‌نمای شخصیتی مایرز-بریگز", price: 80000, image: "/images/MBTI.png", category: ["ویژه مدارس" , "بزرگسالان 16 سال و بزرگتر"] },
-  { id: "BNQ", title: "BNQ", description: "نیازهای اساسی گلاسر", price: 80000, image: "/images/BNQ.png", category: ["کودک و نوجوان", "ویژه مدارس"] },
-  { id: "CAQ", title: "CAQ", description: "اضطراب کتل", price: 80000, image: "/images/CAQ.png",   category: ["بزرگسالان 16 سال و بزرگتر", "کودک و نوجوان", "ویژه کلینیک‌ها"] },
-  { id: "RCPM", title: "RCPM", description: "هوش ریون کودکان", price: 30000, image: "/images/RCPM.png", category: "کودک و نوجوان" },
-  { id: "APM", title: "APM", description: "هوش ریون پیشرفته", price: 30000, image: "/images/APM.png", category: "بزرگسالان 16 سال و بزرگتر" },
-  { id: "EPM", title: "EPT", description: "شخصیت کارآفرین", price: 80000, image: "/images/EPT.png", category: ["بزرگسالان 16 سال و بزرگتر", "ویژه مدارس"] },
-  { id: "BARON", title: "BARON", description: "هوش هیجانی بار-آن", price: 80000, image: "/images/BARON.png", category: "بزرگسالان 16 سال و بزرگتر" },
-  { id: "CDI", title: "CDI", description: "افسردگی کودکان و نوجوانان ماریاکواس", price: 80000, image: "/images/CDI.png", category: ["کودک و نوجوان", "ویژه کلینیک‌ها"] },
-  { id: "BDI", title: "BDI", description: "افسردگی بک ۲", price: 80000, image: "/images/BDI.jpeg", category: "بزرگسالان 16 سال و بزرگتر" },
-  { id: "MOCI", title: "MOCI", description: "وسواس فکری-عملی مادزلی", price: 80000, image: "/images/MOCI.png", category: ["بزرگسالان 16 سال و بزرگتر", ",ویژه کلینیک‌ها"] },
+  { id: 1, title: "IVA2", description: "ارزیابی دامنه توجه دیداری و شنیداری", price: 500000, image: "/images/IVA2.png", category: ["تخصصی", "ویژه کلینیک‌ها"] },
+  { id: 2, title: "YEMSQ", description: "طرحواره ناسازگار", price: 210000, image: "/images/YEMSQ.png", category: ["تخصصی", "ویژه کلینیک‌ها"] },
+  { id: 3, title: "NEO", description: "شخصیت نئو", price: 210000, image: "/images/NEO.png", category: ["بزرگسالان 16 سال و بزرگتر", "ویژه کلینیک‌ها"] },
+  { id: 4, title: "GARDNER", description: "هوش چندگانه گاردنر", price: 210000, image: "/images/GARDNER.png", category: ["ویژه مدارس", "کودک و نوجوان"]  },
+  { id: 5, title: "MMPI", description: "شخصیت مینه سوتا", price: 210000, image: "/images/MMPI.png", category: ["بزرگسالان 16 سال و بزرگتر", "ویژه کلینیک‌ها"] },
+  { id: 6, title: "SII", description: "رغبت سنج شغلی و تحصیلی استرانگ", price: 210000, image: "/images/SII.png", category: ["ویژه مدارس", "بزرگسالان 16 سال و بزرگتر"] },
+  { id: 7, title: "MCMI", description: "چند محوری میلون ۴", price: 210000, image: "/images/MCMI.png", category: ["بزرگسالان 16 سال و بزرگتر", "تخصصی"] },
+  { id: 8, title: "HOLLAND", description: "هالند", price: 210000, image: "/images/HOLLAND.png", category: ["بزرگسالان 16 سال و بزرگتر", "ویژه مدارس"] },
+  { id: 9, title: "MBTI", description: "سنخ‌نمای شخصیتی مایرز-بریگز", price: 80000, image: "/images/MBTI.png", category: ["ویژه مدارس" , "بزرگسالان 16 سال و بزرگتر"] },
+  { id: 10, title: "BNQ", description: "نیازهای اساسی گلاسر", price: 80000, image: "/images/BNQ.png", category: ["کودک و نوجوان", "ویژه مدارس"] },
+  { id: 11, title: "CAQ", description: "اضطراب کتل", price: 80000, image: "/images/CAQ.png",   category: ["بزرگسالان 16 سال و بزرگتر", "کودک و نوجوان", "ویژه کلینیک‌ها"] },
+  { id: 12, title: "RCPM", description: "هوش ریون کودکان", price: 30000, image: "/images/RCPM.png", category: "کودک و نوجوان" },
+  { id: 13, title: "APM", description: "هوش ریون پیشرفته", price: 30000, image: "/images/APM.png", category: "بزرگسالان 16 سال و بزرگتر" },
+  { id: 14, title: "EPT", description: "شخصیت کارآفرین", price: 80000, image: "/images/EPT.png", category: ["بزرگسالان 16 سال و بزرگتر", "ویژه مدارس"] },
+  { id: 15, title: "BARON", description: "هوش هیجانی بار-آن", price: 80000, image: "/images/BARON.png", category: "بزرگسالان 16 سال و بزرگتر" },
+  { id: 16, title: "CDI", description: "افسردگی کودکان و نوجوانان ماریاکواس", price: 80000, image: "/images/CDI.png", category: ["کودک و نوجوان", "ویژه کلینیک‌ها"] },
+  { id: 17, title: "BDI", description: "افسردگی بک ۲", price: 80000, image: "/images/BDI.jpeg", category: "بزرگسالان 16 سال و بزرگتر" },
+  { id: 18, title: "MOCI", description: "وسواس فکری-عملی مادزلی", price: 80000, image: "/images/MOCI.png", category: ["بزرگسالان 16 سال و بزرگتر", ",ویژه کلینیک‌ها"] },
 ];
 
 const categories = [
@@ -62,7 +62,6 @@ const Courses = () => {
     const item = cartItems.find((i) => i.id === id);
     return item ? item.quantity : 0;
   };
-  
 
   const handleAddClick = (id, exam) => {
     addToCart(exam);

@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { useCart } from "@/context/CartContext";
+
 import axios from "axios"; // ✅ استفاده مستقیم از axios
 import { useLoading } from "@/context/LoadingContext";
 import { useRouter } from "next/navigation";
@@ -18,18 +19,14 @@ const vipOptions = [
 ];
 
 const CartPage = () => {
-   const {
+  const {
     cartItems,
-    loading,
-    addToCart, 
-    updateQuantity,
+    addToCart,
     removeFromCart,
-clearCartItem,
-    totalPrice,
-    fetchCartFromServer,
-
+    updateQuantity,
   } = useCart();
 
+  const [serverCartItems, setServerCartItems] = useState([]);
   const [walletBalance, setWalletBalance] = useState(0);
   const [discountCode, setDiscountCode] = useState("");
   const [discountAmount, setDiscountAmount] = useState(0);
@@ -43,14 +40,11 @@ clearCartItem,
   const { showLoader, hideLoader } = useLoading();
   const router = useRouter();
 
-useEffect(() => {
-    fetchCartFromServer();
-  }, []);
   // جمع قیمت آیتم‌ها
-  // const totalPrice = cartItems.reduce(
-  //   (sum, item) => sum + item.price * item.quantity,
-  //   0
-  // );
+  const totalPrice = cartItems.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
   const vipPrice = vipEnabled && selectedVip ? selectedVip.price : 0;
   const totalBeforeDiscount = totalPrice + vipPrice;
 
@@ -61,12 +55,11 @@ useEffect(() => {
       if (!token) return;
 
       try {
-        // showLoader("در حال دریافت موجودی کیف پول...");
-        const res = await axios.get("https://api.braintest.ir/v1/auth/", {
+      //   // showLoader("در حال دریافت موجودی کیف پول...");
+        const res = await axios.get("https://api.braintest.ir/v1/pay/cart/", {
           headers: { Authorization: `Bearer ${token}` },
         });
-        const wallet = res.data.vip ? res.data.vip.wallet : res.data.wallet;
-        setWalletBalance(wallet || 0);
+      
       } catch (error) {
         console.error("خطا در دریافت موجودی کیف پول:", error);
       } finally {
@@ -88,21 +81,72 @@ useEffect(() => {
     }
   };
 
+  const updateCartOnServer = async (examId, newCount) => {
+  const token = localStorage.getItem("loginToken");
+  if (!token) return;
+
+
+try {
+  const requests = cartItems.map((item) => {
+    const idStr = String(item.title); // ← استفاده از token مثل "record/BDI"
+    const [handler_id, recordId] = idStr.includes('/')
+      ? idStr.split('/')
+      : ['record', idStr];
+
+    const payload = {
+      handler_id,
+      data: {
+        id: recordId,
+        count: item.quantity,
+        token: item.token,
+      },
+    };
+
+    return axios.put(
+      "https://api.braintest.ir/v1/pay/cart/",
+      payload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+  });
+
+  const results = await Promise.all(requests);
+  console.log("✅ همه درخواست‌ها با موفقیت انجام شد", results);
+} catch (error) {
+  console.error("❌ یکی از درخواست‌ها خطا داشت:", error);
+}
+
+}
+
+
   const handleIncrease = (id) => {
   const item = cartItems.find((i) => i.id === id);
-  if (item) addToCart(item);
+  if (item) {
+    const newCount = item.quantity + 1;
+    addToCart(item); // بروزرسانی در Context
+    updateCartOnServer(item.id, newCount); // بروزرسانی روی سرور
+  }
 };
 
 
   const handleDecrease = (id) => {
   const item = cartItems.find((i) => i.id === id);
-  if (item) removeFromCart(item.token);
+  if (item && item.quantity > 1) {
+    const newCount = item.quantity - 1;
+    removeFromCart(id); // کاهش در Context
+    updateCartOnServer(item.id, newCount); // بروزرسانی روی سرور
+  }
 };
 
 
   const handleRemove = (id) => {
-    updateQuantity(id, 0);
-  };
+  updateQuantity(id, 0); // حذف از Context
+  updateCartOnServer(id, 0); // حذف از سرور
+};
+
 
   const finalTotal = Math.max(totalBeforeDiscount - discountAmount, 0);
   const walletUsed = useWallet ? Math.min(walletBalance, finalTotal) : 0;
@@ -113,7 +157,7 @@ useEffect(() => {
     const token = localStorage.getItem("loginToken");
     if (!token) {
       alert("لطفاً وارد حساب کاربری خود شوید.");
-      return router.push("/login");
+      return router.push("/");
     }
 
     if (payableAmount <= 0) {
@@ -179,7 +223,7 @@ useEffect(() => {
             {cartItems.map((item) => (
               <div
                 className="card mb-3 border-0 rounded-4 text-light"
-                key={item.token}
+                key={item.id}
                 style={{
                   background: "rgba(255,255,255,0.15)",
                   backdropFilter: "blur(12px)",
@@ -237,7 +281,7 @@ useEffect(() => {
                     </p>
                     <button
                       className="btn btn-outline-danger text-start btn-sm rounded-pill"
-onClick={() => clearCartItem(item.token)}
+                      onClick={() => handleRemove(item.id)}
                       aria-label={`حذف ${item.title} از سبد`}
                       >
                       حذف
@@ -266,7 +310,7 @@ onClick={() => clearCartItem(item.token)}
               <ul className="list-group mb-3" style={{ fontSize: 14 }}>
                 {cartItems.map((item) => (
                   <li
-                  key={item.token}
+                  key={item.id}
                   className="list-group-item d-flex justify-content-between align-items-center"
                   >
                     <span className="text-light">
@@ -317,7 +361,7 @@ onClick={() => clearCartItem(item.token)}
               </ul>
 
               {/* تنظیمات اشتراک و کلید */}
-              <div className="mb-4">
+              {/* <div className="mb-4">
                 <div className="form-check mb-2">
                   <input
                     className="form-check-input"
@@ -390,7 +434,7 @@ onClick={() => clearCartItem(item.token)}
                     </Link>
                   </>
                 )}
-              </div>
+              </div> */}
 
               {/* کد تخفیف */}
               <div className="input-group mb-3" dir="ltr">
