@@ -44,7 +44,7 @@ export const CartProvider = ({ children }) => {
         if (res.data?.cart?.details) {
           // داده‌های سرور شامل توکن‌ها و تعداد هستند
           setCartItems(res.data.cart.details.map(item => ({
-            id: item.id,
+            id: item.title,
             title: item.title,
             price: item.price,
             quantity: item.count,
