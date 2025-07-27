@@ -7,7 +7,7 @@ import { useLoading } from "@/context/LoadingContext";
 import { useRouter } from "next/navigation";
 
 const CartControls = ({ item }) => {
-  const { cartItems, addToCart, removeFromCart, updateQuantity } = useCart();
+  const { cartItems, addToCart, removeFromCart, updateQuantity, sendCartToServer } = useCart();
   const { showLoader } = useLoading();
   const router = useRouter();
 
@@ -19,7 +19,10 @@ const CartControls = ({ item }) => {
     const val = e.target.value.replace(/\D/g, "");
     updateQuantity(item.id, val === "" ? 0 : Number(val));
   };
-  const gotoCart = () => {
+
+  
+  const handleCheckout = async () => {
+    const success = await sendCartToServer();
     showLoader("در حال بارگذاری...");
     router.push("/cart");
   };
@@ -27,7 +30,7 @@ const CartControls = ({ item }) => {
   return (
     <div className="d-flex align-items-center gap-2 mt-2 justify-content-end">
       <button
-        onClick={gotoCart}
+   onClick={handleCheckout}
         className="btn btn-outline-light d-flex align-items-center justify-content-center"
         style={{
           padding: '0.5rem',

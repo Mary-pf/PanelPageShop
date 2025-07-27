@@ -18,11 +18,16 @@ const vipOptions = [
 ];
 
 const CartPage = () => {
-  const {
+   const {
     cartItems,
-    addToCart,
-    removeFromCart,
+    loading,
+    addToCart, 
     updateQuantity,
+    removeFromCart,
+clearCartItem,
+    totalPrice,
+    fetchCartFromServer,
+
   } = useCart();
 
   const [walletBalance, setWalletBalance] = useState(0);
@@ -38,11 +43,14 @@ const CartPage = () => {
   const { showLoader, hideLoader } = useLoading();
   const router = useRouter();
 
+useEffect(() => {
+    fetchCartFromServer();
+  }, []);
   // جمع قیمت آیتم‌ها
-  const totalPrice = cartItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
+  // const totalPrice = cartItems.reduce(
+  //   (sum, item) => sum + item.price * item.quantity,
+  //   0
+  // );
   const vipPrice = vipEnabled && selectedVip ? selectedVip.price : 0;
   const totalBeforeDiscount = totalPrice + vipPrice;
 
@@ -53,7 +61,7 @@ const CartPage = () => {
       if (!token) return;
 
       try {
-        showLoader("در حال دریافت موجودی کیف پول...");
+        // showLoader("در حال دریافت موجودی کیف پول...");
         const res = await axios.get("https://api.braintest.ir/v1/auth/", {
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -81,13 +89,16 @@ const CartPage = () => {
   };
 
   const handleIncrease = (id) => {
-    const item = cartItems.find((i) => i.id === id);
-    if (item) addToCart(item);
-  };
+  const item = cartItems.find((i) => i.id === id);
+  if (item) addToCart(item);
+};
+
 
   const handleDecrease = (id) => {
-    removeFromCart(id);
-  };
+  const item = cartItems.find((i) => i.id === id);
+  if (item) removeFromCart(item.token);
+};
+
 
   const handleRemove = (id) => {
     updateQuantity(id, 0);
@@ -168,7 +179,7 @@ const CartPage = () => {
             {cartItems.map((item) => (
               <div
                 className="card mb-3 border-0 rounded-4 text-light"
-                key={item.id}
+                key={item.token}
                 style={{
                   background: "rgba(255,255,255,0.15)",
                   backdropFilter: "blur(12px)",
@@ -226,7 +237,7 @@ const CartPage = () => {
                     </p>
                     <button
                       className="btn btn-outline-danger text-start btn-sm rounded-pill"
-                      onClick={() => handleRemove(item.id)}
+onClick={() => clearCartItem(item.token)}
                       aria-label={`حذف ${item.title} از سبد`}
                       >
                       حذف
@@ -255,7 +266,7 @@ const CartPage = () => {
               <ul className="list-group mb-3" style={{ fontSize: 14 }}>
                 {cartItems.map((item) => (
                   <li
-                  key={item.id}
+                  key={item.token}
                   className="list-group-item d-flex justify-content-between align-items-center"
                   >
                     <span className="text-light">
