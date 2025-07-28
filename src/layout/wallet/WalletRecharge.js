@@ -12,11 +12,13 @@ const API_BASE = "https://api.braintest.ir/v1";
 
 const amounts = [50000, 100000, 200000, 500000];
 
+
 const paymentMethods = [
   { id: 1, name: "درگاه بانک", logo: "/images/bank.svg", color: "#1E90FF" },
   { id: 2, name: "کیف پول", logo: "/images/wallet.svg", color: "#27AE60" },
   { id: 3, name: "کارت به کارت", logo: "/images/zarinpal.svg", color: "#E74C3C" },
 ];
+
 
 const toPersianNumber = (num) => {
   const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
@@ -35,7 +37,12 @@ const WalletRecharge = () => {
   const transactionId = searchParams.get("transactionId");
   const [paidAmount, setPaidAmount] = useState(0);
 const [discountAmount, setDiscountAmount] = useState(0);
+  const [isDiscountApplied, setIsDiscountApplied] = useState(false);
+  const [loading, setLoading] = useState(false);
 const totalAmount = paidAmount + discountAmount;
+const [validPaymentMethods, setValidPaymentMethods] = useState([]);
+  const [discountCode, setDiscountCode] = useState("");
+  
 
 
 
@@ -92,6 +99,7 @@ useEffect(() => {
       const checkoutData = res.data.checkout;
       setPaidAmount(checkoutData.paid_amount || 0);
       setDiscountAmount(checkoutData.discount_amount || 0);
+       setValidPaymentMethods(checkoutData.valid_payment_methods || []);
     } catch (error) {
       console.error("❌ خطا در دریافت اطلاعات پرداخت:", error);
     }
@@ -99,6 +107,56 @@ useEffect(() => {
 
   fetchCheckoutInfo();
 }, [transactionId]);
+
+
+const handleApplyDiscount = async () => {
+  if (!discountCode) return;
+
+  try {
+    const token = localStorage.getItem("loginToken");
+    const response = await axios.post(
+      `https://api.braintest.ir/pay/discount/${transactionId}/${discountCode}/`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    console.log("کد تخفیف اعمال شد:", response.data);
+    
+    // اگر نیاز بود، دیتا یا وضعیت رو به‌روزرسانی کن
+  } catch (error) {
+    console.error("خطا در اعمال کد تخفیف:", error.response?.data || error.message);
+  }
+};
+
+
+const handleRemoveDiscount = async () => {
+  try {
+    const token = localStorage.getItem("loginToken");
+    const response = await axios.delete(
+      `https://api.braintest.ir/pay/discount/${transactionId}/`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    console.log("کد تخفیف حذف شد:", response.data);
+    // وضعیت مربوطه رو ریست کن
+  } catch (error) {
+    console.error("خطا در حذف کد تخفیف:", error.response?.data || error.message);
+  }
+};
+
+
+
+const availableMethods = paymentMethods.filter(method =>
+  validPaymentMethods.includes(method.id)
+);
 
 
   const handleAmountClick = (amount) => {
@@ -115,22 +173,46 @@ useEffect(() => {
   const finalAmount = customAmount ? Number(customAmount) : selectedAmount;
 
   const handlePay = async () => {
-    if (!finalAmount || !selectedMethod) {
-      setMessage({
-        type: "error",
-        text: "لطفا مبلغ و روش پرداخت را انتخاب کنید.",
-      });
+if (!paidAmount || !selectedMethod) {
+    setMessage({
+      type: "error",
+      text: "لطفا روش پرداخت را انتخاب کنید.",
+    });
+    return;
+  }
+
+  try {
+    setMessage({ type: "success", text: "در حال انتقال به درگاه پرداخت..." });
+
+    const token = localStorage.getItem("loginToken");
+    if (!token || !transactionId) {
+      setMessage({ type: "error", text: "شناسه تراکنش یا توکن معتبر نیست." });
       return;
     }
 
-    try {
-      setMessage({ type: "success", text: "در حال انتقال به درگاه پرداخت..." });
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      fetchWallet();
-    } catch (error) {
-      setMessage({ type: "error", text: "پرداخت با خطا مواجه شد." });
-    }
-  };
+    // ارسال درخواست POST
+    const res = await axios.post(
+      `https://api.braintest.ir/v1/pay/checkout/${transactionId}/`,
+      { method: selectedMethod.id }, // ارسال id روش پرداخت
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (res.data.url) {
+  window.location.href = res.data.url;
+} else {
+  setMessage({ type: "error", text: "لینک پرداخت دریافت نشد." });
+}
+
+  } catch (error) {
+    console.error(error);
+    setMessage({ type: "error", text: "پرداخت با خطا مواجه شد." });
+  }
+};
+
 
   return (
     <>
@@ -188,26 +270,66 @@ useEffect(() => {
 </div>
 
 
+    <div className="input-group mb-3 summary-box" dir="rtl">
+      <input
+        type="text"
+        className="form-control text-end rounded-2"
+        placeholder="کد تخفیف"
+        value={discountCode}
+        onChange={(e) => setDiscountCode(e.target.value)}
+        disabled={isDiscountApplied}
+      />
+      {isDiscountApplied ? (
+        <button
+          className="btn btn-danger rounded-2 me-3"
+          type="button"
+          onClick={handleRemoveDiscount}
+          disabled={loading}
+        >
+          حذف
+        </button>
+      ) : (
+        <button
+          className="btn btn-success rounded-2 me-3"
+          type="button"
+          onClick={handleApplyDiscount}
+          // disabled={!discountCode || loading}
+        >
+          اعمال
+        </button>
+      )}
+    </div>
+
+
           {/* روش پرداخت */}
           <div className="payment-methods mb-4">
-            <label>روش پرداخت</label>
-            <div className="d-flex gap-3">
-              {paymentMethods.map((method) => (
-                <div
-                  key={method.id}
-                  className={`payment-card ${selectedMethod?.id === method.id ? "selected" : ""}`}
-                  onClick={() => setSelectedMethod(method)}
-                  style={{
-                    "--selected-color": method.color,
-                    "--selected-color-shadow": method.color + "80",
-                    height: 50,
-                  }}
-                >
-                  <span style={{ fontSize: "14px" }}>{method.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+  <label>روش پرداخت</label>
+  <div className="d-flex gap-3">
+    {paymentMethods.map((method) => {
+  const isDisabled = !validPaymentMethods.includes(method.id);
+  return (
+    <div
+      key={method.id}
+      className={`payment-card ${selectedMethod?.id === method.id ? "selected" : ""}`}
+      onClick={() => {
+        if (!isDisabled) setSelectedMethod(method);
+      }}
+      style={{
+        "--selected-color": method.color,
+        "--selected-color-shadow": method.color + "80",
+        height: 50,
+        opacity: isDisabled ? 0.5 : 1,
+        cursor: isDisabled ? "not-allowed" : "pointer",
+      }}
+    >
+      <span style={{ fontSize: "14px" }}>{method.name}</span>
+    </div>
+  );
+})}
+
+  </div>
+</div>
+
 
 
 
