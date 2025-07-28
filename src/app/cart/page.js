@@ -19,12 +19,8 @@ const vipOptions = [
 ];
 
 const CartPage = () => {
-  const {
-    cartItems,
-    addToCart,
-    removeFromCart,
-    updateQuantity,
-  } = useCart();
+const { cartItems, addToCart, removeFromCart, updateQuantity, clearCart } = useCart();
+
 
   const [serverCartItems, setServerCartItems] = useState([]);
   const [walletBalance, setWalletBalance] = useState(0);
@@ -59,6 +55,22 @@ const CartPage = () => {
         const res = await axios.get("https://api.braintest.ir/v1/pay/cart/", {
           headers: { Authorization: `Bearer ${token}` },
         });
+
+           if (res.data?.cart?.details) {
+          // داده‌های سرور شامل توکن‌ها و تعداد هستند
+          
+      setServerCartItems(res.data.cart.details.map(item => ({
+  id: item.id,  
+  title: item.title,
+  price: item.price,
+  quantity: item.count,
+  productToken: item.token,
+  image: item.image || "",
+})));
+
+        } else {
+          setCartItems([]);
+        }
       
       } catch (error) {
         console.error("خطا در دریافت موجودی کیف پول:", error);
@@ -81,45 +93,62 @@ const CartPage = () => {
     }
   };
 
-  const updateCartOnServer = async (examId, newCount) => {
+ 
+  const handleClearProducts = async () => {
+  const token = localStorage.getItem("loginToken");
+  if (!token) {
+    alert("لطفاً ابتدا وارد شوید.");
+    return;
+  }
+
+  try {
+    showLoader("در حال حذف محصولات از سبد…");
+    // اگر API مسیر DELETE دارد:
+    await axios.delete("https://api.braintest.ir/v1/pay/cart/", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    // یا اگر باید با PATCH خالی‌اش کنی:
+    // await axios.patch("https://api.braintest.ir/v1/pay/cart/", { items: [] }, { headers: { Authorization: `Bearer ${token}` } });
+
+    // خالی کردن در context
+    clearCart();
+    alert("سبد خرید خالی شد.");
+  } catch (error) {
+    console.error("خطا در حذف محصولات:", error);
+    alert("نمیتوان محصولات را حذف کرد: " + (error.response?.data?.message || error.message));
+  } finally {
+    hideLoader();
+  }
+};
+
+
+const updateCartOnServer = async (id, count) => {
   const token = localStorage.getItem("loginToken");
   if (!token) return;
 
-
-try {
-  const requests = cartItems.map((item) => {
-    const idStr = String(item.title); // ← استفاده از token مثل "record/BDI"
-    const [handler_id, recordId] = idStr.includes('/')
-      ? idStr.split('/')
-      : ['record', idStr];
-
-    const payload = {
-      handler_id,
-      data: {
-        id: recordId,
-        count: item.quantity,
-        token: item.token,
-      },
-    };
-
-    return axios.put(
+  try {
+    await axios.patch(
       "https://api.braintest.ir/v1/pay/cart/",
-      payload,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        items: [
+          {
+            handler_id: "wallet", // یا "record"، اگر فقط یکی از این‌هاست
+            data: {
+              id: id, // بدون split
+              count: count,
+            },
+          },
+        ],
+      },
+      {
+        headers: { Authorization: `Bearer ${token}` },
       }
     );
-  });
+  } catch (error) {
+    console.error("❌ خطا در آپدیت تعداد محصول در سرور:", error);
+  }
+};
 
-  const results = await Promise.all(requests);
-  console.log("✅ همه درخواست‌ها با موفقیت انجام شد", results);
-} catch (error) {
-  console.error("❌ یکی از درخواست‌ها خطا داشت:", error);
-}
-
-}
 
 
   const handleIncrease = (id) => {
@@ -127,7 +156,7 @@ try {
   if (item) {
     const newCount = item.quantity + 1;
     addToCart(item); // بروزرسانی در Context
-    updateCartOnServer(item.id, newCount); // بروزرسانی روی سرور
+updateCartOnServer(item.id, newCount, item.handler_id);
   }
 };
 
@@ -154,51 +183,74 @@ try {
 
   // تابع پرداخت نهایی
   const handleCheckout = async () => {
-    const token = localStorage.getItem("loginToken");
-    if (!token) {
-      alert("لطفاً وارد حساب کاربری خود شوید.");
-      return router.push("/");
-    }
+  const token = localStorage.getItem("loginToken");
+  if (!token) {
+    alert("لطفاً وارد حساب کاربری خود شوید.");
+    return router.push("/");
+  }
 
-    if (payableAmount <= 0) {
-      alert("مبلغ قابل پرداخت باید بیشتر از صفر باشد.");
-      return;
-    }
+  if (cartItems.length === 0) {
+    alert("سبد خرید خالی است.");
+    return;
+  }
 
-    try {
-      showLoader("در حال انجام پرداخت...");
-      const orderPayload = {
-        items: cartItems.map((item) => ({
-          id: item.id,
-          quantity: item.quantity,
-        })),
-        vip: vipEnabled && selectedVip ? selectedVip.id : null,
-        activationKey: activationKeyEnabled ? activationKey : null,
-        discountCode: discountCode.trim(),
-        useWallet: useWallet,
-      };
+  try {
+    showLoader("در حال آماده‌سازی سفارش...");
 
-      const res = await axios.post(
-        "https://api.braintest.ir/v1/order/checkout",
-        orderPayload,
-        {
-          headers: { Authorization: `Bearer ${token}` },
+    // 1) PATCH سبد برای آماده‌سازی و دریافت کد
+    const patchPayload = {
+      items: cartItems.map(item => ({
+        handler_id: item.id.split("/")[0],      // record یا wallet
+        data: {
+          id: item.id.split("/")[1],            // YEMSQ یا 11111
+          count: item.quantity,
         }
-      );
+      }))
+    };
+    const patchRes = await axios.patch(
+      "https://api.braintest.ir/v1/pay/cart/",
+      patchPayload,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
 
-      if (res.data.success) {
-        alert("پرداخت با موفقیت انجام شد.");
-        // پاک کردن سبد یا ری‌دایرکت به صفحه موفقیت
-        router.push("/order-success");
-      } else {
-        alert("پرداخت ناموفق بود: " + (res.data.message || ""));
-      }
-    } catch (error) {
-      alert("خطا در پرداخت: " + error.message);
-    } finally {
-      hideLoader();
+    // فرض می‌کنیم سرور در patchRes.data.code اون «کد مرحله بعد» رو می‌فرسته
+    console.log("📦 پاسخ سرور از PATCH /v1/pay/cart/:", patchRes.data);
+
+    const nextStepCode = patchRes.data.code;
+    if (!nextStepCode) {
+      throw new Error("سرور کد مرحله بعد را ارسال نکرد.");
     }
-  };
+
+    // 2) با کد دریافتی به endpoint چک‌اوت POST بزن
+    const orderPayload = {
+      code: nextStepCode,
+      vip: vipEnabled && selectedVip ? selectedVip.id : null,
+      activationKey: activationKeyEnabled ? activationKey : null,
+      discountCode: discountCode.trim(),
+      useWallet: useWallet,
+    };
+    const res = await axios.post(
+      "https://api.braintest.ir/v1/pay/cart/",
+      orderPayload,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    hideLoader();
+
+    if (res.data.success) {
+      // مرحله بعد: ریدایرکت به آدرس با آن کد یا صفحه‌ی موفقیت
+      router.push(`/wallet?code=${nextStepCode}`);
+    } else {
+      alert("پرداخت ناموفق بود: " + (res.data.message || ""));
+    }
+
+  } catch (error) {
+    hideLoader();
+    console.error("خطا در پرداخت:", error);
+    alert("خطا در پرداخت: " + (error.response?.data?.message || error.message));
+  }
+};
+
 
   return (
     <DashboardLayout>
@@ -483,6 +535,25 @@ try {
                 >
                 پرداخت نهایی
               </button>
+
+              <div className="d-grid gap-2 mb-3">
+  <button
+    className="btn btn-outline-danger"
+    type="button"
+    onClick={handleClearProducts}
+    disabled={cartItems.length === 0}
+  >
+    حذف همهٔ محصولات
+  </button>
+  <button
+    className="btn btn-primary"
+    onClick={handleCheckout}
+    disabled={cartItems.length === 0 || payableAmount <= 0}
+  >
+    پرداخت نهایی
+  </button>
+</div>
+
             </div>
           </div>
         </div>

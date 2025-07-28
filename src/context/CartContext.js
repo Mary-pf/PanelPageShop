@@ -22,11 +22,14 @@ export const CartProvider = ({ children }) => {
     const fetchCartFromServer = async () => {
       const token = localStorage.getItem("loginToken");
       if (!token) {
-        // اگر لاگین نیست، سبد رو از localStorage بارگذاری کن (مثل قبل)
         if (typeof window !== "undefined") {
           try {
             const stored = localStorage.getItem("cart");
-            setCartItems(stored ? JSON.parse(stored) : []);
+            setCartItems(
+              stored
+                ? JSON.parse(stored).map(item => ({ ...item, id: String(item.id) }))
+                : []
+            );
           } catch (e) {
             console.error("خطا در بارگذاری cart از localStorage:", e);
             setCartItems([]);
@@ -42,15 +45,16 @@ export const CartProvider = ({ children }) => {
         });
 
         if (res.data?.cart?.details) {
-          // داده‌های سرور شامل توکن‌ها و تعداد هستند
-          setCartItems(res.data.cart.details.map(item => ({
-            id: item.title,
-            title: item.title,
-            price: item.price,
-            quantity: item.count,
-            token: item.token,
-            image: item.image || "", // اگر تصویری هست
-          })));
+          setCartItems(
+            res.data.cart.details.map(item => ({
+              id: String(item.id),
+              title: item.title,
+              price: item.price,
+              quantity: item.count,
+              productToken: item.token,
+              image: item.image || "",
+            }))
+          );
         } else {
           setCartItems([]);
         }
@@ -64,7 +68,7 @@ export const CartProvider = ({ children }) => {
     fetchCartFromServer();
   }, []);
 
-  // ذخیره خودکار در localStorage هر بار cartItems تغییر می‌کند (فقط برای حالت لاگین نشده)
+  // ذخیره خودکار در localStorage هنگامی که cartItems تغییر می‌کند
   useEffect(() => {
     const token = localStorage.getItem("loginToken");
     if (!token) {
@@ -76,100 +80,47 @@ export const CartProvider = ({ children }) => {
     }
   }, [cartItems]);
 
-  // تابع کمکی برای آپدیت سبد خرید روی سرور
-  const updateCartOnServer = async (items) => {
-    const token = localStorage.getItem("loginToken");
-    if (!token) return; // اگر لاگین نیست، کاری نکن
-
-    try {
-      // ارسال درخواست PUT به ازای هر آیتم برای بروز رسانی
-      await Promise.all(
-        items.map((item) => {
-          // جداسازی handler_id و recordId از id
-          const idStr = String(item.title);
-          const [handler_id, recordId] = idStr.includes("/")
-            ? idStr.split("/")
-            : ["record", idStr];
-
-          const payload = {
-            handler_id,
-            data: {
-              id: recordId,
-              count: item.quantity,
-            },
-          };
-
-          return axios.put(
-            `https://api.braintest.ir/v1/pay/cart/${item.token}`,
-            payload,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            }
-          );
-        })
-      );
-    } catch (error) {
-      console.error("خطا در بروزرسانی سبد خرید روی سرور:", error);
-    }
-  };
-
-  // افزودن به سبد خرید
+  // افزودن یک محصول به سبد به‌صورت محلی
   const addToCart = (exam) => {
     setCartItems((prev) => {
-      const existing = prev.find((item) => item.id === exam.id);
-      let newCart;
-      if (existing) {
-        newCart = prev.map((item) =>
-          item.id === exam.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      } else {
-        newCart = [...prev, { ...exam, quantity: 1 }];
-      }
-
-      updateCartOnServer(newCart);
-      return newCart;
+      const idStr = String(exam.id);
+      const existing = prev.find((item) => item.id === idStr);
+      const newExam = { ...exam, id: idStr, quantity: 1 };
+      return existing
+        ? prev.map((item) =>
+            item.id === idStr
+              ? { ...item, quantity: item.quantity + 1 }
+              : item
+          )
+        : [...prev, newExam];
     });
   };
 
-  // حذف یا کاهش تعداد
+  // حذف یا کاهش تعداد یک محصول به‌صورت محلی
   const removeFromCart = (id) => {
-    setCartItems((prev) => {
-      const newCart = prev
+    setCartItems((prev) =>
+      prev
         .map((item) =>
           item.id === id ? { ...item, quantity: item.quantity - 1 } : item
         )
-        .filter((item) => item.quantity > 0);
-
-      updateCartOnServer(newCart);
-      return newCart;
-    });
+        .filter((item) => item.quantity > 0)
+    );
   };
 
-  // به‌روزرسانی دقیق تعداد
+  // به‌روزرسانی دقیق تعداد یک محصول به‌صورت محلی
   const updateQuantity = (id, quantity) => {
-    setCartItems((prev) => {
-      let newCart;
-      if (quantity <= 0) {
-        newCart = prev.filter((item) => item.id !== id);
-      } else {
-        newCart = prev.map((item) =>
-          item.id === id ? { ...item, quantity } : item
-        );
-      }
-
-      updateCartOnServer(newCart);
-      return newCart;
-    });
+    setCartItems((prev) =>
+      quantity <= 0
+        ? prev.filter((item) => item.id !== id)
+        : prev.map((item) =>
+            item.id === id ? { ...item, quantity } : item
+          )
+    );
   };
 
-  // پاک کردن کل سبد
+  // پاک کردن کل سبد به‌صورت محلی
   const clearCart = () => {
     setCartItems([]);
-    // برای پاک کردن روی سرور، اگر API داره، اینجا هم میتونی صدا بزنی
   };
 
   const totalPrice = cartItems.reduce(

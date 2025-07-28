@@ -13,8 +13,8 @@ const amounts = [50000, 100000, 200000, 500000];
 
 const paymentMethods = [
   { id: 1, name: "درگاه بانک", logo: "/images/bank.svg", color: "#1E90FF" },
-  { id: 2, name: "کیف پول داخلی", logo: "/images/wallet.svg", color: "#27AE60" },
-  { id: 3, name: "زرین‌پال", logo: "/images/zarinpal.svg", color: "#E74C3C" },
+  { id: 2, name: "کیف پول", logo: "/images/wallet.svg", color: "#27AE60" },
+  { id: 3, name: "کارت به کارت", logo: "/images/zarinpal.svg", color: "#E74C3C" },
 ];
 
 const toPersianNumber = (num) => {
@@ -108,7 +108,7 @@ const WalletRecharge = () => {
 
       <div className="wallet-recharge-wrapper">
         <div className="wallet-recharge" dir="rtl">
-          <h2>شارژ کیف پول</h2>
+          <h2>تکمیل نهایی سفارش</h2>
 
           {/* انتخاب مبلغ */}
           <div className="amount-selection mb-4">
