@@ -35,6 +35,8 @@ const WalletRecharge = () => {
   const transactionId = searchParams.get("transactionId");
   const [paidAmount, setPaidAmount] = useState(0);
 const [discountAmount, setDiscountAmount] = useState(0);
+const totalAmount = paidAmount + discountAmount;
+
 
 
   const topupAmountFromQuery = searchParams.get("topupAmount");
@@ -207,12 +209,14 @@ useEffect(() => {
             </div>
           </div>
 
+
+
           {/* خلاصه و دکمه پرداخت */}
           <div className="summary-box">
             <div>
               <div>مبلغ قابل پرداخت:</div>
               <div className="fs-4 fw-bold">
-                {finalAmount ? toPersianNumber(finalAmount) : "-"} تومان
+                {toPersianNumber(paidAmount.toLocaleString())} تومان
               </div>
               <div>روش پرداخت: {selectedMethod ? selectedMethod.name : "-"}</div>
             </div>
