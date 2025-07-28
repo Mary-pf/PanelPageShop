@@ -181,75 +181,48 @@ updateCartOnServer(item.id, newCount, item.handler_id);
   const walletUsed = useWallet ? Math.min(walletBalance, finalTotal) : 0;
   const payableAmount = finalTotal - walletUsed;
 
+
+
   // تابع پرداخت نهایی
-  const handleCheckout = async () => {
-  const token = localStorage.getItem("loginToken");
-  if (!token) {
-    alert("لطفاً وارد حساب کاربری خود شوید.");
-    return router.push("/");
-  }
-
-  if (cartItems.length === 0) {
-    alert("سبد خرید خالی است.");
-    return;
-  }
-
+const handleCheckout = async () => {
   try {
-    showLoader("در حال آماده‌سازی سفارش...");
+    console.log("🔵 شروع پرداخت");
 
-    // 1) PATCH سبد برای آماده‌سازی و دریافت کد
-    const patchPayload = {
-      items: cartItems.map(item => ({
-        handler_id: item.id.split("/")[0],      // record یا wallet
-        data: {
-          id: item.id.split("/")[1],            // YEMSQ یا 11111
-          count: item.quantity,
-        }
-      }))
-    };
+    const token = localStorage.getItem("loginToken");
+    console.log("🟢 توکن:", token);
+
+    if (!token) {
+      throw new Error("توکن یافت نشد. لطفاً وارد حساب شوید.");
+    }
+
     const patchRes = await axios.patch(
       "https://api.braintest.ir/v1/pay/cart/",
-      patchPayload,
-      { headers: { Authorization: `Bearer ${token}` } }
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
     );
 
-    // فرض می‌کنیم سرور در patchRes.data.code اون «کد مرحله بعد» رو می‌فرسته
-    console.log("📦 پاسخ سرور از PATCH /v1/pay/cart/:", patchRes.data);
+    console.log("🟡 پاسخ PATCH:", patchRes.data);
 
-    const nextStepCode = patchRes.data.code;
-    if (!nextStepCode) {
-      throw new Error("سرور کد مرحله بعد را ارسال نکرد.");
+    const { transaction } = patchRes.data;
+
+    if (!transaction) {
+      throw new Error("تراکنشی از سمت سرور ارسال نشد.");
     }
 
-    // 2) با کد دریافتی به endpoint چک‌اوت POST بزن
-    const orderPayload = {
-      code: nextStepCode,
-      vip: vipEnabled && selectedVip ? selectedVip.id : null,
-      activationKey: activationKeyEnabled ? activationKey : null,
-      discountCode: discountCode.trim(),
-      useWallet: useWallet,
-    };
-    const res = await axios.post(
-      "https://api.braintest.ir/v1/pay/cart/",
-      orderPayload,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
+    console.log("✅ transaction:", transaction);
 
-    hideLoader();
+router.push(`/wallet?transactionId=${transaction}`);
 
-    if (res.data.success) {
-      // مرحله بعد: ریدایرکت به آدرس با آن کد یا صفحه‌ی موفقیت
-      router.push(`/wallet?code=${nextStepCode}`);
-    } else {
-      alert("پرداخت ناموفق بود: " + (res.data.message || ""));
-    }
 
   } catch (error) {
-    hideLoader();
-    console.error("خطا در پرداخت:", error);
-    alert("خطا در پرداخت: " + (error.response?.data?.message || error.message));
+    console.error("❌ خطا در پرداخت:", error);
   }
 };
+
 
 
   return (
@@ -545,13 +518,13 @@ updateCartOnServer(item.id, newCount, item.handler_id);
   >
     حذف همهٔ محصولات
   </button>
-  <button
+  {/* <button
     className="btn btn-primary"
     onClick={handleCheckout}
     disabled={cartItems.length === 0 || payableAmount <= 0}
   >
     پرداخت نهایی
-  </button>
+  </button> */}
 </div>
 
             </div>

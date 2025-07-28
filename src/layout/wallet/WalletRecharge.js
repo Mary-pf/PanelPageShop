@@ -7,6 +7,7 @@ import { AiFillHome } from "react-icons/ai";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLoading } from "@/context/LoadingContext";
 
+
 const API_BASE = "https://api.braintest.ir/v1";
 
 const amounts = [50000, 100000, 200000, 500000];
@@ -31,6 +32,10 @@ const WalletRecharge = () => {
   const [customAmount, setCustomAmount] = useState("");
   const [selectedMethod, setSelectedMethod] = useState(null);
   const [message, setMessage] = useState(null);
+  const transactionId = searchParams.get("transactionId");
+  const [paidAmount, setPaidAmount] = useState(0);
+const [discountAmount, setDiscountAmount] = useState(0);
+
 
   const topupAmountFromQuery = searchParams.get("topupAmount");
 
@@ -50,6 +55,9 @@ const WalletRecharge = () => {
     }
   };
 
+  
+
+
   useEffect(() => {
     if (topupAmountFromQuery) {
       setSelectedAmount(Number(topupAmountFromQuery));
@@ -63,6 +71,33 @@ const WalletRecharge = () => {
   useEffect(() => {
     fetchWallet();
   }, []);
+
+useEffect(() => {
+  const fetchCheckoutInfo = async () => {
+    try {
+      const token = localStorage.getItem("loginToken");
+      if (!token || !transactionId) return;
+
+      const res = await axios.get(
+        `https://api.braintest.ir/v1/pay/checkout/${transactionId}/`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const checkoutData = res.data.checkout;
+      setPaidAmount(checkoutData.paid_amount || 0);
+      setDiscountAmount(checkoutData.discount_amount || 0);
+    } catch (error) {
+      console.error("❌ خطا در دریافت اطلاعات پرداخت:", error);
+    }
+  };
+
+  fetchCheckoutInfo();
+}, [transactionId]);
+
 
   const handleAmountClick = (amount) => {
     setSelectedAmount(amount);
@@ -112,7 +147,7 @@ const WalletRecharge = () => {
 
           {/* انتخاب مبلغ */}
           <div className="amount-selection mb-4">
-            <label>انتخاب مبلغ</label>
+            {/* <label>انتخاب مبلغ</label>
             <div className="d-flex gap-3 flex-wrap text-size">
               {amounts.map((amt) => (
                 <button
@@ -132,16 +167,24 @@ const WalletRecharge = () => {
                 className="form-control w-auto"
                 style={{ maxWidth: 120 }}
               />
-            </div>
+            </div> */}
           </div>
 
           {/* موجودی */}
-          <div className="wallet-balance-box mb-3 p-3 bg-light rounded shadow-sm">
-            <strong>موجودی فعلی کیف پول:</strong>
-            <span className="txt-size text-primary fw-bold">
-              {toPersianNumber(walletBalance)} تومان
-            </span>
-          </div>
+           <div className="wallet-balance-box mb-3 p-3 bg-light rounded shadow-sm">
+  <strong>جمع کل سفارش</strong>
+  <span className="txt-size text-primary fw-bold pe-3">
+  {toPersianNumber(paidAmount.toLocaleString())} تومان
+</span>
+</div>
+
+<div className="wallet-balance-box mb-3 p-3 bg-light rounded shadow-sm">
+  <strong>تخفیف شما</strong>
+  <span className="txt-size text-success fw-bold pe-3">
+  {toPersianNumber(discountAmount.toLocaleString())} تومان
+</span>
+</div>
+
 
           {/* روش پرداخت */}
           <div className="payment-methods mb-4">
