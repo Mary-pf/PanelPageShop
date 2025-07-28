@@ -21,11 +21,14 @@ const MyCourses = () => {
   const [showFilters, setShowFilters] = useState(false);
   const { showLoader, hideLoader } = useLoading();
   const [isStatusOpen, setIsStatusOpen] = useState(false);
+  const [testOptions, setTestOptions] = useState([]);
+
 
   const [filters, setFilters] = useState({
     q: "",
     filter__profile__is_male: "",
     filter__is_finished: "",
+     filter__test__id: "",
   });
 
   const handleBulkPaste = () => {
@@ -60,10 +63,11 @@ const MyCourses = () => {
         return;
       }
 
-      const query = new URLSearchParams();
-      for (const key in filters) {
-        if (filters[key] !== "") query.append(key, filters[key]);
-      }
+     const query = new URLSearchParams();
+for (const key in filters) {
+  if (filters[key] !== "") query.append(key, filters[key]);
+}
+
 
       const response = await axios.get(
         `https://api.braintest.ir/v1/record/?${query.toString()}`,
@@ -128,6 +132,21 @@ const MyCourses = () => {
       hideLoader();
     }
   };
+
+  useEffect(() => {
+  const fetchTests = async () => {
+    try {
+      const response = await axios.get("https://api.braintest.ir/v1/test/");
+      const results = response.data?.results || [];
+      setTestOptions(results);
+    } catch (error) {
+      console.error("خطا در دریافت لیست آزمون‌ها:", error);
+    }
+  };
+
+  fetchTests();
+}, []);
+
 
   useEffect(() => {
     fetchBoughtTests();
@@ -409,7 +428,7 @@ const MyCourses = () => {
             <button
               className="btn btn-outline-danger mb-3 w-100"
               onClick={() =>
-                setFilters({ q: "", filter__profile__is_male: "", filter__is_finished: "" })
+                setFilters({ q: "", filter__profile__is_male: "", filter__is_finished: "",  filter__test__id: "", })
               }
             >
               حذف فیلترها
@@ -438,6 +457,23 @@ const MyCourses = () => {
               <option value="true">تمام شده</option>
               <option value="false">در حال انجام</option>
             </select>
+
+        <select
+  name="filter__test__id"
+  value={filters.filter__test__id}
+  onChange={handleFilterChange}
+  className="form-select mb-3"
+  style={{ borderRadius: "0.7rem" }}
+>
+  <option value="">آزمون خاص</option>
+  {testOptions.map((test) => (
+    <option key={test.id} value={test.id}>
+      {test.title || test.id}
+    </option>
+  ))}
+</select>
+
+
           </div>
         )}
 
