@@ -270,35 +270,46 @@ if (!paidAmount || !selectedMethod) {
 </div>
 
 
-    <div className="input-group mb-3 summary-box" dir="rtl">
-      <input
-        type="text"
-        className="form-control text-end rounded-2"
-        placeholder="کد تخفیف"
-        value={discountCode}
-        onChange={(e) => setDiscountCode(e.target.value)}
-        disabled={isDiscountApplied}
-      />
-      {isDiscountApplied ? (
-        <button
-          className="btn btn-danger rounded-2 me-3"
-          type="button"
-          onClick={handleRemoveDiscount}
-          disabled={loading}
-        >
-          حذف
-        </button>
-      ) : (
-        <button
-          className="btn btn-success rounded-2 me-3"
-          type="button"
-          onClick={handleApplyDiscount}
-          // disabled={!discountCode || loading}
-        >
-          اعمال
-        </button>
-      )}
-    </div>
+    <div className="input-group mb-3 summary-box position-relative" dir="rtl">
+  {/* اینپوت با فاصله چپ برای آیکون */}
+  <input
+    type="text"
+    className="form-control text-end rounded-2 ps-5"
+    placeholder="کد تخفیف"
+    value={discountCode}
+    onChange={(e) => setDiscountCode(e.target.value)}
+    disabled={isDiscountApplied}
+  />
+
+  {/* آیکون ضربدر داخل اینپوت و نزدیک‌تر به متن */}
+  {discountCode && !isDiscountApplied && (
+    <button
+      type="button"
+      className="position-absolute top-50 start-0 translate-middle-y ms-1 border-0 bg-transparent p-0 text-muted"
+      onClick={() => setDiscountCode("")}
+      style={{
+        zIndex: 5,
+        cursor: "pointer",
+        fontSize: "1rem",
+        lineHeight: "1",
+      }}
+      aria-label="پاک کردن"
+    >
+      ×
+    </button>
+  )}
+
+  {/* دکمه اعمال */}
+  <button
+    className="btn btn-success rounded-2 me-3"
+    type="button"
+    onClick={handleApplyDiscount}
+    disabled={!discountCode || loading || isDiscountApplied}
+  >
+    اعمال
+  </button>
+</div>
+
 
 
           {/* روش پرداخت */}
