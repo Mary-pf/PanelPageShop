@@ -115,7 +115,7 @@ const handleApplyDiscount = async () => {
   try {
     const token = localStorage.getItem("loginToken");
     const response = await axios.post(
-      `https://api.braintest.ir/pay/discount/${transactionId}/${discountCode}/`,
+      `https://api.braintest.ir/v1/pay/discount/${transactionId}/${discountCode}/`,
       {},
       {
         headers: {
@@ -137,7 +137,7 @@ const handleRemoveDiscount = async () => {
   try {
     const token = localStorage.getItem("loginToken");
     const response = await axios.delete(
-      `https://api.braintest.ir/pay/discount/${transactionId}/`,
+      `https://api.braintest.ir/v1/pay/discount/${transactionId}/`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
