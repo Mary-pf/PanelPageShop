@@ -2,14 +2,19 @@
 
 import React, { useEffect, useState, useMemo } from 'react';
 import axios from 'axios';
+import Link from 'next/link';
 
 function formatDate(dateString) {
-  return new Date(dateString).toLocaleDateString('fa-IR', {
+  if (!dateString) return '-'; // اگر مقدار خالی بود
+  const d = new Date(dateString);
+  if (isNaN(d.getTime())) return '-'; // اگر تاریخ نامعتبر بود
+  return d.toLocaleDateString('fa-IR', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   });
 }
+
 
 function formatPrice(amount) {
   return amount.toLocaleString('fa-IR') + ' تومان';
@@ -72,7 +77,9 @@ const [pageSize, setPageSize] = useState(10);
           : {};
 
         const res = await axios.get('https://api.braintest.ir/v1/pay/history/', { params, headers });
-const results = Array.isArray(res.data?.results) ? res.data.results : [];
+const results = Array.isArray(res.data?.results?.transactions)
+  ? res.data.results.transactions
+  : [];
 setPayments(results);
 setTotalCount(res.data?.count || results.length);
 
@@ -128,15 +135,18 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
                 onChange={e => { setSearchTerm(e.target.value); setCurrentPage(1); }}
               />
               <select
-                className="form-select form-select-sm"
-                style={{ width: 120 }}
-                value={statusFilter}
-                onChange={e => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-              >
-                <option>همه</option>
-                <option value="1">موفق</option>
-                <option value="0">ناموفق</option>
-              </select>
+  className="form-select form-select-sm"
+  style={{ width: 120 }}
+  value={statusFilter}
+  onChange={e => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+>
+  <option value="">همه</option>
+  <option value="1">موفق</option>
+  <option value="0">ناموفق</option>
+  <option value="3">در انتظار</option>
+  <option value="4">ناتمام</option>
+</select>
+
               <select
                 className="form-select form-select-sm"
                 style={{ width: 140 }}
@@ -144,9 +154,9 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
                 onChange={e => { setMethodFilter(e.target.value); setCurrentPage(1); }}
               >
                 <option>همه</option>
-                <option value="درگاه بانکی">درگاه بانکی</option>
-                <option value="کیف پول">کیف پول</option>
-                <option value="کارت به کارت">کارت به کارت</option>
+                <option value="1">درگاه بانکی</option>
+                <option value="2">کیف پول</option>
+                <option value="3">کارت به کارت</option>
               </select>
             </div>
           </div>
@@ -156,40 +166,50 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
             ) : paginatedPayments.length === 0 ? (
               <p className="text-center text-muted fs-5 py-5">هیچ پرداختی یافت نشد.</p>
             ) : (
-              <div className="table-responsive" style={{ boxShadow: '0 0 15px rgba(75,108,183,0.15)' }}>
-                <table className="table table-hover align-middle mb-0">
-                  <thead className="table-light">
-                    <tr>
-                      <th onClick={() => requestSort('orderNumber')} style={{ cursor: 'pointer' }}>شماره سفارش<SortIcon columnKey="orderNumber"/></th>
-                      <th onClick={() => requestSort('amount')} style={{ cursor: 'pointer' }}>مبلغ<SortIcon columnKey="amount"/></th>
-                      <th onClick={() => requestSort('date')} style={{ cursor: 'pointer' }}>تاریخ پرداخت<SortIcon columnKey="date"/></th>
-                      <th>نوع خرید</th>
-                      <th>وضعیت</th>
-                      <th>فاکتور</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {paginatedPayments.map(p => (
-                      <tr key={p.id} className="align-middle" onMouseEnter={e => e.currentTarget.style.backgroundColor='rgba(75,108,183,0.1)'} onMouseLeave={e => e.currentTarget.style.backgroundColor='transparent'}>
-                        <td>{p.orderNumber}</td>
-                        <td>{formatPrice(p.amount)}</td>
-                        <td>{formatDate(p.date)}</td>
-                        <td>{p.purchaseType}</td>
-                        <td><StatusBadge status={p.status}/></td>
-                         <td>
-        {p.status === "موفق" || p.status === 1 ? (
-          <a href={`/invoice/${p.orderNumber}`} className="btn btn-sm btn-outline-primary">
-            مشاهده
-          </a>
-        ) : (
-          <span className="text-muted">—</span>
-        )}
-      </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <div className="table-responsive" style={{ boxShadow: '0 0 20px rgba(0,0,0,0.08)', borderRadius: '1rem', overflow: 'hidden' }}>
+  <table className="table text-center mb-0" style={{ minWidth: 600 }}>
+    <thead style={{ backgroundColor: '#4B6CB7', color: '#fff' }}>
+      <tr style={{ fontSize: '0.95rem' }}>
+        <th style={{ padding: '1rem 0.75rem' }}>شماره سفارش</th>
+        <th>مبلغ</th>
+        <th>تاریخ پرداخت نهایی</th>
+        <th>نوع خرید</th>
+        <th>وضعیت</th>
+        <th>فاکتور</th>
+      </tr>
+    </thead>
+    <tbody style={{ fontSize: '0.9rem', backgroundColor: '#fff' }}>
+  {paginatedPayments.map((p, index) => (
+    <tr
+      key={p.id || p.uid || index}
+      className="align-middle"
+      style={{ transition: 'background 0.2s ease-in-out' }}
+      onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(75,108,183,0.05)'}
+      onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+    >
+      <td style={{ padding: '0.9rem 0.75rem', fontWeight: '500' }}>{p.uid}</td>
+      <td>{formatPrice(p.paid_amount)}</td>
+<td>{formatDate(p.submit_on)}</td>
+      <td>{p.method === 1 ? 'درگاه بانکی' : p.method === 2 ? 'کیف پول' : 'نامشخص'}</td>
+      <td><StatusBadge status={p.status === 1 ? 'موفق' : 'ناموفق'} /></td>
+     <td>
+  {p.has_invoice === true ? (
+    <Link href={`/payment-history/invoice/${p.uid}`} className="btn btn-sm btn-outline-primary">
+      مشاهده
+    </Link>
+  ) : (
+    <span className="text-muted">—</span>
+  )}
+</td>
+
+
+    </tr>
+  ))}
+</tbody>
+
+  </table>
+</div>
+
             )}
           </div>
           {paginatedPayments.length > 0 && (

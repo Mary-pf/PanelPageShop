@@ -3,36 +3,51 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import axios from "axios";
-import { useRouter } from "next/navigation";
 
 const InvoicePage = () => {
   const { id } = useParams();
   const [invoiceHTML, setInvoiceHTML] = useState(null);
   const [loading, setLoading] = useState(true);
-  const router = useRouter();
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const fetchInvoice = async () => {
       try {
+        console.log("آیدی دریافت شده:", id);
         const token = localStorage.getItem("loginToken");
-        const res = await axios.get(`https://api.braintest.ir/api/v1/pay/invoice/${id}`, {
+        const res = await axios.get(`https://api.braintest.ir/v1/pay/invoice/${id}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
-        setInvoiceHTML(res.data.html);
+        console.log("داده دریافت شده از API:", res.data);
+        if (res.data && typeof res.data === "string" && res.data.trim() !== "") {
+          setInvoiceHTML(res.data);
+          setError(null);
+        } else {
+          setInvoiceHTML(null);
+          setError("فاکتور در پاسخ سرور یافت نشد.");
+        }
       } catch (error) {
         console.error("خطا در دریافت فاکتور:", error);
+        setError("خطا در دریافت فاکتور از سرور.");
+        setInvoiceHTML(null);
       } finally {
         setLoading(false);
       }
     };
 
-    if (id) fetchInvoice();
+    if (id) {
+      fetchInvoice();
+    } else {
+      setError("شماره فاکتور نامعتبر است.");
+      setLoading(false);
+    }
   }, [id]);
 
   if (loading) return <p>در حال بارگذاری فاکتور...</p>;
-  if (!invoiceHTML) return <p>فاکتور پیدا نشد.</p>;
+  if (error) return <p style={{ color: "red" }}>{error}</p>;
+  if (!invoiceHTML) return <p>فاکتور در پاسخ سرور یافت نشد.</p>;
 
   return (
     <div className="container mt-4">
@@ -42,56 +57,3 @@ const InvoicePage = () => {
 };
 
 export default InvoicePage;
-
-
-
-
-// 
-// "use client";
-
-// import React, { useEffect, useState } from "react";
-// import { useSearchParams } from "next/navigation";
-
-// export default function InvoicePage() {
-//   const searchParams = useSearchParams();
-//   const transactionId = searchParams.get("transaction_id");
-
-//   const [invoiceHtml, setInvoiceHtml] = useState("");
-//   const [loading, setLoading] = useState(true);
-//   const [error, setError] = useState("");
-
-//   useEffect(() => {
-//     if (!transactionId) {
-//       setError("شماره پیگیری نامعتبر است.");
-//       return;
-//     }
-
-//     const fetchInvoice = async () => {
-//       try {
-//         const res = await fetch(`/api/invoice-html?transaction_id=${transactionId}`);
-//         if (!res.ok) throw new Error("دریافت فاکتور با خطا مواجه شد.");
-//         const html = await res.text(); // چون فایل HTML هست
-//         setInvoiceHtml(html);
-//       } catch (err) {
-//         setError(err.message || "خطای ناشناخته");
-//       } finally {
-//         setLoading(false);
-//       }
-//     };
-
-//     fetchInvoice();
-//   }, [transactionId]);
-
-//   if (loading) return <p>در حال بارگذاری فاکتور...</p>;
-//   if (error) return <p style={{ color: "red" }}>{error}</p>;
-
-//   return (
-//     <div className="invoice-container" style={{ padding: "20px" }}>
-//       <h2>نمایش فاکتور</h2>
-//       <div
-//         className="invoice-html"
-//         dangerouslySetInnerHTML={{ __html: invoiceHtml }}
-//       />
-//     </div>
-//   );
-// }

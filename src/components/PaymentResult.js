@@ -1,52 +1,112 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
-import { BsCheckCircle, BsXCircle } from "react-icons/bs";
+import React, { useEffect } from "react";
+import { BsCheckCircle, BsXCircle, BsExclamationCircle } from "react-icons/bs";
 
 const PaymentResult = () => {
+  const router = useRouter();
   const searchParams = useSearchParams();
 
-  // دریافت پارامترها از URL
-  const success = searchParams.get("success") === "true";
-  const orderId = searchParams.get("orderId") || "نامشخص";
-  const amount = Number(searchParams.get("amount")) || 0;
-  const date = searchParams.get("date") || new Date().toLocaleString("fa-IR");
-  const message = searchParams.get("message") || (success ? "پرداخت شما با موفقیت انجام شد." : "پرداخت ناموفق بود.");
+  // دریافت پارامترها
+  const amount = searchParams.get("amount");
+  const t_code = searchParams.get("t_code");
+  const t_num = searchParams.get("t_num");
 
-  // بازگشت به صفحه اصلی
-  const router = useRouter();
+  // // ارجاع به 404 اگر مقادیر ضروری نبود
+  // useEffect(() => {
+  //   if (!orderId || !amount || !t_code || !t_num) {
+  //     router.replace("/404");
+  //   }
+  // }, [orderId, amount, t_code, t_num, router]);
+
+  const formattedAmount = Number(amount) || 0;
+  const date = searchParams.get("date") || new Date().toLocaleString("fa-IR");
+
+  // مقداردهی بر اساس t_code
+  let title = "";
+  let message = "";
+  let bgColor = "";
+  let textColor = "";
+  let boxColor = "";
+  let buttonColor = "";
+  let Icon = null;
+
+  switch (t_code) {
+    case "1":
+      title = "پرداخت موفقیت‌آمیز بود";
+      message = "پرداخت شما با موفقیت انجام شد.";
+      bgColor = "#d4edda";
+      textColor = "#155724";
+      boxColor = "#c3e6cb";
+      buttonColor = "#28a745";
+      Icon = <BsCheckCircle size={64} color="#28a745" />;
+      break;
+
+    case "2":
+      title = "خطای بانکی رخ داده است";
+      message = "در صورتی که پولی از حساب شما کسر شده است تا 72 ساعت آینده برمیگردد.";
+      bgColor = "#f8d7da";
+      textColor = "#721c24";
+      boxColor = "#f5c6cb";
+      buttonColor = "#dc3545";
+      Icon = <BsXCircle size={64} color="#dc3545" />;
+      break;
+
+    case "3":
+      title = "اعتبار کیف پول کافی نیست";
+      message = " کیف پول شما شارژ کافی ندارد، لطفاً کیف پول خود را شارژ کرده و مجدداً اقدام کنید.";
+      bgColor = "#fff3cd";
+      textColor = "#856404";
+      boxColor = "#ffeeba";
+      buttonColor = "#ffc107";
+      Icon = <BsExclamationCircle size={64} color="#ffc107" />;
+      break;
+
+    case "4":
+      title = "مشکل در پرداخت";
+      message = "لطفاً این کد پیگیری را به پشتیبانی ارسال کنید، تا اطلاعات برای شما ارسال شود.";
+      bgColor = "#d1ecf1";
+      textColor = "#0c5460";
+      boxColor = "#bee5eb";
+      buttonColor = "#17a2b8";
+      Icon = <BsExclamationCircle size={64} color="#17a2b8" />;
+      break;
+
+    default:
+      title = "وضعیت پرداخت نامشخص است";
+      message = "لطفاً با پشتیبانی تماس بگیرید.";
+      bgColor = "#f8d7da";
+      textColor = "#721c24";
+      boxColor = "#f5c6cb";
+      buttonColor = "#dc3545";
+      Icon = <BsXCircle size={64} color="#dc3545" />;
+      break;
+  }
 
   return (
     <div
-      className="payment-result-container"
       style={{
-        maxWidth: "400px",
+        maxWidth: "420px",
         margin: "40px auto",
         padding: "20px",
         borderRadius: "12px",
         boxShadow: "0 4px 15px rgba(0,0,0,0.1)",
-        backgroundColor: success ? "#d4edda" : "#f8d7da",
-        color: success ? "#155724" : "#721c24",
+        backgroundColor: bgColor,
+        color: textColor,
         fontFamily: "Vazir, sans-serif",
         textAlign: "center",
       }}
     >
-      {success ? (
-        <BsCheckCircle size={64} color="#28a745" />
-      ) : (
-        <BsXCircle size={64} color="#dc3545" />
-      )}
+      {Icon}
 
-      <h2 style={{ marginTop: "15px", marginBottom: "10px" }}>
-        {success ? "پرداخت موفقیت‌آمیز بود" : "پرداخت ناموفق بود"}
-      </h2>
+      <h2 style={{ marginTop: "15px", marginBottom: "10px" }}>{title}</h2>
 
       <p style={{ marginBottom: "20px", fontWeight: "600" }}>{message}</p>
 
       <div
         style={{
-          backgroundColor: success ? "#c3e6cb" : "#f5c6cb",
+          backgroundColor: boxColor,
           borderRadius: "8px",
           padding: "15px",
           fontSize: "0.95rem",
@@ -57,20 +117,13 @@ const PaymentResult = () => {
           marginBottom: "20px",
         }}
       >
-        <p>
-          <strong>شماره سفارش:</strong> {orderId}
-        </p>
-        <p>
-          <strong>مبلغ پرداخت شده:</strong> {amount.toLocaleString()} تومان
-        </p>
-        <p>
-          <strong>تاریخ پرداخت:</strong> {date}
-        </p>
+        <p><strong>تاریخ پرداخت:</strong> {date}</p>
+        <p><strong>کد پیگیری:</strong> {t_num}</p>
       </div>
 
       <button
         style={{
-          backgroundColor: success ? "#28a745" : "#dc3545",
+          backgroundColor: buttonColor,
           color: "white",
           border: "none",
           padding: "12px 25px",
@@ -79,9 +132,7 @@ const PaymentResult = () => {
           fontWeight: "700",
           fontSize: "1rem",
         }}
-        onClick={() => {
-          router.push("/");
-        }}
+        onClick={() => router.push("/")}
       >
         بازگشت به صفحه اصلی
       </button>
