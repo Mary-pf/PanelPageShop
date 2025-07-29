@@ -3,6 +3,10 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import axios from 'axios';
 import Link from 'next/link';
+import InvoiceInfoForm from '@/components/InvoiceInfoForm';
+import { Modal, Button } from 'react-bootstrap';
+import 'bootstrap/dist/css/bootstrap.min.css';
+
 
 function formatDate(dateString) {
   if (!dateString) return '-'; // اگر مقدار خالی بود
@@ -59,6 +63,10 @@ export default function PaymentHistory() {
 
   const [totalCount, setTotalCount] = useState(0);
 const [pageSize, setPageSize] = useState(10);
+const [showModal, setShowModal] = useState(false);
+const handleClose = () => setShowModal(false);
+const handleShow = () => setShowModal(true);
+
 
   // === Fetch from server with query params ===
   useEffect(() => {
@@ -124,6 +132,12 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
       <div className="container" style={{ background: 'rgba(255,255,255,0.1)', borderRadius: '1.5rem', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', boxShadow: 'inset 0 0 25px rgba(255,255,255,0.1),0 15px 35px rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.2)', padding: '1rem' }}>
         <div className="card shadow-lg rounded-4" style={{ border: 'none', backgroundColor: '#fff', boxShadow: '0 10px 30px rgba(0,0,0,0.07)' }}>
           <div className="card-header d-flex flex-column gap-3" style={{ backgroundImage: 'linear-gradient(315deg,#4B6CB7 0%,#182848 74%)', color: '#fff', borderTopLeftRadius: '1rem', borderTopRightRadius: '1rem', padding: '1.25rem 1.5rem', fontWeight: 700, fontSize: '1.6rem' }}>
+            <div className="mt-3">
+  <button className="btn btn-outline-light btn-sm" onClick={handleShow}>
+    ثبت اطلاعات فاکتور
+  </button>
+</div>
+
             <div className="d-flex align-items-center gap-2"><i className="bi bi-wallet2" style={{ fontSize: '1.5rem' }}></i>سابقه پرداخت‌ها</div>
             <div className="d-flex flex-wrap align-items-center gap-3">
               <input
@@ -228,6 +242,24 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
           )}
         </div>
       </div>
+      <Modal show={showModal} onHide={handleClose} size="lg" centered scrollable>
+  <Modal.Header className="justify-content-center position-relative bg-white">
+    <Modal.Title className="mx-auto text-center w-100">فرم اطلاعات فاکتور</Modal.Title>
+    {/* دکمه بستن رو با استایل position:absolute و سمت چپ قرار میدیم */}
+    <button
+      type="button"
+      className="btn-close position-absolute"
+      style={{ left: 10, right: "auto" }}
+      aria-label="Close"
+      onClick={handleClose}
+    />
+  </Modal.Header>
+  <Modal.Body>
+    <InvoiceInfoForm />
+  </Modal.Body>
+</Modal>
+
+
     </div>
   );
 }

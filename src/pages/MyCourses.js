@@ -28,7 +28,7 @@ const MyCourses = () => {
     q: "",
     filter__profile__is_male: "",
     filter__is_finished: "",
-     filter__test__id: "",
+    filter__test__id: "",
   });
 
   const handleBulkPaste = () => {
@@ -351,6 +351,9 @@ for (const key in filters) {
         <FiShare2 />
         اشتراک‌گذاری
       </button>
+         <button>
+        بازگشت به کیف پول
+      </button>
     </div>
   );
 }
@@ -365,13 +368,19 @@ for (const key in filters) {
     );
   } else {
     return (
+      <div>
+
       <button
         className="btn btn-danger btn-sm"
         disabled
         style={{ width: "100px" }}
-      >
+        >
         پایان اشتراک
       </button>
+         <button>
+        بازگشت به کیف پول
+      </button>
+        </div>
     );
   }
 };
@@ -450,7 +459,7 @@ for (const key in filters) {
               name="filter__is_finished"
               value={filters.filter__is_finished}
               onChange={handleFilterChange}
-              className="form-select"
+              className="form-select mb-2"
               style={{ borderRadius: "0.7rem" }}
             >
               <option value="">وضعیت</option>

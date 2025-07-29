@@ -82,16 +82,16 @@ const { cartItems, addToCart, removeFromCart, updateQuantity, clearCart } = useC
     fetchWalletBalance();
   }, [showLoader, hideLoader]);
 
-  const handleApplyDiscount = () => {
-    if (discountCode.trim().toUpperCase() === "OFF10") {
-      const discount = totalBeforeDiscount * 0.1;
-      setDiscountAmount(discount);
-      alert("کد تخفیف با موفقیت اعمال شد.");
-    } else {
-      setDiscountAmount(0);
-      alert("کد تخفیف نامعتبر است.");
-    }
-  };
+  // const handleApplyDiscount = () => {
+  //   if (discountCode.trim().toUpperCase() === "OFF10") {
+  //     const discount = totalBeforeDiscount * 0.1;
+  //     setDiscountAmount(discount);
+  //     alert("کد تخفیف با موفقیت اعمال شد.");
+  //   } else {
+  //     setDiscountAmount(0);
+  //     alert("کد تخفیف نامعتبر است.");
+  //   }
+  // };
 
  
   const handleClearProducts = async () => {
@@ -462,7 +462,7 @@ router.push(`/wallet?transactionId=${transaction}`);
               </div> */}
 
               {/* کد تخفیف */}
-              <div className="input-group mb-3" dir="ltr">
+              {/* <div className="input-group mb-3" dir="ltr">
                 <input
                   type="text"
                   className="form-control text-end"
@@ -477,7 +477,7 @@ router.push(`/wallet?transactionId=${transaction}`);
                   >
                   اعمال
                 </button>
-              </div>
+              </div> */}
 
               {/* پرداخت از کیف پول */}
               <div className="form-check mb-3">

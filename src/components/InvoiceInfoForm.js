@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import axios from "axios";
-import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap/dist/css/bootstrap.rtl.min.css";
+import { Button } from "react-bootstrap";
+import { FiX } from "react-icons/fi";
 
 const API = "https://api.braintest.ir/v1/pay/invoice";
 
-export default function InvoiceInfoForm() {
+export default function InvoiceInfoForm({ onClose }) {
   const [formData, setFormData] = useState({
     is_legal_person: true,
     city: "",
@@ -20,16 +22,20 @@ export default function InvoiceInfoForm() {
     national_id: "",
     phone: "",
   });
-
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchInfo = async () => {
       try {
-        const res = await axios.get(`${API}/get-informations`);
+        const token = localStorage.getItem("loginToken");
+        const res = await axios.get(`${API}/`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
         const data = res.data.data;
         if (data?.official_information) {
-          setFormData({ ...formData, ...data.official_information });
+          setFormData((prev) => ({ ...prev, ...data.official_information }));
         }
       } catch (err) {
         console.error("خطا در دریافت اطلاعات:", err);
@@ -50,9 +56,13 @@ export default function InvoiceInfoForm() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await axios.post(`${API}/complete-informations`, formData);
+      const token = localStorage.getItem("loginToken");
+      await axios.post(`${API}/`, formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       alert("✅ اطلاعات با موفقیت ثبت شد.");
-      console.log(res.data);
     } catch (err) {
       console.error("❌ خطا در ارسال:", err);
       alert("❌ خطا در ارسال اطلاعات.");
@@ -62,167 +72,232 @@ export default function InvoiceInfoForm() {
   };
 
   return (
-    <div className="container mt-5">
-      <h2 className="mb-4 text-center">فرم ثبت اطلاعات فاکتور رسمی</h2>
-      <form onSubmit={handleSubmit} className="row g-3">
-        <div className="col-md-6">
-          <label className="form-label">شهر</label>
-          <input
-            type="text"
-            className="form-control"
-            name="city"
-            value={formData.city}
-            onChange={handleChange}
-            required
-          />
-        </div>
-        <div className="col-md-6">
-          <label className="form-label">کد پستی (۱۰ رقمی)</label>
-          <input
-            type="text"
-            className="form-control"
-            name="post_code"
-            value={formData.post_code}
-            onChange={handleChange}
-            pattern="\d{10}"
-            required
-          />
-        </div>
-        <div className="col-12">
-          <label className="form-label">آدرس</label>
-          <input
-            type="text"
-            className="form-control"
-            name="address"
-            value={formData.address}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        {formData.is_legal_person ? (
-          <>
-            <div className="col-md-6">
-              <label className="form-label">نام شرکت</label>
-              <input
-                type="text"
-                className="form-control"
-                name="co_name"
-                value={formData.co_name}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div className="col-md-6">
-              <label className="form-label">شماره ثبت (حداکثر 20 رقم)</label>
-              <input
-                type="text"
-                className="form-control"
-                name="registration_code"
-                value={formData.registration_code}
-                onChange={handleChange}
-                maxLength="20"
-                required
-              />
-            </div>
-            <div className="col-md-6">
-              <label className="form-label">شناسه ملی (11 رقمی)</label>
-              <input
-                type="text"
-                className="form-control"
-                name="national_id"
-                value={formData.national_id}
-                onChange={handleChange}
-                pattern="\d{11}"
-                required
-              />
-            </div>
-            <div className="col-md-6">
-              <label className="form-label">تلفن ثابت (12 رقمی)</label>
-              <input
-                type="text"
-                className="form-control"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                pattern="\d{11,12}"
-                required
-              />
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="col-md-6">
-              <label className="form-label">نام</label>
-              <input
-                type="text"
-                className="form-control"
-                name="first_name"
-                value={formData.first_name}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div className="col-md-6">
-              <label className="form-label">نام خانوادگی</label>
-              <input
-                type="text"
-                className="form-control"
-                name="last_name"
-                value={formData.last_name}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div className="col-md-6">
-              <label className="form-label">کد ملی (10 رقمی)</label>
-              <input
-                type="text"
-                className="form-control"
-                name="national_code"
-                value={formData.national_code}
-                onChange={handleChange}
-                pattern="\d{10}"
-                required
-              />
-            </div>
-            <div className="col-md-6">
-              <label className="form-label">شماره موبایل</label>
-              <input
-                type="text"
-                className="form-control"
-                name="mobile"
-                value={formData.mobile}
-                onChange={handleChange}
-                pattern="09\d{9}"
-                required
-              />
-            </div>
-          </>
-        )}
-
-        <div className="col-12">
-          <div className="form-check">
+    <div className="container" dir="rtl">
+      {/* <div className="card rounded-4 border-0 p-4" style={{background: "#84a98c"}}> */}
+      <div className="card rounded-4 border-0 p-4 bg-white">
+           
+        <div className="justify-content-center mb-4">
+          <div className="form-check form-check-inline" dir="rtl">
+            <label className="form-check-label fw-bold" htmlFor="legalRadio">
             <input
               className="form-check-input"
-              type="checkbox"
+              type="radio"
               name="is_legal_person"
+              id="legalRadio"
+              value="true"
               checked={formData.is_legal_person}
-              onChange={handleChange}
-              id="legalCheck"
+              onChange={() =>
+                setFormData((prev) => ({ ...prev, is_legal_person: true }))
+              }
             />
-            <label className="form-check-label" htmlFor="legalCheck">
-              شخص حقوقی هستم (شرکت)
+              شخص حقوقی
+            </label>
+          </div>
+          <div className="form-check form-check-inline">
+            <label className="form-check-label fw-bold" htmlFor="naturalRadio">
+            <input
+              className="form-check-input"
+              type="radio"
+              name="is_legal_person"
+              id="naturalRadio"
+              value="false"
+              checked={!formData.is_legal_person}
+              onChange={() =>
+                setFormData((prev) => ({ ...prev, is_legal_person: false }))
+              }
+            />
+              شخص حقیقی
             </label>
           </div>
         </div>
 
-        <div className="col-12 text-center">
+        <form onSubmit={handleSubmit} className="row g-3" style={{ maxWidth: 400, margin: "0 auto" }}>
+  {/* همه فیلدها 12 ستون یعنی تمام عرض فرم */}
+  <div className="col-12  ">
+    <label htmlFor="city" style={{ paddingRight: 12 }}>شهر</label>
+    <input
+      type="text"
+      className="form-control"
+      name="city"
+      id="city"
+      value={formData.city}
+      onChange={handleChange}
+      required
+      placeholder="شهر"
+      style={{ height: "3.5rem", fontSize: "1.1rem", padding: "1rem" }}
+    />
+  </div>
+
+  <div className="col-12  ">
+    <label htmlFor="post_code" style={{ paddingRight: 12 }}>کد پستی (۱۰ رقمی)</label>
+    <input
+      type="text"
+      className="form-control"
+      name="post_code"
+      id="post_code"
+      value={formData.post_code}
+      onChange={handleChange}
+      pattern="\d{10}"
+      required
+      placeholder="کد پستی"
+      style={{ height: "3.5rem", fontSize: "1.1rem", padding: "1rem"}}
+    />
+  </div>
+
+  <div className="col-12  ">
+    <label htmlFor="address" style={{ paddingRight: 12 }}>آدرس</label>
+    <input
+      type="text"
+      className="form-control"
+      name="address"
+      id="address"
+      value={formData.address}
+      onChange={handleChange}
+      required
+      placeholder="آدرس"
+      style={{ height: "3.5rem", fontSize: "1.1rem", padding: "1rem"}}
+    />
+  </div>
+
+  {formData.is_legal_person ? (
+    <>
+      <div className="col-12  ">
+        <label htmlFor="co_name" style={{ paddingRight: 12 }}>نام شرکت</label>
+        <input
+          type="text"
+          className="form-control"
+          name="co_name"
+          id="co_name"
+          value={formData.co_name}
+          onChange={handleChange}
+          required
+          placeholder="نام شرکت"
+          style={{ height: "3.5rem", fontSize: "1.1rem", padding: "1rem"}}
+        />
+      </div>
+
+      <div className="col-12  ">
+        <label htmlFor="registration_code" style={{ paddingRight: 12 }}>شماره ثبت</label>
+        <input
+          type="text"
+          className="form-control"
+          name="registration_code"
+          id="registration_code"
+          value={formData.registration_code}
+          onChange={handleChange}
+          maxLength="20"
+          required
+          placeholder="شماره ثبت"
+          style={{ height: "3.5rem", fontSize: "1.1rem", padding: "1rem"}}
+        />
+      </div>
+
+      <div className="col-12  ">
+        <label htmlFor="national_id" style={{ paddingRight: 12 }}>شناسه ملی</label>
+        <input
+          type="text"
+          className="form-control"
+          name="national_id"
+          id="national_id"
+          value={formData.national_id}
+          onChange={handleChange}
+          pattern="\d{11}"
+          required
+          placeholder="شناسه ملی"
+          style={{ height: "3.5rem", fontSize: "1.1rem", padding: "1rem"}}
+        />
+      </div>
+
+      <div className="col-12  ">
+        <label htmlFor="phone" style={{ paddingRight: 12 }}>تلفن ثابت</label>
+        <input
+          type="text"
+          className="form-control"
+          name="phone"
+          id="phone"
+          value={formData.phone}
+          onChange={handleChange}
+          pattern="\d{11,12}"
+          required
+          placeholder="تلفن ثابت"
+          style={{ height: "3.5rem", fontSize: "1.1rem", padding: "1rem"}}
+        />
+      </div>
+    </>
+  ) : (
+    <>
+      <div className="col-12  ">
+        <label htmlFor="first_name" style={{ paddingRight: 12 }}>نام</label>
+        <input
+          type="text"
+          className="form-control"
+          name="first_name"
+          id="first_name"
+          value={formData.first_name}
+          onChange={handleChange}
+          required
+          placeholder="نام"
+          style={{ height: "3.5rem", fontSize: "1.1rem", padding: "1rem"}}
+        />
+      </div>
+
+      <div className="col-12  ">
+        <label htmlFor="last_name" style={{ paddingRight: 12 }}>نام خانوادگی</label>
+        <input
+          type="text"
+          className="form-control"
+          name="last_name"
+          id="last_name"
+          value={formData.last_name}
+          onChange={handleChange}
+          required
+          placeholder="نام خانوادگی"
+          style={{ height: "3.5rem", fontSize: "1.1rem", padding: "1rem"}}
+        />
+      </div>
+
+      <div className="col-12  ">
+        <label htmlFor="national_code" style={{ paddingRight: 12 }}>کد ملی</label>
+        <input
+          type="text"
+          className="form-control"
+          name="national_code"
+          id="national_code"
+          value={formData.national_code}
+          onChange={handleChange}
+          pattern="\d{10}"
+          required
+          placeholder="کد ملی"
+          style={{ height: "3.5rem", fontSize: "1.1rem", padding: "1rem"}}
+        />
+      </div>
+
+      <div className="col-12  ">
+        <label htmlFor="mobile" style={{ paddingRight: 12 }}>شماره موبایل</label>
+        <input
+          type="text"
+          className="form-control"
+          name="mobile"
+          id="mobile"
+          value={formData.mobile}
+          onChange={handleChange}
+          pattern="09\d{9}"
+          required
+          placeholder="شماره موبایل"
+          style={{ height: "3.5rem", fontSize: "1.1rem", padding: "1rem"}}
+        />
+      </div>
+    </>
+  )}
+
+  <div className="col-12 text-center rounded-3">
           <button type="submit" className="btn btn-primary px-5" disabled={loading}>
             {loading ? "در حال ارسال..." : "ذخیره اطلاعات"}
           </button>
         </div>
-      </form>
+</form>
+
+      </div>
     </div>
   );
 }
