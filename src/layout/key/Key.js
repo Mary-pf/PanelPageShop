@@ -119,7 +119,7 @@ const Key = () => {
         {packages.map((pkg) => (
           <div key={pkg.id} className="col-md-4 col-sm-6">
             <div className="card bg-color h-100 text-center d-flex flex-column align-items-center justify-content-center">
-              <img src={pkg.image} alt={pkg.name} className="card-img-top my-3 img-fluid rounded-circle" style={{ width: 80, height: 80, objectFit: "contain" }} />
+              <img loading="lazy" src={pkg.image} alt={pkg.name} className="card-img-top my-3 img-fluid rounded-circle" style={{ width: 80, height: 80, objectFit: "contain" }} />
               <div className="card-body">
                 <h5 className="card-title">{pkg.name}</h5>
                 <p className="text-gradient fw-bold">{toPersianNumber(pkg.price)} تومان</p>

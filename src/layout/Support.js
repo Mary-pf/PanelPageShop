@@ -16,6 +16,7 @@ const WhatsAppButton = () => {
       dir="rtl"
     >
       <img
+                                  loading="lazy"
         src="/images/support.png"
         alt="Chat on WhatsApp"
         width={45}

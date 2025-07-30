@@ -82,6 +82,7 @@ const VIP = () => {
                 <div className="card-body text-center">
                   {plan.image && (
                     <img
+                    loading="lazy"
                       src={plan.image}
                       alt={plan.title}
                       className="mb-3 rounded-circle"

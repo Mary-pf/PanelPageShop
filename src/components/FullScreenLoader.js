@@ -12,7 +12,7 @@ const FullScreenLoader = ({ logo = "/images/logo (2).png", text = "در حال �
         animate={{ rotate: 360, scale: [1, 1.1, 1] }}
         transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
       >
-        <img src={logo} alt="Loading..." className="logo-spin" />
+        <img src={logo} alt="Loading..." className="logo-spin"  loading="lazy"/>
       </motion.div>
       <motion.p
         className="loading-text"

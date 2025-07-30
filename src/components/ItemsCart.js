@@ -8,6 +8,7 @@ const CartItem = ({ item, onIncrease, onDecrease, onRemove }) => {
       <div className="row g-0 align-items-center">
         <div className="col-md-2">
           <img
+            loading="lazy"
             src={item.image}
             className="img-fluid rounded-start"
             alt={item.title}

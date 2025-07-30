@@ -133,6 +133,7 @@ const Courses = () => {
                 >
                   {exam.image && (
                     <img
+                                                loading="lazy"
                       src={exam.image}
                       alt={exam.title}
                       className="img-fluid rounded-circle me-3 align-self-center"
