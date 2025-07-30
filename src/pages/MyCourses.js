@@ -23,7 +23,6 @@ const MyCourses = () => {
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [testOptions, setTestOptions] = useState([]);
 
-
   const [filters, setFilters] = useState({
     q: "",
     filter__profile__is_male: "",

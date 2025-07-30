@@ -94,7 +94,7 @@ export default function QuestionPage() {
           text: 'نتایج شما با موفقیت ثبت شد.',
           confirmButtonText: 'مشاهده نتیجه',
         }).then(() => {
-          router.push(`/quiz/result/${token}`);
+          router.push(`/quiz/resul/${token}`);
         });
       } catch (error) {
         Swal.fire({ icon: 'error', title: 'خطا در ثبت آزمون', text: 'مشکلی در ارسال داده‌ها رخ داد.' });

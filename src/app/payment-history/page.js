@@ -208,9 +208,15 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
       <td><StatusBadge status={p.status === 1 ? 'موفق' : 'ناموفق'} /></td>
      <td>
   {p.has_invoice === true ? (
-    <Link href={`/payment-history/invoice/${p.uid}`} className="btn btn-sm btn-outline-primary">
-      مشاهده
-    </Link>
+    <Link
+  href={`/payment-history/invoice/${p.uid}`}
+  target="_blank"
+  rel="noopener noreferrer"
+  className="btn btn-sm btn-outline-primary"
+>
+  مشاهده
+</Link>
+
   ) : (
     <span className="text-muted">—</span>
   )}

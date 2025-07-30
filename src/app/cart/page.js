@@ -6,7 +6,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { useCart } from "@/context/CartContext";
 
-import axios from "axios"; // ✅ استفاده مستقیم از axios
+import axios from "axios";
 import { useLoading } from "@/context/LoadingContext";
 import { useRouter } from "next/navigation";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
@@ -19,7 +19,7 @@ const vipOptions = [
 ];
 
 const CartPage = () => {
-const { cartItems, addToCart, removeFromCart, updateQuantity, clearCart } = useCart();
+const { cartItems, addToCart, removeFromCart, clearCart } = useCart();
 
 
   const [serverCartItems, setServerCartItems] = useState([]);
@@ -45,42 +45,43 @@ const { cartItems, addToCart, removeFromCart, updateQuantity, clearCart } = useC
   const totalBeforeDiscount = totalPrice + vipPrice;
 
   // گرفتن موجودی کیف پول از API
-  useEffect(() => {
-    const fetchWalletBalance = async () => {
-      const token = localStorage.getItem("loginToken");
-      if (!token) return;
+useEffect(() => {
+  const fetchWalletBalance = async () => {
+    const token = localStorage.getItem("loginToken");
+    if (!token) return;
 
-      try {
-      //   // showLoader("در حال دریافت موجودی کیف پول...");
-        const res = await axios.get("https://api.braintest.ir/v1/pay/cart/", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+    try {
+      const res = await axios.get("https://api.braintest.ir/v1/pay/cart/", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-           if (res.data?.cart?.details) {
-          // داده‌های سرور شامل توکن‌ها و تعداد هستند
-          
-      setServerCartItems(res.data.cart.details.map(item => ({
-  id: item.id,  
-  title: item.title,
-  price: item.price,
-  quantity: item.count,
-  productToken: item.token,
-  image: item.image || "",
-})));
+      if (res.data?.cart?.details) {
+        // داده‌های سرور شامل توکن‌ها و تعداد هستند
+        const details = res.data.cart.details;
 
-        } else {
-          setCartItems([]);
-        }
-      
-      } catch (error) {
-        console.error("خطا در دریافت موجودی کیف پول:", error);
-      } finally {
-        hideLoader();
+        const mappedItems = details.map(item => ({
+          id: item.id,
+          title: item.title,
+          price: item.price,
+          quantity: item.count,
+          productToken: item.token || null,  // استفاده از item.token مستقیم
+          image: item.image || "", // اگر وجود نداشت مقدار پیش‌فرض بده
+        }));
+
+        setServerCartItems(mappedItems);
+      } else {
+        setCartItems([]);
       }
-    };
 
-    fetchWalletBalance();
-  }, [showLoader, hideLoader]);
+    } catch (error) {
+      console.error("خطا در دریافت موجودی کیف پول:", error);
+    } finally {
+      hideLoader();
+    }
+  };
+
+  fetchWalletBalance();
+}, [showLoader, hideLoader]);
 
   // const handleApplyDiscount = () => {
   //   if (discountCode.trim().toUpperCase() === "OFF10") {
@@ -122,59 +123,95 @@ const { cartItems, addToCart, removeFromCart, updateQuantity, clearCart } = useC
 };
 
 
-const updateCartOnServer = async (id, count) => {
+// const updateCartOnServer = async (id, count) => {
+//   const token = localStorage.getItem("loginToken");
+//   if (!token) return;
+
+//   try {
+//     await axios.patch(
+//       "https://api.braintest.ir/v1/pay/cart/",
+//       {
+//         items: [
+//           {
+//             handler_id: "wallet", // یا "record"، اگر فقط یکی از این‌هاست
+//             data: {
+//               id: id, // بدون split
+//               count: count,
+//             },
+//           },
+//         ],
+//       },
+//       {
+//         headers: { Authorization: `Bearer ${token}` },
+//       }
+//     );
+//   } catch (error) {
+//     console.error("❌ خطا در آپدیت تعداد محصول در سرور:", error);
+//   }
+// };
+
+
+
+  const updateCartOnServer = async (productToken, handlerId, id) => {
   const token = localStorage.getItem("loginToken");
-  if (!token) return;
+  if (!token) {
+    console.warn("🔴 No token found.");
+    return;
+  }
 
   try {
-    await axios.patch(
-      "https://api.braintest.ir/v1/pay/cart/",
+    await axios.put(
+      `https://api.braintest.ir/v1/pay/cart/${productToken}/`,
       {
-        items: [
-          {
-            handler_id: "wallet", // یا "record"، اگر فقط یکی از این‌هاست
-            data: {
-              id: id, // بدون split
-              count: count,
-            },
-          },
-        ],
+        handler_id: handlerId,
+        data: {
+          id: id,
+          productToken: productToken, // خودش همون token هست
+        },
       },
       {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
     );
+    console.log("✅ تعداد محصول بروزرسانی شد");
   } catch (error) {
-    console.error("❌ خطا در آپدیت تعداد محصول در سرور:", error);
+    console.error("❌ خطا در بروزرسانی تعداد:", error);
   }
 };
 
 
 
-  const handleIncrease = (id) => {
+const handleIncrease = (id) => {
   const item = cartItems.find((i) => i.id === id);
   if (item) {
     const newCount = item.quantity + 1;
     addToCart(item); // بروزرسانی در Context
-updateCartOnServer(item.id, newCount, item.handler_id);
+    updateCartOnServer(item.product_token, newCount, item.handler_id, item.token); // ✅
   }
 };
 
-
-  const handleDecrease = (id) => {
+const handleDecrease = (id) => {
   const item = cartItems.find((i) => i.id === id);
   if (item && item.quantity > 1) {
     const newCount = item.quantity - 1;
     removeFromCart(id); // کاهش در Context
-    updateCartOnServer(item.id, newCount); // بروزرسانی روی سرور
+    updateCartOnServer(item.product_token, newCount, item.handler_id); // ✅
   }
 };
 
 
-  const handleRemove = (id) => {
+const handleRemove = (id) => {
+  const item = cartItems.find((i) => i.id === id);
+  if (!item) return;
+
+  updateCartOnServer(item.product_token, 0, item.handler_id); // درست
   updateQuantity(id, 0); // حذف از Context
-  updateCartOnServer(id, 0); // حذف از سرور
 };
+
+
+
 
 
   const finalTotal = Math.max(totalBeforeDiscount - discountAmount, 0);
@@ -259,12 +296,15 @@ router.push(`/wallet?transactionId=${transaction}`);
               >
                 <div className="row g-0 align-items-center">
                   <div className="col-md-3 p-3">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="img-fluid rounded-3"
-                      style={{ maxHeight: 120, objectFit: "contain" }}
-                    />
+                    {item.image && item.image.trim() !== "" && (
+  <img
+    src={item.image}
+    alt={item.title}
+    className="img-fluid rounded-circle me-3 align-self-center"
+    style={{ width: "100px", height: "100px", objectFit: "cover" }}
+  />
+)}
+
                   </div>
                   <div className="col-md-6">
                     <div className="card-body text-light">

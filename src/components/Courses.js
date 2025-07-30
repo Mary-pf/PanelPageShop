@@ -47,15 +47,16 @@ const Courses = () => {
             ? res.data.products.tests
             : [];
         setExams(
-          data.map((item) => ({
-            id: item.handler_data.id,
-            title: item.title,
-            description: item.description,
-            price: item.price,
-            image: item.image || "",
-            category: item.category || [],
-          }))
-        );
+  data.map((item) => ({
+    id: item.handler_data.id, // ✅ این باید دقیقا مقدار مانند "MOCI" باشد
+    title: item.title,
+    description: item.description,
+    price: item.price,
+    image: item.image || "",
+    category: item.category || [],
+  }))
+);
+
       } catch (error) {
         console.error("Error fetching exams:", error);
       } finally {

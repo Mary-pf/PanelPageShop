@@ -31,7 +31,7 @@ export default function CartControls({ item }) {
     try {
       for (const i of cartItems) {
         // Split handler_id and id from item.id
-const idStr = String(i.title); // 👈 از token استفاده کن چون اون شامل "record/BDI" هست
+const idStr = String(i.id); // 👈 از token استفاده کن چون اون شامل "record/BDI" هست
 const [handler_id, recordId] = idStr.includes('/')
   ? idStr.split('/')
   : ['record', idStr];
