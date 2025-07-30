@@ -103,6 +103,12 @@ useEffect(() => {
       setPaidAmount(checkoutData.paid_amount || 0);
       setDiscountAmount(checkoutData.discount_amount || 0);
        setValidPaymentMethods(checkoutData.valid_payment_methods || []);
+
+
+       if (checkoutData.discount_amount > 0) {
+  setIsDiscountApplied(true);
+}
+
     } catch (error) {
       console.error("❌ خطا در دریافت اطلاعات پرداخت:", error);
     }
@@ -283,14 +289,22 @@ if (!paidAmount || !selectedMethod) {
 
 
     <div className="input-group mb-3 summary-box position-relative" dir="rtl">
-  <input
-    type="text"
-    className="form-control text-end rounded-2 ps-5"
-    placeholder="کد تخفیف"
-    value={discountCode}
-    onChange={(e) => setDiscountCode(e.target.value)}
-    disabled={isDiscountApplied}
-  />
+<input
+  type="text"
+  className="form-control"
+  value={discountCode}
+  onChange={(e) => {
+    setDiscountCode(e.target.value);
+
+    // اگر کد دستی خالی شد، پیغام‌ها هم پاک بشن
+    if (e.target.value.trim() === "") {
+      setIsDiscountApplied(false);
+      setDiscountMessage("");
+      setDiscountStatus("");
+    }
+  }}
+/>
+
 
   {/* دکمه اعمال یا حذف کد تخفیف */}
   <button
