@@ -81,7 +81,7 @@ const RoadmapPage = () => {
               >
                 {item.image && (
                   <img
-                                              loading="lazy"
+                     loading="lazy"
                     src={item.image}
                     alt={item.title}
                     className="img-fluid rounded-circle me-3 align-self-center"
