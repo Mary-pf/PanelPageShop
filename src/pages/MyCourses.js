@@ -133,12 +133,31 @@ for (const key in filters) {
     }
   };
 
-  useEffect(() => {
+useEffect(() => {
   const fetchTests = async () => {
     try {
-      const response = await axios.get("https://api.braintest.ir/v1/test/");
-      const results = response.data?.results || [];
-      setTestOptions(results);
+      const token = localStorage.getItem("loginToken");
+      if (!token) return console.warn("توکنی پیدا نشد.");
+
+      const { data } = await axios.get(
+        "https://api.braintest.ir/v1/record/",
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      console.log("fetchTests response:", data);
+
+      // می‌رویم داخل records
+      const records = data.results?.records || [];
+      // از هر رکورد، شناسه‌ی تست رو می‌گیریم و یکتا می‌کنیم
+      const uniqueTests = [
+        ...new Map(
+          records.map(r => [r.test?.id, r])
+        ).values()
+      ].map(r => ({
+        id: r.test.id,
+        title: r.test.title || r.test.id
+      }));
+
+      setTestOptions(uniqueTests);
     } catch (error) {
       console.error("خطا در دریافت لیست آزمون‌ها:", error);
     }
@@ -459,7 +478,7 @@ for (const key in filters) {
               name="filter__is_finished"
               value={filters.filter__is_finished}
               onChange={handleFilterChange}
-              className="form-select mb-2"
+              className="form-select mb-3"
               style={{ borderRadius: "0.7rem" }}
             >
               <option value="">وضعیت</option>
@@ -474,7 +493,7 @@ for (const key in filters) {
   className="form-select mb-3"
   style={{ borderRadius: "0.7rem" }}
 >
-  <option value="">آزمون خاص</option>
+  <option value="">نوع آزمون</option>
   {testOptions.map((test) => (
     <option key={test.id} value={test.id}>
       {test.title || test.id}

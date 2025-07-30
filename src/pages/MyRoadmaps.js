@@ -21,6 +21,7 @@ const MyRoadmaps = () => {
   const [showFilters, setShowFilters] = useState(false);
   const { showLoader, hideLoader } = useLoading();
   const [isStatusOpen, setIsStatusOpen] = useState(false);
+const [roadmapOptions, setRoadmapOptions] = useState([]);
 
   const selectStyle = {
     borderRadius: "0.7rem",
@@ -41,6 +42,7 @@ const MyRoadmaps = () => {
     q: "",
     filter__profile__is_male: "",
     filter__status: "",
+        filter__roadmap__id: "",
   });
 
   const handleFilterChange = (e) => {
@@ -86,7 +88,7 @@ const MyRoadmaps = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      // اینجا فقط از خود roadmaps استفاده میکنیم، نه test_records
+      // اینجا فقط از خود roadmaps استفاده میکنیم، نه test_roadmaps
       const roadmaps = response.data?.results?.roadmaps || [];
       if (roadmaps.length === 0) {
         setLoading(false);
@@ -143,6 +145,45 @@ const MyRoadmaps = () => {
            hideLoader();
          }
        };
+
+
+useEffect(() => {
+  const fetchRoadmaps = async () => {
+    try {
+      const token = localStorage.getItem("loginToken");
+      if (!token) return;
+
+      const { data } = await axios.get(
+        "https://api.braintest.ir/v1/roadmap/",
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      console.log("raw payload:", data);
+
+      // ۱) آرایه‌ی داخلیِ payload
+      const list = Array.isArray(data.results?.roadmaps)
+        ? data.results.roadmaps
+        : [];
+
+      console.log("list to map:", list);
+
+      // ۲) نگاشت روی item.roadmap
+      const options = list.map(item => ({
+        id:   item.roadmap.id,
+        title: item.roadmap.title
+      }));
+
+      console.log("options to set:", options);
+      setRoadmapOptions(options);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  fetchRoadmaps();
+}, []);
+
+
+
      
        useEffect(() => {
          fetchBoughtTests();
@@ -403,7 +444,7 @@ const MyRoadmaps = () => {
                     <button
                       className="btn btn-outline-danger mb-3 w-100"
                       onClick={() =>
-                        setFilters({ q: "", filter__profile__is_male: "", filter__is_finished: "" })
+                        setFilters({ q: "", filter__profile__is_male: "", filter__is_finished: "", filter__roadmap__id: "" })
                       }
                     >
                       حذف فیلترها
@@ -425,13 +466,37 @@ const MyRoadmaps = () => {
                       name="filter__is_finished"
                       value={filters.filter__is_finished}
                       onChange={handleFilterChange}
-                      className="form-select"
+                      className="form-select mb-3"
                       style={{ borderRadius: "0.7rem" }}
                     >
                       <option value="">وضعیت</option>
                       <option value="true">تمام شده</option>
                       <option value="false">در حال انجام</option>
                     </select>
+
+    <select
+  name="filter__roadmap__id"
+  value={filters.filter__roadmap__id}
+  onChange={handleFilterChange}
+  className="form-select mb-3"
+  style={selectStyle}
+>
+  <option key="all-roadmaps" value="">
+    نوع نقشه‌ها
+  </option>
+  {roadmapOptions.length === 0
+    ? <option key="loading" disabled>در حال بارگذاری…</option>
+    : roadmapOptions.map(rm => (
+        <option key={rm.id} value={rm.id}>
+          {rm.title}
+        </option>
+      ))
+  }
+</select>
+
+
+
+
                   </div>
                 )}
         
