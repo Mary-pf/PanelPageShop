@@ -42,6 +42,9 @@ const [discountAmount, setDiscountAmount] = useState(0);
 const totalAmount = paidAmount + discountAmount;
 const [validPaymentMethods, setValidPaymentMethods] = useState([]);
   const [discountCode, setDiscountCode] = useState("");
+  const [discountMessage, setDiscountMessage] = useState("");
+const [discountStatus, setDiscountStatus] = useState(""); // valid | invalid | expired
+
   
 
 
@@ -124,13 +127,20 @@ const handleApplyDiscount = async () => {
       }
     );
 
-    console.log("کد تخفیف اعمال شد:", response.data);
-    
-    // اگر نیاز بود، دیتا یا وضعیت رو به‌روزرسانی کن
+    const { message, status } = response.data;
+
+    setDiscountMessage(message || "کد تخفیف با موفقیت اعمال شد.");
+    setDiscountStatus("valid");
+    setIsDiscountApplied(true);
+    // ممکنه بخوای اطلاعات پرداخت رو هم دوباره fetch کنی
   } catch (error) {
-    console.error("خطا در اعمال کد تخفیف:", error.response?.data || error.message);
+    const msg = error.response?.data?.message || "کد تخفیف نامعتبر است.";
+    setDiscountMessage(msg);
+    setDiscountStatus("invalid");
+    setIsDiscountApplied(false);
   }
 };
+
 
 
 const handleRemoveDiscount = async () => {
@@ -144,6 +154,8 @@ const handleRemoveDiscount = async () => {
         },
       }
     );
+setDiscountMessage("");
+setDiscountStatus("");
 
     console.log("کد تخفیف حذف شد:", response.data);
     // وضعیت مربوطه رو ریست کن
@@ -271,7 +283,6 @@ if (!paidAmount || !selectedMethod) {
 
 
     <div className="input-group mb-3 summary-box position-relative" dir="rtl">
-  {/* اینپوت با فاصله چپ برای آیکون */}
   <input
     type="text"
     className="form-control text-end rounded-2 ps-5"
@@ -281,34 +292,42 @@ if (!paidAmount || !selectedMethod) {
     disabled={isDiscountApplied}
   />
 
-  {/* آیکون ضربدر داخل اینپوت و نزدیک‌تر به متن */}
-  {discountCode && !isDiscountApplied && (
-    <button
-      type="button"
-      className="position-absolute top-50 start-0 translate-middle-y ms-1 border-0 bg-transparent p-0 text-muted"
-      onClick={() => setDiscountCode("")}
-      style={{
-        zIndex: 5,
-        cursor: "pointer",
-        fontSize: "1rem",
-        lineHeight: "1",
-      }}
-      aria-label="پاک کردن"
-    >
-      ×
-    </button>
-  )}
-
-  {/* دکمه اعمال */}
+  {/* دکمه اعمال یا حذف کد تخفیف */}
   <button
-    className="btn btn-success rounded-2 me-3"
+    className={`btn rounded-2 me-3 ${isDiscountApplied ? "btn-outline-danger" : "btn-success"}`}
     type="button"
-    onClick={handleApplyDiscount}
-    disabled={!discountCode || loading || isDiscountApplied}
+    onClick={async () => {
+      if (isDiscountApplied) {
+        await handleRemoveDiscount();
+        setDiscountCode("");
+        setDiscountAmount(0);
+        setIsDiscountApplied(false);
+        setDiscountMessage("");
+        setDiscountStatus("");
+      } else {
+        setLoading(true);
+        await handleApplyDiscount();
+        setIsDiscountApplied(true);
+        setLoading(false);
+      }
+    }}
+    disabled={(!discountCode && !isDiscountApplied) || loading}
   >
-    اعمال
+    {isDiscountApplied ? "حذف" : "اعمال"}
   </button>
 </div>
+
+
+{discountMessage && (
+  <div
+    className={`mt-2 text-sm ${
+      discountStatus === "valid" ? "text-success" : "text-danger"
+    }`}
+  >
+    {discountMessage}
+  </div>
+)}
+
 
 
 
