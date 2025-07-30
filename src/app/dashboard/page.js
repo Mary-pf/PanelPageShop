@@ -1,7 +1,8 @@
 'use client';
 
+const DashboardLayout = dynamic(() => import("@/components/layouts/DashboardLayout"), { ssr: false });
 import { useState } from 'react';
-import DashboardLayout from '@/components/layouts/DashboardLayout';
+// import DashboardLayout from '@/components/layouts/DashboardLayout';
 import DashboardContent from '@/app/dashboard/DashboardContent';
 
 export default function DashboardPage() {

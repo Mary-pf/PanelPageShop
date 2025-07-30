@@ -2,7 +2,9 @@ import './globals.css';
 import 'animate.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
-import "@fortawesome/fontawesome-free/css/all.min.css";
+import '@fortawesome/fontawesome-free/css/all.min.css';
+
+import Script from 'next/script';
 
 import { LoadingProvider } from "@/context/LoadingContext";
 import { UserProvider } from "@/context/UserContext";
@@ -13,61 +15,42 @@ import { TokenProvider } from '@/context/TokenContext';
 // import { BoughtTestsProvider } from '@/context/BoughtTestsContext';
 
 export const metadata = {
-  title: 'Dashboard',
+  title: 'BrainTest',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="fa" dir="rtl">
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-
-        <link
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet"
-        />
-        <link
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css"
-          rel="stylesheet"
-        />
-        <link
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-          rel="stylesheet"
-        />
-        <link
-          href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
-          rel="stylesheet"
-        />
+        <link rel="icon" href="/vite.svg" />
         <link
           href="https://fonts.googleapis.com/css2?family=Vazir&display=swap"
           rel="stylesheet"
         />
       </head>
       <body>
-          
         <UserProvider>
+              <CartProvider>
           <LoadingProvider>
             <QuizProvider>
-             {/* <BoughtTestsProvider> */}
-        <CartProvider>
-           <TokenProvider>
-            <GlobalLayoutClient>{children}</GlobalLayoutClient>
-           </TokenProvider>
-        </CartProvider>
-             {/* </BoughtTestsProvider> */}
+                <TokenProvider>
+                  <GlobalLayoutClient>{children}</GlobalLayoutClient>
+                </TokenProvider>
             </QuizProvider>
           </LoadingProvider>
+              </CartProvider>
         </UserProvider>
 
-        <script
-          src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-          defer
-        />
-        <script
+        {/* اگر واقعاً نیاز به wow.js داری (انیمیشن اسکرول) */}
+        <Script
           src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"
-          defer
+          strategy="afterInteractive"
+        />
+        <Script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          strategy="afterInteractive"
         />
       </body>
     </html>

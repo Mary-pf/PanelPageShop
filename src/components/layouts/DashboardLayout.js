@@ -37,6 +37,7 @@ const DashboardLayout = ({ children }) => {
 
   useEffect(() => {
     const fetchUserData = async () => {
+         if (typeof window === "undefined") return;
       showLoader('در حال دریافت اطلاعات...');
       try {
         const token = localStorage.getItem('loginToken');
@@ -63,16 +64,19 @@ const DashboardLayout = ({ children }) => {
   }, [router]);
 
   useEffect(() => {
+       if (typeof window === "undefined") return;
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark') setDarkMode(true);
   }, []);
 
   useEffect(() => {
+     if (typeof window === 'undefined') return;
     document.body.setAttribute('data-theme', darkMode ? 'dark' : 'light');
     localStorage.setItem('theme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
 
   useEffect(() => {
+    
     const handleClickOutside = (event) => {
       if (userRef.current && !userRef.current.contains(event.target)) {
         setDropdownUser(false);
