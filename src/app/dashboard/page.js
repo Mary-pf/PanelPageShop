@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 const DashboardLayout = dynamic(() => import("@/components/layouts/DashboardLayout"), { ssr: false });
 import { useState } from 'react';
 // import DashboardLayout from '@/components/layouts/DashboardLayout';
