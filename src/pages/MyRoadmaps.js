@@ -19,7 +19,7 @@ const MyRoadmaps = () => {
   const [loading, setLoading] = useState(true);
   const [flippedCards, setFlippedCards] = useState({});
   const [showFilters, setShowFilters] = useState(false);
-  const { showLoader, hideLoader } = useLoading();
+  const { showLoader, hideLoader } = useLoading() || {};
   const [isStatusOpen, setIsStatusOpen] = useState(false);
 const [roadmapOptions, setRoadmapOptions] = useState([]);
 

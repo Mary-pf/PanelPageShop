@@ -19,6 +19,7 @@ export const CartProvider = ({ children }) => {
 
   // دریافت سبد خرید از سرور هنگام لود شدن کامپوننت (اگر توکن موجود بود)
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const fetchCartFromServer = async () => {
       const token = localStorage.getItem("loginToken");
       if (!token) {
@@ -70,6 +71,7 @@ export const CartProvider = ({ children }) => {
 
   // ذخیره خودکار در localStorage هنگامی که cartItems تغییر می‌کند
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const token = localStorage.getItem("loginToken");
     if (!token) {
       try {

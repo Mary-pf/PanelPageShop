@@ -1,11 +1,11 @@
 import React from "react";
-import { useCart } from "../context/CartContext";
+// import { useCart } from "@/context/CartContext";
 import Link from "next/link";
 
 const CartSummary = () => {
-  const { cartItems, totalPrice } = useCart();
+  // const { cartItems, totalPrice } = useCart();
 
-  if (cartItems.length === 0)
+  // if (cartItems.length === 0)
     return <div className="p-3">سبد خرید خالی است.</div>;
 
   return (

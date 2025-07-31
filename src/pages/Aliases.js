@@ -10,11 +10,9 @@ import * as Yup from 'yup';
 import { Trash, PlusLg } from 'react-bootstrap-icons';
 
 import { useLoading } from "@/context/LoadingContext";
- 
 
 const API_BASE = "https://api.braintest.ir/v1";
 
-// تبدیل اعداد فارسی به انگلیسی
 const toEnglishDigits = (input) => {
   if (!input) return input;
   return input
@@ -29,16 +27,31 @@ const validationSchema = Yup.object({
 });
 
 export default function AliasesPage() {
-  const { user } = useUser();
   const [aliases, setAliases] = useState([]);
-  const { hideLoader } = useLoading();
+  const userData = useUser();
+  const { user } = userData || {};
   const [showWelcome, setShowWelcome] = useState(true);
+
+  // ایمن‌سازی استفاده از hideLoader
+  let hideLoader = () => {};
+  try {
+    const loadingContext = useLoading();
+    hideLoader = loadingContext?.hideLoader || (() => {});
+  } catch {
+    // در صورت عدم دسترسی به کانتکست، خطا را نادیده بگیر
+  }
 
   useEffect(() => {
     if (user?.aliases) {
       setAliases(user.aliases);
     }
   }, [user]);
+
+  useEffect(() => {
+    hideLoader();
+  }, [hideLoader]);
+
+  if (!user) return null;
 
   const handleAdd = async (values, actions) => {
     try {
@@ -48,7 +61,7 @@ export default function AliasesPage() {
         headers: {
           Authorization: `Bearer ${user.token}`,
         },
-        timeout:100000
+        timeout: 100000
       });
       setAliases([...aliases, res.data.alias]);
       actions.resetForm();
@@ -74,13 +87,8 @@ export default function AliasesPage() {
     }
   };
 
-  useEffect(() => {
-    hideLoader();
-  }, []);
-
   return (
     <>
-      {/* پیام خوش آمدگویی */}
       {showWelcome && (
         <div className="welcome-modal-backdrop" onClick={() => setShowWelcome(false)}>
           <div className="welcome-modal" onClick={e => e.stopPropagation()}>

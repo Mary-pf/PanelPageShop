@@ -32,15 +32,15 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <UserProvider>
-              <CartProvider>
           <LoadingProvider>
+              <CartProvider>
             <QuizProvider>
                 <TokenProvider>
                   <GlobalLayoutClient>{children}</GlobalLayoutClient>
                 </TokenProvider>
             </QuizProvider>
-          </LoadingProvider>
               </CartProvider>
+          </LoadingProvider>
         </UserProvider>
 
         {/* اگر واقعاً نیاز به wow.js داری (انیمیشن اسکرول) */}
