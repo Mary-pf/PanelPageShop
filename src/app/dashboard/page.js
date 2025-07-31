@@ -9,8 +9,7 @@ const DashboardContent = dynamic(() => import("@/app/dashboard/DashboardContent"
   ssr: false,
 });
 import { useState } from 'react';
-// import DashboardLayout from '@/components/layouts/DashboardLayout';
-import DashboardContent from '@/app/dashboard/DashboardContent';
+
 
 export default function DashboardPage() {
   const [darkMode, setDarkMode] = useState(false); // برای تم تاریک
