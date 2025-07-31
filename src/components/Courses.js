@@ -41,14 +41,13 @@ const Courses = () => {
             ...(token && { Authorization: `Bearer ${token}` }),
           },
         });
-        // استخراج لیست آزمون‌ها از ساختار پاسخ
         const data =
           res.data?.products?.tests && Array.isArray(res.data.products.tests)
             ? res.data.products.tests
             : [];
         setExams(
   data.map((item) => ({
-    id: item.handler_data.id, // ✅ این باید دقیقا مقدار مانند "MOCI" باشد
+    id: item.handler_data.id,
     title: item.title,
     description: item.description,
     price: item.price,
