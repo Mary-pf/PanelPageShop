@@ -65,7 +65,8 @@ const SupportPage = () => {
       : tickets.filter((t) => t.status === activeTab);
 
   return (
-    <div className="container my-5" dir="rtl" style={{ maxWidth: "720px" }}>
+    <div className="container my-5" dir="rtl" 
+    style={{ maxWidth: "720px" }}>
       <h2 className="mb-4 text-center fw-bold text-primary-emphasis">
         ارسال تیکت پشتیبانی
       </h2>
@@ -129,7 +130,9 @@ const SupportPage = () => {
       >
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
-            <label className="form-label fw-semibold">عنوان تیکت</label>
+            <label className="form-label fw-semibold">
+              عنوان تیکت
+              </label>
             <input
               type="text"
               className="form-control rounded-3"
