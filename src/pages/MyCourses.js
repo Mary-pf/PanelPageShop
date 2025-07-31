@@ -567,11 +567,11 @@ useEffect(() => {
               </div>
 
               <button
-                className="btn btn-primary px-4"
+                className="btn btn-primary px-5"
                 onClick={fetchBoughtTests}
-                style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
+                style={{ borderRadius: "0.75rem", padding: "0.9rem 3.5rem"}}
               >
-                جستجو
+                اعمال فیلتر
               </button>
             </div>
           </div>

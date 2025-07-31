@@ -12,9 +12,9 @@ import { useState } from 'react';
 
 
 export default function DashboardPage() {
-  const [darkMode, setDarkMode] = useState(false); // برای تم تاریک
-  const [showCalendarModal, setShowCalendarModal] = useState(false); // نمایش/مخفی‌سازی مودال
-  const [selectedDate, setSelectedDate] = useState(null); // تاریخ انتخاب‌شده
+  const [darkMode, setDarkMode] = useState(false);
+  const [showCalendarModal, setShowCalendarModal] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(null);
 
   return (
     <DashboardLayout>

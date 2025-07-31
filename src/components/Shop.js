@@ -63,7 +63,7 @@ const Shop = () => {
             position: "sticky",
             background: "#fef8f6",
             top: 0,
-            zIndex: 1000,
+            // zIndex: 1000,
             backgroundColor: "white",
             padding: "2px 0 6px 0",
             borderBottom: "1px solid #ccc",

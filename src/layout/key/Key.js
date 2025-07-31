@@ -33,7 +33,7 @@ const Key = () => {
   }, []);
 
   const packages = [
-    { id: 1, name: "بسته (۰, ۱۰) تایی", price: 40000, image: "/images/Key-1.png" },
+    { id: 1, name: "بسته ۱۰ تایی", price: 40000, image: "/images/Key-1.png" },
     { id: 2, name: "بسته ۵۰ تایی", price: 187000, image: "/images/Key-2.png" },
     { id: 3, name: "بسته 100 تایی", price: 350000, image: "/images/Key-3.png" },
     { id: 4, name: "بسته 200 تایی", price: 650000, image: "/images/Key-4.png" },

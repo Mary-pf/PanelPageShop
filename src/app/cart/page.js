@@ -552,7 +552,7 @@ router.push(`/wallet?transactionId=${transaction}`);
 
               <div className="d-grid gap-2 mb-3">
   <button
-    className="btn btn-outline-danger"
+    className="btn btn-danger"
     type="button"
     onClick={handleClearProducts}
     disabled={cartItems.length === 0}
