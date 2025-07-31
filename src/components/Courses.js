@@ -137,9 +137,13 @@ const Courses = () => {
                       src={exam.image}
                       alt={exam.title}
                       className="img-fluid rounded-circle me-3 align-self-center"
-                      style={{ width: "100px", height: "100px", objectFit: "cover" }}
+                      style={{ 
+                        width: "100px",
+                        height: "100px",
+                        objectFit: "cover" }}
                     />
                   )}
+                  
 
                   <div className="card-body card-w d-flex flex-column justify-content-between" style={{ flex: 1 }}>
                     <div>
