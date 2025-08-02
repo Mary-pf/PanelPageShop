@@ -1,26 +1,65 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   BsGridFill,
   BsBasket,
   BsFolder2,
   BsFileEarmarkText,
   BsMap,
-  BsPerson
+  BsPerson,
 } from "react-icons/bs";
 import { FaCrown } from "react-icons/fa";
-import { RiRobot3Line, RiRobot2Fill } from "react-icons/ri";
+import { RiRobot2Fill } from "react-icons/ri";
 import { IoClose } from "react-icons/io5";
 import { useRouter } from "next/navigation";
 import { useLoading } from "@/context/LoadingContext";
-import { useUser } from '@/context/UserContext';
+import { useUser } from "@/context/UserContext";
+import axios from "axios";
+
+const API_BASE = "https://api.braintest.ir/v1";
 
 const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
   const router = useRouter();
   const { showLoader } = useLoading();
   const { user } = useUser();
-  const isAdmin = user?.aliases?.some(alias => alias.id === user.id);
+  const isAdmin = user?.aliases?.some((alias) => alias.id === user.id);
+
+  const [vipStatus, setVipStatus] = useState({
+    active: false,
+    label: "غیرفعال",
+    badgeColor: "secondary",
+  });
+
+  useEffect(() => {
+    const fetchVip = async () => {
+      const token = localStorage.getItem("loginToken");
+      if (!token) return;
+
+      try {
+        const res = await axios.get(`${API_BASE}/auth/`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const vip = res.data.vip;
+        const today = new Date();
+        const expire = new Date(vip?.expire);
+        if (vip?.mode && expire > today) {
+          setVipStatus({
+            active: true,
+            label: "فعال",
+            badgeColor: "warning", // نارنجی
+          });
+        }
+      } catch (err) {
+        console.error("خطا در دریافت VIP:", err);
+      }
+    };
+
+    fetchVip();
+  }, []);
 
   const handleNavigate = (path) => {
     showLoader("در حال بارگذاری...");
@@ -42,6 +81,7 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
           <IoClose />
         </button>
       </div>
+
       <div className="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
         <div className="logo">
           <div>
@@ -72,9 +112,12 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
         </li>
 
         <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/vip")}>
-          <FaCrown />
+          <FaCrown color={vipStatus.active ? "#FFA500" : "#888"} />
           <span className="text-dark" role="button">
-            اشتراک VIP <span className="badge bg-secondary ms-1">غیرفعال</span>
+            اشتراک VIP{" "}
+            <span className={`badge bg-${vipStatus.badgeColor} ms-1`}>
+              {vipStatus.label}
+            </span>
           </span>
         </li>
 
@@ -83,7 +126,7 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
             <li className="d-flex align-items-center gap-2 mb-1" onClick={() => handleNavigate("/files")}>
               <BsFolder2 />
               <span className="text-dark" role="button">
-                پرونده‌های من <span className="badge bg-primary ms-1">جدید</span>
+                پرونده‌های من <span className="badge bg-primary ms-1">به‌زودی</span>
               </span>
             </li>
 
@@ -104,11 +147,6 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
           <span className="text-dark" role="button">همکاران من</span>
         </li>
 
-        <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/ai")}>
-          <RiRobot3Line />
-          <span className="text-dark" role="button">چت هوشمند</span>
-        </li>
-
         <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/tools")}>
           <RiRobot2Fill />
           <span
@@ -116,7 +154,7 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
             role="button"
             style={{ fontSize: "12px", fontWeight: "bold" }}
           >
-            ابزارهای هوش مصنوعی <span className="badge bg-primary ms-1">جدید</span>
+            ابزارهای هوش مصنوعی <span className="badge bg-primary ms-1">به‌زودی</span>
           </span>
         </li>
 

@@ -166,7 +166,7 @@ useEffect(() => {
         handler_id: handlerId,
         data: {
           id: id,
-          productToken: productToken, // خودش همون token هست
+          productToken: productToken,
         },
       },
       {
@@ -187,8 +187,8 @@ const handleIncrease = (id) => {
   const item = cartItems.find((i) => i.id === id);
   if (item) {
     const newCount = item.quantity + 1;
-    addToCart(item); // بروزرسانی در Context
-    updateCartOnServer(item.product_token, newCount, item.handler_id, item.token); // ✅
+    addToCart(item);
+    updateCartOnServer(item.product_token, newCount, item.handler_id, item.token);
   }
 };
 
@@ -196,8 +196,8 @@ const handleDecrease = (id) => {
   const item = cartItems.find((i) => i.id === id);
   if (item && item.quantity > 1) {
     const newCount = item.quantity - 1;
-    removeFromCart(id); // کاهش در Context
-    updateCartOnServer(item.product_token, newCount, item.handler_id); // ✅
+    removeFromCart(id);
+    updateCartOnServer(item.product_token, newCount, item.handler_id);
   }
 };
 
@@ -206,8 +206,8 @@ const handleRemove = (id) => {
   const item = cartItems.find((i) => i.id === id);
   if (!item) return;
 
-  updateCartOnServer(item.product_token, 0, item.handler_id); // درست
-  updateQuantity(id, 0); // حذف از Context
+  updateCartOnServer(item.product_token, 0, item.handler_id);
+  updateQuantity(id, 0);
 };
 
 
@@ -261,16 +261,13 @@ router.push(`/wallet?transactionId=${transaction}`);
 };
 
 
-
   return (
     <DashboardLayout>
-
     <div
     className="rounded-3"
       style={{
-        fontFamily: "'Vazir',  -serif",
-        background:
-        "linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)",
+        // fontFamily: "'Vazir',  -serif",
+        background: "linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)",
       }}
       >
       <div className="container py-5" dir="rtl">
@@ -552,7 +549,7 @@ router.push(`/wallet?transactionId=${transaction}`);
 
               <div className="d-grid gap-2 mb-3">
   <button
-    className="btn btn-danger"
+    className="btn btn-danger rounded-pill"
     type="button"
     onClick={handleClearProducts}
     disabled={cartItems.length === 0}

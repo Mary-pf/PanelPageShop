@@ -434,7 +434,7 @@ body{
   }
   
   .sticky-top-tabs{
-    background-color: #fef8f6 !important;
+    /* background-color: #fef8f6 !important; */
     padding-bottom: 30px !important;
     padding-top: 20px !important;
   }

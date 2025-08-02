@@ -43,7 +43,6 @@ export default function RootLayout({ children }) {
           </LoadingProvider>
         </UserProvider>
 
-        {/* اگر واقعاً نیاز به wow.js داری (انیمیشن اسکرول) */}
         <Script
           src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"
           strategy="afterInteractive"

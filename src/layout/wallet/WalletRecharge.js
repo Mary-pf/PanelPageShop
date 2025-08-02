@@ -36,7 +36,7 @@ const WalletRecharge = () => {
   const [message, setMessage] = useState(null);
   const transactionId = searchParams.get("transactionId");
   const [paidAmount, setPaidAmount] = useState(0);
-const [discountAmount, setDiscountAmount] = useState(0);
+  const [discountAmount, setDiscountAmount] = useState(0);
   const [isDiscountApplied, setIsDiscountApplied] = useState(false);
   const [loading, setLoading] = useState(false);
 const totalAmount = paidAmount + discountAmount;

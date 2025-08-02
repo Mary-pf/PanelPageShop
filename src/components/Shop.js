@@ -58,13 +58,13 @@ const Shop = () => {
 
       <div className="mb-4" dir="ltr" >
         <div
-          className="d-flex flex-wrap shop-color justify-content-center gap-2 sticky-top-tabs shadow-sm"
+          className="d-flex flex-wrap shop-color justify-content-center gap-2 sticky-top-tabs"
           style={{
-            position: "sticky",
-            background: "#fef8f6",
+            // position: "sticky",
+            // background: "#fef8f6",
             top: 0,
             // zIndex: 1000,
-            backgroundColor: "white",
+            // backgroundColor: "white",
             padding: "2px 0 6px 0",
             borderBottom: "1px solid #ccc",
           }}

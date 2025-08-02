@@ -247,8 +247,6 @@ useEffect(() => {
   );
 }
 
-
-
 const DashboardContent = ({
 showCalendarModal,
   setShowCalendarModal,
@@ -268,11 +266,11 @@ showCalendarModal,
         <div className="d-flex justify-content-center mb-4">
        <div
   
-  className="mb-4 px-4 py-3 rounded-4 shadow-sm text-center mx-auto"
+  className="mb-4 px-4 py-3 rounded-4 text-center mx-auto"
   style={{
-    background: darkMode ? "#1f2937" : "#f1f5f9",
-    borderLeft: `5px solid ${accentColor}`,
-    borderRight: `5px solid ${accentColor}`,
+    background: darkMode ? "#1f2937" : "rgb(240, 244, 239)",
+    // borderLeft: `5px solid ${accentColor}`,
+    // borderRight: `5px solid ${accentColor}`,
     transition: "all 0.3s ease",
     display: "inline-block",
     textAlign: "center"
@@ -283,7 +281,7 @@ showCalendarModal,
     style={{
       color: accentColor,
       // fontSize: "1.6rem",
-      textShadow: `1px 1px 2px ${accentColor}55`,
+      // textShadow: `inset 41px 4px 61px 7px rgba(202, 227, 190, 1)`,
     }}
     >
     گزارش کامل و لحظه‌ای عملکرد شما

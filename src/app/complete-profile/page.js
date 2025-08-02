@@ -1,17 +1,16 @@
-"use client";
+// src/app/complete-profile/page.jsx
+'use client';
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
-import axios from "axios"; // 🔄 اصلاح شد: axios معمولی
-
+import axios from "axios";
 import "@/app/complete-profile/complete.css";
 
 export default function CompleteProfile() {
   const router = useRouter();
 
   const forbiddenWords = ["کلینیک", "موسسه", "پایگاه"];
-
   const validationSchema = Yup.object({
     fullName: Yup.string()
       .required("وارد کردن نام الزامی است")
@@ -48,33 +47,27 @@ export default function CompleteProfile() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    // clear error on change
+    setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
   const handleBlur = (e) => {
     const { name } = e.target;
-    if (name === "address") {
-      setTouchedFields((prev) => ({ ...prev, address: true }));
+    setTouchedFields((prev) => ({ ...prev, [name]: true }));
 
-      if (!formData.address.trim()) {
-        setErrors((prev) => ({ ...prev, address: "آدرس را وارد کنید." }));
-      } else {
-        setErrors((prev) => {
-          const { address, ...rest } = prev;
-          return rest;
-        });
-      }
+    if (name === "address" && !formData.address.trim()) {
+      setErrors((prev) => ({ ...prev, address: "آدرس را وارد کنید." }));
     }
   };
 
-  const handleNext = async () => {
-    if (step === 1 && !formData.clinicId.trim()) {
-      alert("کلینیک را انتخاب کنید.");
+  const handleNext = () => {
+    if (step === 1 && !formData.clinicId) {
+      setErrors((prev) => ({ ...prev, clinicId: "کلینیک را انتخاب کنید." }));
       return;
     }
-
     if (step === 2) {
       try {
-        await validationSchema.validate(
+        validationSchema.validateSync(
           { fullName: formData.name },
           { abortEarly: false }
         );
@@ -87,15 +80,16 @@ export default function CompleteProfile() {
         return;
       }
     }
-
-    setStep((prev) => Math.min(prev + 1, 3));
+    setStep((s) => Math.min(s + 1, 3));
   };
 
-  const handlePrev = () => setStep((prev) => Math.max(prev - 1, 1));
+  const handlePrev = () => {
+    setStep((s) => Math.max(s - 1, 1));
+  };
 
-  const validateForm = () => {
+  const validateAll = () => {
     const newErrors = {};
-    if (!formData.clinicId.trim()) newErrors.clinicId = "کلینیک را انتخاب کنید.";
+    if (!formData.clinicId) newErrors.clinicId = "کلینیک را انتخاب کنید.";
     if (!formData.name.trim()) newErrors.name = "نام را وارد کنید.";
     if (!formData.address.trim()) newErrors.address = "آدرس را وارد کنید.";
     return newErrors;
@@ -104,6 +98,7 @@ export default function CompleteProfile() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // final Yup validation for name
     try {
       await validationSchema.validate(
         { fullName: formData.name },
@@ -118,22 +113,22 @@ export default function CompleteProfile() {
       return;
     }
 
-    const newErrors = validateForm();
-    if (Object.keys(newErrors).length > 0) {
+    // validate remaining fields
+    const newErrors = validateAll();
+    if (Object.keys(newErrors).length) {
       setErrors(newErrors);
       return;
     }
 
+    // get token directly
+    const token = localStorage.getItem("loginToken");
+    if (!token) {
+      alert("توکن یافت نشد. لطفاً دوباره وارد شوید.");
+      router.push("/");
+      return;
+    }
+
     try {
-      const tokenData = JSON.parse(localStorage.getItem("loginToken"));
-      const token = tokenData?.token;
-
-      if (!token) {
-        alert("توکن یافت نشد. لطفاً دوباره وارد شوید.");
-        router.push("/");
-        return;
-      }
-
       const payload = {
         name: formData.name,
         category: Number(formData.clinicId),
@@ -146,6 +141,7 @@ export default function CompleteProfile() {
         {
           headers: {
             Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
           },
         }
       );
@@ -157,7 +153,10 @@ export default function CompleteProfile() {
       }
     } catch (error) {
       console.error("❌ خطا در ارسال:", error.response?.data || error.message);
-      alert(error.response?.data?.detail || "خطا در ارسال اطلاعات");
+      alert(
+        error.response?.data?.detail ||
+          "خطا در ارسال اطلاعات، لطفاً مجدداً تلاش کنید."
+      );
     }
   };
 
@@ -218,6 +217,8 @@ export default function CompleteProfile() {
             )}
           </>
         );
+      default:
+        return null;
     }
   };
 
@@ -228,7 +229,6 @@ export default function CompleteProfile() {
 
       <form onSubmit={handleSubmit} className="oval-form">
         <h2>ثبت اطلاعات</h2>
-
         {renderStep()}
 
         <div className="progress-bar-container">
@@ -245,7 +245,7 @@ export default function CompleteProfile() {
               onClick={handlePrev}
               className="btn-oval secondary"
             >
-              قبلی
+              مرحله قبلی
             </button>
           )}
           {step < 3 ? (

@@ -536,7 +536,7 @@ useEffect(() => {
                 style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
       onClick={handleBulkPaste}
               >
-                <IoIosArrowRoundForward /> ارسال آزمون
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#000" d="M1.724 1.053a.5.5 0 0 0-.714.545l1.403 4.85a.5.5 0 0 0 .397.354l5.69.953c.268.053.268.437 0 .49l-5.69.953a.5.5 0 0 0-.397.354l-1.403 4.85a.5.5 0 0 0 .714.545l13-6.5a.5.5 0 0 0 0-.894z" strokeWidth="0.5" stroke="#000"/></svg> ارسال آزمون
               </button>
 
               <div className="position-relative" style={{ flex: "1 1 280px" }}>

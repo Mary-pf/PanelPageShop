@@ -1,101 +1,113 @@
-import React, { useRef, useState } from "react";
+"use client";
+
+import React, { useRef, useState, useEffect } from "react";
 import { BsCart } from "react-icons/bs";
-import { useCart } from "@/context/CartContext";  // حتما آدرس درست کانتکستت رو بزار
+import { FaTrashAlt } from "react-icons/fa";
+import { useCart } from "@/context/CartContext";
 import { useRouter } from "next/navigation";
 
 const Cart = () => {
   const [dropdownCart, setDropdownCart] = useState(false);
-  const [dropdownUser, setDropdownUser] = useState(false);
-
-  const { cartItems } = useCart();  // گرفتن محصولات از کانتکست
-
+  const { cartItems, removeFromCart } = useCart();
+  const cartRef = useRef(null);
   const router = useRouter();
 
-  const toggleDropdownCart = () => {
-    setDropdownCart(!dropdownCart);
-    setDropdownUser(false);
-  };
+  const toggleDropdownCart = () => setDropdownCart((prev) => !prev);
 
-  const cartRef = useRef(null);
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (cartRef.current && !cartRef.current.contains(event.target)) {
+        setDropdownCart(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
-  // جمع تعداد کل آیتم‌ها
   const totalQuantity = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  // وقتی روی آیکون کلیک شد، به صفحه سبد خرید می‌ریم و در صورت باز بودن دکمه‌ها رو مدیریت کن
-  const handleCartClick = () => {
-    router.push("/cart"); // یا آدرس سبد خرید تو
-  };
-
   return (
-    <div
-      className="cart-icon position-relative"
-      style={{ cursor: "pointer" }}
-      onClick={handleCartClick}
-      ref={cartRef}
-      title="رفتن به سبد خرید"
-    >
-      <BsCart size={20} />
-      {totalQuantity > 0 && (
-  <span
-    className="position-absolute badge rounded-pill"
-    style={{
-       backgroundColor: "#FF7043",
-      fontSize: "0.7rem",
-      top: "8px",
-      left: "14px",
-      transform: "none",
-      minWidth: "18px",
-      height: "18px",
-      lineHeight: "18px",
-      padding: "0 5px",
-      display: "flex",
-      justifyContent: "center",
-      alignItems: "center",
-    }}
-  >
-    {totalQuantity}
-    <span className="visually-hidden">تعداد محصولات در سبد خرید</span>
-  </span>
-)}
+    <div className="position-relative" ref={cartRef}>
+      <div
+        className="position-relative"
+        style={{ cursor: "pointer" }}
+        onClick={toggleDropdownCart}
+        title="سبد خرید"
+      >
+        <BsCart size={22} />
+        {totalQuantity > 0 && (
+          <span
+            className="position-absolute start-100 translate-middle badge rounded-pill bg-danger"
+            style={{ fontSize: "0.7rem", minWidth: "18px", height: "18px", top: "20px" }}
+          >
+            {totalQuantity}
+          </span>
+        )}
+      </div>
 
-
-      {/* اگر لازم داری در صورت کلیک روی آیکون، دراپ‌دان باز بشه می‌تونی این کد رو فعال کنی */}
-      {/*dropdownCart && (
+      {dropdownCart && (
         <div
-          className="dropdown-box bg-white shadow rounded p-2 position-absolute"
+          className="shadow-lg p-3 bg-white rounded-3 position-absolute"
           style={{
             top: "50px",
             left: 0,
-            minWidth: "220px",
+            minWidth: "320px",
+            maxHeight: "420px",
+            overflowY: "auto",
             zIndex: 1000,
+            border: "1px solid #eee",
           }}
         >
           {cartItems.length === 0 ? (
-            <p className="text-muted px-2">سبد خرید شما خالی است.</p>
+            <p className="text-muted text-center m-0">سبد خرید شما خالی است</p>
           ) : (
             <>
               <ul className="list-group list-group-flush">
                 {cartItems.map((item, index) => (
-                  <li
-                    key={index}
-                    className="list-group-item d-flex justify-content-between align-items-center px-2"
-                  >
-                    <span>{item.name}</span>
-                    <span className="badge bg-primary rounded-pill">
-                      {item.quantity}
-                    </span>
-                  </li>
+                  <React.Fragment key={item.id}>
+                    <li
+                      className="list-group-item border-0 d-flex align-items-center justify-content-between py-2 px-1"
+                    >
+                      <div className="d-flex align-items-center flex-grow-1">
+                        <div className="me-2">
+                          <div className="fw-semibold" style={{ fontSize: "14px" }}>
+                            {item.title}
+                          </div>
+                          <div
+                            className="text-muted"
+                            style={{ fontSize: "13px" }}
+                          >
+                            {item.quantity} × {item.price.toLocaleString()} تومان
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        className="btn btn-sm btn-outline-danger"
+                        title="حذف"
+                        onClick={() => removeFromCart(item.id)}
+                      >
+                        <FaTrashAlt size={14} />
+                      </button>
+                    </li>
+                    {index < cartItems.length - 1 && (
+                      <hr className="my-1 text-muted" />
+                    )}
+                  </React.Fragment>
                 ))}
               </ul>
-              <div className="mt-3 d-grid px-2">
-                <button className="btn btn-success btn-sm" onClick={() => router.push("/cart")}>
-                  تسویه حساب
+
+              <div className="mt-3 px-1">
+                <button
+                  className="btn btn-primary btn-sm w-100 rounded-pill"
+                  onClick={() => router.push("/cart")}
+                >
+                  مشاهده سبد خرید
                 </button>
               </div>
             </>
           )}
         </div>
-      )*/}
+      )}
     </div>
   );
 };

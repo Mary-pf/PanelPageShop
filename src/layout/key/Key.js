@@ -114,7 +114,7 @@ const Key = () => {
   return (
     <div className="container my-4" dir="rtl">
       <h2 className="text1 text-center">خرید کلید</h2>
-      <p className="text-center">موجودی کیف پول شما: {walletBalance !== null ? toPersianNumber(walletBalance) : '…'} تومان</p>
+      {/* <p className="text-center">موجودی کیف پول شما: {walletBalance !== null ? toPersianNumber(walletBalance) : '…'} تومان</p> */}
       <div className="row g-4 mb-4">
         {packages.map((pkg) => (
           <div key={pkg.id} className="col-md-4 col-sm-6">
