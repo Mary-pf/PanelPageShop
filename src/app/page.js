@@ -122,6 +122,8 @@ const Login = () => {
 
   return (
     <div className="limiter">
+      {/* موج عمودی در سمت چپ */}
+
       <div className="container-login100">
         <div className="wrap-login100">
           <div className="login100-form validate-form d-flex flex-column align-items-center justify-content-center">
@@ -230,19 +232,30 @@ const Login = () => {
               )}
             </Formik>
           </div>
-
-          <div
+  
+        <div
             className="login100-pic js-tilt"
             data-tilt
-            style={{ display: "flex", flexDirection: "column", alignItems: "center" }}
+            style={{ display: "flex", flexDirection: "column", alignItems: "center", backgroundColor:"#2c3e50" }}
           >
+            <svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 1440 320"
+  className="vertical-wave-left"
+>
+  <path
+    fill="#2c3e50"
+    fillOpacity="1"
+    d="M0,160L34.3,154.7C68.6,149,137,139,206,160C274.3,181,343,235,411,218.7C480,203,549,117,617,112C685.7,107,754,181,823,202.7C891.4,224,960,192,1029,192C1097.1,192,1166,224,1234,245.3C1302.9,267,1371,277,1406,282.7L1440,288L1440,0L1405.7,0C1371.4,0,1303,0,1234,0C1165.7,0,1097,0,1029,0C960,0,891,0,823,0C754.3,0,686,0,617,0C548.6,0,480,0,411,0C342.9,0,274,0,206,0C137.1,0,69,0,34,0L0,0Z"
+  />
+</svg>
             <img
+              src="/images/inverted_logo.png"
               loading="lazy"
-              src="/images/logo (2).png"
               alt="BrainTest Logo"
-              style={{ width: "70%" }}
+              style={{ width: "70%", zIndex:"1000" }}
             />
-            <p style={{ marginTop: "10px", fontWeight: "bold", color: "#333" }}>BrainTest</p>
+            <p style={{ marginTop: "10px", fontWeight: "bold", color: "#fff" }}>BrainTest</p>
           </div>
         </div>
       </div>

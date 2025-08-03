@@ -113,10 +113,8 @@ const payload = JSON.stringify({
   };
 
   return (
-    <div className="d-flex flex-column align-items-end gap-2">
-      <button onClick={sendCartAndNavigate} className="btn btn-primary mb-2">
-        <FaShoppingCart size={18} />
-      </button>
+<div className="d-flex align-items-center gap-2 justify-content-end w-100">
+     
 
       {!editing ? (
         <button onClick={handleAdd} className="btn btn-sm btn-outline-success">
@@ -139,6 +137,9 @@ const payload = JSON.stringify({
           </button>
         </div>
       )}
+       <button onClick={sendCartAndNavigate} className="btn btn-primary mb-2">
+        <FaShoppingCart size={18} />
+      </button>
     </div>
   );
 }

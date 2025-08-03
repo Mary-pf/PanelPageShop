@@ -21,7 +21,7 @@ const API_BASE = "https://api.braintest.ir/v1";
 
 const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
   const router = useRouter();
-  const { showLoader } = useLoading();
+  const { showLoader, hideLoader } = useLoading();
   const { user } = useUser();
   const isAdmin = user?.aliases?.some((alias) => alias.id === user.id);
 
@@ -30,6 +30,13 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
     label: "غیرفعال",
     badgeColor: "secondary",
   });
+
+   const handleNavigate = (path) => {
+    showLoader("در حال بارگذاری...");
+    router.push(path);
+        hideLoader();
+
+  };
 
   useEffect(() => {
     const fetchVip = async () => {
@@ -55,16 +62,15 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
         }
       } catch (err) {
         console.error("خطا در دریافت VIP:", err);
+      } finally {
+        hideLoader();
       }
     };
 
     fetchVip();
   }, []);
 
-  const handleNavigate = (path) => {
-    showLoader("در حال بارگذاری...");
-    router.push(path);
-  };
+ 
 
   return (
     <div

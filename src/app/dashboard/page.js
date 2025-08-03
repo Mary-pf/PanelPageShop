@@ -43,13 +43,13 @@ const Dashboard = () => {
 
   const router = useRouter();
   const userRef = useRef(null);
-    const { showLoader } = useLoading();
-    const { user } = useUser();
+const { showLoader, hideLoader } = useLoading();
+  const { user } = useUser();
     const isAdmin = user?.aliases?.some(alias => alias.id === user.id);
   
 
   const handleNavigate = (path) => {
-    showLoader("در حال بارگذاری...");
+    // showLoader("در حال بارگذاری...");
     router.push(path);
   };
 
@@ -69,7 +69,9 @@ const Dashboard = () => {
         setMobile(data.mobile || "");
       } catch (error) {
         console.error("خطا در دریافت اطلاعات کاربر:", error);
-      }
+      }finally {
+      hideLoader();
+    }
     };
     fetchUserData();
   }, [router]);

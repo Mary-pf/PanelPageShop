@@ -24,11 +24,12 @@ export default function RootLayout({ children }) {
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/vite.svg" />
-        <link
+<link rel="icon" type="image/png" sizes="32x32" href="/1002832829.png" />
+<link rel="shortcut icon" href="/1002832829.png" />
+        {/* <link
           href="https://fonts.googleapis.com/css2?family=Vazir&display=swap"
           rel="stylesheet"
-        />
+        /> */}
       </head>
       <body>
         <UserProvider>

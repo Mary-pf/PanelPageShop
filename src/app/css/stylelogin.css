@@ -209,7 +209,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    padding: 40px 130px 33px 95px;
+    padding: 0px 130px 0px 0px;
   }
   
   /*------------------------------------------------------------------
@@ -591,6 +591,24 @@
     font-weight: 400;
     line-height: 1.5;
     }
+
+
+    .vertical-wave-left {
+  position: absolute;
+  left: 530px;
+  top: 59px;
+  height: 106px;
+  width: auto;
+  transform: rotate(-90deg) translateX(-100%);
+  transform-origin: top left;
+  z-index: 0;
+}
+
   
-  
+  @media (max-width: 768px) {
+  .vertical-wave-left {
+    display: none;
+  }
+}
+
   

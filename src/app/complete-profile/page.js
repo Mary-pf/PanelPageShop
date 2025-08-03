@@ -1,4 +1,3 @@
-// src/app/complete-profile/page.jsx
 'use client';
 
 import React, { useState, useEffect } from "react";
@@ -120,7 +119,6 @@ export default function CompleteProfile() {
       return;
     }
 
-    // get token directly
     const token = localStorage.getItem("loginToken");
     if (!token) {
       alert("توکن یافت نشد. لطفاً دوباره وارد شوید.");

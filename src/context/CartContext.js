@@ -17,28 +17,29 @@ export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // دریافت سبد خرید از سرور هنگام لود شدن کامپوننت (اگر توکن موجود بود)
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const fetchCartFromServer = async () => {
-      const token = localStorage.getItem("loginToken");
-      if (!token) {
-        if (typeof window !== "undefined") {
-          try {
-            const stored = localStorage.getItem("cart");
-            setCartItems(
-              stored
-                ? JSON.parse(stored).map(item => ({ ...item, id: String(item.id) }))
-                : []
-            );
-          } catch (e) {
-            console.error("خطا در بارگذاری cart از localStorage:", e);
-            setCartItems([]);
-          }
-        }
-        return;
-      }
 
+    const token = localStorage.getItem("loginToken");
+
+    if (!token) {
+      // اگر توکن نیست، سبد خرید رو از localStorage بخون و مستقیم بذار تو state
+      try {
+        const stored = localStorage.getItem("cart");
+        if (stored) {
+          setCartItems(JSON.parse(stored));
+        } else {
+          setCartItems([]);
+        }
+      } catch (e) {
+        console.error("خطا در بارگذاری cart از localStorage:", e);
+        setCartItems([]);
+      }
+      return;
+    }
+
+    // اگر لاگین هست از سرور بگیر
+    const fetchCartFromServer = async () => {
       setLoading(true);
       try {
         const res = await axios.get("https://api.braintest.ir/v1/pay/cart/", {
@@ -47,7 +48,7 @@ export const CartProvider = ({ children }) => {
 
         if (res.data?.cart?.details) {
           setCartItems(
-            res.data.cart.details.map(item => ({
+            res.data.cart.details.map((item) => ({
               id: String(item.id),
               title: item.title,
               price: item.price,
@@ -61,6 +62,7 @@ export const CartProvider = ({ children }) => {
         }
       } catch (error) {
         console.error("خطا در دریافت سبد خرید از سرور:", error);
+        setCartItems([]);
       } finally {
         setLoading(false);
       }
@@ -69,7 +71,6 @@ export const CartProvider = ({ children }) => {
     fetchCartFromServer();
   }, []);
 
-  // ذخیره خودکار در localStorage هنگامی که cartItems تغییر می‌کند
   useEffect(() => {
     if (typeof window === "undefined") return;
     const token = localStorage.getItem("loginToken");
@@ -82,23 +83,32 @@ export const CartProvider = ({ children }) => {
     }
   }, [cartItems]);
 
-  // افزودن یک محصول به سبد به‌صورت محلی
+  // هماهنگ‌سازی چند تب: اگر تو تب دیگه localStorage تغییر کرد، اینجا هم آپدیت کن
+  useEffect(() => {
+    const onStorageChange = (e) => {
+      if (e.key === "cart") {
+        if (e.newValue) setCartItems(JSON.parse(e.newValue));
+        else setCartItems([]);
+      }
+    };
+    window.addEventListener("storage", onStorageChange);
+    return () => window.removeEventListener("storage", onStorageChange);
+  }, []);
+
   const addToCart = (exam) => {
     setCartItems((prev) => {
       const idStr = String(exam.id);
-      const existing = prev.find((item) => item.id === idStr);
-      const newExam = { ...exam, id: idStr, quantity: 1 };
-      return existing
-        ? prev.map((item) =>
-            item.id === idStr
-              ? { ...item, quantity: item.quantity + 1 }
-              : item
-          )
-        : [...prev, newExam];
+      const exists = prev.some((item) => item.id === idStr);
+      if (exists) {
+        // اگر محصول هست، کاری نکن (مقدار تغییر نکنه)
+        return prev;
+      } else {
+        const newExam = { ...exam, id: idStr, quantity: 1 };
+        return [...prev, newExam];
+      }
     });
   };
 
-  // حذف یا کاهش تعداد یک محصول به‌صورت محلی
   const removeFromCart = (id) => {
     setCartItems((prev) =>
       prev
@@ -109,18 +119,14 @@ export const CartProvider = ({ children }) => {
     );
   };
 
-  // به‌روزرسانی دقیق تعداد یک محصول به‌صورت محلی
   const updateQuantity = (id, quantity) => {
     setCartItems((prev) =>
       quantity <= 0
         ? prev.filter((item) => item.id !== id)
-        : prev.map((item) =>
-            item.id === id ? { ...item, quantity } : item
-          )
+        : prev.map((item) => (item.id === id ? { ...item, quantity } : item))
     );
   };
 
-  // پاک کردن کل سبد به‌صورت محلی
   const clearCart = () => {
     setCartItems([]);
   };
