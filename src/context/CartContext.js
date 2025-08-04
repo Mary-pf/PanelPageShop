@@ -69,7 +69,7 @@ export const CartProvider = ({ children }) => {
     };
 
     fetchCartFromServer();
-  }, []);
+  }, [typeof window !== "undefined" && localStorage.getItem("loginToken")]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

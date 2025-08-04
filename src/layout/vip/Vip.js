@@ -239,7 +239,6 @@ const handleBuyClick = (plan) => {
                   <h6 className="card-subtitle mb-1 text-muted">{plan.duration}</h6>
 
                   {/* نمایش قیمت */}
-
                   {plan.features?.length > 0 && (
                     <ul className="list-group list-group-flush my-3">
                       {plan.features.map((feature, i) => (
@@ -253,8 +252,8 @@ const handleBuyClick = (plan) => {
                       ))}
                     </ul>
                   )}
-<h6 className="card-subtitle mb-3 text-muted">{plan.price}</h6>
-
+                  <h6 className="card-subtitle mb-3 text-muted">{plan.price}</h6>
+                  
                   <button
                     className="btn btn-outline-light rounded-pill px-4"
                     onClick={() => handleBuyClick(plan)}
