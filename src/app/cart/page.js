@@ -53,15 +53,31 @@ const CartPage = () => {
         if (res.data?.cart?.details) {
           const details = res.data.cart.details;
 
-          const mappedItems = details.map(item => ({
-            id: item.id,
-            title: item.title,
-            price: item.price,
-            quantity: item.count,
-            productToken: item.token || null,
-            image: item.image || "",
-            handlerId: item.handler_id || "", // مقدار handlerId از API
-          }));
+          const mappedItems = details.map(item => {
+  // مقدار amount پیش‌فرض 0 یا null بگذاریم
+  let amount = null;
+
+  if (item.handler_id === "wallet" && item.data?.amount) {
+    amount = item.data.amount;
+  }
+  else if (item.handler_id === "vip" && item.data?.id) {
+    // اگر می‌خوای مقدار خاصی اضافه کنی می‌تونی اینجا بگذاری
+    // amount = some value if needed
+  }
+
+  return {
+    id: item.id,
+    title: item.title,
+    price: item.price,
+    quantity: item.count,
+    productToken: item.token || null,
+    image: item.image || "",
+    handlerId: item.handler_id || "",
+    amount: amount, // مقدار جدید amount اضافه شد
+    data: item.data || {}, // اگر لازم داری کل data هم داشته باشی
+  };
+});
+
 
           setServerCartItems(mappedItems);
 

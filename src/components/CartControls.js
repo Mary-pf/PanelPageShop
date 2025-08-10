@@ -20,67 +20,89 @@ export default function CartControls({ item }) {
   const getToken = () => localStorage.getItem('loginToken');
 
   // Send entire cart and navigate
-  const sendCartAndNavigate = async () => {
-    const token = getToken();
-    if (!token) {
-      alert('ابتدا وارد شوید.');
-      return;
-    }
-    showLoader('در حال ارسال سبد خرید...');
+const sendCartAndNavigate = async () => {
+  const token = getToken();
+  if (!token) {
+    alert('ابتدا وارد شوید.');
+    return;
+  }
+  showLoader('در حال ارسال سبد خرید...');
 
-    try {
-      for (const i of cartItems) {
-        // Split handler_id and id from item.id
-const idStr = String(i.id); // 👈 از token استفاده کن چون اون شامل "record/BDI" هست
-const [handler_id, recordId] = idStr.includes('/')
-  ? idStr.split('/')
-  : ['record', idStr];
+  try {
+    for (const i of cartItems) {
+      // اطمینان از وجود handler
+      let handler = i.handler;
+      let recordId = null;
 
-const payload = JSON.stringify({
-  handler_id,
-  data: {
-    id: recordId, // 👈 حالا میشه "BDI"
-    count: i.quantity,
-  },
-});
-        let res;
-        try {
-          res = await fetch("https://api.braintest.ir/v1/pay/cart/", {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-            body: payload,
-          });
-        } catch (networkErr) {
-          console.error('Network error:', networkErr);
-          alert('ارتباط با سرور برقرار نشد.');
-          hideLoader();
-          return;
-        }
-
-        if (!res.ok) {
-          const text = await res.text();
-          console.error(`Server error ${res.status}:`, text);
-          let msg = 'خطا در ارسال آیتم';
-          try {
-            const json = JSON.parse(text);
-            msg = json.devMessages?.[0] || msg;
-          } catch {}
-          alert(msg);
-          hideLoader();
-          return;
-        }
+      if (!handler && i.id?.includes("/")) {
+        const parts = i.id.split("/");
+        handler = parts[0];
+        recordId = parts[1];
       }
-      router.push('/cart');
-    } catch (err) {
-      console.error('Unexpected error:', err);
-      alert('خطای غیرمنتظره رخ داد');
-    } finally {
-      hideLoader();
+
+      if (!handler) {
+        console.error("آیتم بدون handler:", i);
+        continue;
+      }
+
+      // ساخت data بر اساس نوع آیتم
+      const data = {};
+      if (i.handler_data?.id || recordId) {
+        data.id = i.handler_data?.id || recordId;
+      }
+      if (i.quantity) {
+        data.count = i.quantity;
+      }
+      if (i.handler_data?.amount || i.amount) {
+        data.amount = i.handler_data?.amount || i.amount || parseInt(recordId, 10);
+      }
+
+      const payload = JSON.stringify({
+        handler_id: handler,
+        data
+      });
+
+      console.log("Sending payload:", payload);
+
+      let res;
+      try {
+        res = await fetch("https://api.braintest.ir/v1/pay/cart/", {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: payload,
+        });
+      } catch (networkErr) {
+        console.error('Network error:', networkErr);
+        alert('ارتباط با سرور برقرار نشد.');
+        hideLoader();
+        return;
+      }
+
+      if (!res.ok) {
+        const text = await res.text();
+        console.error(`Server error ${res.status}:`, text);
+        let msg = 'خطا در ارسال آیتم';
+        try {
+          const json = JSON.parse(text);
+          msg = json.devMessages?.[0] || msg;
+        } catch {}
+        alert(msg);
+        hideLoader();
+        return;
+      }
     }
-  };
+    router.push('/cart');
+  } catch (err) {
+    console.error('Unexpected error:', err);
+    alert('خطای غیرمنتظره رخ داد');
+  } finally {
+    hideLoader();
+  }
+};
+
 
   const increment = () => {
     const next = quantity + 1;

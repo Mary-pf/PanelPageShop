@@ -57,12 +57,14 @@ const RoadmapPage = () => {
           : [];
         setRoadmaps(
           data.map((item) => ({
-            id: item.handler_data.id,
-            title: item.title,
-            description: item.description,
-            price: item.price,
-            image: item.image || "", // اینجا ممکنه خالی باشه
-            desc: item.description || "توضیح بیشتری وجود ندارد",
+          id: item.id,             // تغییر به item.id که به شکل "records/IVA2" هست (تا با cart هماهنگ باشه)
+    handler: item.handler,   // اضافه کردن handler
+    handler_data: item.handler_data, // اضافه کردن handler_data
+    title: item.title,
+    description: item.description,
+    price: item.price,
+    image: item.image || "",
+    category: item.category || [],
           }))
         );
       } catch (err) {

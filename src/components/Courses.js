@@ -120,9 +120,11 @@ const Courses = () => {
           res.data?.products?.tests && Array.isArray(res.data.products.tests)
             ? res.data.products.tests
             : [];
-        setExams(
+  setExams(
   data.map((item) => ({
-    id: item.handler_data.id,
+    id: item.id,             // تغییر به item.id که به شکل "records/IVA2" هست (تا با cart هماهنگ باشه)
+    handler: item.handler,   // اضافه کردن handler
+    handler_data: item.handler_data, // اضافه کردن handler_data
     title: item.title,
     description: item.description,
     price: item.price,
@@ -130,6 +132,7 @@ const Courses = () => {
     category: item.category || [],
   }))
 );
+
 
       } catch (error) {
         console.error("Error fetching exams:", error);
