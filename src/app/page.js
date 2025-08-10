@@ -1,17 +1,16 @@
 "use client";
 
-"use client";
-
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Formik, Form, Field } from "formik";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
-import axios from 'axios'; // ✅ استفاده مستقیم از axios
+import axios from 'axios';
 import { Alert } from "@/utils/alerts";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from "@/context/UserContext";
 import "./css/stylelogin.css";
+import { redirect } from "next/navigation";
 
 
 const API_BASE = "https://api.braintest.ir/v1";
@@ -20,11 +19,15 @@ const Login = () => {
   const router = useRouter();
   const { showLoader, hideLoader } = useLoading();
   const { setUser } = useUser();
+  const [checkingToken, setCheckingToken] = useState(true);
+
+const [codeError, setCodeError] = useState("");
+const [phoneError, setPhoneError] = useState("");
+
 
   const [step, setStep] = useState(1);
-  const [isFocused, setIsFocused] = useState(false);
+  // const [isFocused, setIsFocused] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [codeError, setCodeError] = useState("");
 
   // تبدیل اعداد فارسی و عربی به انگلیسی
   const toEnglishDigits = (input) => {
@@ -33,14 +36,23 @@ const Login = () => {
       .replace(/[۰-۹]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1728))
       .replace(/[٠-٩]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 1584));
   };
-
-  // بررسی توکن ذخیره شده در localStorage
-  useEffect(() => {
+ useEffect(() => {
     const token = localStorage.getItem("loginToken");
     if (token) {
-      router.push("/dashboard");
+      router.replace("/dashboard");
+    } else {
+      setCheckingToken(false);
     }
-  }, []);
+  }, [router]);
+
+ useEffect(() => {
+  if (checkingToken) {
+    showLoader("لطفا صبر کنید ... !");
+  } else {
+    hideLoader();
+  }
+}, [checkingToken, showLoader, hideLoader]);
+
 
   useEffect(() => {
     hideLoader();
@@ -69,7 +81,7 @@ const Login = () => {
         Alert("خطا", res.data.message || "ارسال کد با خطا مواجه شد", "error");
       }
     } catch (err) {
-      Alert("خطا", err?.response?.data?.message || "خطا در ارسال کد", "error");
+      Alert("خطا", err?.response?.data?.message || "درخواست شما بیش از حد مجاز بوده است کمی بعد دوباره تلاش کنید", "error");
     } finally {
       hideLoader();
       actions.setSubmitting(false);
@@ -121,9 +133,9 @@ const Login = () => {
   };
 
   return (
-    <div className="limiter">
+      <div className="limiter">
       {/* موج عمودی در سمت چپ */}
-
+  {!checkingToken && (
       <div className="container-login100">
         <div className="wrap-login100">
           <div className="login100-form validate-form d-flex flex-column align-items-center justify-content-center">
@@ -142,93 +154,117 @@ const Login = () => {
             >
               {({ isSubmitting, values, handleChange, handleBlur }) => (
                 <Form>
-                  <div className="cube-wrapper position-relative mb-3">
-                    <motion.div
-                      className={`cube3d ${isFocused ? "focused" : ""}`}
-                      style={{ transformStyle: "preserve-3d" }}
-                      animate={{ rotateX: step === 2 ? 180 : 0 }}
-                      transition={{ duration: 0.8, ease: "easeInOut" }}
-                    >
-                      {/* شماره موبایل */}
-                      <div className="face front">
-                        <div className={`position-relative ${codeError ? "validate-input" : ""}`}>
-                          <Field
-                            name="phone"
-                            className="form-control rounded-1"
-                            placeholder="شماره موبایل"
-                            onFocus={() => {
-                              setIsFocused(true);
-                              setCodeError("");
-                            }}
-                            onBlur={(e) => {
-                              handleBlur(e);
-                              const val = e.target.value.trim();
-                              if (val.length < 11) {
-                                setCodeError("شماره موبایل الزامیست!");
-                              } else {
-                                setCodeError("");
-                              }
-                            }}
-                            onChange={(e) => {
-                              const english = toEnglishDigits(e.target.value);
-                              e.target.value = english;
-                              handleChange(e);
-                            }}
-                          />
-                          {codeError && (
-                            <>
-                              <span className="btn-show-pass">
-                                <i className="fa fa-exclamation-circle" aria-hidden="true" />
-                              </span>
-                              <span className="validate-message">{codeError}</span>
-                            </>
-                          )}
-                        </div>
-                      </div>
+  {step === 1 && (
+  <div className="mb-3">
+    <div className={`position-relative ${codeError ? "validate-input" : ""}`}>
+      <Field
+        name="phone"
+        className="form-control rounded-1"
+        placeholder="شماره موبایل"
+        onBlur={(e) => {
+          handleBlur(e);
+          const val = e.target.value.trim();
+          if (val.length < 11) {
+            setCodeError("شماره موبایل الزامیست!");
+          } else {
+            setCodeError("");
+          }
+        }}
+        onChange={(e) => {
+          const english = toEnglishDigits(e.target.value);
+          e.target.value = english;
+          handleChange(e);
+        }}
+        />
+      {codeError && (
+        <>
+          <span className="btn-show-pass">
+            <i className="fa fa-exclamation-circle" aria-hidden="true" />
+          </span>
+          <span className="validate-message">{codeError}</span>
+        </>
+      )}
+    </div>
+  </div>
+)}
 
-                      {/* کد تأیید */}
-                      <div className="face back">
-                        <div className={`position-relative ${codeError ? "validate-input" : ""}`}>
-                          <Field
-                            name="code"
-                            className="form-control rounded-1"
-                            placeholder="کد تأیید"
-                            onFocus={() => {
-                              setIsFocused(true);
-                              setCodeError("");
-                            }}
-                            onBlur={(e) => {
-                              handleBlur(e);
-                              const val = e.target.value.trim();
-                              if (val.length < 5) {
-                                setCodeError("کد تأیید باید حداقل ۵ رقم باشد");
-                              } else {
-                                setCodeError("");
-                              }
-                            }}
-                            onChange={(e) => {
-                              const english = toEnglishDigits(e.target.value);
-                              e.target.value = english;
-                              handleChange(e);
-                            }}
-                          />
-                          {codeError && (
-                            <>
-                              <span className="btn-show-pass">
-                                <i className="fa fa-exclamation-circle" aria-hidden="true" />
-                              </span>
-                              <span className="validate-message">{codeError}</span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </motion.div>
-                  </div>
 
-                  <button className="login100-form-btn" type="submit" disabled={isSubmitting}>
-                    {step === 1 ? "ارسال کد" : "تأیید کد"}
-                  </button>
-                </Form>
+{step === 2 && (
+  <>
+    {/* فیلد شماره موبایل */}
+    <div className="mb-3">
+      <div className={`position-relative ${phoneError ? "validate-input" : ""}`}>
+        <Field
+          name="phone"
+          className="form-control rounded-1"
+          placeholder="شماره موبایل"
+          onBlur={(e) => {
+            handleBlur(e);
+            const val = e.target.value.trim();
+            const regex = /^09\d{9}$/;
+            if (!regex.test(val)) {
+              setPhoneError("شماره موبایل معتبر نیست");
+            } else {
+              setPhoneError("");
+            }
+          }}
+          onChange={(e) => {
+            const english = toEnglishDigits(e.target.value);
+            e.target.value = english;
+            handleChange(e);
+          }}
+        />
+        {phoneError && (
+          <>
+            <span className="btn-show-pass">
+              <i className="fa fa-exclamation-circle" aria-hidden="true" />
+            </span>
+            <span className="validate-message">{phoneError}</span>
+          </>
+        )}
+      </div>
+    </div>
+
+    {/* فیلد کد تأیید */}
+    <div className="mb-3">
+      <div className={`position-relative ${codeError ? "validate-input" : ""}`}>
+        <Field
+          name="code"
+          className="form-control rounded-1"
+          placeholder="کد تأیید"
+          onBlur={(e) => {
+            handleBlur(e);
+            const val = e.target.value.trim();
+            if (val.length < 5) {
+              setCodeError("کد تأیید باید حداقل ۵ رقم باشد");
+            } else {
+              setCodeError("");
+            }
+          }}
+          onChange={(e) => {
+            const english = toEnglishDigits(e.target.value);
+            e.target.value = english;
+            handleChange(e);
+          }}
+        />
+        {codeError && (
+          <>
+            <span className="btn-show-pass">
+              <i className="fa fa-exclamation-circle" aria-hidden="true" />
+            </span>
+            <span className="validate-message">{codeError}</span>
+          </>
+        )}
+      </div>
+    </div>
+  </>
+)}
+
+  <button className="login100-form-btn" type="submit" disabled={isSubmitting}>
+    {step === 1 ? "ارسال کد" : "تأیید کد"}
+  </button>
+</Form>
+
               )}
             </Formik>
           </div>
@@ -247,18 +283,20 @@ const Login = () => {
     fill="#2c3e50"
     fillOpacity="1"
     d="M0,160L34.3,154.7C68.6,149,137,139,206,160C274.3,181,343,235,411,218.7C480,203,549,117,617,112C685.7,107,754,181,823,202.7C891.4,224,960,192,1029,192C1097.1,192,1166,224,1234,245.3C1302.9,267,1371,277,1406,282.7L1440,288L1440,0L1405.7,0C1371.4,0,1303,0,1234,0C1165.7,0,1097,0,1029,0C960,0,891,0,823,0C754.3,0,686,0,617,0C548.6,0,480,0,411,0C342.9,0,274,0,206,0C137.1,0,69,0,34,0L0,0Z"
-  />
+    />
 </svg>
             <img
+            className="brain-logo"
               src="/images/inverted_logo.png"
               loading="lazy"
               alt="BrainTest Logo"
               style={{ width: "70%", zIndex:"1000" }}
             />
-            <p style={{ marginTop: "10px", fontWeight: "bold", color: "#fff" }}>BrainTest</p>
+            <p style={{ marginTop: "10px", fontWeight: "bold", color: "#fff", zIndex:"10000" }}>BrainTest</p>
           </div>
         </div>
       </div>
+    )}
     </div>
   );
 };

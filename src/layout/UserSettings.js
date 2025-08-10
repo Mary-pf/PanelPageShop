@@ -7,6 +7,7 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 
 import { useLoading } from "@/context/LoadingContext";
+import { AiFillHome } from "react-icons/ai";
 
 const UserSettings = () => {
   const router = useRouter();
@@ -114,8 +115,27 @@ const UserSettings = () => {
     <div
       className="d-flex justify-content-center align-items-center min-vh-100 bg-light"
       dir="rtl"
-      style={{ background: "linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)" }}
+      style={{    backgroundImage: "url('/images/Aesthetic wallpaper for phone.jpeg')" }}
     >
+      <button
+        onClick={() => router.push("/")}
+        className="position-fixed d-flex justify-content-center align-items-center"
+        style={{
+          top: "50px",
+          right: "30px",
+          width: "55px",
+          height: "55px",
+          borderRadius: "50%",
+          border: "2px solid #666",
+          backgroundColor: "#fff",
+          zIndex: 1050,
+          boxShadow: "0 0 10px rgba(0,0,0,0.1)",
+          cursor: "pointer",
+        }}
+        aria-label="خانه"
+      >
+              <AiFillHome size={24} />
+      </button>
       <Card
         className="shadow-lg border-0 rounded-5 p-4"
         style={{
@@ -127,7 +147,7 @@ const UserSettings = () => {
         }}
       >
         <Card.Body>
-          <h4 className="text-center mb-4 fw-bold text-primary">ویرایش اطلاعات کاربری</h4>
+          <h4 className="text-center mb-4 fw-bold text-success">ویرایش اطلاعات کاربری</h4>
 
           <Form>
             <div className="d-flex flex-column gap-3">
@@ -149,7 +169,7 @@ const UserSettings = () => {
               </Form.Group>
 
               <Form.Group>
-                <Form.Label className="fw-semibold">نام کامل</Form.Label>
+                <Form.Label className="fw-semibold">نام</Form.Label>
                 <Form.Control
                   type="text"
                   value={userName}

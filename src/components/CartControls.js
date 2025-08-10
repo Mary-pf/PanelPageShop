@@ -19,6 +19,7 @@ export default function CartControls({ item }) {
 
   const getToken = () => localStorage.getItem('loginToken');
 
+  // Send entire cart and navigate
   const sendCartAndNavigate = async () => {
     const token = getToken();
     if (!token) {
@@ -29,7 +30,8 @@ export default function CartControls({ item }) {
 
     try {
       for (const i of cartItems) {
-const idStr = String(i.id);
+        // Split handler_id and id from item.id
+const idStr = String(i.id); // 👈 از token استفاده کن چون اون شامل "record/BDI" هست
 const [handler_id, recordId] = idStr.includes('/')
   ? idStr.split('/')
   : ['record', idStr];

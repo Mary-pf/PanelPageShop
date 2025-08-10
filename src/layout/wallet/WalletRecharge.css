@@ -179,3 +179,10 @@
     color: #e74c3c;
     border: 1.5px solid #e74c3c;
   }
+
+  @media (max-width: 576px) {
+  .payment-methods .payment-card span {
+    font-size: 10px !important;
+    font-weight: bold;
+  }
+}

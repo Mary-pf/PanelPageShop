@@ -121,6 +121,11 @@ const { showLoader, hideLoader } = useLoading();
       router.push("/");
     }
   };
+const navigateWithLoading = (path, message = "در حال بارگذاری...") => {
+  showLoader(message);
+  router.push(path);
+  setDropdownUser(false);
+};
 
   const getShortName = (name) => {
     const words = name.split(" ");
@@ -205,6 +210,11 @@ const { showLoader, hideLoader } = useLoading();
                 <BsPerson />
                 <span className="text-dark" role="button">همکاران من</span>
               </li>
+
+              <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/payment-history")}>
+                        <BsPerson />
+                        <span className="text-dark" role="button">سابقه پرداخت‌های من</span>
+                      </li>
       
               {/* <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/ai")}>
                 <RiRobot3Line />
@@ -231,25 +241,25 @@ const { showLoader, hideLoader } = useLoading();
       {/* Main Content */}
       <div className="main-content">
         {/* Navbar */}
-        <div className="navbar d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+        <div className="navbar d-flex justify-content-between align-items-center px-3 py-2 border-bottom" style={{zIndex:1000}}>
             <BsList size={24} className="menu-icon" onClick={toggleSidebar} />
             <div className="navbar-icons d-flex align-items-center gap-3 position-relative">
               <ThemeToggle darkMode={darkMode} toggleTheme={() => setDarkMode(!darkMode)} />
               <Notifications />
               <Cart />
               <div
-                className="user-icon position-relative d-flex align-items-center gap-2"
+                className="user-icon position-relative d-flex align-items-center gap-2 ms-4"
                 style={{ cursor: 'pointer' }}
                 onClick={toggleDropdownUser}
                 ref={userRef}
               >
-                <BsPerson size={20} />
+                <BsPerson size={20}/>
                 {dropdownUser && (
                   <div
                     className={`dropdown-box custom-dropdown ${darkMode ? 'dark' : 'light'} position-absolute`}
                     style={{ top: '50px', left: 0, zIndex: 1000 }}
                   >
-                    <div className="dropdown-item-box" onClick={() => navigateWithLoading('/user')}>
+<div className="dropdown-item-box" onClick={() => navigateWithLoading('/user')}>
                       <div className="d-flex align-items-center gap-1">
                         <FaUserCircle size={18} />
                         <span className="fw-semibold">اطلاعات کاربری</span>

@@ -7,11 +7,11 @@ import axios from "axios";
 import Link from "next/link";
 import { FiRefreshCcw, FiShare2, FiSearch, FiFilter, FiX } from "react-icons/fi";
 import { useLoading } from "@/context/LoadingContext";
-import "@/components/cognitiveMap.css";
+// import "@/components/cognitiveMap.css";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { IoIosArrowRoundForward } from "react-icons/io";
-import "./sweetAlert.css"
+// import "./sweetAlert.css"
 
 const MyRoadmaps = () => {
   const router = useRouter();
@@ -408,6 +408,7 @@ useEffect(() => {
             textAlign: "center",
             width: "30vw",
             boxShadow: "inset -4px 2px 55px 18px rgba(224, 224, 229, 1)",
+            // backgroundImage: "url('/images/Aesthetic wallpaper for phone.jpeg')"
           }}
         >
           <h4 className="fw-bold mb-0" style={{ color: "#2c3e50" }}>
@@ -494,7 +495,13 @@ useEffect(() => {
   }
 </select>
 
-
+<button
+                        className="btn btn-primary px-4 w-100"
+                        onClick={fetchBoughtTests}
+                        style={{ borderRadius: "0.75rem", padding: "0.5rem 3.5rem" }}
+                      >
+                        اعمال فیلتر
+                      </button>
 
 
                   </div>
@@ -567,7 +574,7 @@ useEffect(() => {
                         onClick={fetchBoughtTests}
                         style={{ borderRadius: "0.75rem", padding: "0.5rem 3.5rem" }}
                       >
-                        اعمال فیلتر
+                      جستجو
                       </button>
                     </div>
                   </div>

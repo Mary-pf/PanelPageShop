@@ -28,7 +28,7 @@
  
 
 body{
-  background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #c9e8cf) !important;
+  /* background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #c9e8cf) !important; */
 }
   
   body.dark .sidebar{

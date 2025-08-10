@@ -105,8 +105,7 @@ const Courses = () => {
   const [selectedCategory, setSelectedCategory] = useState("همه");
   const [loadingExams, setLoadingExams] = useState(false);
 
-  // دریافت آزمون‌ها با axios از مسیر public/products/tests با توکن
-  useEffect(() => {
+    useEffect(() => {
     const fetchExams = async () => {
       setLoadingExams(true);
       try {
@@ -121,19 +120,16 @@ const Courses = () => {
           res.data?.products?.tests && Array.isArray(res.data.products.tests)
             ? res.data.products.tests
             : [];
-  setExams(
-  data.map(item => ({
+        setExams(
+  data.map((item) => ({
     id: item.handler_data.id,
     title: item.title,
-    slug: item.slug,            // اگر لازم نیست، اضافه‌اش کنید
     description: item.description,
     price: item.price,
-    // ↘ اینجا فallback رو بر اساس slug می‌ذاریم:
-    image: item.image || staticImages[item.slug] || "/images/default.png",
+    image: item.image || "",
     category: item.category || [],
   }))
 );
-
 
       } catch (error) {
         console.error("Error fetching exams:", error);

@@ -129,13 +129,13 @@ const RoadmapPage = () => {
                           </div>
                                             <button
                             className="btn btn-sm btn-light ms-1 mt-1"
-                            onClick={() => toggleFlip(exam.id)}
-style={{
-  borderRadius: "12px",
-  color: "#f39c12",
-  fontWeight: "bold",
-  whiteSpace: "nowrap"
-}}                          >
+                            onClick={() => toggleFlip(item.id)}
+                            style={{
+                              borderRadius: "12px",
+                              color: "#f39c12",
+                              fontWeight: "bold",
+                              whiteSpace: "nowrap"
+                            }}>
                             راهنما
                           </button>
                         </div>
@@ -169,7 +169,7 @@ style={{
                       </button>
 
                       <button
-                        className="btn btn-sm mt-2 align-self-start"
+                        className="btn btn-sm mt-1 align-self-start"
                         onClick={() => toggleFlip(item.id)}
                         style={{
                           transform: "rotateX(180deg)",

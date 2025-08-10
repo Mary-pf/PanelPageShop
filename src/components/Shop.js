@@ -56,7 +56,7 @@ const Shop = () => {
   return (
     
 
-      <div className="mb-4" dir="ltr" >
+      <div className="mb-4" dir="ltr">
         <div
           className="d-flex flex-wrap shop-color justify-content-center gap-2 sticky-top-tabs"
           style={{
@@ -69,19 +69,25 @@ const Shop = () => {
             borderBottom: "1px solid #ccc",
           }}
         >
-          {tabs.map((tab) => (
-            <div
-              key={tab}
-              className={`tab-item px-3 py-2 text-nowrap rounded ${
-                activeTab === tab ? "active-tab" : ""
-              }`}
-              onClick={() => setActiveTab(tab)}
-              role="button"
-              style={{ minWidth: "240px", textAlign: "center" }}
-            >
-              {tab}
-            </div>
-          ))}
+          {tabs.map((tab, index) => {
+  const isActive = activeTab === tab;
+  const colorClass = isActive
+    ? `active-tab-${index}` // کلاس داینامیک بر اساس index یا tab
+    : "";
+
+  return (
+    <div
+      key={tab}
+      className={`tab-item px-3 py-2 text-nowrap rounded ${colorClass}`}
+      onClick={() => setActiveTab(tab)}
+      role="button"
+      style={{ minWidth: "240px", textAlign: "center" }}
+    >
+      {tab}
+    </div>
+  );
+})}
+
         </div>
 
         <div style={{ marginTop: "20px" }} />

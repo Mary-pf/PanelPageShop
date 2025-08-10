@@ -6,6 +6,7 @@ import Link from 'next/link';
 import InvoiceInfoForm from '@/components/InvoiceInfoForm';
 import { Modal, Button } from 'react-bootstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import DashboardLayout from '@/components/layouts/DashboardLayout';
 
 
 function formatDate(dateString) {
@@ -128,12 +129,14 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
   }
 
   return (
-    <div dir="rtl" className="py-5" style={{ minHeight: '100vh', fontFamily: 'Vazirmatn, sans-serif', background: 'linear-gradient(to right, #1c1f2f, #12141f)', padding: '2rem 1rem' }}>
+    <DashboardLayout>
+
+    <div dir="rtl" className="py-5" style={{ minHeight: '100vh', fontFamily: 'Vazirmatn, sans-serif', padding: '2rem 1rem' }}>
       <div className="container" style={{ background: 'rgba(255,255,255,0.1)', borderRadius: '1.5rem', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', boxShadow: 'inset 0 0 25px rgba(255,255,255,0.1),0 15px 35px rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.2)', padding: '1rem' }}>
         <div className="card shadow-lg rounded-4" style={{ border: 'none', backgroundColor: '#fff', boxShadow: '0 10px 30px rgba(0,0,0,0.07)' }}>
-          <div className="card-header d-flex flex-column gap-3" style={{ backgroundImage: 'linear-gradient(315deg,#4B6CB7 0%,#182848 74%)', color: '#fff', borderTopLeftRadius: '1rem', borderTopRightRadius: '1rem', padding: '1.25rem 1.5rem', fontWeight: 700, fontSize: '1.6rem' }}>
+<div className="card-header d-flex flex-column gap-3 card-header-custom">
             <div className="mt-3">
-  <button className="btn btn-outline-light btn-sm" onClick={handleShow}>
+  <button className="btn btn-outline-dark btn-sm" onClick={handleShow}>
     ثبت اطلاعات فاکتور
   </button>
 </div>
@@ -183,7 +186,7 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
               <div className="table-responsive" style={{ boxShadow: '0 0 20px rgba(0,0,0,0.08)', borderRadius: '1rem', overflow: 'hidden' }}>
   <table className="table text-center mb-0" style={{ minWidth: 600 }}>
     <thead style={{ backgroundColor: '#4B6CB7', color: '#fff' }}>
-      <tr style={{ fontSize: '0.95rem' }}>
+      <tr style={{ fontSize: '0.95rem', color: "#333" }}>
         <th style={{ padding: '1rem 0.75rem' }}>شماره سفارش</th>
         <th>مبلغ</th>
         <th>تاریخ پرداخت نهایی</th>
@@ -195,11 +198,11 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
     <tbody style={{ fontSize: '0.9rem', backgroundColor: '#fff' }}>
   {paginatedPayments.map((p, index) => (
     <tr
-      key={p.id || p.uid || index}
-      className="align-middle"
-      style={{ transition: 'background 0.2s ease-in-out' }}
-      onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(75,108,183,0.05)'}
-      onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+    key={p.id || p.uid || index}
+    className="align-middle"
+    style={{ transition: 'background 0.2s ease-in-out' }}
+    onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(75,108,183,0.05)'}
+    onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
     >
       <td style={{ padding: '0.9rem 0.75rem', fontWeight: '500' }}>{p.uid}</td>
       <td>{formatPrice(p.paid_amount)}</td>
@@ -209,17 +212,17 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
      <td>
   {p.has_invoice === true ? (
     <Link
-  href={`/payment-history/invoice/${p.uid}`}
-  target="_blank"
-  rel="noopener noreferrer"
-  className="btn btn-sm btn-outline-primary"
+    href={`/payment-history/invoice/${p.uid}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="btn btn-sm btn-outline-primary"
 >
   مشاهده
 </Link>
 
-  ) : (
-    <span className="text-muted">—</span>
-  )}
+) : (
+  <span className="text-muted">—</span>
+)}
 </td>
 
 
@@ -258,7 +261,7 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
       style={{ left: 10, right: "auto" }}
       aria-label="Close"
       onClick={handleClose}
-    />
+      />
   </Modal.Header>
   <Modal.Body>
     <InvoiceInfoForm />
@@ -267,5 +270,6 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
 
 
     </div>
+      </DashboardLayout>
   );
 }

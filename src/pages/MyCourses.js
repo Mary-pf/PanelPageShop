@@ -8,10 +8,10 @@ import Link from "next/link";
 import { FiRefreshCcw, FiShare2, FiSearch, FiFilter, FiX } from "react-icons/fi";
 import { useLoading } from "@/context/LoadingContext";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
-import "@/components/cognitiveMap.css";
+// import "@/components/cognitiveMap.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { IoIosArrowRoundForward } from "react-icons/io";
-import "./sweetAlert.css"
+// import "./sweetAlert.css";
 
 const MyCourses = () => {
   const router = useRouter();
@@ -94,29 +94,38 @@ for (const key in filters) {
         2: "آماده انجام",
       };
 
-      const mappedTests = records.map((record) => {
-        const statusCode = record.status;
-        const statusText = statusTextMap[statusCode] || "نامشخص";
-        return {
-          id: record.test?.id || record.token,
-          token: record.token,
-          slug: record.test?.id?.toLowerCase(),
-          title: `آزمون ${record.test?.id}`,
-          description: `وضعیت: ${statusText}`,
-          price: 0,
-          image: `/images/${record.test?.id}.png`,
-          desc: `مناسب برای سنین ${record.test?.min_age} به بالا`,
-          status: statusText,
-          smsStatus: record.sms ? "ارسال شده" : "ارسال نشده",
-          doneDate: record.submit_on
-            ? new Date(record.submit_on).toLocaleString("fa-IR", {
-                timeZone: "Asia/Tehran",
-              })
-            : null,
-          expireDate: null,
-        };
-      });
-      setBoughtTests(mappedTests);
+      // تبدیل رکوردها به آبجکت‌های نمایش
+const mappedTests = records.map((record) => {
+  const statusCode = record.status;
+  const statusText = statusTextMap[statusCode] || "نامشخص";
+  return {
+    id: record.test?.id || record.token,
+    token: record.token,
+    slug: record.test?.id?.toLowerCase(),
+    title: `آزمون ${record.test?.id}`,
+    description: `وضعیت: ${statusText}`,
+    price: 0,
+    image: `/images/${record.test?.id}.png`,
+    desc: `مناسب برای سنین ${record.test?.min_age} به بالا`,
+    status: statusText,
+    smsStatus: record.sms ? "ارسال شده" : "ارسال نشده",
+    doneDate: record.submit_on
+      ? new Date(record.submit_on).toLocaleString("fa-IR", {
+          timeZone: "Asia/Tehran",
+        })
+      : null,
+    expireDate: null,
+  };
+});
+
+// حذف موارد تکراری بر اساس id آزمون
+const uniqueTests = Array.from(
+  new Map(mappedTests.map(item => [item.id, item])).values()
+);
+
+setBoughtTests(uniqueTests);
+
+      // setBoughtTests(mappedTests);
     } catch (error) {
       console.error("خطا در دریافت آزمون‌ها:", error);
       setBoughtTests([]);
@@ -170,6 +179,11 @@ useEffect(() => {
     fetchBoughtTests();
   }, [router]);
 
+  useEffect(() => {
+  console.log("آزمون‌های خریداری‌شده:", boughtTests);
+}, [boughtTests]);
+
+
   const selectStyle = {
     borderRadius: "0.7rem",
     padding: "0.55rem 1.2rem",
@@ -189,7 +203,6 @@ useEffect(() => {
     setFlippedCards((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  // getStatusButton و handleShare رو منطبق با کد تو گذاشتم بدون تغییر
 
   const getStatusButton = (test) => {
     const quizId = test.id || test.token;
@@ -501,6 +514,13 @@ useEffect(() => {
 </select>
 
 
+              <button
+                className="btn btn-primary px-5 w-100"
+                onClick={fetchBoughtTests}
+                style={{ borderRadius: "0.75rem", padding: "0.9rem 3.5rem"}}
+              >
+                اعمال فیلتر
+              </button>
           </div>
         )}
 
@@ -571,7 +591,7 @@ useEffect(() => {
                 onClick={fetchBoughtTests}
                 style={{ borderRadius: "0.75rem", padding: "0.9rem 3.5rem"}}
               >
-                اعمال فیلتر
+                جستجو
               </button>
             </div>
           </div>

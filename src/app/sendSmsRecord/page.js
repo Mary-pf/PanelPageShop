@@ -5,6 +5,7 @@ import { Modal, Button, Form } from 'react-bootstrap';
 import axios from 'axios';
 import { FiTrash2 } from 'react-icons/fi';
 import { Bold } from 'lucide-react';
+import { AiFillHome } from 'react-icons/ai';
 
 const BulkSMSPage = () => {
 const [rows, setRows] = useState([
@@ -18,6 +19,8 @@ const [rows, setRows] = useState([
   const [isFinishedFilter, setIsFinishedFilter] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [sentExamIds, setSentExamIds] = useState([]);
+  const [examCounts, setExamCounts] = useState({});
+
 
 
 const regenerateRowIds = (rowsWithoutId) => {
@@ -48,6 +51,16 @@ const regenerateRowIds = (rowsWithoutId) => {
       console.error("خطا در دریافت آزمون‌ها:", error);
     }
   };
+
+  useEffect(() => {
+  const counts = {};
+  allExams.forEach(exam => {
+    const examId = exam.test?.id || "نامشخص";
+    counts[examId] = (counts[examId] || 0) + 1;
+  });
+  setExamCounts(counts);
+}, [allExams]);
+
 
   const handlePaste = (e) => {
   e.preventDefault(); // جلو paste شدن پیش‌فرض در input رو می‌گیریم
@@ -85,6 +98,27 @@ const regenerateRowIds = (rowsWithoutId) => {
   setRows(updated);
 };
 
+const getExamCounts = () => {
+  const counts = {};
+
+  allExams.forEach(exam => {
+    // فرض می‌کنیم شناسه آزمون یکتا exam.test.id هست
+    const examId = exam.test?.id || "نامشخص";
+    counts[examId] = (counts[examId] || 0) + 1;
+  });
+
+  return counts;
+};
+
+
+
+// برای حذف تکراری‌ها و گرفتن لیست یونیک:
+const uniqueExams = Object.keys(examCounts).map(id => ({
+  id,
+  count: examCounts[id],
+  // اگر میخوای عنوان رو هم داشته باشی، باید از allExams یا records_filter بگیری:
+  title: id // فعلاً عنوان رو همون id میذاریم
+}));
 
   const getAvailableExams = () => {
   if (currentRowIndex === null) return [];
@@ -126,31 +160,52 @@ const regenerateRowIds = (rowsWithoutId) => {
     setShowModal(false);
   };
 
-  
-const handleSelectExam = (exam) => {
+  const handleSelectExam = (exam) => {
   const updated = [...rows];
   const exams = updated[currentRowIndex].exams || [];
 
-  // اگر آزمون قبلاً انتخاب نشده بود، اضافه کن
   if (!exams.some(e => e.id === exam.id)) {
     exams.push({
       id: exam.id,
       code: exam.test?.id || "نامشخص",
       title: exam.test?.id || "نامشخص"
     });
+    updated[currentRowIndex].exams = exams;
+    setRows(updated);
+
+    // کم کردن تعداد آزمون در examCounts
+    setExamCounts(prev => {
+      const newCounts = { ...prev };
+      if (newCounts[exam.test?.id] > 0) {
+        newCounts[exam.test?.id] -= 1;
+        if (newCounts[exam.test?.id] === 0) {
+          delete newCounts[exam.test?.id];
+        }
+      }
+      return newCounts;
+    });
   }
-  
-  updated[currentRowIndex].exams = exams;
-  setRows(updated);
+
   closeModal();
 };
 
 
+
 const handleRemoveExam = (rowIndex, examId) => {
   const updated = [...rows];
+  const removed = updated[rowIndex].exams.find(exam => exam.id === examId);
   updated[rowIndex].exams = updated[rowIndex].exams.filter(exam => exam.id !== examId);
   setRows(updated);
+
+  if (removed) {
+    setExamCounts(prev => {
+      const newCounts = { ...prev };
+      newCounts[removed.code] = (newCounts[removed.code] || 0) + 1;
+      return newCounts;
+    });
+  }
 };
+
 
 
 const handleDeleteRow = (index) => {
@@ -280,6 +335,26 @@ setSentExamIds(prev => [...new Set([...prev, ...validExamIds])]);
     paddingTop: '3rem',
     paddingBottom: '3rem'
   }}>
+
+    <button
+            onClick={() => router.push("/")}
+            className="position-fixed d-flex justify-content-center align-items-center"
+            style={{
+              top: "30px",
+              right: "30px",
+              width: "55px",
+              height: "55px",
+              borderRadius: "50%",
+              border: "2px solid #666",
+              backgroundColor: "#fff",
+              zIndex: 1050,
+              boxShadow: "0 0 10px rgba(0,0,0,0.1)",
+              cursor: "pointer",
+            }}
+            aria-label="خانه"
+          >
+                  <AiFillHome size={24} />
+          </button>
     <div dir='rtl' style={{
   maxWidth: '900px',
   margin: '3rem auto',
@@ -450,7 +525,6 @@ setSentExamIds(prev => [...new Set([...prev, ...validExamIds])]);
         <button onClick={handleSendSMS} style={successButtonStyle}>ارسال پیامک</button>
       </div>
 
-      {/* Modal ساده بدون بوت‌استرپ - اگر میخوای می‌تونم جدا بنویسم */}
 
       {showModal && (
         <div style={modalOverlayStyle} onClick={closeModal}>
@@ -489,20 +563,24 @@ setSentExamIds(prev => [...new Set([...prev, ...validExamIds])]);
             </div>
 
             <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
-              {getAvailableExams().length > 0 ? (
-                getAvailableExams().map(exam => (
-                  <button
-                    key={exam.id}
-                    onClick={() => handleSelectExam(exam)}
-                    style={examButtonStyle}
-                  >
-                    {exam.test?.id}
-                  </button>
-                ))
-              ) : (
-                <p style={{ textAlign: 'center', color: '#666' }}>آزمونی یافت نشد.</p>
-              )}
-            </div>
+  {Object.keys(examCounts).length > 0 ? (
+  Object.keys(examCounts).map(id => (
+    <button
+      key={id}
+      onClick={() => {
+        const examObj = allExams.find(e => e.test?.id === id);
+        if (examObj) handleSelectExam(examObj);
+      }}
+      style={examButtonStyle}
+    >
+      {id} ({examCounts[id]})
+    </button>
+  ))
+) : (
+  <p style={{ textAlign: 'center', color: '#666' }}>آزمونی یافت نشد.</p>
+)}
+
+</div>
           </div>
         </div>
       )}

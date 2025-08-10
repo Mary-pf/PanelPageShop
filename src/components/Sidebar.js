@@ -152,6 +152,10 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
           <BsPerson />
           <span className="text-dark" role="button">همکاران من</span>
         </li>
+        <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/payment-history")}>
+          <BsPerson />
+          <span className="text-dark" role="button">سابقه پرداخت‌های من</span>
+        </li>
 
         <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/tools")}>
           <RiRobot2Fill />
