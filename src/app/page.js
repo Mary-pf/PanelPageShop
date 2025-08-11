@@ -134,7 +134,6 @@ const [phoneError, setPhoneError] = useState("");
 
   return (
       <div className="limiter">
-      {/* موج عمودی در سمت چپ */}
   {!checkingToken && (
       <div className="container-login100">
         <div className="wrap-login100">
