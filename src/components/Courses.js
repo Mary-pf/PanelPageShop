@@ -32,24 +32,24 @@ const initialExams = [
 ];
 
 const staticImages = {
-  iva2: "/images/IVA2.png",
-  yemsq: "/images/YEMSQ.png",
-  neo: "/images/NEO.png",
-  gardner: "/images/GARDNER.png",
-  mmpi: "/images/MMPI.png",
-  sii: "/images/SII.png",
-  mcmi: "/images/MCMI.png",
-  holland: "/images/HOLLAND.png",
-  mbti: "/images/MBTI.png",
-  bnq: "/images/BNQ.png",
-  caq: "/images/CAQ.png",
-  rcpm: "/images/RCPM.png",
-  apm: "/images/APM.png",
-  ept: "/images/EPT.png",
-  baron: "/images/BARON.png",
-  cdi: "/images/CDI.png",
-  bdi: "/images/BDI.jpeg",
-  moci: "/images/MOCI.png",
+  "تست IVA2": "/images/IVA2.png",
+  "تست YEMSQ": "/images/YEMSQ.png",
+  "تست NEO": "/images/NEO.png",
+  "تست GARDNER": "/images/GARDNER.png",
+  "تست MMPI": "/images/MMPI.png",
+  "تست SII": "/images/SII.png",
+  "تست MCMI": "/images/MCMI.png",
+  "تست HOLLAND": "/images/HOLLAND.png",
+  "تست MBTI": "/images/MBTI.png",
+  "تست BNQ": "/images/BNQ.png",
+  "تست CAQ": "/images/CAQ.png",
+  "تست RCPM": "/images/RCPM.png",
+  "تست APM": "/images/APM.png",
+  "تست EPT": "/images/EPT.png",
+  "تست BARON": "/images/BARON.png",
+  "تست CDI": "/images/CDI.png",
+  "تست BDI": "/images/BDI.jpeg",
+  "تست MOCI": "/images/MOCI.png",
 };
 
 
@@ -122,9 +122,9 @@ const Courses = () => {
             : [];
   setExams(
   data.map((item) => ({
-    id: item.id,             // تغییر به item.id که به شکل "records/IVA2" هست (تا با cart هماهنگ باشه)
-    handler: item.handler,   // اضافه کردن handler
-    handler_data: item.handler_data, // اضافه کردن handler_data
+    id: item.id, // یا id به صورت string مثل item.handler_data?.id
+    handler_id: item.handler || "",  // مقدار درست از سرور بگیر
+    handler_data: item.handler_data || {},
     title: item.title,
     description: item.description,
     price: item.price,
@@ -132,6 +132,7 @@ const Courses = () => {
     category: item.category || [],
   }))
 );
+
 
 
       } catch (error) {
@@ -172,10 +173,9 @@ const Courses = () => {
   };
 
   return (
-    <div className="container my-4" dir="rtl">
+    <div className="container my-4" dir="rtl" style={{ '--bs-gutter-x': '0' }}>
       <h2 className="mb-4 text-center">آزمون‌های روانشناختی</h2>
       {loadingExams && <p className="text-center">در حال دریافت آزمون‌ها...</p>}
-
       {/* دسته‌بندی‌ها */}
       <div
         className="d-flex justify-content-center overflow-auto gap-2 mb-4 px-2 py-1"
@@ -216,16 +216,14 @@ const Courses = () => {
                   className="card card-e h-100 shadow-sm d-flex flex-row"
                   style={{ minHeight: "180px" }}
                 >
-                <img
+<img
   loading="lazy"
-src={
-    exam.image
-    || staticImages[exam.slug]
-    || "/images/default.png"
-  }  alt={exam.title}
+  src={staticImages[exam.title] || "/images/IVA2.png"} 
+  alt={exam.title}
   className="img-fluid rounded-circle me-3 align-self-center"
   style={{ width: "100px", height: "100px", objectFit: "cover" }}
 />
+
 
                   
 

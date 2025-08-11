@@ -56,7 +56,7 @@ const Key = () => {
       id: pkg.id,
       title: pkg.name,
       price: pkg.price,
-      image: pkg.image, // اینجا عکس رو اضافه کردیم
+      image: pkg.image,
     });
 
     router.push("/cart");

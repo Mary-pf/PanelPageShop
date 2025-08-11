@@ -14,7 +14,7 @@ import DashboardLayout from "@/components/layouts/DashboardLayout";
 
 const CartPage = () => {
   const { cartItems, addToCart, removeFromCart, updateQuantity, clearCart } = useCart();
-
+console.log("🚀 cartItems from context:", cartItems);
   const [serverCartItems, setServerCartItems] = useState([]);
   const [walletBalance, setWalletBalance] = useState(0);
   const [discountCode, setDiscountCode] = useState("");

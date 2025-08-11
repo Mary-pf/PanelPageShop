@@ -186,16 +186,29 @@ const VIP = () => {
   }, []);
 
 const handleBuyClick = (plan) => {
-  const item = {
-    id: plan.id,
-    title: plan.title,
-    price: plan.priceValue || 0,
-    type: "vip",
-    image: plan.image,
-  };
-  addToCart(item);
+const item = {
+  id: `vip/${plan.id}`,  // حتما اینکار رو انجام بده
+  title: plan.title,
+  price: plan.priceValue || 0,
+  type: "vip",
+  image: plan.image,
+  handlerId: "vip",  // حتما اضافه کن
+};
+
+
+  console.log("Plan to add:", plan);
+  console.log("Item created:", item);
+
+  try {
+    addToCart(item);
+    console.log("Added to cart successfully");
+  } catch (error) {
+    console.error("Error adding to cart:", error);
+  }
+
   router.push("/cart");
 };
+
 
   return (
     <div className="container my-5" dir="rtl">

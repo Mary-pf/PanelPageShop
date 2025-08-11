@@ -27,7 +27,6 @@ const staticImages = {
   "نقشه شناخت مسیرشناس (استعدادیابی)": "/images/TALENT.png",
   "نقشه شناخت آینده‌پژوه (چشم‌انداز)": "/images/static_vision.png",
   "نقشه شناخت خودآگاه (ویژگی‌های فردی)": "/images/static_self.png",
-  // می‌تونی اینجا عکس‌های بیشتر اضافه کنی
 };
 
 const RoadmapPage = () => {
