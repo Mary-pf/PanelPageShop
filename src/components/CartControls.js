@@ -211,7 +211,7 @@ export default function CartControls({
   return (
     <div className="d-flex align-items-center gap-2 justify-content-end w-100">
       {!editing ? (
-        <button onClick={handleAddClick} className="btn btn-sm btn-outline-success" disabled={loading}>
+        <button onClick={handleAddClick} className="btn btn-sm btn-light mb-2" disabled={loading}>
           افزودن
         </button>
       ) : (

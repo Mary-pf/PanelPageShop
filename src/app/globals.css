@@ -588,30 +588,42 @@ body.dark .text-muted {
 body.dark{
   /* background: "#1e291e" !important; */
     background-image: url('/images/download (9).jpeg') !important;
-     background-size: cover;
-  background-position: center;
   background-repeat: no-repeat;
+  background-position: center top;
+  background-size: cover;
+  background-attachment: fixed;
+  min-height: 100vh;
+  width: 100%;
 }
 
 body.light{
     /* background: "#f0f4ef" !important; */
       background-image: url('/images/download (11).jpeg') !important;
-     background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+    background-repeat: no-repeat;
+  background-position: center top;
+  background-size: cover;
+  background-attachment: fixed;
+  min-height: 100vh;
+  width: 100%;
 }
 body.dark .dashboard-container{
     /* background-image: url('/images/download (9).jpeg') !important; */
-     background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+   background-repeat: no-repeat;
+  background-position: center top;
+  background-size: cover;
+  background-attachment: fixed;
+  min-height: 100vh;
+  width: 100%;
 }
 
 body.light .dashboard-container{
       /* background-image: url('/images/download (11).jpeg') !important; */
-     background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+    background-repeat: no-repeat;
+  background-position: center top;
+  background-size: cover;
+  background-attachment: fixed;
+  min-height: 100vh;
+  width: 100%;
 }
 
 .bg-record{
@@ -1731,4 +1743,26 @@ body.cart-bg {
 body.dash-bg {
     background-color: rgb(240, 244, 239);
   }
+
+
+  .card-bg-light .card-e {
+    background-color: rgba(255, 255, 255, 0.68);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: "inset -4px 2px 55px -7px rgba(234,234,240,1)";
+  color: #222;
+  transition: background-color 0.3s ease;
+}
+
+.card-bg-dark .card-e {
+  background-color: rgba(97, 94, 94, 0.5); /* نیمه شفاف خاکستری */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+  color: white !important;
+  transition: background-color 0.3s ease;
+}
+
 

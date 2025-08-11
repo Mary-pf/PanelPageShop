@@ -84,8 +84,7 @@ const [discountStatus, setDiscountStatus] = useState(""); // valid | invalid | e
     fetchWallet();
   }, []);
 
-useEffect(() => {
-  const fetchCheckoutInfo = async () => {
+ const fetchCheckoutInfo = async () => {
     try {
       const token = localStorage.getItem("loginToken");
       if (!token || !transactionId) return;
@@ -102,50 +101,54 @@ useEffect(() => {
       const checkoutData = res.data.checkout;
       setPaidAmount(checkoutData.paid_amount || 0);
       setDiscountAmount(checkoutData.discount_amount || 0);
-       setValidPaymentMethods(checkoutData.valid_payment_methods || []);
+      setValidPaymentMethods(checkoutData.valid_payment_methods || []);
 
-
-       if (checkoutData.discount_amount > 0) {
-  setIsDiscountApplied(true);
-}
-
+      if (checkoutData.discount_amount > 0) {
+        setIsDiscountApplied(true);
+      } else {
+        setIsDiscountApplied(false);
+      }
     } catch (error) {
       console.error("❌ خطا در دریافت اطلاعات پرداخت:", error);
     }
   };
 
-  fetchCheckoutInfo();
-}, [transactionId]);
+  useEffect(() => {
+    fetchCheckoutInfo();
+  }, [transactionId]);
 
+  const handleApplyDiscount = async () => {
+    if (!discountCode) return;
 
-const handleApplyDiscount = async () => {
-  if (!discountCode) return;
+    try {
+      const token = localStorage.getItem("loginToken");
+      const response = await axios.post(
+        `https://api.braintest.ir/v1/pay/discount/${transactionId}/${discountCode}/`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-  try {
-    const token = localStorage.getItem("loginToken");
-    const response = await axios.post(
-      `https://api.braintest.ir/v1/pay/discount/${transactionId}/${discountCode}/`,
-      {},
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+      const { message, status } = response.data;
 
-    const { message, status } = response.data;
+      setDiscountMessage(message || "کد تخفیف با موفقیت اعمال شد.");
+      setDiscountStatus("valid");
 
-    setDiscountMessage(message || "کد تخفیف با موفقیت اعمال شد.");
-    setDiscountStatus("valid");
-    setIsDiscountApplied(true);
-    // ممکنه بخوای اطلاعات پرداخت رو هم دوباره fetch کنی
-  } catch (error) {
-    const msg = error.response?.data?.message || "کد تخفیف نامعتبر است.";
-    setDiscountMessage(msg);
-    setDiscountStatus("invalid");
-    setIsDiscountApplied(false);
-  }
-};
+      // اینجا فراخوانی تابع اصلاح شد
+      await fetchCheckoutInfo();
+
+    } catch (error) {
+      console.log(error);
+
+      const msg = error.response?.data?.message || "کد تخفیف نامعتبر است.";
+      setDiscountMessage(msg);
+      setDiscountStatus("invalid");
+      setIsDiscountApplied(false);
+    }
+  };
 
 
 

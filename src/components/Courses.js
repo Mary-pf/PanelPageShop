@@ -204,86 +204,82 @@ const Courses = () => {
       {/* لیست آزمون‌ها */}
       <div className="row g-3">
         {filteredExams.length > 0 ? (
-          filteredExams.map((exam) => {
-            const quantity = getQuantity(exam.id);
-                      const isFlipped = flippedCards[exam.id] || false;
+  filteredExams.map((exam, index) => {
+    const quantity = getQuantity(exam.id);
+    const isFlipped = flippedCards[exam.id] || false;
 
-            return (
-              <div key={exam.id} className="col-12 col-md-6 col-lg-4">
-                              <div className="flip-card-container">
-                <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
-                <div
-                  className="card card-e h-100 shadow-sm d-flex flex-row"
-                  style={{ minHeight: "180px" }}
-                >
-<img
-  loading="lazy"
-  src={staticImages[exam.title] || "/images/IVA2.png"} 
-  alt={exam.title}
-  className="img-fluid rounded-circle me-3 align-self-center"
-  style={{ width: "100px", height: "100px", objectFit: "cover" }}
-/>
+    // تعیین کلاس پس‌زمینه بر اساس زوج یا فرد بودن اندیس
+    const cardBgClass = index % 2 === 0 ? "card-bg-light" : "card-bg-dark";
 
-
-                  
-
-                  <div className="card-body card-w d-flex flex-column justify-content-between" style={{ flex: 1 }}>
-                    <div className="d-flex justify-content-between align-items-start">
-                    <div>
-                      <h5 className="card-title fs-6">{exam.title}</h5>
-                      {/* <p className="card-text small">{exam.description}</p> */}
-                    </div>
-                       
-                          <button
-                            className="btn btn-sm btn-light ms-1 mt-1"
-                            onClick={() => toggleFlip(exam.id)}
-                            style={{ borderRadius: "12px", color: "#f39c12", fontWeight: "bold" }}
-                          >
-                            راهنما
-                          </button>
-                        </div>
-                    <p className="card-text fw-bold small">
-                      قیمت: {toPersianDigits(exam.price.toLocaleString())} تومان
-                    </p>
-                    <div className="d-flex align-items-center gap-2 mt-2 justify-content-end" style={{ minHeight: "32px" }}>
-                      <CartControls item={exam} />
-                    </div>
-                    {/* <div className="d-flex align-items-center gap-2 mt-2 justify-content-end" style={{ minHeight: "32px" }}>
-                      <button
-                        className="btn btn-outline-md btn-sm"
-                        style={{ width: "300px" }}
-                        onClick={() => handleNavigate(`/exams/${exam.id}`)}
-                      >
-                        معرفی آزمون
-                      </button>
-                    </div> */}
+    return (
+      <div key={exam.id} className="col-12 col-md-6 col-lg-4">
+        <div className={`flip-card-container ${cardBgClass}`}>
+          <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
+            <div
+              className="card card-e h-100 shadow-sm d-flex flex-row"
+              style={{ minHeight: "180px" }}
+            >
+              <img
+                loading="lazy"
+                src={staticImages[exam.title] || "/images/IVA2.png"}
+                alt={exam.title}
+                className="img-fluid rounded-circle me-3 align-self-center"
+                style={{ width: "100px", height: "100px", objectFit: "cover" }}
+              />
+              <div
+                className="card-body card-w d-flex flex-column justify-content-between"
+                style={{ flex: 1 }}
+              >
+                <div className="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h5 className="card-title fs-6">{exam.title}</h5>
                   </div>
+
+                  <button
+                    className="btn btn-sm btn-light ms-1 mt-1"
+                    onClick={() => toggleFlip(exam.id)}
+                    style={{ borderRadius: "12px", color: "#f39c12", fontWeight: "bold" }}
+                  >
+                    راهنما
+                  </button>
                 </div>
-
-                <div className="flip-card-back bg-back text-white p-4 rounded">
- <p className="text-sm text-white">
-  {staticDescriptions[exam.slug] || staticDescriptions[exam.title] || "توضیحی برای این آزمون ثبت نشده است."}
-</p>
-
-                      <Link href={`/tests/${exam.slug}`} className="btn btn-light btn-sm">
-                        معرفی آزمون
-                      </Link>
-                      <button
-                        className="btn btn-sm mt-2"
-                        onClick={() => toggleFlip(exam.id)}
-                        style={{ transform: "rotateX(180deg)", transition: "transform 0.6s ease" }}
-                      >
-                        <TbArrowBackUpDouble size={32} color="#fff" />
-                      </button>
-                    </div>
-                    </div>
-                    </div>
+                <p className="card-text fw-bold small">
+                  قیمت: {toPersianDigits(exam.price.toLocaleString())} تومان
+                </p>
+                <div
+                  className="d-flex align-items-center gap-2 mt-2 justify-content-end"
+                  style={{ minHeight: "32px" }}
+                >
+                  <CartControls item={exam} />
+                </div>
               </div>
-            );
-          })
-        ) : (
-          !loadingExams && <p className="text-center">آزمونی برای نمایش وجود ندارد.</p>
-        )}
+            </div>
+
+            <div className="flip-card-back bg-back text-white p-4 rounded">
+              <p className="text-sm text-white">
+                {staticDescriptions[exam.slug] || staticDescriptions[exam.title] || "توضیحی برای این آزمون ثبت نشده است."}
+              </p>
+
+              <Link href={`/tests/${exam.slug}`} className="btn btn-light btn-sm">
+                معرفی آزمون
+              </Link>
+              <button
+                className="btn btn-sm mt-2"
+                onClick={() => toggleFlip(exam.id)}
+                style={{ transform: "rotateX(180deg)", transition: "transform 0.6s ease" }}
+              >
+                <TbArrowBackUpDouble size={32} color="#fff" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  })
+) : (
+  !loadingExams && <p className="text-center">آزمونی برای نمایش وجود ندارد.</p>
+)}
+
       </div>
     </div>
   );
