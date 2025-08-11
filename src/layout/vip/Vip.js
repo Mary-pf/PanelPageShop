@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { FaCrown } from "react-icons/fa";
 import { useLoading } from "@/context/LoadingContext";
+import { useCart } from "@/context/CartContext";
+
 import "./vipPlans.css";
 
 /* تبدیل اعداد به فارسی */
@@ -34,6 +36,8 @@ const plansStatic = {
 const VIP = () => {
   const [plans, setPlans] = useState([]);
   const { showLoader, hideLoader } = useLoading();
+  const { addToCartServer, loading } = useCart();
+
 
   useEffect(() => {
     const fetchVIPs = async () => {
@@ -77,6 +81,8 @@ const VIP = () => {
 
     fetchVIPs();
   }, []);
+
+  
 
   const getToken = () => localStorage.getItem("loginToken");
 

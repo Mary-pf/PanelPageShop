@@ -67,7 +67,7 @@ const handlePurchase = async (pkg) => {
     alert("بسته با موفقیت به سبد خرید اضافه شد.");
 
     addToCart({
-      id: `wallet-package-${pkg.id}`, // id یکتا
+      id: `wallet-package-${pkg.id}`,
       title: pkg.name,
       price: pkg.price,
       image: pkg.image,

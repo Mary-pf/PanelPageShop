@@ -44,6 +44,82 @@ const CartPage = () => {
     fetchCart();
   }, [token]);
 
+  // افزایش تعداد محصول
+const handleIncrease = async (productToken) => {
+  if (!token) {
+    Swal.fire({
+      icon: "warning",
+      title: "خطا",
+      text: "لطفاً ابتدا وارد شوید.",
+    });
+    return;
+  }
+
+  try {
+    showLoader("در حال افزایش تعداد محصول...");
+    const item = cart.details.find((i) => i.token === productToken);
+
+    if (!item) throw new Error("محصول یافت نشد.");
+
+    // ارسال درخواست PUT به API
+    await axios.put(
+      `https://api.braintest.ir/v1/pay/cart/${productToken}/`,
+      { count: item.count + 1 }, // فقط تعداد رو می‌فرستیم
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    await fetchCart(); // بروزرسانی سبد خرید
+  } catch (error) {
+    console.error("خطا در افزایش تعداد:", error);
+    Swal.fire({
+      icon: "error",
+      title: "خطا",
+      text: error.response?.data?.message || "افزایش تعداد انجام نشد.",
+    });
+  } finally {
+    hideLoader();
+  }
+};
+
+// کاهش تعداد محصول
+const handleDecrease = async (productToken) => {
+  if (!token) {
+    Swal.fire({
+      icon: "warning",
+      title: "خطا",
+      text: "لطفاً ابتدا وارد شوید.",
+    });
+    return;
+  }
+
+  try {
+    showLoader("در حال کاهش تعداد محصول...");
+    const item = cart.details.find((i) => i.token === productToken);
+
+    if (!item) throw new Error("محصول یافت نشد.");
+    if (item.count <= 1) return; // جلوگیری از کمتر شدن از 1
+
+    // ارسال درخواست PUT به API
+    await axios.put(
+      `https://api.braintest.ir/v1/pay/cart/${productToken}/`,
+      { count: item.count - 1 }, // فقط تعداد رو می‌فرستیم
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    await fetchCart();
+  } catch (error) {
+    console.error("خطا در کاهش تعداد:", error);
+    Swal.fire({
+      icon: "error",
+      title: "خطا",
+      text: error.response?.data?.message || "کاهش تعداد انجام نشد.",
+    });
+  } finally {
+    hideLoader();
+  }
+};
+
+
   // حذف یک محصول با توکن محصول
   const handleRemove = async (productToken) => {
     if (!token) {
@@ -184,18 +260,32 @@ const CartPage = () => {
     }
   };
 
+  useEffect(() => {
+    // ذخیره کلاس قبلی body
+    const prevClass = document.body.className;
+
+    // حذف کلاس light و اضافه کردن کلاس مخصوص صفحه سبد خرید
+    document.body.classList.remove("light");
+    document.body.classList.add("cart-bg");
+
+    // هنگام خروج از صفحه کلاس ها را به حالت قبل برگردان
+    return () => {
+      document.body.className = prevClass;
+    };
+  }, []);
+
   return (
     <DashboardLayout>
       <div
         className="rounded-3"
         style={{
-          backgroundImage: "url('/images/e6708bde-a5dc-4078-ab02-740d9b8e26ef.jpeg')",
+          // backgroundImage: "url('/images/e6708bde-a5dc-4078-ab02-740d9b8e26ef.jpeg')",
           zIndex: 1000,
           backgroundSize: "cover",
           backgroundRepeat: "no-repeat",
           backgroundPosition: "center center",
           minHeight: "100vh",
-          opacity: 0.9,
+          // opacity: 0.9,
         }}
       >
         <div className="container py-5" dir="rtl">
@@ -240,7 +330,7 @@ const CartPage = () => {
                             {item.price?.toLocaleString()} تومان
                           </span>
                         </p>
-                        {/* افزایش/کاهش تعداد کامنت بمونه */}
+
                         {/* <div className="d-flex align-items-center gap-3">
                           <button
                             className="btn btn-outline-light btn-sm rounded-circle"

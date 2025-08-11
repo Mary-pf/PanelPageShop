@@ -1719,4 +1719,16 @@ body.dark .txt-4{
 }
 
 
+body.cart-bg {
+  background-image: url('/images/e6708bde-a5dc-4078-ab02-740d9b8e26ef.jpeg') !important;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-attachment: fixed;
+  opacity: 0.9,
+}
+
+body.dash-bg {
+    background-color: rgb(240, 244, 239);
+  }
 
