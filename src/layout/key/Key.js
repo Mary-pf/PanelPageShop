@@ -3,14 +3,13 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useCart } from "@/context/CartContext";
-import { useRouter } from "next/navigation";
 
 const API_BASE = "https://api.braintest.ir/v1";
 
 const Key = () => {
   const { addToCart } = useCart();
-  const router = useRouter();
   const [walletBalance, setWalletBalance] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchWallet = async () => {
@@ -36,41 +35,60 @@ const Key = () => {
     { id: 5, name: "بسته ۵۰۰ تایی", price: 1500000, image: "/images/Key-5.png" },
   ];
 
-  const handlePurchase = async (pkg) => {
-  try {
-    const token = localStorage.getItem("loginToken");
-    if (!token) return;
+const handlePurchase = async (pkg) => {
+  const token = localStorage.getItem("loginToken");
+  if (!token) {
+    alert("لطفا ابتدا وارد شوید.");
+    return;
+  }
 
-    await axios.post(
+  const payload = {
+    handler_id: "wallet",
+    data: {
+      amount: pkg.price,
+    },
+  };
+
+  console.log("در حال ارسال بسته به سبد خرید:");
+  console.log("توکن:", token);
+  console.log("بسته:", pkg);
+  console.log("payload:", payload);
+
+  setLoading(true);
+  try {
+    const res = await axios.post(
       `${API_BASE}/pay/cart/`,
-      {
-        handler_id: "wallet",
-        data: {
-          amount: pkg.price,
-        },
-      },
+      payload,
       { headers: { Authorization: `Bearer ${token}` } }
     );
 
+    console.log("پاسخ سرور:", res.data);
+
+    alert("بسته با موفقیت به سبد خرید اضافه شد.");
+
     addToCart({
-      id: pkg.id,
+      id: `wallet-package-${pkg.id}`, // id یکتا
       title: pkg.name,
       price: pkg.price,
       image: pkg.image,
+      handler: "wallet",
     });
-
-    router.push("/cart");
-
-  } catch (err) {
-    console.error("خطا در اضافه کردن کلید به سبد:", err);
+  } catch (error) {
+    console.error("خطا در اضافه کردن به سبد خرید:", error);
+    alert("خطا در ارسال به سبد خرید. لطفا دوباره تلاش کنید.");
+  } finally {
+    setLoading(false);
   }
 };
 
-
-
   return (
     <div className="container my-4" dir="rtl">
-      <h2 className="text1 text-center">خرید کلید</h2>
+      <h2 className="text1 text-center">کیف پول</h2>
+      {walletBalance !== null && (
+        <p className="text-center mb-4">
+          موجودی کیف پول شما: {walletBalance.toLocaleString()} تومان
+        </p>
+      )}
       <div className="row g-4 mb-4">
         {packages.map((pkg) => (
           <div key={pkg.id} className="col-md-4 col-sm-6">
@@ -90,8 +108,9 @@ const Key = () => {
                 <button
                   className="btn btn-gradient mt-2 w-100"
                   onClick={() => handlePurchase(pkg)}
+                  disabled={loading}
                 >
-                  خرید با کیف پول
+                  {loading ? "در حال ارسال..." : "ارسال به سبد خرید"}
                 </button>
               </div>
             </div>

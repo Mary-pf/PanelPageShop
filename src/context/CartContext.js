@@ -34,51 +34,44 @@ export const CartProvider = ({ children }) => {
       return;
     }
 
+
+    
+
     // با توکن: از سرور بگیر و همه دسته‌ها رو ترکیب کن
     const fetchCartFromServer = async () => {
-      setLoading(true);
-      try {
-        const res = await axios.get("https://api.braintest.ir/v1/pay/cart/", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+  setLoading(true);
+  try {
+    const res = await axios.get("https://api.braintest.ir/v1/pay/cart/", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
 
-        const products = res.data.products;
+    // *** تغییر اصلی این خط: به جای res.data.products از res.data.cart.details استفاده کردم ***
+    const details = res.data.cart?.details || [];
 
-        if (!products) {
-          setCartItems([]);
-          return;
-        }
+    // *** تغییر در اینجا: به جای چند دسته‌بندی مختلف، مستقیم روی details مپ کردم ***
+    const formatted = details.map((item) => ({
+      id: String(item.id),
+      title: item.title,
+      price: item.price,
+      quantity: item.count || 1,
+      // *** اینجا productToken را از item.token می‌گیریم ***
+      productToken: item.token || null,  
+      image: item.image || "",           
+      // اگر توکن handler_id یا handler_data نداری، مقدار پیشفرض می‌ذاری
+      handler_id: item.handler_id || "record",  
+      handler_data: item.handler_data || {},
+    }));
 
-        const allItems = [
-          ...(products.tests || []),
-          ...(products.roadmaps || []),
-          ...(products.vips || []),
-          // اگر دسته‌های دیگه‌ای هست اضافه کن
-        ];
+    setCartItems(formatted);
+    console.log("سبد خرید بارگذاری شد:", formatted);
+  } catch (error) {
+    console.error("خطا در دریافت سبد خرید از سرور:", error);
+    setCartItems([]);
+  } finally {
+    setLoading(false);
+  }
+};
 
-        const formatted = allItems.map((item) => {
-          const handlerId = item.handler || "record";
-          return {
-            id: String(item.id),
-            title: item.title,
-            price: item.price,
-            quantity: item.count || 1,
-            productToken: item.token || null,  // اضافه کردن productToken
-            image: item.image || "",
-            handler_id: handlerId,
-            handler_data: item.handler_data || {},
-          };
-        });
-
-        setCartItems(formatted);
-        console.log("سبد خرید بارگذاری شد:", formatted);
-      } catch (error) {
-        console.error("خطا در دریافت سبد خرید از سرور:", error);
-        setCartItems([]);
-      } finally {
-        setLoading(false);
-      }
-    };
 
     fetchCartFromServer();
   }, [typeof window !== "undefined" && localStorage.getItem("loginToken")]);
