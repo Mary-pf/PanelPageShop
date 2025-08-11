@@ -263,8 +263,17 @@ showCalendarModal,
   return (
     <>
       <div className="content p-4" style={{ backgroundColor: bgColor, minHeight: "100vh", color: darkMode ? "#e0e6f0" : "#222" }}>
+         <div
+          style={{
+            filter: "blur(5px)",
+            pointerEvents: "none",
+            userSelect: "none",
+          }}
+        >
         <div className="d-flex justify-content-center mb-4">
        <div
+
+    
   
   className="mb-4 px-4 py-3 rounded-4 text-center mx-auto"
   style={{
@@ -519,8 +528,37 @@ icon={<FaCalendarAlt />} title="تقویم روزهای کاری" value="مشا�
   </div>
 </div>
 
+</div>
+        <div
+  style={{
+    position: "absolute",
+    top: "20%",
+    left: "50%",
+    transform: "translateX(-50%)",
+    maxWidth: 600,
+    padding: "1.5rem 1rem",
+    background: "rgba(255,255,255,0.15)",
+    backdropFilter: "blur(12px)",
+    WebkitBackdropFilter: "blur(12px)",
+    borderRadius: 15,
+    color: darkMode ? "rgba(219, 234, 254, 0.9)" : "rgba(30, 41, 59, 0.85)",
+    fontSize: "1.7rem",
+    fontWeight: "600",
+    textAlign: "center",
+    zIndex: 10,
+    userSelect: "none",
+    boxShadow: darkMode
+      ? "0 4px 12px rgba(96, 165, 250, 0.4)"
+      : "0 4px 12px rgba(132, 169, 140, 0.3)",
+    fontFamily: "'Vazirmatn', sans-serif",
+    letterSpacing: "0.02em",
+    lineHeight: 1.4,
+  }}
+>
+  فعلاً این صفحه رو توی ذهن‌تون نگه دارین،  
+  چون به زودی کلی امکانات جالب بهش اضافه می‌کنیم! 😊
+</div>
 
-        
       </div>
 
       <Modal show={showCalendarModal} onHide={() => setShowCalendarModal(false)} centered size="lg">
