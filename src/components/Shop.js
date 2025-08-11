@@ -10,7 +10,7 @@ import { useLoading } from "@/context/LoadingContext";
 const Shop = () => {
   const tabs = [
     "VIPاشتراک",
-    "خرید کلید",
+    "کیف پول",
     "نقشه‌های شناخت",
     "آزمون های روانشناختی",
   ];
@@ -44,7 +44,7 @@ const Shop = () => {
         return <Courses />;
       case "نقشه‌های شناخت":
         return <CognitiveMap />;
-      case "خرید کلید":
+      case "کیف پول":
         return <Key />;
       case "VIPاشتراک":
         return <VIP />;
