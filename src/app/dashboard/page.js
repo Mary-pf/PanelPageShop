@@ -261,7 +261,8 @@ const navigateWithLoading = (path, message = "در حال بارگذاری...") 
             <div className="navbar-icons d-flex align-items-center gap-3 position-relative">
               <ThemeToggle darkMode={darkMode} toggleTheme={() => setDarkMode(!darkMode)} />
               <Notifications />
-              <Cart />
+              <Cart onClick={() => router.push("/cart")}/>
+             
               <div
                 className="user-icon position-relative d-flex align-items-center gap-2 ms-4"
                 style={{ cursor: 'pointer' }}

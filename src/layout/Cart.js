@@ -59,7 +59,17 @@ const Cart = () => {
           }}
         >
           {cartItems.length === 0 ? (
-            <p className="text-muted text-center m-0">سبد خرید شما خالی است</p>
+            <>
+            {/* <p className="text-muted text-center m-0">سبد خرید شما خالی است</p> */}
+             <div className="mt-3 px-1">
+                <button
+                  className="btn btn-primary btn-sm w-100 rounded-pill"
+                  onClick={() => router.push("/cart")}
+                  >
+                  مشاهده سبد خرید
+                </button>
+              </div>
+                  </>
           ) : (
             <>
               <ul className="list-group list-group-flush">
