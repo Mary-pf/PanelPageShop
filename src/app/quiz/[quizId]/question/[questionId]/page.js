@@ -37,17 +37,24 @@ export default function QuestionPage() {
         }
 
         if (contentType.includes('application/json')) {
+        
           const data = JSON.parse(text);
           setQuestions(data.questions || []);
           setHtmlContent('');
         } else if (contentType.includes('text/html')) {
-          router.push(`/quiz/render/${token}/`);
+          console.log("x2");
+          console.log(target);
+          
+          router.push(target);
+          console.log("x3");
         } else {
           setQuestions([]);
           setHtmlContent('');
           Swal.fire({ icon: 'warning', title: 'هشدار', text: 'فرمت پاسخ ناشناخته است.' });
         }
       } catch (error) {
+        console.log(error);
+      
         Swal.fire({ icon: 'error', title: 'خطا', text: 'مشکلی در دریافت سوالات پیش آمده است.' });
         console.error(error);
         setQuestions([]);
