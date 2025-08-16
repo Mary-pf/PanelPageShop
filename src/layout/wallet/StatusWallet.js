@@ -58,8 +58,8 @@ const StatusWallet = () => {
     <div
       className="dropdown-item d-flex justify-content-between align-items-center px-2"
       onClick={() => {
-        showLoader("در حال ورود به کیف پول...");
-        router.push("/wallet");
+        showLoader("در حال انتقال ..");
+        router.push("/shop");
       }}
       style={{ cursor: "pointer", fontSize: "0.85rem" }}
       title={remainingDays ? `اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده` : undefined}

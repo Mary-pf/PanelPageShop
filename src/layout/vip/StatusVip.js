@@ -90,7 +90,7 @@ const VipStatus = () => {
       className="dropdown-item d-flex justify-content-between align-items-center py-1 px-2 rounded"
       onClick={() => {
         showLoader("در حال ورود به بخش VIP...");
-        router.push("/vip");
+        router.push("/shop");
       }}
       style={{
         cursor: "pointer",

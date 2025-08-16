@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, Form } from 'react-bootstrap';
+import { useRouter } from "next/navigation";
 import axios from 'axios';
 import { FiTrash2 } from 'react-icons/fi';
 import { Bold } from 'lucide-react';
@@ -21,6 +22,7 @@ const [rows, setRows] = useState([
   const [sentExamIds, setSentExamIds] = useState([]);
   const [examCounts, setExamCounts] = useState({});
 
+const router = useRouter();
 
 
 const regenerateRowIds = (rowsWithoutId) => {

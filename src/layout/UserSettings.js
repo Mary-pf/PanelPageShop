@@ -113,10 +113,19 @@ const UserSettings = () => {
 
   return (
     <div
-      className="d-flex justify-content-center align-items-center min-vh-100 bg-light"
-      dir="rtl"
-      style={{    backgroundImage: "url('/images/Aesthetic wallpaper for phone.jpeg')" }}
-    >
+  className="d-flex justify-content-center align-items-center min-vh-100 bg-light"
+  dir="rtl"
+  style={{
+    backgroundImage: "url('/images/Aesthetic wallpaper for phone.jpeg')",
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: "center top",
+    backgroundSize: "cover",
+    backgroundAttachment: "fixed",
+    minHeight: "100vh",
+    width: "100%",
+  }}
+>
+
       <button
         onClick={() => router.push("/")}
         className="position-fixed d-flex justify-content-center align-items-center"

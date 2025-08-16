@@ -1277,11 +1277,20 @@ box-shadow: 0 10px 6px rgba(0,0,0,0.1);}
   height: 30px;
 }
 
+body.light .whatsapp-float {
+  background-color: var(--clr-white) !important;
+    border-radius: 50%;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* برای حالت دارک مود */
 body.dark .whatsapp-float {
-  background-color: var(--clr-white); /* پس‌زمینه سفید */
+  background-color: var(--clr-white) !important; /* پس‌زمینه سفید */
   border-radius: 50%;
-  padding: 8px;
+  padding: 10px;
   display: flex;
   align-items: center;
   justify-content: center;

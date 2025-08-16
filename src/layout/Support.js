@@ -2,7 +2,7 @@ import React from "react";
 
 const WhatsAppButton = () => {
   const phoneNumber = "989038995220";
-  const message = "سلام، وقتتون بخیر";
+  const message = "شماره موبایل: 09 نوع مشکل: شرح مشکل:";
   const whatsappLink = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(
     message,
   )}`;

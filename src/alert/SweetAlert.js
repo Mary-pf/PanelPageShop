@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import Swal from "sweetalert2";
-import { useRouter } from "next/navigation";  // توجه: توی app router اینه
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 const sweetalert = () => {
