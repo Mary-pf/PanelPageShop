@@ -11,10 +11,12 @@ import { useLoading } from "@/context/LoadingContext";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { IoIosArrowRoundForward } from "react-icons/io";
+import { TbArrowBackUpDouble } from "react-icons/tb";
 // import "./sweetAlert.css"
 
 const MyRoadmaps = () => {
   const router = useRouter();
+  const [roadmaps, setRoadmaps] = useState([]);
   const [boughtTests, setBoughtTests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [flippedCards, setFlippedCards] = useState({});
@@ -88,8 +90,13 @@ const [roadmapOptions, setRoadmapOptions] = useState([]);
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      // اینجا فقط از خود roadmaps استفاده میکنیم، نه test_roadmaps
-      const roadmaps = response.data?.results?.roadmaps || [];
+const { results } = response.data;
+const roadmaps = [
+  ...(results.roadmaps || []),
+  ...(results.roadmaps_filter || [])
+];
+setRoadmaps(roadmaps);
+
       if (roadmaps.length === 0) {
         setLoading(false);
         hideLoader();
@@ -118,14 +125,15 @@ const [roadmapOptions, setRoadmapOptions] = useState([]);
             id: roadmapItem.id,
             token: roadmapItem.token,
             slug: roadmapItem.roadmap?.id?.toLowerCase() || roadmapItem.id,
-            title: roadmapItem.roadmap?.title || `آزمون ${roadmapItem.id}`,
+title: roadmapItem.title || `آزمون ${roadmapItem.id}`,
+
             description: `وضعیت: ${statusText}`,
             price: 0,
             image: await resolveImage(roadmapItem.id),
-            desc: `مناسب برای سنین -`, // اگر این داده نیست، حذف یا مقدار دیگه بذار
+            desc: `توضیحات -`,
             status: statusText,
             smsStatus: roadmapItem.sms ? "ارسال شده" : "ارسال نشده",
-            doneDate: null,  // چون داده مربوط به رکورد نیست، این رو null میذاریم
+            doneDate: null,
             expireDate: null,
           };
         })
@@ -157,16 +165,15 @@ useEffect(() => {
         "https://api.braintest.ir/v1/roadmap/",
         { headers: { Authorization: `Bearer ${token}` } }
       );
+      
       console.log("raw payload:", data);
 
-      // ۱) آرایه‌ی داخلیِ payload
       const list = Array.isArray(data.results?.roadmaps)
         ? data.results.roadmaps
         : [];
 
       console.log("list to map:", list);
 
-      // ۲) نگاشت روی item.roadmap
       const options = list.map(item => ({
         id:   item.roadmap.id,
         title: item.roadmap.title
@@ -702,10 +709,11 @@ useEffect(() => {
                               </Link>
       
                               <button
-                                className="btn btn-sm mt-2 btn-outline-light"
+                className="btn btn-sm mt-2"
                                 onClick={() => toggleFlip(test.id)}
-                              >
-                                بازگشت
+                                          style={{ transform: "rotateX(180deg)", transition: "transform 0.6s ease" }}
+                      >
+                <TbArrowBackUpDouble size={32} color="#fff" />
                               </button>
                             </div>
                           </div>

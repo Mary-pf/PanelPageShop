@@ -11,6 +11,7 @@ import DashboardLayout from "@/components/layouts/DashboardLayout";
 // import "@/components/cognitiveMap.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { IoIosArrowRoundForward } from "react-icons/io";
+import { TbArrowBackUpDouble } from "react-icons/tb";
 // import "./sweetAlert.css";
 
 const MyCourses = () => {
@@ -719,10 +720,11 @@ useEffect(() => {
                         </Link>
 
                         <button
-                          className="btn btn-sm mt-2 btn-outline-light"
+                className="btn btn-sm mt-2"
                           onClick={() => toggleFlip(test.id)}
+                                          style={{ transform: "rotateX(180deg)", transition: "transform 0.6s ease" }}
                         >
-                          بازگشت
+                <TbArrowBackUpDouble size={32} color="#fff" />
                         </button>
                       </div>
                     </div>

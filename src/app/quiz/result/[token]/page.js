@@ -18,7 +18,6 @@ export default function Page() {
     }
 
     if (!token) return;
-
     fetch(`https://api.braintest.ir/v1/record/result/${token}`, {
       headers: { Authorization: `Bearer ${authToken}` },
     })
