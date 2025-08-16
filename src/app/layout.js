@@ -16,6 +16,9 @@ import { TokenProvider } from '@/context/TokenContext';
 
 export const metadata = {
   title: 'BrainTest',
+  icons: {
+    icon: '/favicon.ico',
+  },
 };
 
 export default function RootLayout({ children }) {
