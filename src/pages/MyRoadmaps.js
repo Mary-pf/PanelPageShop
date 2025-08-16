@@ -110,34 +110,77 @@ setRoadmaps(roadmaps);
       }
 
       // تبدیل داده‌ها برای نمایش
-     const mappedTests = await Promise.all(
-        roadmaps.map(async (roadmapItem) => {
-          const statusCode = roadmapItem.status;
-          const statusTextMap = {
-            0: "عدم اشتراک",
-            1: "تمام شده",
-            2: "آماده انجام",
-            3: "در حال انجام",
-          };
-          const statusText = statusTextMap[statusCode] || "نامشخص";
+const mappedTests = await Promise.all(
+  roadmaps.map(async (roadmapItem) => {
+    const roleProfile = roadmapItem.roles?.[0]?.profile;
 
-          return {
-            id: roadmapItem.id,
-            token: roadmapItem.token,
-            slug: roadmapItem.roadmap?.id?.toLowerCase() || roadmapItem.id,
-title: roadmapItem.title || `آزمون ${roadmapItem.id}`,
+    // وضعیت کلی roadmapItem
+    const statusTextMap = {
+      0: "عدم اشتراک",
+      1: "تمام شده",
+      2: "آماده انجام",
+      3: "در حال انجام",
+    };
+    // تبدیل مقدار status به عدد
+    const statusNumber = Number(roadmapItem.status);
+    const statusText = statusTextMap[statusNumber] || "نامشخص";
 
-            description: `وضعیت: ${statusText}`,
-            price: 0,
-            image: await resolveImage(roadmapItem.id),
-            desc: `توضیحات -`,
-            status: statusText,
-            smsStatus: roadmapItem.sms ? "ارسال شده" : "ارسال نشده",
-            doneDate: null,
-            expireDate: null,
-          };
-        })
-      );
+    // گرفتن آخرین رکورد تست برای نمایش کارت
+    const lastTestRecord = roadmapItem.test_records?.[roadmapItem.test_records.length - 1];
+
+    const testStatus = lastTestRecord?.is_finished
+      ? "انجام‌شده"
+      : lastTestRecord
+      ? "در حال انجام"
+      : "در انتظار";
+
+    const doneDate = lastTestRecord?.submit_on
+      ? new Date(lastTestRecord.submit_on).toLocaleDateString("fa-IR")
+      : null;
+
+    return {
+      id: roadmapItem.id,
+      token: roadmapItem.token,
+      slug: roadmapItem.roadmap?.id?.toLowerCase() || roadmapItem.id,
+      title: roadmapItem.roadmap?.title || roadmapItem.title || `آزمون ${roadmapItem.id}`,
+      description: `وضعیت: ${statusText}`,
+      price: 0,
+      image: await resolveImage(roadmapItem.roadmap?.id || roadmapItem.id),
+      desc: `مناسب برای سنین ${roleProfile?.age ?? "-"} سال`,
+      status: statusText, // وضعیت نهایی از بک‌اند
+      smsStatus: roadmapItem.sms ? "ارسال شده" : "ارسال نشده",
+      doneDate,
+      expireDate: null, // اگر داده expireDate وجود داشت، جایگزین شود
+      authRequired: roadmapItem.auth_required ?? false,
+      isFinished: roadmapItem.is_finished ?? false,
+      inSmsSendingWaitlist: roadmapItem.in_sms_sending_waitlist ?? false,
+      roles: roadmapItem.roles?.map(r => ({
+        title: r.title,
+        profile: {
+          name: r.profile?.name ?? "-",
+          mobile: r.profile?.mobile ?? "-",
+          age: r.profile?.age ?? null,
+          isMale: r.profile?.is_male ?? null,
+        }
+      })) || [],
+      testRecords: roadmapItem.test_records?.map(tr => ({
+        token: tr.token,
+        submitOn: tr.submit_on ? new Date(tr.submit_on).toLocaleDateString("fa-IR") : null,
+        isFinished: tr.is_finished,
+        test: {
+          id: tr.test?.id ?? "-",
+          minAge: tr.test?.min_age ?? null,
+          maxAge: tr.test?.max_age ?? null,
+          genderPermission: tr.test?.gender_permission ?? null,
+        },
+        role: tr.role ?? null,
+      })) || [],
+      createDate: roadmapItem.create ? new Date(roadmapItem.create).toLocaleDateString("fa-IR") : null,
+    };
+  })
+);
+
+
            setBoughtTests(mappedTests);
          } catch (error) {
            console.error("خطا در دریافت آزمون‌ها:", error);
@@ -166,8 +209,6 @@ useEffect(() => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       
-      console.log("raw payload:", data);
-
       const list = Array.isArray(data.results?.roadmaps)
         ? data.results.roadmaps
         : [];

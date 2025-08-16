@@ -484,7 +484,7 @@
       visibility: visible;
       opacity: 1;
       } */
-      @media (max-width: 996px) {      
+      @media (max-width: 106px) {      
         .login100-pic {
 background-color: transparent !important;
         }
@@ -498,12 +498,12 @@ background-color: transparent !important;
   width: 70%;
   height: auto;
   z-index: 1000;
-  content: url("/images/inverted_logo.png"); /* تصویر پیش‌فرض */
+  content: url("/images/inverted_logo.png");
 }
 
 @media (max-width: 996px) {
   .brain-logo {
-    content: url("/images/logo (2).png"); /* تصویر موبایل */
+    content: url("/images/logo (2).png");
   }
 }
   
@@ -564,6 +564,8 @@ background-color: transparent !important;
 
 
   /*  */
+  
+
   @media (max-width: 768px) {
     .wrap-login100 {
       /* flex-direction: column !important; */
@@ -572,12 +574,13 @@ background-color: transparent !important;
     }
   
     .login100-pic {
-      order: -1;
-      margin-bottom: 1.5rem;
-      width: 100%;
-      display: flex !important;
-      justify-content: center;
-      align-items: center;
+        order: -1;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        margin-bottom: 1.5rem;
+        display: flex !important;
+        background: none !important;
     }
   
     .login100-pic img {
@@ -596,6 +599,12 @@ background-color: transparent !important;
   
     .logo-box {
       display: none;
+    }
+  }
+
+  @media (max-width: 968px) {
+      .login100-pic {
+        background: none !important;
     }
   }
 
@@ -626,5 +635,27 @@ background-color: transparent !important;
     display: none;
   }
 }
+
+@media (min-width: 1400px) {
+  .wrap-login100 {
+    max-width: 1400px;
+    margin: 0 auto;   
+    /* padding: 50px 80px; */
+  }
+
+  .login100-pic {
+    width: 40%;  
+    max-width: 600px;
+    flex-shrink: 0;  
+  }
+
+  .login100-form {
+    width: 60%;
+    max-width: 700px;
+  }
+}
+
+
+
 
   
