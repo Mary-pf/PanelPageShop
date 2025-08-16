@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Formik, Form, Field } from "formik";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
@@ -17,12 +17,11 @@ const Login = () => {
   const { showLoader, hideLoader } = useLoading();
   const { setUser } = useUser();
   const [checkingToken, setCheckingToken] = useState(true);
-
-  const [codeError, setCodeError] = useState("");
-  const [phoneError, setPhoneError] = useState("");
-
   const [step, setStep] = useState(1);
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [codeError, setCodeError] = useState("");
+
+  const codeInputsRef = useRef([]);
 
   const toEnglishDigits = (input) => {
     if (!input) return input;
@@ -34,18 +33,16 @@ const Login = () => {
   useEffect(() => {
     const token = localStorage.getItem("loginToken");
     if (token) {
+      showLoader("در حال انتقال به داشبورد ...");
       router.replace("/dashboard");
     } else {
       setCheckingToken(false);
     }
-  }, [router]);
+  }, [router, showLoader]);
 
   useEffect(() => {
-    if (checkingToken) {
-      showLoader("لطفا صبر کنید ... !");
-    } else {
-      hideLoader();
-    }
+    if (checkingToken) showLoader("لطفا صبر کنید ... !");
+    else hideLoader();
   }, [checkingToken, showLoader, hideLoader]);
 
   const Step1Schema = Yup.object({
@@ -66,6 +63,7 @@ const Login = () => {
       if (res.status === 200) {
         setPhoneNumber(englishPhone);
         setStep(2);
+        setTimeout(() => codeInputsRef.current[0]?.focus(), 100);
       } else {
         Alert("خطا", res.data.message || "ارسال کد با خطا مواجه شد", "error");
       }
@@ -83,18 +81,19 @@ const Login = () => {
   };
 
   const handleVerifyCode = async (values, actions) => {
-    const englishCode = toEnglishDigits(values.code);
+    const englishCode = values.code.map(toEnglishDigits).join("");
 
-    if (!englishCode || englishCode.length < 5) {
+    if (englishCode.length !== 5) {
       setCodeError("کد تأیید باید ۵ رقم باشد");
       actions.setSubmitting(false);
       return;
     }
 
     setCodeError("");
+    actions.setSubmitting(true);
+    setTimeout(() => showLoader("در حال ورود ..."), 0);
 
     try {
-      showLoader("در حال بررسی کد...");
       const res = await axios.post(`${API_BASE}/auth/`, {
         mobile: phoneNumber,
         verification_code: englishCode,
@@ -112,6 +111,9 @@ const Login = () => {
         });
 
         const hasCompletedProfile = userData.new_user;
+        showLoader("در حال انتقال به داشبورد ...");
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
         router.push(hasCompletedProfile ? "/complete-profile" : "/dashboard");
       } else {
         Alert("خطا", res.data.message || "کد نادرست", "error");
@@ -119,8 +121,21 @@ const Login = () => {
     } catch (err) {
       Alert("خطا", err?.response?.data?.message || "خطا در تأیید کد", "error");
     } finally {
-      hideLoader();
       actions.setSubmitting(false);
+      hideLoader();
+    }
+  };
+
+  const handleCodeInputChange = (e, index, values, setFieldValue) => {
+    const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
+    setFieldValue(`code[${index}]`, val);
+
+    if (val && index < 4) codeInputsRef.current[index + 1]?.focus();
+  };
+
+  const handleKeyDown = (e, index, values, setFieldValue) => {
+    if (e.key === "Backspace" && !values.code[index] && index > 0) {
+      codeInputsRef.current[index - 1]?.focus();
     }
   };
 
@@ -129,24 +144,19 @@ const Login = () => {
       {!checkingToken && (
         <div className="container-login100">
           <div className="row g-0" style={{ minHeight: "90vh", position: "relative" }}>
-            
-            {/* ستون فرم */}
             <div className="col-lg-6 d-flex align-items-center justify-content-center bg-light rounded-3 position-relative">
               <div className="login100-form-wrapper w-100 p-4">
                 <h2 className="txt-4 mb-4 text-center">ورود / ثبت‌نام</h2>
                 <Formik
-                  initialValues={{ phone: "", code: "" }}
+                  initialValues={{ phone: "", code: ["", "", "", "", ""] }}
                   validationSchema={step === 1 ? Step1Schema : null}
                   onSubmit={(values, actions) => {
-                    if (step === 1) {
-                      handleSendCode(values, actions);
-                    } else {
-                      handleVerifyCode(values, actions);
-                    }
+                    if (step === 1) handleSendCode(values, actions);
+                    else handleVerifyCode(values, actions);
                   }}
                 >
-                  {({ isSubmitting, handleChange, handleBlur }) => (
-                    <Form>
+                  {({ isSubmitting, values, setFieldValue }) => (
+                    <Form className="text-center">
                       {step === 1 && (
                         <div className="mb-3">
                           <Field
@@ -154,114 +164,58 @@ const Login = () => {
                             className="form-control rounded-1 mx-auto"
                             style={{ maxWidth: "300px" }}
                             placeholder="شماره موبایل"
-                            onBlur={(e) => {
-                              handleBlur(e);
-                              const val = e.target.value.trim();
-                              if (val.length < 11) setCodeError("شماره موبایل الزامیست!");
-                              else setCodeError("");
-                            }}
                             onChange={(e) => {
-                              const english = toEnglishDigits(e.target.value);
-                              e.target.value = english;
-                              handleChange(e);
+                              e.target.value = toEnglishDigits(e.target.value);
+                              setFieldValue("phone", e.target.value);
                             }}
                           />
-                          {codeError && (
-                            <div
-                              className="text-danger text-center mx-auto mt-1"
-                              style={{ maxWidth: "300px" }}
-                            >
-                              {codeError}
-                            </div>
-                          )}
                         </div>
                       )}
 
-                      {step === 2 && (
-                        <>
-                          {/* شماره موبایل */}
-                          <div className="mb-3">
-                            <Field
-                              name="phone"
-                              className="form-control rounded-1 mx-auto"
-                              style={{ maxWidth: "300px" }}
-                              placeholder="شماره موبایل"
-                              onBlur={(e) => {
-                                handleBlur(e);
-                                const val = e.target.value.trim();
-                                if (val.length < 11) setPhoneError("شماره موبایل الزامیست!");
-                                else setPhoneError("");
-                              }}
-                              onChange={(e) => {
-                                const english = toEnglishDigits(e.target.value);
-                                e.target.value = english;
-                                handleChange(e);
-                              }}
-                            />
-                            {phoneError && (
-                              <div
-                                className="text-danger text-center mx-auto mt-1"
-                                style={{ maxWidth: "300px" }}
-                              >
-                                {phoneError}
-                              </div>
-                            )}
-                          </div>
+  {step === 2 && (
+  <div className="mb-3 d-flex justify-content-center">
+    <input
+      type="text"
+      name="code"
+      maxLength={5}
+      value={values.code.join("")}
+      onChange={(e) => {
+        // ورودی همونطور که هست نمایش داده میشه (فارسی یا انگلیسی)
+        setFieldValue("code", e.target.value.split(""));
+      }}
+      className="form-control text-center"
+      style={{
+        maxWidth: "200px",
+        fontSize: "1.2rem",
+        fontWeight: "bold",
+        border: "1px solid #ccc",
+        borderRadius: "6px",
+        letterSpacing: "8px",
+      }}
+      placeholder="کد تایید"
+    />
+  </div>
+)}
 
-                          {/* کد تأیید */}
-                          <div className="mb-3">
-                            <Field
-                              name="code"
-                              className="form-control rounded-1 mx-auto"
-                              style={{ maxWidth: "300px" }}
-                              placeholder="کد تأیید"
-                              onBlur={(e) => {
-                                handleBlur(e);
-                                const val = e.target.value.trim();
-                                if (val.length < 5)
-                                  setCodeError("کد تأیید باید حداقل ۵ رقم باشد");
-                                else setCodeError("");
-                              }}
-                              onChange={(e) => {
-                                const english = toEnglishDigits(e.target.value);
-                                e.target.value = english;
-                                handleChange(e);
-                              }}
-                            />
-                            {codeError && (
-                              <div
-                                className="text-danger text-center mx-auto mt-1"
-                                style={{ maxWidth: "300px" }}
-                              >
-                                {codeError}
-                              </div>
-                            )}
-                          </div>
-                        </>
-                      )}
+                      {codeError && <div className="text-danger mb-2">{codeError}</div>}
 
-                      <div className="d-flex justify-content-center">
-                        <button
-                          className="btn btn-primary w-75 mx-auto"
-                          type="submit"
-                          disabled={isSubmitting}
-                          style={{ maxWidth: "300px", width: "100%" }}
-                        >
-                          {step === 1 ? "ارسال کد" : "تأیید کد"}
-                        </button>
-                      </div>
+                      <button
+                        type="submit"
+                        className="btn btn-primary w-75 mx-auto"
+                        disabled={isSubmitting}
+                        style={{ maxWidth: "300px", width: "100%" }}
+                      >
+                        {step === 1 ? "ارسال کد" : "تأیید کد"}
+                      </button>
                     </Form>
                   )}
                 </Formik>
               </div>
-
-             
             </div>
 
-            {/* ستون تصویر */}
             <div
               className="col-lg-6 d-flex flex-column align-items-center justify-content-center"
-              style={{ backgroundColor: "#2c3e50", color: "#fff", padding:"20px 40px" }}
+              style={{ backgroundColor: "#2c3e50", color: "#fff", padding: "20px 40px" }}
             >
               <img
                 src="/images/inverted_logo.png"

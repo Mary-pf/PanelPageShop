@@ -602,7 +602,7 @@ background-color: transparent !important;
     }
   }
 
-  @media (max-width: 968px) {
+  @media (max-width: 1068px) {
       .bg-c {
         background: none !important;
     }
@@ -673,6 +673,12 @@ background-color: transparent !important;
     max-width: 50%;
   }
 }
+
+input:focus {
+  border-color: #007bff;
+  outline: none;
+}
+
 
 
 
