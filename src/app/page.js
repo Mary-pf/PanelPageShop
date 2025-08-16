@@ -261,13 +261,13 @@ const Login = () => {
             {/* ستون تصویر */}
             <div
               className="col-lg-6 d-flex flex-column align-items-center justify-content-center"
-              style={{ backgroundColor: "#2c3e50", color: "#fff" }}
+              style={{ backgroundColor: "#2c3e50", color: "#fff", padding:"20px 40px" }}
             >
               <img
                 src="/images/inverted_logo.png"
                 alt="BrainTest Logo"
                 className="img-fluid"
-                style={{ maxWidth: "70%" }}
+                style={{ maxWidth: "60%" }}
               />
               <p className="mt-3 fw-bold">BrainTest</p>
             </div>
