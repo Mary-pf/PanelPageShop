@@ -146,8 +146,8 @@ const DashboardLayout = ({ children }) => {
 
                     <hr className="dropdown-divider" />
                     <div className="dropdown-item-box"><StatusWallet /></div>
-                    <hr className="dropdown-divider" />
-                    <div className="dropdown-item-box"><StatusKeys /></div>
+                    {/* <hr className="dropdown-divider" />
+                    <div className="dropdown-item-box"><StatusKeys /></div> */}
                     <hr className="dropdown-divider" />
                     <div className="dropdown-item-box"><VipStatus /></div>
                     <hr className="dropdown-divider" />

@@ -156,8 +156,8 @@ const Dashboard = () => {
 
                   <StatusWallet />
 
-                  <hr className="hr-line my-1" />
-                  <StatusKeys />
+                  {/* <hr className="hr-line my-1" />
+                  <StatusKeys /> */}
 
                   <hr className="hr-line my-1" />
 

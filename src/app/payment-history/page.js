@@ -201,7 +201,7 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
             </div>
           </div>
           <div className="card-body p-2 p-md-3">
-  <div className="d-flex flex-wrap gap-2 mb-3 justify-content-start">
+  {/* <div className="d-flex flex-wrap gap-2 mb-3 justify-content-start">
     <input
       type="search"
       placeholder="جستجو شماره سفارش"
@@ -233,7 +233,7 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
       <option value="2">کیف پول</option>
       <option value="3">کارت به کارت</option>
     </select>
-  </div>
+  </div> */}
 
   <div className="table-responsive" style={{ overflowX: 'auto' }}>
     <table className="table table-sm text-center mb-0" style={{ minWidth: 600 }}>
