@@ -13,6 +13,7 @@ import { QuizProvider } from '@/context/QuizContext';
 import { CartProvider } from '@/context/CartContext';
 import { TokenProvider } from '@/context/TokenContext';
 import { AuthProvider } from '@/context/AuthContext';
+import NetworkStatusAlert from '@/components/NetworkStatusAlert';
 // import { BoughtTestsProvider } from '@/context/BoughtTestsContext';
 
 export const metadata = {
@@ -42,7 +43,9 @@ export default function RootLayout({ children }) {
               <CartProvider>
             <QuizProvider>
                 <TokenProvider>
-                  <GlobalLayoutClient>{children}</GlobalLayoutClient>
+                  <GlobalLayoutClient>
+                     <NetworkStatusAlert />
+                    {children}</GlobalLayoutClient>
                 </TokenProvider>
             </QuizProvider>
               </CartProvider>
