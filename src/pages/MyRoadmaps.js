@@ -12,6 +12,7 @@ import DashboardLayout from "@/components/layouts/DashboardLayout";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { IoIosArrowRoundForward } from "react-icons/io";
 import { TbArrowBackUpDouble } from "react-icons/tb";
+import { useGlobalUI } from "@/context/GlobalUIContext";
 // import "./sweetAlert.css"
 
 const MyRoadmaps = () => {
@@ -21,7 +22,7 @@ const MyRoadmaps = () => {
   const [loading, setLoading] = useState(true);
   const [flippedCards, setFlippedCards] = useState({});
   const [showFilters, setShowFilters] = useState(false);
-  const { showLoader, hideLoader } = useLoading() || {};
+const { showLoader, hideLoader, showToast } = useGlobalUI();
   const [isStatusOpen, setIsStatusOpen] = useState(false);
 const [roadmapOptions, setRoadmapOptions] = useState([]);
 
@@ -230,10 +231,8 @@ useEffect(() => {
   fetchRoadmaps();
 }, []);
 
-
-
      
-       useEffect(() => {
+useEffect(() => {
          fetchBoughtTests();
        }, [router]);
 
@@ -441,9 +440,10 @@ useEffect(() => {
   }
 };
 
-  
-  if (loading)
-    return <p className="text-center mt-5"> ... در حال بارگذاری نقشه شناخت</p>;
+  useEffect(() => {
+  showLoader?.("در حال دریافت نقشه شناخت‌های من...");
+  fetchBoughtTests().finally(() => hideLoader?.());
+}, []);
 
   return (
     <DashboardLayout>

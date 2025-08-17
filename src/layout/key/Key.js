@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useCart } from "@/context/CartContext";
+import { useGlobalUI } from "@/context/GlobalUIContext";
 
 const API_BASE = "https://api.braintest.ir/v1";
 
@@ -10,11 +11,14 @@ const Key = () => {
   const { addToCart } = useCart();
   const [walletBalance, setWalletBalance] = useState(null);
   const [loading, setLoading] = useState(false);
+  const { showLoader, hideLoader, showToast } = useGlobalUI();
 
   useEffect(() => {
     const fetchWallet = async () => {
       const token = localStorage.getItem("loginToken");
       if (!token) return;
+
+      showLoader("در حال دریافت موجودی کیف پول...");
       try {
         const res = await axios.get(`${API_BASE}/auth/`, {
           headers: { Authorization: `Bearer ${token}` },
@@ -22,6 +26,9 @@ const Key = () => {
         setWalletBalance(res.data.wallet || 0);
       } catch (error) {
         setWalletBalance(0);
+        showToast("خطا در دریافت موجودی کیف پول", "danger");
+      } finally {
+        hideLoader();
       }
     };
     fetchWallet();
@@ -35,57 +42,49 @@ const Key = () => {
     { id: 5, name: "بسته ۵۰۰ تایی", price: 1500000, image: "/images/Key-5.png" },
   ];
 
-const handlePurchase = async (pkg) => {
-  const token = localStorage.getItem("loginToken");
-  if (!token) {
-    alert("لطفا ابتدا وارد شوید.");
-    return;
-  }
+  const handlePurchase = async (pkg) => {
+    const token = localStorage.getItem("loginToken");
+    if (!token) {
+      showToast("لطفا ابتدا وارد شوید.", "warning");
+      return;
+    }
 
-  const payload = {
-    handler_id: "wallet",
-    data: {
-      amount: pkg.price,
-    },
+    const payload = {
+      handler_id: "wallet",
+      data: { amount: pkg.price },
+    };
+
+    setLoading(true);
+    showLoader("در حال ارسال بسته به سبد خرید...");
+    try {
+      const res = await axios.post(`${API_BASE}/pay/cart/`, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      addToCart({
+        id: `wallet-package-${pkg.id}`,
+        title: pkg.name,
+        price: pkg.price,
+        image: pkg.image,
+        handler: "wallet",
+      });
+
+      showToast("بسته با موفقیت به سبد خرید اضافه شد", "success");
+      console.log("پاسخ سرور:", res.data);
+    } catch (error) {
+      console.error("خطا در اضافه کردن به سبد خرید:", error);
+      showToast("خطا در ارسال به سبد خرید. لطفا دوباره تلاش کنید.", "danger");
+    } finally {
+      hideLoader();
+      setLoading(false);
+    }
   };
-
-  console.log("در حال ارسال بسته به سبد خرید:");
-  console.log("توکن:", token);
-  console.log("بسته:", pkg);
-  console.log("payload:", payload);
-
-  setLoading(true);
-  try {
-    const res = await axios.post(
-      `${API_BASE}/pay/cart/`,
-      payload,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-
-    console.log("پاسخ سرور:", res.data);
-
-    alert("بسته با موفقیت به سبد خرید اضافه شد.");
-
-    addToCart({
-      id: `wallet-package-${pkg.id}`,
-      title: pkg.name,
-      price: pkg.price,
-      image: pkg.image,
-      handler: "wallet",
-    });
-  } catch (error) {
-    console.error("خطا در اضافه کردن به سبد خرید:", error);
-    alert("خطا در ارسال به سبد خرید. لطفا دوباره تلاش کنید.");
-  } finally {
-    setLoading(false);
-  }
-};
 
   return (
     <div className="container my-4" dir="rtl">
-      <h2 className="text1 text-center">کیف پول</h2>
+      <h2 className="text1 text-center text-light">کیف پول</h2>
       {walletBalance !== null && (
-        <p className="text-center mb-4">
+        <p className="text-center mb-4 text-white">
           موجودی کیف پول شما: {walletBalance.toLocaleString()} تومان
         </p>
       )}

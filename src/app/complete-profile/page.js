@@ -45,6 +45,7 @@ export default function CompleteProfile() {
       { id: "6", name: "پژوهشگر" },
     ]);
   }, []);
+  
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -228,6 +229,9 @@ export default function CompleteProfile() {
     }
   };
 
+
+
+  
   return (
     <div className="oval-bg">
       <div className="background-shape1" />

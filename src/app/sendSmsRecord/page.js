@@ -7,6 +7,7 @@ import axios from 'axios';
 import { FiTrash2 } from 'react-icons/fi';
 import { Bold } from 'lucide-react';
 import { AiFillHome } from 'react-icons/ai';
+import Swal from 'sweetalert2';
 
 const BulkSMSPage = () => {
 const [rows, setRows] = useState([
@@ -166,7 +167,11 @@ const uniqueExams = Object.keys(examCounts).map(id => ({
   const updated = [...rows];
   const exams = updated[currentRowIndex].exams || [];
 
-  if (!exams.some(e => e.id === exam.id)) {
+  // اجازه بده چندبار انتخاب بشه، اما بیش از تعداد موجود در examCounts نشه
+  const countInRow = exams.filter(e => e.id === exam.id).length;
+  const maxAvailable = examCounts[exam.test?.id] || 1;
+
+  if (countInRow < maxAvailable) {
     exams.push({
       id: exam.id,
       code: exam.test?.id || "نامشخص",
@@ -187,27 +192,31 @@ const uniqueExams = Object.keys(examCounts).map(id => ({
       return newCounts;
     });
   }
-
   closeModal();
 };
 
 
 
-const handleRemoveExam = (rowIndex, examId) => {
+
+
+
+const handleRemoveExam = (rowIndex, examId, examIdx) => {
   const updated = [...rows];
-  const removed = updated[rowIndex].exams.find(exam => exam.id === examId);
-  updated[rowIndex].exams = updated[rowIndex].exams.filter(exam => exam.id !== examId);
+
+  const removed = updated[rowIndex].exams[examIdx];
+
+  updated[rowIndex].exams.splice(examIdx, 1);
   setRows(updated);
 
   if (removed) {
     setExamCounts(prev => {
       const newCounts = { ...prev };
-      newCounts[removed.code] = (newCounts[removed.code] || 0) + 1;
+      const code = removed.code || removed.id; // شناسه یکتا
+      newCounts[code] = (newCounts[code] || 0) + 1;
       return newCounts;
     });
   }
 };
-
 
 
 const handleDeleteRow = (index) => {
@@ -238,8 +247,7 @@ const validExamIds = [];
 
 rows.forEach(row => {
   row.exams.forEach(exam => {
-    // اینجا باید شرطی بذاری که فقط آزمون‌هایی که وضعیت مجاز دارند را بپذیریم
-    // مثلا اگر status = 2 یعنی انجام نشده (در کد تو)، پس قبولش کنیم
+
     const examObj = allExams.find(a => a.id === exam.id);
     if (examObj && examObj.status === 2) { 
       if (!validExamIds.includes(exam.id)) {
@@ -253,42 +261,29 @@ const isPersianText = (text) => /^[\u0600-\u06FF\s]+$/.test(text);
 
 const handleSendSMS = async () => {
   const token = localStorage.getItem("loginToken");
-  if (!token) {
-    alert("توکن ورود موجود نیست. لطفاً دوباره وارد شوید.");
-    return;
-  }
+  if (!token) return;
 
   const validRows = rows.filter(r => r.name && r.phone);
-  if (validRows.length === 0) {
-    alert("حداقل یک ردیف معتبر با نام و شماره همراه وارد کنید.");
-    return;
-  }
+  if (validRows.length === 0) return;
 
   const receivers = [];
+  const ids = [];
 
   for (let row of validRows) {
     const name = row.name.trim();
     const mobile = convertPersianToEnglish(row.phone).trim();
 
-    if (!isPersianText(name)) {
-      alert(`نام "${name}" باید فقط شامل حروف فارسی باشد.`);
-      return;
-    }
+    // اعتبارسنجی نام و شماره
+    if (!isPersianText(name) || !/^09\d{9}$/.test(mobile)) return;
 
-    if (!/^09\d{9}$/.test(mobile)) {
-      alert(`شماره "${row.phone}" معتبر نیست. لطفاً شماره همراه را درست وارد کنید.`);
-      return;
+    // هر آزمون را جداگانه اضافه می‌کنیم
+    for (let exam of row.exams) {
+      receivers.push({ name, mobile });
+      ids.push(exam.id);
     }
-
-    receivers.push({ name, mobile });
   }
 
-  const ids = rows
-    .flatMap(row => row.exams.map(exam => exam.id))
-    .filter((id, index, self) => self.indexOf(id) === index);
-
-const payload = { receivers, ids: validExamIds };
-
+  const payload = { receivers, ids };
 
   try {
     const res = await fetch("https://api.braintest.ir/v1/record/share/", {
@@ -305,29 +300,16 @@ const payload = { receivers, ids: validExamIds };
       throw new Error(`${res.status} - ${JSON.stringify(errorBody)}`);
     }
 
-    alert("✅ پیامک با موفقیت ارسال شد");
+    Swal.fire({ icon: 'success', title: 'پیامک با موفقیت ارسال شد', timer: 2500, showConfirmButton: false });
 
-// خالی کردن ردیف‌هایی که آزمون معتبر داشتند و ارسال شده‌اند
-const updatedRows = rows.map((row) => {
-  const hasSentExam = row.exams.some(exam => validExamIds.includes(exam.id));
-  if (hasSentExam) {
-    return { ...row, name: "", phone: "", exams: [] };
-  }
-  return row;
-});
-setRows(regenerateRowIds(updatedRows));
-
-// ذخیره آزمون‌هایی که ارسال شده‌اند در استیت
-setSentExamIds(prev => [...new Set([...prev, ...validExamIds])]);
+    const updatedRows = rows.map(row => ({ ...row, name: "", phone: "", exams: [] }));
+    setRows(regenerateRowIds(updatedRows));
 
   } catch (err) {
     console.error("خطا در ارسال:", err);
-    alert("❌ ارسال پیامک با خطا مواجه شد: " + err.message);
+    Swal.fire({ icon: 'error', title: 'خطا در ارسال پیامک', text: err.message });
   }
 };
-
-
-
 
 
   return (
@@ -357,7 +339,7 @@ setSentExamIds(prev => [...new Set([...prev, ...validExamIds])]);
           >
                   <AiFillHome size={24} />
           </button>
-    <div dir='rtl' style={{
+   <div dir='rtl' style={{
   maxWidth: '900px',
   margin: '3rem auto',
   padding: '2rem',
@@ -385,14 +367,14 @@ setSentExamIds(prev => [...new Set([...prev, ...validExamIds])]);
   در این صفحه می‌توانید یک لیست از کاربران را وارد کرده و برای آن‌ها آزمون‌های خاصی را انتخاب کرده و پیامک ارسال کنید.  
   با استفاده از جدول زیر می‌توانید ردیف‌های جدید اضافه کرده، آزمون انتخاب کنید و در نهایت پیامک را به صورت گروهی ارسال نمایید.  
   جهت سهولت، می‌توانید از اکسل مستقیماً اطلاعات را با «کپی/پیست» وارد کنید.  
-  <strong>توجه:</strong> نام وارد شده باید حتماً به زبان فارسی باشد.
+  <strong> توجه:</strong> نام وارد شده باید حتماً به زبان فارسی باشد.
 </p>
 
 
       <h3 style={{ textAlign: 'center', marginBottom: '2rem', fontWeight: '600' }}>
         ارسال پیامک گروهی آزمون
       </h3>
-
+      
       <table style={{
         width: '100%',
         borderCollapse: 'separate',
@@ -463,39 +445,40 @@ setSentExamIds(prev => [...new Set([...prev, ...validExamIds])]);
               </td>
               <td style={{ padding: '10px', maxWidth: '220px' }}>
                 {row.exams && row.exams.length > 0 ? (
-                  row.exams.map((exam) => (
-                    <div key={exam.id} style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '4px 8px',
-                      marginBottom: '6px',
-                      borderRadius: '8px',
-                          background: 'transparent',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                      fontSize: '0.95rem',
-                      userSelect: 'text',
-                    }}>
-                      <button
-                        onClick={() => handleRemoveExam(index, exam.id)}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: '#e55353',
-                          fontWeight: '700',
-                          cursor: 'pointer',
-                          fontSize: '1.1rem',
-                          lineHeight: 1,
-                          padding: '0 10px',
-                          marginLeft: '8px',
-                        }}
-                        title="حذف آزمون"
-                      >
-                        &times;
-                      </button>
-                      <span>{exam.code}</span>
-                    </div>
-                  ))
+                  row.exams.map((exam, idx) => (
+  <div key={`${exam.id}-${idx}`} style={{
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '4px 8px',
+    marginBottom: '6px',
+    borderRadius: '8px',
+    background: 'transparent',
+    boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+    fontSize: '0.95rem',
+    userSelect: 'text',
+  }}>
+    <button
+      onClick={() => handleRemoveExam(index, exam.id, idx)}
+      style={{
+        background: 'transparent',
+        border: 'none',
+        color: '#e55353',
+        fontWeight: '700',
+        cursor: 'pointer',
+        fontSize: '1.1rem',
+        lineHeight: 1,
+        padding: '0 10px',
+        marginLeft: '8px',
+      }}
+      title="حذف آزمون"
+    >
+      &times;
+    </button>
+    <span>{exam.code}</span>
+  </div>
+))
+
                 ) : (
                   <em style={{ color: 'rgba(255, 255, 255, 0.4)', fontSize: '0.9rem', }}>انتخاب نشده</em>
                 )}

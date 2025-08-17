@@ -43,13 +43,11 @@ const totalAmount = paidAmount + discountAmount;
 const [validPaymentMethods, setValidPaymentMethods] = useState([]);
   const [discountCode, setDiscountCode] = useState("");
   const [discountMessage, setDiscountMessage] = useState("");
-const [discountStatus, setDiscountStatus] = useState(""); // valid | invalid | expired
-
-  
-
+const [discountStatus, setDiscountStatus] = useState("");
+const [isPaying, setIsPaying] = useState(false);
 
 
-  const topupAmountFromQuery = searchParams.get("topupAmount");
+const topupAmountFromQuery = searchParams.get("topupAmount");
 
   const fetchWallet = async () => {
     const token = localStorage.getItem("loginToken");
@@ -194,7 +192,7 @@ const availableMethods = paymentMethods.filter(method =>
   const finalAmount = customAmount ? Number(customAmount) : selectedAmount;
 
   const handlePay = async () => {
-if (!paidAmount || !selectedMethod) {
+  if (!paidAmount || !selectedMethod) {
     setMessage({
       type: "error",
       text: "لطفا روش پرداخت را انتخاب کنید.",
@@ -203,41 +201,41 @@ if (!paidAmount || !selectedMethod) {
   }
 
   try {
+    setIsPaying(true); // شروع لودینگ
     setMessage({ type: "success", text: "در حال انتقال به درگاه پرداخت..." });
 
     const token = localStorage.getItem("loginToken");
     if (!token || !transactionId) {
       setMessage({ type: "error", text: "شناسه تراکنش یا توکن معتبر نیست." });
+      setIsPaying(false);
       return;
     }
 
-    // ارسال درخواست POST
     const res = await axios.post(
       `https://api.braintest.ir/v1/pay/checkout/${transactionId}/`,
-      { method: selectedMethod.id }, // ارسال id روش پرداخت
+      { method: selectedMethod.id },
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
       }
     );
 
     if (res.data.url) {
-  window.location.href = res.data.url;
-} else {
-  setMessage({ type: "error", text: "لینک پرداخت دریافت نشد." });
-}
-
+      window.location.href = res.data.url;
+    } else {
+      setMessage({ type: "error", text: "لینک پرداخت دریافت نشد." });
+      setIsPaying(false);
+    }
   } catch (error) {
     console.error(error);
     setMessage({ type: "error", text: "پرداخت با خطا مواجه شد." });
+    setIsPaying(false);
   }
 };
 
 
+
   return (
     <>
-      {/* 🔹 دکمه خانه فیکس‌شده در بالا */}
       <button
         onClick={() => router.push("/dashboard")}
         className="home-button-fixed"
@@ -389,7 +387,13 @@ if (!paidAmount || !selectedMethod) {
               </div>
               <div>روش پرداخت: {selectedMethod ? selectedMethod.name : "-"}</div>
             </div>
-            <button onClick={handlePay}>پرداخت</button>
+<button 
+  onClick={handlePay} 
+  disabled={isPaying}
+>
+  {isPaying ? "در حال انتقال به درگاه..." : "پرداخت"}
+</button>
+
           </div>
 
           {/* پیام */}

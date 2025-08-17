@@ -87,7 +87,10 @@ const Login = () => {
   };
 
   const handleVerifyCode = async (values, actions) => {
-    const englishCode = values.code.map(toEnglishDigits).join("");
+const englishCode = values.code
+  .map(toEnglishDigits)
+  .reverse()
+  .join("");
 
     if (englishCode.length !== 5) {
       setCodeError("کد تأیید باید ۵ رقم باشد");
@@ -152,9 +155,11 @@ const handleCodeInputChange = (e, index, values, setFieldValue) => {
   const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
   setFieldValue(`code[${index}]`, val);
 
-  if (val && index > 0) {
-    codeInputsRef.current[index - 1]?.focus();
-  }
+ if (val && index > 0) {
+  codeInputsRef.current[index - 1]?.focus();
+}
+
+
 };
 
   const handleKeyDown = (e, index, values, setFieldValue) => {

@@ -1,3 +1,4 @@
+// import "./complete-profile/complete.css"; 
 import './globals.css';
 import 'animate.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -14,6 +15,7 @@ import { CartProvider } from '@/context/CartContext';
 import { TokenProvider } from '@/context/TokenContext';
 import { AuthProvider } from '@/context/AuthContext';
 import NetworkStatusAlert from '@/components/NetworkStatusAlert';
+import { GlobalUIProvider } from '@/context/GlobalUIContext';
 // import { BoughtTestsProvider } from '@/context/BoughtTestsContext';
 
 export const metadata = {
@@ -24,6 +26,7 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  
   return (
     <html lang="fa" dir="rtl">
       <head>
@@ -38,6 +41,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
             <AuthProvider>
+               <GlobalUIProvider>
         <UserProvider>
           <LoadingProvider>
               <CartProvider>
@@ -51,6 +55,7 @@ export default function RootLayout({ children }) {
               </CartProvider>
           </LoadingProvider>
         </UserProvider>
+               </GlobalUIProvider>
             </AuthProvider>
 
         <Script

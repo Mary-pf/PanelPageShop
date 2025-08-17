@@ -42,7 +42,7 @@ const StatusKeys = () => {
     <div
       className="dropdown-item d-flex justify-content-between align-items-center py-1 px-2"
       onClick={() => {
-        showLoader("در حال ورود به بخش کلیدها...");
+        showLoader("در حال ورود به بخش کیف پول...");
         router.push("/shop");
       }}
       style={{ cursor: "pointer" }}

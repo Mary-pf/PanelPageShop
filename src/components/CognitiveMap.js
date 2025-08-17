@@ -7,6 +7,7 @@ import { useLoading } from "@/context/LoadingContext";
 import { useRouter } from "next/navigation";
 import CartControls from "./CartControls";
 import { TbArrowBackUpDouble } from "react-icons/tb";
+import { useGlobalUI } from "@/context/GlobalUIContext";
 
 // تبدیل اعداد به فارسی
 const toPersianDigits = (num) =>
@@ -31,7 +32,7 @@ const staticImages = {
 
 const RoadmapPage = () => {
   const { cartItems } = useCart();
-  const { showLoader, hideLoader } = useLoading();
+const { showLoader, hideLoader, showToast } = useGlobalUI();
   const router = useRouter();
 
   const [roadmaps, setRoadmaps] = useState([]);
@@ -41,7 +42,7 @@ const RoadmapPage = () => {
   // دریافت نقشه‌ها
   useEffect(() => {
     const fetchRoadmaps = async () => {
-      setLoading(true);
+//  setLoadingExams(true);
       showLoader("در حال دریافت نقشه‌ها...");
       try {
         const token = localStorage.getItem("loginToken");
@@ -66,12 +67,14 @@ const RoadmapPage = () => {
     category: item.category || [],
           }))
         );
-      } catch (err) {
-        console.error("Error fetching roadmaps:", err);
-      } finally {
-        hideLoader();
-        setLoading(false);
-      }
+ showToast("نقشه‌های شناخت با موفقیت بارگذاری شدند", "success");
+  } catch (error) {
+    console.error("Error fetching roadmaps:", error);
+    showToast("خطا در دریافت نقشه‌ها", "danger");
+  } finally {
+    hideLoader();
+    setLoading(false);
+  }
     };
     fetchRoadmaps();
   }, []);

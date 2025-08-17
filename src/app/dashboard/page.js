@@ -49,7 +49,7 @@ const { showLoader, hideLoader } = useLoading();
   
 
   const handleNavigate = (path) => {
-    // showLoader("در حال بارگذاری...");
+    showLoader("در حال بارگذاری...");
     router.push(path);
   };
 

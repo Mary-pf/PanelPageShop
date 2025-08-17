@@ -2,20 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import { FaPlus, FaMinus } from "react-icons/fa";
+import Swal from "sweetalert2";
+import withReactContent from "sweetalert2-react-content";
 
-/**
- * مستقل، فقط ارسال همین آیتم به سرور و نمایش نتیجه بر اساس ساختار:
- * {
- *   "cart": {
- *     "total_price": ...,
- *     "details": [ { token, id, title, count, price }, ... ]
- *   }
- * }
- */
-export default function CartControls({
-  item,
-  apiUrl = "https://api.braintest.ir/v1/pay/cart/",
-}) {
+const MySwal = withReactContent(Swal);
+
+export default function CartControls({ item, apiUrl = "https://api.braintest.ir/v1/pay/cart/" }) {
   const [quantity, setQuantity] = useState(0);
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -28,14 +20,6 @@ export default function CartControls({
 
   const getToken = () => localStorage.getItem("loginToken");
 
-  const increment = () => {
-    setQuantity((q) => {
-      const next = q + 1;
-      setEditing(true);
-      return next;
-    });
-  };
-
   const decrement = () => {
     setQuantity((q) => {
       const next = Math.max(0, q - 1);
@@ -44,104 +28,101 @@ export default function CartControls({
     });
   };
 
-  const handleChange = (e) => {
-    const digitsOnly = String(e.target.value || "").replace(/\D/g, "");
-    const val = parseInt(digitsOnly || "0", 10);
-    setQuantity(val);
-    setEditing(val > 0);
-  };
+const increment = () => {
+  setQuantity((q) => {
+    const next = Math.min(q + 1, 100);
+    setEditing(next > 0);
+    return next;
+  });
+};
+
+const handleChange = (e) => {
+  const digitsOnly = String(e.target.value || "").replace(/\D/g, "");
+  let val = parseInt(digitsOnly || "0", 10);
+  if (val > 100) val = 100; // اگر بیشتر از 100 شد، 100 بگذار
+  setQuantity(val);
+  setEditing(val > 0);
+};
+
 
   const handleAddClick = () => {
     setQuantity(1);
     setEditing(true);
   };
 
-  // === اصلاح: handler_id را از itm.handler یا itm.handler_id می‌گیریم (در این اولویت) ===
   const buildPayloadForItem = (itm, count) => {
-    // handler may be provided as item.handler OR item.handler_id (server uses handler_id)
     const handler = itm?.handler ?? itm?.handler_id ?? null;
-
-    // data.id: اولویت handler_data.id، سپس قسمت بعدی از itm.id در صورت "xxx/yyy"،
-    // و در آخر خود itm.id اگر مستقل باشد
     let dataId = undefined;
-    if (typeof itm?.handler_data?.id !== "undefined" && itm.handler_data.id !== null) {
-      dataId = itm.handler_data.id;
-    } else if (typeof itm?.id === "string" && itm.id.includes("/")) {
-      const parts = itm.id.split("/");
-      if (parts.length >= 2) dataId = parts[1];
-    } else if (typeof itm?.id === "string") {
-      dataId = itm.id;
-    }
+    if (itm?.handler_data?.id != null) dataId = itm.handler_data.id;
+    else if (typeof itm?.id === "string" && itm.id.includes("/")) dataId = itm.id.split("/")[1];
+    else if (typeof itm?.id === "string") dataId = itm.id;
 
     const data = {};
-    if (typeof dataId !== "undefined") data.id = dataId;
-
+    if (dataId !== undefined) data.id = dataId;
     data.count = count;
 
-    if (typeof itm?.handler_data?.amount !== "undefined") {
-      data.amount = itm.handler_data.amount;
-    } else if (typeof itm?.amount !== "undefined") {
-      data.amount = itm.amount;
-    } else {
-      // leave amount unset if not available — server may or may not require it
-    }
+    if (itm?.handler_data?.amount !== undefined) data.amount = itm.handler_data.amount;
+    else if (itm?.amount !== undefined) data.amount = itm.amount;
 
-    // fallback for wallet-like handlers (optional)
     if (!data.amount && handler && String(handler).toLowerCase().includes("wallet")) {
       if (itm?.price) data.amount = itm.price;
       else if (itm?.handler_data?.price) data.amount = itm.handler_data.price;
     }
 
-    return {
-      handler_id: handler,
-      data,
-    };
+    return { handler_id: handler, data };
   };
-  // === پایان تغییر ===
 
   const formatNumber = (n) => {
-    try {
-      return new Intl.NumberFormat("fa-IR").format(n);
-    } catch {
-      return String(n);
-    }
+    try { return new Intl.NumberFormat("fa-IR").format(n); } 
+    catch { return String(n); }
   };
 
   const sendSingleItem = async () => {
     if (quantity <= 0) {
-      alert("تعداد باید بزرگ‌تر از صفر باشد.");
-      return;
+      return MySwal.fire({
+        icon: "warning",
+        text: "تعداد باید بزرگ‌تر از صفر باشد.",
+        confirmButtonColor: "#3085d6",
+        color: "#fff",
+        background: "#222",
+      });
     }
 
     const token = getToken();
     if (!token) {
-      alert("ابتدا وارد شوید.");
-      return;
+      return MySwal.fire({
+        icon: "warning",
+        text: "ابتدا وارد شوید.",
+        confirmButtonColor: "#3085d6",
+        color: "#fff",
+        background: "#222",
+      });
     }
 
-    // handler may be in item.handler OR item.handler_id
     const handler = item?.handler ?? item?.handler_id ?? null;
     if (!handler) {
-      alert("آیتم نامعتبر است (handler مشخص نشده).");
-      console.error("Missing handler on item (checked handler & handler_id):", item);
-      return;
+      console.error("Missing handler on item:", item);
+      return MySwal.fire({
+        icon: "error",
+        text: "آیتم نامعتبر است (handler مشخص نشده).",
+        confirmButtonColor: "#d33",
+        color: "#fff",
+        background: "#222",
+      });
     }
 
     const payloadObj = buildPayloadForItem(item, quantity);
 
-    if (!payloadObj.handler_id) {
-      alert("آیتم قابل ارسال نیست: handler مشخص نشده.");
-      console.error("Invalid payload (missing handler_id):", payloadObj);
-      return;
+    if (!payloadObj.handler_id || typeof payloadObj.data.count === "undefined") {
+      console.error("Invalid payload:", payloadObj);
+      return MySwal.fire({
+        icon: "error",
+        text: "آیتم قابل ارسال نیست.",
+        confirmButtonColor: "#d33",
+        color: "#fff",
+        background: "#222",
+      });
     }
-    if (typeof payloadObj.data.count === "undefined") {
-      alert("آیتم قابل ارسال نیست: count مشخص نشده.");
-      console.error("Invalid payload (missing count):", payloadObj);
-      return;
-    }
-
-    console.log("Item before send:", item);
-    console.log("Sending payload:", JSON.stringify(payloadObj));
 
     setLoading(true);
     try {
@@ -156,53 +137,61 @@ export default function CartControls({
 
       const text = await res.text();
       let json = null;
-      try { json = JSON.parse(text); } catch (e) { /* not json */ }
-
-      console.log("HTTP status:", res.status);
-      console.log("Response text:", text);
-      console.log("Parsed json:", json);
+      try { json = JSON.parse(text); } catch {}
 
       if (!res.ok) {
         const devMsgs = json?.devMessages;
-        if (Array.isArray(devMsgs) && devMsgs.length > 0) {
-          alert(devMsgs.join("\n"));
-          console.error("Server devMessages:", devMsgs);
-        } else {
-          const serverMsg = json?.message || text || `خطا در ارسال (HTTP ${res.status})`;
-          alert(serverMsg);
-          console.error("Server error:", res.status, text);
-        }
-        return;
+        const msg = Array.isArray(devMsgs) && devMsgs.length ? devMsgs.join("\n") : (json?.message || text);
+        console.error("Server error:", res.status, text);
+        return MySwal.fire({ icon: "error", text: msg, confirmButtonColor: "#d33", color: "#fff", background: "#222" });
       }
 
       if (json?.cart) {
-        const total = json.cart.total_price ?? null;
-        const details = Array.isArray(json.cart.details) ? json.cart.details : [];
+  const total = json.cart.total_price ?? null;
+  const details = Array.isArray(json.cart.details) ? json.cart.details : [];
 
-        const lines = details.map((d, idx) => {
-          const title = d?.title || d?.id || `آیتم ${idx + 1}`;
-          const count = typeof d?.count !== "undefined" ? d.count : "";
-          const price = typeof d?.price !== "undefined" ? d.price : "";
-          return `${title} — تعداد: ${count ? formatNumber(count) : "-"} — قیمت: ${price ? formatNumber(price) : "-"}`;
-        });
+  const linesHtml = details.map((d, idx) => {
+    const title = d?.title || d?.id || `آیتم ${idx + 1}`;
+    const count = d?.count ?? "-";
+    const price = d?.price ?? "-";
+    return `
+      <div style="margin-bottom:6px;">
+        <strong>${title}</strong><br/>
+        <span style="color:#ffd700;">تعداد: ${formatNumber(count)}</span> —
+        <span style="color:#333;">قیمت: ${formatNumber(price)}</span>
+      </div>
+    `;
+  }).join("");
 
-        let msg = "سبد خرید شما به‌روزرسانی شد.\n\n";
-        if (total !== null) msg += `مجموع سبد: ${formatNumber(total)}\n\n`;
-        if (lines.length > 0) {
-          msg += "جزئیات:\n" + lines.join("\n");
-        } else {
-          msg += "هیچ آیتمی در جزئیات نیست.";
-        }
+  const htmlMsg = `
+    <div style="text-align:right;">
+      <p style="font-weight:bold;">سبد خرید شما به‌روزرسانی شد.</p>
+      ${total !== null ? `<p>مجموع سبد: <strong>${formatNumber(total)}</strong></p>` : ""}
+      ${linesHtml || "<p>هیچ آیتمی در جزئیات نیست.</p>"}
+    </div>
+  `;
 
-        alert(msg);
-        console.log("Server cart response:", json.cart);
-      } else {
+  MySwal.fire({
+    icon: "success",
+    html: htmlMsg,
+    confirmButtonColor: "#3085d6",
+    color: "#fff",
+    background: "#222",
+  });
+}
+ else {
         const successMsg = json?.message || "درخواست با موفقیت ارسال شد.";
-        alert(successMsg);
+        MySwal.fire({ icon: "success", text: successMsg, confirmButtonColor: "#3085d6", color: "#fff", background: "#222" });
       }
     } catch (networkErr) {
       console.error("Network error:", networkErr);
-      alert("خطا در ارتباط با سرور. اتصال اینترنت یا سرور را بررسی کنید.");
+      MySwal.fire({
+        icon: "error",
+        text: "خطا در ارتباط با سرور. اتصال اینترنت یا سرور را بررسی کنید.",
+        confirmButtonColor: "#d33",
+        color: "#fff",
+        background: "#222",
+      });
     } finally {
       setLoading(false);
     }
@@ -229,9 +218,13 @@ export default function CartControls({
             disabled={loading}
             aria-label="تعداد"
           />
-          <button onClick={increment} className="btn btn-sm btn-outline-secondary" disabled={loading}>
-            <FaPlus />
-          </button>
+          <button
+  onClick={increment}
+  className="btn btn-sm btn-outline-secondary"
+  disabled={loading || quantity >= 100}
+>
+  <FaPlus />
+</button>
         </div>
       )}
 

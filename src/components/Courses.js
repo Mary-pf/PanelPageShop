@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { TbArrowBackUpDouble } from "react-icons/tb";
 import CartControls from "./CartControls";
 import Link from "next/link";
+import { useGlobalUI } from "@/context/GlobalUIContext";
 
 
 const initialExams = [
@@ -97,7 +98,7 @@ const toPersianDigits = (num) =>
 const Courses = () => {
   const router = useRouter();
   const { cartItems } = useCart();
-  const { showLoader, hideLoader } = useLoading();
+const { showLoader, hideLoader, showToast } = useGlobalUI();
     const [flippedCards, setFlippedCards] = useState({});
 
 
@@ -107,40 +108,25 @@ const Courses = () => {
 
     useEffect(() => {
     const fetchExams = async () => {
-      setLoadingExams(true);
-      try {
-        const token = localStorage.getItem("loginToken");
-        const res = await axios.get("https://api.braintest.ir/v1/public/products/", {
-          headers: {
-            "Content-Type": "application/json",
-            ...(token && { Authorization: `Bearer ${token}` }),
-          },
-        });
-        const data =
-          res.data?.products?.tests && Array.isArray(res.data.products.tests)
-            ? res.data.products.tests
-            : [];
-  setExams(
-  data.map((item) => ({
-    id: item.id, // یا id به صورت string مثل item.handler_data?.id
-    handler_id: item.handler || "",  // مقدار درست از سرور بگیر
-    handler_data: item.handler_data || {},
-    title: item.title,
-    description: item.description,
-    price: item.price,
-    image: item.image || "",
-    category: item.category || [],
-  }))
-);
+  setLoadingExams(true);
+  showLoader("در حال دریافت آزمون‌ها...");
+  try {
+    const token = localStorage.getItem("loginToken");
+    const res = await axios.get("https://api.braintest.ir/v1/public/products/", {
+      headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
+    });
 
-
-
-      } catch (error) {
-        console.error("Error fetching exams:", error);
-      } finally {
-        setLoadingExams(false);
-      }
-    };
+    const data = res.data?.products?.tests || [];
+    setExams(data);
+    showToast("آزمون‌ها با موفقیت بارگذاری شدند", "success");
+  } catch (error) {
+    console.error(error);
+    showToast("خطا در دریافت آزمون‌ها", "danger");
+  } finally {
+    hideLoader();
+    setLoadingExams(false);
+  }
+};
     fetchExams();
   }, []);
 

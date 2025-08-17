@@ -25,19 +25,42 @@ function formatPrice(amount) {
   return amount.toLocaleString('fa-IR') + ' تومان';
 }
 
+function getMethodText(method) {
+  switch(method) {
+    case 1: return 'درگاه بانکی';
+    case 2: return 'کیف پول';
+    case 3: return 'کارت به کارت';
+    default: return 'نامشخص';
+  }
+}
+
+function getStatusText(status) {
+  switch(status) {
+    case 1: return 'موفق';
+    case 0: return 'ناموفق';
+    case 3: return 'در انتظار';
+    case 4: return 'ناتمام';
+    default: return 'نامشخص';
+  }
+}
+
 function StatusBadge({ status }) {
+  const statusText = getStatusText(status);
   let className = '';
-  switch (status) {
+  switch (statusText) {
     case 'موفق': className = 'badge bg-success'; break;
     case 'ناموفق': className = 'badge bg-danger'; break;
+    case 'در انتظار': className = 'badge bg-warning text-dark'; break;
+    case 'ناتمام': className = 'badge bg-secondary'; break;
     default: className = 'badge bg-secondary';
   }
   return (
     <span className={className} style={{ minWidth: 70, textAlign: 'center', display: 'inline-block', fontWeight: 600, fontSize: '0.75rem', padding: '0.35em 0.7em', borderRadius: '12px', boxShadow: '0 1px 5px rgba(0,0,0,0.12)' }}>
-      {status}
+      {statusText}
     </span>
   );
 }
+
 
 function useDebounce(value, delay) {
   const [debounced, setDebounced] = useState(value);
@@ -177,64 +200,77 @@ const totalPages = Math.ceil(totalCount / itemsPerPage);
               </select>
             </div>
           </div>
-          <div className="card-body p-0">
-            {loading ? (
-              <div className="d-flex justify-content-center align-items-center" style={{ height: 180 }}><div className="spinner-border text-primary" style={{ width:36,height:36 }} role="status"></div></div>
-            ) : paginatedPayments.length === 0 ? (
-              <p className="text-center text-muted fs-5 py-5">هیچ پرداختی یافت نشد.</p>
-            ) : (
-              <div className="table-responsive" style={{ boxShadow: '0 0 20px rgba(0,0,0,0.08)', borderRadius: '1rem', overflow: 'hidden' }}>
-  <table className="table text-center mb-0" style={{ minWidth: 600 }}>
-    <thead style={{ backgroundColor: '#4B6CB7', color: '#fff' }}>
-      <tr style={{ fontSize: '0.95rem', color: "#333" }}>
-        <th style={{ padding: '1rem 0.75rem' }}>شماره سفارش</th>
-        <th>مبلغ</th>
-        <th>تاریخ پرداخت نهایی</th>
-        <th>نوع خرید</th>
-        <th>وضعیت</th>
-        <th>فاکتور</th>
-      </tr>
-    </thead>
-    <tbody style={{ fontSize: '0.9rem', backgroundColor: '#fff' }}>
-  {paginatedPayments.map((p, index) => (
-    <tr
-    key={p.id || p.uid || index}
-    className="align-middle"
-    style={{ transition: 'background 0.2s ease-in-out' }}
-    onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(75,108,183,0.05)'}
-    onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+          <div className="card-body p-2 p-md-3">
+  <div className="d-flex flex-wrap gap-2 mb-3 justify-content-start">
+    <input
+      type="search"
+      placeholder="جستجو شماره سفارش"
+      className="form-control form-control-sm flex-grow-1"
+      style={{ minWidth: 120, maxWidth: 200 }}
+      value={searchTerm}
+      onChange={e => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+    />
+    <select
+      className="form-select form-select-sm"
+      style={{ minWidth: 100, maxWidth: 140 }}
+      value={statusFilter}
+      onChange={e => { setStatusFilter(e.target.value); setCurrentPage(1); }}
     >
-      <td style={{ padding: '0.9rem 0.75rem', fontWeight: '500' }}>{p.uid}</td>
-      <td>{formatPrice(p.paid_amount)}</td>
-<td>{formatDate(p.submit_on)}</td>
-      <td>{p.method === 1 ? 'درگاه بانکی' : p.method === 2 ? 'کیف پول' : 'نامشخص'}</td>
-      <td><StatusBadge status={p.status === 1 ? 'موفق' : 'ناموفق'} /></td>
-     <td>
-  {p.has_invoice === true ? (
-    <Link
-    href={`/payment-history/invoice/${p.uid}`}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="btn btn-sm btn-outline-primary"
->
-  مشاهده
-</Link>
+      <option value="">همه</option>
+      <option value="1">موفق</option>
+      <option value="0">ناموفق</option>
+      <option value="3">در انتظار</option>
+      <option value="4">ناتمام</option>
+    </select>
+    <select
+      className="form-select form-select-sm"
+      style={{ minWidth: 120, maxWidth: 140 }}
+      value={methodFilter}
+      onChange={e => { setMethodFilter(e.target.value); setCurrentPage(1); }}
+    >
+      <option>همه</option>
+      <option value="1">درگاه بانکی</option>
+      <option value="2">کیف پول</option>
+      <option value="3">کارت به کارت</option>
+    </select>
+  </div>
 
-) : (
-  <span className="text-muted">—</span>
-)}
-</td>
-
-
-    </tr>
-  ))}
-</tbody>
-
-  </table>
+  <div className="table-responsive" style={{ overflowX: 'auto' }}>
+    <table className="table table-sm text-center mb-0" style={{ minWidth: 600 }}>
+      <thead className="bg-primary text-white">
+        <tr>
+          <th style={{ fontSize: '0.8rem', padding: '0.5rem' }}>شماره سفارش</th>
+          <th style={{ fontSize: '0.8rem', padding: '0.5rem' }}>مبلغ</th>
+          <th style={{ fontSize: '0.8rem', padding: '0.5rem' }}>تاریخ</th>
+          <th style={{ fontSize: '0.8rem', padding: '0.5rem' }}>روش پرداخت</th>
+          <th style={{ fontSize: '0.8rem', padding: '0.5rem' }}>وضعیت</th>
+          <th style={{ fontSize: '0.8rem', padding: '0.5rem' }}>فاکتور</th>
+        </tr>
+      </thead>
+      <tbody style={{ fontSize: '0.75rem' }}>
+        {paginatedPayments.map((p, index) => (
+          <tr key={p.id || p.uid || index}>
+            <td>{p.uid}</td>
+            <td>{formatPrice(p.paid_amount)}</td>
+            <td>{formatDate(p.submit_on)}</td>
+<td>{getMethodText(p.method)}</td>
+<td><StatusBadge status={p.status} /></td>
+            <td>
+              {p.has_invoice ? (
+                <Link href={`/payment-history/invoice/${p.uid}`} target="_blank" className="btn btn-sm btn-outline-primary">
+                  مشاهده
+                </Link>
+              ) : (
+                <span className="text-muted">—</span>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 </div>
 
-            )}
-          </div>
           {paginatedPayments.length > 0 && (
             <div className="card-footer d-flex justify-content-center" style={{ padding: '0.75rem' }}>
               <nav><ul className="pagination pagination-sm mb-0">

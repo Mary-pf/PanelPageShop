@@ -58,7 +58,7 @@ const StatusWallet = () => {
     <div
       className="dropdown-item d-flex justify-content-between align-items-center px-2"
       onClick={() => {
-        showLoader("در حال انتقال ..");
+        showLoader("لطفا صبر کنید ..");
         router.push("/shop");
       }}
       style={{ cursor: "pointer", fontSize: "0.85rem" }}

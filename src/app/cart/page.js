@@ -10,13 +10,13 @@ import DashboardLayout from "@/components/layouts/DashboardLayout";
 const CartPage = () => {
   const [cart, setCart] = useState({ details: [], total_price: 0 });
   const [isClearing, setIsClearing] = useState(false);
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const { showLoader, hideLoader } = useLoading();
   const router = useRouter();
 
   const token = typeof window !== "undefined" ? localStorage.getItem("loginToken") : null;
 
-  // گرفتن سبد خرید از سرور
   const fetchCart = async () => {
     if (!token) return;
 
@@ -133,11 +133,10 @@ const handleDecrease = async (productToken) => {
 
     try {
       showLoader("در حال حذف محصول...");
-      // فرض میکنیم API حذف محصول با PATCH و ارسال payload مشخص کار میکنه
       const payload = {
         cart: {
           details: cart.details.filter((item) => item.token !== productToken),
-          total_price: cart.total_price, // سرور خودش محاسبه کنه بهتره ولی اگه نیاز داشت اینجا می‌فرستیم
+          total_price: cart.total_price,
         },
       };
 
@@ -226,7 +225,8 @@ const handleDecrease = async (productToken) => {
     }
 
     try {
-      showLoader("در حال انجام پرداخت...");
+      setIsCheckingOut(true);
+showLoader(<span style={{ color: "white" }}>در حال انجام پرداخت...</span>);
       const patchRes = await axios.patch(
         "https://api.braintest.ir/v1/pay/cart/",
         {}, // اگر نیاز payload باشه اضافه کنیم
@@ -255,6 +255,7 @@ const handleDecrease = async (productToken) => {
         title: "خطا در پرداخت",
         text: error.response?.data?.message || error.message || "خطای ناشناخته رخ داد.",
       });
+       setIsCheckingOut(false);
     } finally {
       hideLoader();
     }
@@ -327,8 +328,8 @@ const handleDecrease = async (productToken) => {
                         <p className="card-text small">
                           قیمت واحد:
                           <span className="fw-semibold">
-                            {item.price?.toLocaleString()} تومان
-                          </span>
+  {((item.price * item.count)).toLocaleString()} تومان
+</span>
                         </p>
 
                         {/* <div className="d-flex align-items-center gap-3">
@@ -358,7 +359,7 @@ const handleDecrease = async (productToken) => {
                     </div>
                     <div className="col-md-3 text-start ps-4 pb-4">
                       <p className="mt-3 fw-semibold fs-6 text-light">
-                        {(item.price * item.count).toLocaleString()} تومان
+                            {item.price?.toLocaleString()} تومان
                       </p>
                       <button
                         className="btn btn-danger text-start btn-sm rounded-pill"
@@ -398,7 +399,7 @@ const handleDecrease = async (productToken) => {
                         {item.title} × {item.count}
                       </span>
                       <span className="fw-bold text-light">
-                        {(item.price * item.count).toLocaleString()} تومان
+                            {item.price?.toLocaleString()} تومان
                       </span>
                     </li>
                   ))}
@@ -412,13 +413,18 @@ const handleDecrease = async (productToken) => {
                   تومان
                 </h5>
 
-                <button
-                  className="btn btn-primary w-100 rounded-pill mt-3 mb-2"
-                  onClick={handleCheckout}
-                  disabled={cart.details.length === 0 || cart.total_price <= 0}
-                >
-                  پرداخت نهایی
-                </button>
+              <button
+  className="btn btn-primary w-100 rounded-pill mt-3 mb-2"
+  onClick={handleCheckout}
+  disabled={
+    cart.details.length === 0 ||
+    cart.total_price <= 0 ||
+    isCheckingOut
+  }
+>
+  {isCheckingOut ? "در حال ارسال به صفحه تسویه حساب..." : "پرداخت نهایی"}
+</button>
+
 
                 <div className="d-grid gap-2 mb-3">
                   <button

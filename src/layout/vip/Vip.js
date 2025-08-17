@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { FaCrown } from "react-icons/fa";
-import { useLoading } from "@/context/LoadingContext";
 import { useCart } from "@/context/CartContext";
+import { useGlobalUI } from "@/context/GlobalUIContext";
 
 import "./vipPlans.css";
 
@@ -20,7 +20,6 @@ const toPersianNumber = (input) => {
 };
 
 const plansStatic = {
-  /* همون آبجکتِ قبلی (1..10) */
   "1": { image: "/images/gold-logo.png", duration: "365 روز", features: ["مدل زئوس: بله","مدل افلاطون: بله","حالت‌های خاص: بله"], highlight: false },
   "2": { image: "/images/silver-logo.png", duration: "365 روز", features: ["مدل زئوس: بله","مدل افلاطون: بله","حالت‌های خاص: بله"], highlight: true },
   "3": { image: "/images/bronze-logo.png", duration: "365 روز", features: ["مدل زئوس: بله","مدل افلاطون: بله","حالت‌های خاص: بله"], highlight: false },
@@ -35,9 +34,9 @@ const plansStatic = {
 
 const VIP = () => {
   const [plans, setPlans] = useState([]);
-  const { showLoader, hideLoader } = useLoading();
-  const { addToCartServer, loading } = useCart();
-
+  const { showLoader, hideLoader, showToast } = useGlobalUI();
+  const { addToCartServer, loading: cartLoading } = useCart();
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchVIPs = async () => {
@@ -51,11 +50,10 @@ const VIP = () => {
           },
         });
 
-        const vips = res.data?.products?.vips || [];
-        const data = Array.isArray(vips) ? vips : [];
+        const vips = Array.isArray(res.data?.products?.vips) ? res.data.products.vips : [];
 
         setPlans(
-          data.map((item) => {
+          vips.map((item) => {
             const id = item.handler_data?.id?.toString();
             const staticData = plansStatic[id] || {};
             return {
@@ -67,13 +65,13 @@ const VIP = () => {
               image: staticData.image || item.image || item.image_url || "/images/default.jpg",
               features: staticData.features || item.features || [],
               highlight: staticData.highlight || item.many === true,
-              handlerId: item.handler ?? item.handler_id ?? "vip", // handler واقعی که برای ارسال نیاز داریم
+              handlerId: item.handler ?? item.handler_id ?? "vip",
             };
           })
         );
       } catch (err) {
         console.error("Error fetching VIP plans:", err);
-        alert("دریافت بسته‌ها ناموفق بود. سپس تلاش کنید.");
+        showToast("دریافت بسته‌ها ناموفق بود. سپس تلاش کنید.", "danger");
       } finally {
         hideLoader?.();
       }
@@ -82,23 +80,13 @@ const VIP = () => {
     fetchVIPs();
   }, []);
 
-  
-
-  const getToken = () => localStorage.getItem("loginToken");
-
-  const formatNumber = (n) => {
-    try { return new Intl.NumberFormat("fa-IR").format(n); } catch { return String(n); }
-  };
-
   const handleBuyClick = async (plan) => {
-    // فقط ارسال به سرور — نه addToCart و نه ریدایرکت
-    const token = getToken();
+    const token = localStorage.getItem("loginToken");
     if (!token) {
-      alert("ابتدا وارد شوید.");
+      showToast("ابتدا وارد شوید.", "warning");
       return;
     }
 
-    // payload ساده: handler_id از plan.handlerId، data: { id: plan.id, count: 1, amount? }
     const payload = {
       handler_id: plan.handlerId ?? "vip",
       data: {
@@ -111,10 +99,10 @@ const VIP = () => {
       payload.data.amount = plan.priceValue;
     }
 
-    console.log("Buy payload:", payload);
+    setLoading(true);
+    showLoader?.("در حال ارسال درخواست خرید...");
 
     try {
-      showLoader?.("در حال ارسال درخواست خرید...");
       const res = await fetch("https://api.braintest.ir/v1/pay/cart/", {
         method: "POST",
         headers: {
@@ -126,55 +114,31 @@ const VIP = () => {
 
       const text = await res.text();
       let json = null;
-      try { json = JSON.parse(text); } catch (e) { /* not json */ }
-
-      console.log("Buy response status:", res.status);
-      console.log("Response text:", text);
+      try { json = JSON.parse(text); } catch {}
 
       if (!res.ok) {
         const devMsgs = json?.devMessages;
-        if (Array.isArray(devMsgs) && devMsgs.length) {
-          alert(devMsgs.join("\n"));
-        } else {
-          alert(json?.message || text || `خطا در ارسال (HTTP ${res.status})`);
-        }
+        showToast(devMsgs?.join("\n") || json?.message || `خطا در ارسال (HTTP ${res.status})`, "danger");
         return;
       }
 
-      // موفقیت — نمایش cart بر اساس شکل مورد نظر
-      if (json?.cart) {
-        const total = json.cart.total_price ?? null;
-        const details = Array.isArray(json.cart.details) ? json.cart.details : [];
-
-        const lines = details.map((d, idx) => {
-          const title = d?.title || d?.id || `آیتم ${idx + 1}`;
-          const count = typeof d?.count !== "undefined" ? formatNumber(d.count) : "-";
-          const price = typeof d?.price !== "undefined" ? formatNumber(d.price) : "-";
-          return `${title} — تعداد: ${count} — قیمت: ${price}`;
-        });
-
-        let msg = "خرید شما با موفقیت ثبت شد.\n\n";
-        if (total !== null) msg += `مجموع سبد: ${formatNumber(total)}\n\n`;
-        if (lines.length) msg += "جزئیات:\n" + lines.join("\n");
-        alert(msg);
-      } else {
-        alert(json?.message || "درخواست با موفقیت انجام شد.");
-      }
+      showToast("درخواست خرید با موفقیت ارسال شد.", "success");
     } catch (err) {
       console.error("Buy error:", err);
-      alert("خطا در ارتباط با سرور. دوباره تلاش کنید.");
+      showToast("خطا در ارتباط با سرور. دوباره تلاش کنید.", "danger");
     } finally {
       hideLoader?.();
+      setLoading(false);
     }
   };
 
   return (
     <div className="container my-5" dir="rtl">
-      <h4 className="text-center mb-4">
+      <h4 className="text-center mb-4 text-light">
         <FaCrown className="mx-2" style={{ color: "#d9aa00", fontSize: "1.8rem" }} />
         بسته‌های VIP
       </h4>
-      <p className="mb-4 text-center">
+      <p className="mb-4 text-center text-light">
         - با خرید اشتراک VIP علاوه بر شارژ فوق‌العاده و دسترسی به تمام امکانات، از تخفیف استثنائی محصولات ما بهره‌مند خواهید شد!
       </p>
 
@@ -219,8 +183,9 @@ const VIP = () => {
                   <button
                     className="btn btn-outline-light rounded-pill px-4"
                     onClick={() => handleBuyClick(plan)}
+                    disabled={loading || cartLoading}
                   >
-                    {plan.priceValue === 0 ? "رایگان" : "ارسال به سبد خرید"}
+                    {plan.priceValue === 0 ? "رایگان" : loading ? "در حال ارسال..." : "ارسال به سبد خرید"}
                   </button>
                 </div>
               </div>

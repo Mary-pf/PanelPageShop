@@ -5,6 +5,8 @@ import { Modal, Button, Form } from 'react-bootstrap';
 import axios from 'axios';
 import { FiTrash2 } from 'react-icons/fi';
 import { Bold } from 'lucide-react';
+import Swal from 'sweetalert2';
+
 
 const BulkSMSPage = () => {
 const [rows, setRows] = useState([
@@ -194,13 +196,21 @@ const isPersianText = (text) => /^[\u0600-\u06FF\s]+$/.test(text);
 const handleSendSMS = async () => {
   const token = localStorage.getItem("loginToken");
   if (!token) {
-    alert("توکن ورود موجود نیست. لطفاً دوباره وارد شوید.");
+    Swal.fire({
+      icon: 'error',
+      title: 'خطا',
+      text: 'توکن ورود موجود نیست. لطفاً دوباره وارد شوید.',
+    });
     return;
   }
 
   const validRows = rows.filter(r => r.name && r.phone);
   if (validRows.length === 0) {
-    alert("حداقل یک ردیف معتبر با نام و شماره همراه وارد کنید.");
+    Swal.fire({
+      icon: 'warning',
+      title: 'هشدار',
+      text: 'حداقل یک ردیف معتبر با نام و شماره همراه وارد کنید.',
+    });
     return;
   }
 
@@ -211,24 +221,27 @@ const handleSendSMS = async () => {
     const mobile = convertPersianToEnglish(row.phone).trim();
 
     if (!isPersianText(name)) {
-      alert(`نام "${name}" باید فقط شامل حروف فارسی باشد.`);
+      Swal.fire({
+        icon: 'error',
+        title: 'خطا',
+        text: `نام "${name}" باید فقط شامل حروف فارسی باشد.`,
+      });
       return;
     }
 
     if (!/^09\d{9}$/.test(mobile)) {
-      alert(`شماره "${row.phone}" معتبر نیست. لطفاً شماره همراه را درست وارد کنید.`);
+      Swal.fire({
+        icon: 'error',
+        title: 'خطا',
+        text: `شماره "${row.phone}" معتبر نیست. لطفاً شماره همراه را درست وارد کنید.`,
+      });
       return;
     }
 
     receivers.push({ name, mobile });
   }
 
-  const ids = rows
-    .flatMap(row => row.exams.map(exam => exam.id))
-    .filter((id, index, self) => self.indexOf(id) === index);
-
-const payload = { receivers, ids: validExamIds };
-
+  const payload = { receivers, ids: validExamIds };
 
   try {
     const res = await fetch("https://api.braintest.ir/v1/roadmap/share/", {
@@ -245,10 +258,21 @@ const payload = { receivers, ids: validExamIds };
       throw new Error(`${res.status} - ${JSON.stringify(errorBody)}`);
     }
 
-    alert("✅ پیامک با موفقیت ارسال شد");
+    Swal.fire({
+      icon: 'success',
+      title: 'موفقیت',
+      text: 'پیامک با موفقیت ارسال شد ✅',
+      timer: 2500,
+      timerProgressBar: true,
+      showConfirmButton: false,
+    });
   } catch (err) {
     console.error("خطا در ارسال:", err);
-    alert("❌ ارسال پیامک با خطا مواجه شد: " + err.message);
+    Swal.fire({
+      icon: 'error',
+      title: 'خطا در ارسال پیامک',
+      text: err.message,
+    });
   }
 };
 
@@ -264,9 +288,9 @@ const payload = { receivers, ids: validExamIds };
     paddingBottom: '3rem'
   }}>
     <div dir='rtl' style={{
-  maxWidth: '900px',
-  margin: '3rem auto',
-  padding: '2rem',
+  width: '100%',
+  minHeight: '100vh',
+  padding: '2rem', // فاصله داخلی از لبه‌ها
   fontFamily: 'inherit',
   color: '#f1f1f1',
   background: 'linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)',
@@ -276,6 +300,7 @@ const payload = { receivers, ids: validExamIds };
   WebkitBackdropFilter: 'blur(12px)',
   border: '1px solid rgba(255, 255, 255, 0.18)',
 }}>
+
 
   <p style={{
   fontSize: '1rem',
