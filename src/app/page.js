@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
 import React, { useEffect, useRef, useState } from "react";
-import { Formik, Form, Field } from "formik";
+import { Formik, Form, Field, ErrorMessage } from "formik";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
 import axios from "axios";
@@ -45,25 +45,31 @@ const Login = () => {
     else hideLoader();
   }, [checkingToken, showLoader, hideLoader]);
 
+  // **اعتبارسنجی شماره موبایل با Yup**
   const Step1Schema = Yup.object({
     phone: Yup.string()
       .required("شماره موبایل الزامی است")
-      .matches(/^09\d{9}$/, "شماره موبایل باید با 09 شروع شود و 11 رقم باشد"),
+      .matches(/^09\d{9}$/, "شماره موبایل باید با 09 شروع شود و 11 رقم باشد")
+      .test(
+        "no-persian",
+        "شماره موبایل فقط می‌تواند شامل اعداد انگلیسی باشد",
+        (value) => !/[۰-۹٠-٩]/.test(value)
+      ),
   });
 
   const handleSendCode = async (values, actions) => {
+    showLoader("در حال ارسال کد...");
     try {
-      showLoader("در حال ارسال کد...");
       const englishPhone = toEnglishDigits(values.phone);
       const res = await axios.get(`${API_BASE}/auth/`, {
         params: { mobile: englishPhone },
-        timeout: 100000,
+        timeout: 10000,
       });
 
       if (res.status === 200) {
         setPhoneNumber(englishPhone);
         setStep(2);
-        setTimeout(() => codeInputsRef.current[0]?.focus(), 100);
+        setTimeout(() => codeInputsRef.current[4]?.focus(), 100);
       } else {
         Alert("خطا", res.data.message || "ارسال کد با خطا مواجه شد", "error");
       }
@@ -89,9 +95,14 @@ const Login = () => {
       return;
     }
 
+    if (/[^\d]/.test(englishCode)) {
+      setCodeError("کد فقط می‌تواند شامل اعداد انگلیسی باشد");
+      actions.setSubmitting(false);
+      return;
+    }
+
     setCodeError("");
-    actions.setSubmitting(true);
-    setTimeout(() => showLoader("در حال ورود ..."), 0);
+    showLoader("در حال ورود ...");
 
     try {
       const res = await axios.post(`${API_BASE}/auth/`, {
@@ -121,23 +132,49 @@ const Login = () => {
     } catch (err) {
       Alert("خطا", err?.response?.data?.message || "خطا در تأیید کد", "error");
     } finally {
-      actions.setSubmitting(false);
       hideLoader();
+      actions.setSubmitting(false);
     }
   };
+useEffect(() => {
+  if (step === 1) {
+    // فوکوس روی شماره موبایل
+    document.querySelector('input[name="phone"]')?.focus();
+  } else if (step === 2) {
+    // فوکوس روی اولین خانه OTP
+    // codeInputsRef.current[4]?.focus();
+  }
+}, [step]);
 
-  const handleCodeInputChange = (e, index, values, setFieldValue) => {
-    const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
-    setFieldValue(`code[${index}]`, val);
 
-    if (val && index < 4) codeInputsRef.current[index + 1]?.focus();
-  };
+
+const handleCodeInputChange = (e, index, values, setFieldValue) => {
+  const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
+  setFieldValue(`code[${index}]`, val);
+
+  if (val && index > 0) {
+    codeInputsRef.current[index - 1]?.focus();
+  }
+};
 
   const handleKeyDown = (e, index, values, setFieldValue) => {
-    if (e.key === "Backspace" && !values.code[index] && index > 0) {
-      codeInputsRef.current[index - 1]?.focus();
+  if (e.key === "Backspace" && !values.code[index] && index < values.code.length - 1) {
+    codeInputsRef.current[index + 1]?.focus();
+  }
+
+  if (e.key === "Tab") {
+    e.preventDefault(); // جلوگیری از رفتار پیش‌فرض
+    if (e.shiftKey) {
+      // شیفت + تب → برو به خانه بعدی (معکوس)
+      if (index < values.code.length - 1) codeInputsRef.current[index + 1]?.focus();
+    } else {
+      // تب → برو به خانه قبلی (معکوس)
+      if (index > 0) codeInputsRef.current[index - 1]?.focus();
     }
-  };
+  }
+};
+
+
 
   return (
     <div className="limiter">
@@ -155,49 +192,82 @@ const Login = () => {
                     else handleVerifyCode(values, actions);
                   }}
                 >
-                  {({ isSubmitting, values, setFieldValue }) => (
+                  {({ isSubmitting, values, setFieldValue, touched, errors }) => (
                     <Form className="text-center">
                       {step === 1 && (
                         <div className="mb-3">
-                          <Field
+  <Field
+  name="phone"
+  className={`form-control rounded-1 mx-auto ${touched.phone && errors.phone ? "is-invalid" : ""}`}
+  style={{ maxWidth: "300px" }}
+  placeholder="شماره موبایل"
+  onChange={(e) => {
+    e.target.value = toEnglishDigits(e.target.value);
+    setFieldValue("phone", e.target.value);
+  }}
+  onBlur={(e) => {
+    setFieldValue("phone", e.target.value);
+  }}
+/>
+<ErrorMessage
+  name="phone"
+  component="div"
+  className="invalid-feedback text-start mx-auto"
+  style={{ maxWidth: "300px" }}
+/>
+
+
+                          <ErrorMessage
                             name="phone"
-                            className="form-control rounded-1 mx-auto"
+                            component="div"
+                            className="invalid-feedback text-start mx-auto"
                             style={{ maxWidth: "300px" }}
-                            placeholder="شماره موبایل"
-                            onChange={(e) => {
-                              e.target.value = toEnglishDigits(e.target.value);
-                              setFieldValue("phone", e.target.value);
-                            }}
                           />
                         </div>
                       )}
 
   {step === 2 && (
-  <div className="mb-3 d-flex justify-content-center">
-    <input
-      type="text"
-      name="code"
-      maxLength={5}
-      value={values.code.join("")}
-      onChange={(e) => {
-        // ورودی همونطور که هست نمایش داده میشه (فارسی یا انگلیسی)
-        setFieldValue("code", e.target.value.split(""));
-      }}
-      className="form-control text-center"
-      style={{
-        maxWidth: "200px",
-        fontSize: "1.2rem",
-        fontWeight: "bold",
-        border: "1px solid #ccc",
-        borderRadius: "6px",
-        letterSpacing: "8px",
-      }}
-      placeholder="کد تایید"
-    />
+  <div className="mb-3 d-flex flex-column align-items-center">
+    {/* OTP Inputs */}
+    <div className="d-flex justify-content-center mb-2">
+      {values.code.map((c, idx) => (
+        <input
+  key={idx}
+  type="text"
+  maxLength={1}
+  ref={(el) => (codeInputsRef.current[idx] = el)}
+  value={c}
+  onChange={(e) => handleCodeInputChange(e, idx, values, setFieldValue)}
+  onKeyDown={(e) => handleKeyDown(e, idx, values, setFieldValue)}
+  className={`form-control text-center mx-1 ${codeError ? "is-invalid" : ""}`}
+  style={{
+    width: "50px",
+    fontSize: "1.2rem",
+    borderRadius: "6px",
+    border: "1px solid #ccc",
+    textAlign: "center",    // عدد وسط باکس
+    direction: "rtl",        // ← مهم! تایپ از چپ به راست
+  }}
+/>
+
+      ))}
+    </div>
+
+    {codeError && <div className="invalid-feedback d-block mb-2">{codeError}</div>}
+
+    {/* دکمه ویرایش شماره موبایل */}
+    <button
+      type="button"
+      className="btn btn-link text-decoration-none"
+      onClick={() => setStep(1)}
+      style={{ fontSize: "0.9rem" }}
+    >
+      ویرایش شماره موبایل
+    </button>
   </div>
 )}
 
-                      {codeError && <div className="text-danger mb-2">{codeError}</div>}
+
 
                       <button
                         type="submit"
@@ -205,7 +275,13 @@ const Login = () => {
                         disabled={isSubmitting}
                         style={{ maxWidth: "300px", width: "100%" }}
                       >
-                        {step === 1 ? "ارسال کد" : "تأیید کد"}
+                        {isSubmitting
+                          ? step === 1
+                            ? "در حال ارسال کد..."
+                            : "در حال انتقال..."
+                          : step === 1
+                          ? "ارسال کد"
+                          : "تأیید کد"}
                       </button>
                     </Form>
                   )}
@@ -214,7 +290,7 @@ const Login = () => {
             </div>
 
             <div
-              className="col-lg-6 d-flex flex-column align-items-center justify-content-center"
+              className="col-lg-6 d-flex flex-column align-items-center justify-content-center bg-c"
               style={{ backgroundColor: "#2c3e50", color: "#fff", padding: "20px 40px" }}
             >
               <img

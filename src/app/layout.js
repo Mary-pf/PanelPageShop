@@ -12,6 +12,7 @@ import GlobalLayoutClient from "@/components/GlobalLayoutClient";
 import { QuizProvider } from '@/context/QuizContext';
 import { CartProvider } from '@/context/CartContext';
 import { TokenProvider } from '@/context/TokenContext';
+import { AuthProvider } from '@/context/AuthContext';
 // import { BoughtTestsProvider } from '@/context/BoughtTestsContext';
 
 export const metadata = {
@@ -35,6 +36,7 @@ export default function RootLayout({ children }) {
         /> */}
       </head>
       <body>
+            <AuthProvider>
         <UserProvider>
           <LoadingProvider>
               <CartProvider>
@@ -46,6 +48,7 @@ export default function RootLayout({ children }) {
               </CartProvider>
           </LoadingProvider>
         </UserProvider>
+            </AuthProvider>
 
         <Script
           src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"

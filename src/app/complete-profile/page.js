@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import * as Yup from "yup";
 import axios from "axios";
 import "@/app/complete-profile/complete.css";
+import { useLoading } from "@/context/LoadingContext";
 
 export default function CompleteProfile() {
   const router = useRouter();
@@ -30,6 +31,8 @@ export default function CompleteProfile() {
   });
   const [errors, setErrors] = useState({});
   const [touchedFields, setTouchedFields] = useState({});
+    const { showLoader } = useLoading();
+  
 
   useEffect(() => {
     setClinics([
@@ -192,7 +195,12 @@ export default function CompleteProfile() {
               className="oval-input"
               placeholder="نام شما"
               value={formData.name}
-              onChange={handleChange}
+  onChange={(e) => {
+    // فقط حروف فارسی و فاصله مجاز است
+    const filtered = e.target.value.replace(/[^\u0600-\u06FF\s]/g, "");
+    setFormData(prev => ({ ...prev, name: filtered }));
+    setErrors(prev => ({ ...prev, name: undefined }));
+  }}
             />
             {errors.name && <div className="error my-2 pb-2">{errors.name}</div>}
           </>
@@ -225,7 +233,7 @@ export default function CompleteProfile() {
       <div className="background-shape1" />
       <div className="background-shape2" />
 
-      <form onSubmit={handleSubmit} className="oval-form">
+      <form onSubmit={handleSubmit} className="oval-form" >
         <h2>ثبت اطلاعات</h2>
         {renderStep()}
 
@@ -255,7 +263,9 @@ export default function CompleteProfile() {
               مرحله بعد
             </button>
           ) : (
-            <button type="submit" className="btn-oval success">
+            <button type="submit" className="btn-oval success" onClick={() => {
+        showLoader("در حال ثبت اطلاعات ...");
+    }}>
               ثبت نهایی
             </button>
           )}
