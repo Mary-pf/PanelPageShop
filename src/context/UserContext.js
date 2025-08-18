@@ -4,7 +4,6 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
 const API_BASE = "https://api.braintest.ir/v1";
-
 const UserContext = createContext(null);
 
 export const useUser = () => useContext(UserContext);
@@ -22,15 +21,17 @@ export const UserProvider = ({ children }) => {
       }
 
       try {
-        const res = await axios.get(`${API_BASE}/auth/alias/`, {
+        // ✅ کال اصلی فقط همینجا
+        const res = await axios.get(`${API_BASE}/auth/`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
+
+        // داده‌های کاربر + vip + alias همه تو همین ریسپانس هست
         setUser({ ...res.data, token });
       } catch (error) {
-        console.error('خطا در دریافت اطلاعات کاربر:', error);
-        // localStorage.removeItem('loginToken');
+        console.error('❌ خطا در دریافت اطلاعات کاربر:', error);
         setUser(null);
       } finally {
         setLoadingUser(false);

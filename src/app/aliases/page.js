@@ -2,7 +2,7 @@
 
 import { useUser } from '@/context/UserContext';
 import { useState, useEffect } from 'react';
-import axios from 'axios'; // ✅ استفاده از axios خام
+import axios from 'axios';
 
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
@@ -84,7 +84,6 @@ export default function AliasesPage() {
     <>
     <DashboardLayout>
 
-      {/* پیام خوش آمدگویی */}
       {showWelcome && (
         <div className="welcome-modal-backdrop" onClick={() => setShowWelcome(false)}>
           <div className="welcome-modal" onClick={e => e.stopPropagation()}>

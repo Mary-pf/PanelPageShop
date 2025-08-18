@@ -7,23 +7,20 @@ import { FaUserCircle } from 'react-icons/fa';
 import { useRouter } from 'next/navigation';
 import Calendar from 'react-calendar';
 import { Button, Modal } from 'react-bootstrap';
-import axios from 'axios';
 import Sidebar from '@/components/Sidebar';
 import ThemeToggle from '@/layout/ThemeToggle';
 import Notifications from '@/layout/Notification';
 import Cart from '@/layout/Cart';
 import VipStatus from '@/layout/vip/StatusVip';
-import StatusKeys from '@/layout/key/statusKey';
 import StatusWallet from '@/layout/wallet/StatusWallet';
 import ConfirmModal from '@/components/ConfirmModal';
 import { useLoading } from '@/context/LoadingContext';
+import { useUser } from '@/context/UserContext'; // اتصال به UserContext
 import WhatsAppButton from '@/layout/Support';
 
 import 'react-calendar/dist/Calendar.css';
 
 const DashboardLayout = ({ children }) => {
-  const [userName, setUserName] = useState('');
-  const [mobile, setMobile] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dropdownUser, setDropdownUser] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -34,49 +31,31 @@ const DashboardLayout = ({ children }) => {
   const router = useRouter();
   const userRef = useRef(null);
   const { showLoader, hideLoader } = useLoading();
+  const { user, logout, loadingUser } = useUser(); // گرفتن اطلاعات کاربر از context
 
+  // 📌 وقتی کاربر لاگین نیست -> ریدایرکت به صفحه اصلی
   useEffect(() => {
-    const fetchUserData = async () => {
-         if (typeof window === "undefined") return;
-      showLoader('در حال دریافت اطلاعات...');
-      try {
-        const token = localStorage.getItem('loginToken');
-        if (!token) {
-          hideLoader();
-          return router.push('/');
-        }
+    if (!loadingUser && !user) {
+      router.push('/');
+    }
+  }, [loadingUser, user, router]);
 
-        const res = await axios.get('https://api.braintest.ir/v1/auth/', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        const data = res.data;
-        setUserName(data.name || '');
-        setMobile(data.mobile || '');
-      } catch (error) {
-        console.error('خطا در دریافت اطلاعات کاربر:', error);
-      } finally {
-        hideLoader();
-      }
-    };
-
-    fetchUserData();
-  }, [router]);
-
+  // 📌 دریافت تم ذخیره‌شده از localStorage
   useEffect(() => {
-       if (typeof window === "undefined") return;
+    if (typeof window === "undefined") return;
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark') setDarkMode(true);
   }, []);
 
+  // 📌 تغییر تم و ذخیره در localStorage
   useEffect(() => {
-     if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return;
     document.body.setAttribute('data-theme', darkMode ? 'dark' : 'light');
     localStorage.setItem('theme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
 
+  // 📌 بستن منوی کاربر وقتی بیرون کلیک بشه
   useEffect(() => {
-    
     const handleClickOutside = (event) => {
       if (userRef.current && !userRef.current.contains(event.target)) {
         setDropdownUser(false);
@@ -86,44 +65,51 @@ const DashboardLayout = ({ children }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // 📌 باز/بستن سایدبار
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
+
+  // 📌 باز/بستن منوی کاربر
   const toggleDropdownUser = () => setDropdownUser(!dropdownUser);
 
+  // 📌 هندل خروج کاربر
   const logoutHandler = async () => {
-    const token = localStorage.getItem('loginToken');
-    if (!token) return router.push('/');
     try {
-      await axios.delete('https://api.braintest.ir/v1/auth/', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      localStorage.clear();
+      showLoader("در حال خروج...");
+      logout(); // از UserContext
       router.push('/');
     } catch (error) {
       console.error('خطا هنگام خروج:', error);
-      localStorage.clear();
       router.push('/');
+    } finally {
+      hideLoader();
     }
   };
 
+  // 📌 مسیریابی همراه با لودر
   const navigateWithLoading = (path, message = "در حال بارگذاری...") => {
     showLoader(message);
     router.push(path);
     setDropdownUser(false);
+    hideLoader();
   };
 
   return (
     <>
       <div className={`dashboard-container ${sidebarOpen ? 'sidebar-open' : ''}`} dir="rtl">
+        {/* 📌 سایدبار */}
         <Sidebar sidebarOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
         {sidebarOpen && <div className="overlay" onClick={toggleSidebar}></div>}
 
         <div className="main-content">
+          {/* 📌 نوار بالا */}
           <div className="navbar d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
             <BsList size={24} className="menu-icon" onClick={toggleSidebar} />
             <div className="navbar-icons d-flex align-items-center gap-3 position-relative">
               <ThemeToggle darkMode={darkMode} toggleTheme={() => setDarkMode(!darkMode)} />
               <Notifications />
               <Cart />
+
+              {/* 📌 آیکن کاربر */}
               <div
                 className="user-icon position-relative d-flex align-items-center gap-2"
                 style={{ cursor: 'pointer' }}
@@ -136,12 +122,15 @@ const DashboardLayout = ({ children }) => {
                     className={`dropdown-box custom-dropdown ${darkMode ? 'dark' : 'light'} position-absolute`}
                     style={{ top: '50px', left: 0, zIndex: 1000 }}
                   >
+                    {/* اطلاعات کاربری */}
                     <div className="dropdown-item-box" onClick={() => navigateWithLoading('/user')}>
                       <div className="d-flex align-items-center gap-1">
                         <FaUserCircle size={18} />
                         <span className="fw-semibold">اطلاعات کاربری</span>
                       </div>
-                      <span className="user-details">{userName} - {mobile}</span>
+                      <span className="user-details">
+                        {user?.name || "بدون نام"} - {user?.mobile || "شماره ثبت نشده"}
+                      </span>
                     </div>
 
                     <hr className="dropdown-divider" />
@@ -152,6 +141,7 @@ const DashboardLayout = ({ children }) => {
                     <div className="dropdown-item-box"><VipStatus /></div>
                     <hr className="dropdown-divider" />
 
+                    {/* خروج */}
                     <div className="dropdown-item-box logout-item" onClick={() => setShowLogoutModal(true)}>
                       <BsBoxArrowRight size={16} />
                       <span>خروج</span>
@@ -162,12 +152,12 @@ const DashboardLayout = ({ children }) => {
             </div>
           </div>
 
-          {/* محتوای صفحه */}
+          {/* 📌 محتوای صفحه */}
           <div className="p-3">
             {children}
           </div>
 
-          {/* مودال تقویم */}
+          {/* 📌 مودال تقویم */}
           <Modal show={showCalendarModal} onHide={() => setShowCalendarModal(false)} centered size="lg">
             <Modal.Header closeButton><Modal.Title>تقویم کاری</Modal.Title></Modal.Header>
             <Modal.Body>
@@ -181,7 +171,7 @@ const DashboardLayout = ({ children }) => {
             </Modal.Footer>
           </Modal>
 
-          {/* مودال خروج */}
+          {/* 📌 مودال خروج */}
           {showLogoutModal && (
             <ConfirmModal
               show={showLogoutModal}
@@ -189,7 +179,6 @@ const DashboardLayout = ({ children }) => {
               onConfirm={() => {
                 setShowLogoutModal(false);
                 logoutHandler();
-                showLoader("در حال خروج...");
               }}
               title="خروج از حساب"
               message="آیا مطمئن هستی که می‌خوای از حساب خارج بشی؟"

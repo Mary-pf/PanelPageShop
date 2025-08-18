@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   BsGridFill,
   BsBasket,
@@ -15,62 +15,28 @@ import { IoClose } from "react-icons/io5";
 import { useRouter } from "next/navigation";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from "@/context/UserContext";
-import axios from "axios";
-
-const API_BASE = "https://api.braintest.ir/v1";
 
 const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
   const router = useRouter();
   const { showLoader, hideLoader } = useLoading();
   const { user } = useUser();
-  const isAdmin = user?.aliases?.some((alias) => alias.id === user.id);
 
-  const [vipStatus, setVipStatus] = useState({
-    active: false,
-    label: "غیرفعال",
-    badgeColor: "secondary",
-  });
+  // ✅ وضعیت VIP
+  const vip = user?.vip;
+  const today = new Date();
+  const expire = vip?.expire ? new Date(vip.expire) : null;
+  const vipActive = vip?.mode && expire && expire > today;
 
-   const handleNavigate = (path) => {
+  const vipStatus = vipActive
+    ? { label: "فعال", badgeColor: "warning" }
+    : { label: "غیرفعال", badgeColor: "secondary" };
+
+  const handleNavigate = (path) => {
     showLoader("در حال بارگذاری...");
     router.push(path);
-        hideLoader();
-
+    hideLoader();
+    toggleSidebar(); // بستن سایدبار بعد از کلیک
   };
-
-  useEffect(() => {
-    const fetchVip = async () => {
-      const token = localStorage.getItem("loginToken");
-      if (!token) return;
-
-      try {
-        const res = await axios.get(`${API_BASE}/auth/`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        const vip = res.data.vip;
-        const today = new Date();
-        const expire = new Date(vip?.expire);
-        if (vip?.mode && expire > today) {
-          setVipStatus({
-            active: true,
-            label: "فعال",
-            badgeColor: "warning", // نارنجی
-          });
-        }
-      } catch (err) {
-        console.error("خطا در دریافت VIP:", err);
-      } finally {
-        hideLoader();
-      }
-    };
-
-    fetchVip();
-  }, []);
-
- 
 
   return (
     <div
@@ -78,6 +44,7 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
         sidebarOpen ? "translate-none" : "translate-sidebar"
       }`}
     >
+      {/* دکمه بستن */}
       <div className="d-flex justify-content-end">
         <button
           onClick={toggleSidebar}
@@ -88,6 +55,7 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
         </button>
       </div>
 
+      {/* لوگو */}
       <div className="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
         <div className="logo">
           <div>
@@ -106,19 +74,33 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
         </div>
       </div>
 
+      {/* لینک‌ها */}
       <ul className="nav-links list-unstyled px-3 mt-3">
-        <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/dashboard")}>
+
+        {/* داشبورد */}
+        <li
+          className="d-flex align-items-center gap-2 mb-1 glass-bg"
+          onClick={() => handleNavigate("/dashboard")}
+        >
           <BsGridFill />
           <span className="text-dark" role="button">داشبورد</span>
         </li>
 
-        <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/shop")}>
+        {/* فروشگاه */}
+        <li
+          className="d-flex align-items-center gap-2 mb-1 glass-bg"
+          onClick={() => handleNavigate("/shop")}
+        >
           <BsBasket />
           <span className="text-dark" role="button">خرید محصولات</span>
         </li>
 
-        <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/vip")}>
-          <FaCrown color={vipStatus.active ? "#FFA500" : "#888"} />
+        {/* VIP */}
+        <li
+          className="d-flex align-items-center gap-2 mb-1 glass-bg"
+          onClick={() => handleNavigate("/vip")}
+        >
+          <FaCrown color={vipActive ? "#FFA500" : "#888"} />
           <span className="text-dark" role="button">
             اشتراک VIP{" "}
             <span className={`badge bg-${vipStatus.badgeColor} ms-1`}>
@@ -127,44 +109,68 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
           </span>
         </li>
 
+        {/* پرونده‌ها و آزمون‌ها */}
         <div className="glass-bg p-2 mb-1">
           <ul className="list-unstyled m-0">
-            <li className="d-flex align-items-center gap-2 mb-1" onClick={() => handleNavigate("/files")}>
+            <li
+              className="d-flex align-items-center gap-2 mb-1"
+              onClick={() => handleNavigate("/files")}
+            >
               <BsFolder2 />
               <span className="text-dark" role="button">
                 پرونده‌های من <span className="badge bg-primary ms-1">به‌زودی</span>
               </span>
             </li>
 
-            <li className="d-flex align-items-center gap-2 mb-1" onClick={() => handleNavigate("/records")}>
+            <li
+              className="d-flex align-items-center gap-2 mb-1"
+              onClick={() => handleNavigate("/records")}
+            >
               <BsFileEarmarkText />
               <span className="text-dark" role="button">آزمون‌های من</span>
             </li>
 
-            <li className="d-flex align-items-center gap-2 mb-1" onClick={() => handleNavigate("/customer")}>
+            <li
+              className="d-flex align-items-center gap-2 mb-1"
+              onClick={() => handleNavigate("/customer")}
+            >
               <BsMap />
               <span className="text-dark" role="button">نقشه‌های شناخت من</span>
             </li>
           </ul>
         </div>
 
-        <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/aliases")}>
+        {/* همکاران */}
+        <li
+          className="d-flex align-items-center gap-2 mb-1 glass-bg"
+          onClick={() => handleNavigate("/aliases")}
+        >
           <BsPerson />
           <span className="text-dark" role="button">همکاران من</span>
         </li>
-        <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/payment-history")}>
+
+        {/* سابقه پرداخت */}
+        <li
+          className="d-flex align-items-center gap-2 mb-1 glass-bg"
+          onClick={() => handleNavigate("/payment-history")}
+        >
           <BsPerson />
           <span className="text-dark" role="button">سابقه پرداخت‌های من</span>
         </li>
 
-        <li className="d-flex align-items-center gap-2 mb-1 glass-bg" onClick={() => handleNavigate("/tools")}>
+        {/* ابزارهای AI */}
+        <li
+          className="d-flex align-items-center gap-2 mb-1 glass-bg"
+          onClick={() => handleNavigate("/tools")}
+        >
           <RiRobot2Fill />
           <span
             className="text-dark"
             role="button"
             style={{ fontSize: "12px", fontWeight: "bold" }}
           >
-            ابزارهای هوش مصنوعی <span className="badge bg-primary ms-1">به‌زودی</span>
+            ابزارهای هوش مصنوعی{" "}
+            <span className="badge bg-primary ms-1">به‌زودی</span>
           </span>
         </li>
 

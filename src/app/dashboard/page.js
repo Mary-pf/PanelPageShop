@@ -33,6 +33,7 @@ import 'react-calendar/dist/Calendar.css';
 
 const Dashboard = () => {
   const [userName, setUserName] = useState("");
+  const { user, loadingUser, logout } = useUser();
   const [mobile, setMobile] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dropdownUser, setDropdownUser] = useState(false);
@@ -40,11 +41,11 @@ const Dashboard = () => {
   const [showCalendarModal, setShowCalendarModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [darkMode, setDarkMode] = useState(false);
+  
 
   const router = useRouter();
   const userRef = useRef(null);
 const { showLoader, hideLoader } = useLoading();
-  const { user } = useUser();
     const isAdmin = user?.aliases?.some(alias => alias.id === user.id);
   
 
@@ -53,28 +54,36 @@ const { showLoader, hideLoader } = useLoading();
     router.push(path);
   };
 
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const token = localStorage.getItem("loginToken");
-        if (!token) {
-          router.push("/");
-          return;
-        }
-        const res = await axios.get("https://api.braintest.ir/v1/auth", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = res.data;
-        setUserName(data.name || "");
-        setMobile(data.mobile || "");
-      } catch (error) {
-        console.error("خطا در دریافت اطلاعات کاربر:", error);
-      }finally {
+   useEffect(() => {
+    if (loadingUser) {
+      showLoader("در حال بارگذاری اطلاعات کاربر...");
+    } else {
       hideLoader();
     }
-    };
-    fetchUserData();
-  }, [router]);
+  }, [loadingUser]);
+
+  // useEffect(() => {
+  //   const fetchUserData = async () => {
+  //     try {
+  //       const token = localStorage.getItem("loginToken");
+  //       if (!token) {
+  //         router.push("/");
+  //         return;
+  //       }
+  //       const res = await axios.get("https://api.braintest.ir/v1/auth", {
+  //         headers: { Authorization: `Bearer ${token}` },
+  //       });
+  //       const data = res.data;
+  //       setUserName(data.name || "");
+  //       setMobile(data.mobile || "");
+  //     } catch (error) {
+  //       console.error("خطا در دریافت اطلاعات کاربر:", error);
+  //     }finally {
+  //     hideLoader();
+  //   }
+  //   };
+  //   fetchUserData();
+  // }, [router]);
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
@@ -102,25 +111,12 @@ const { showLoader, hideLoader } = useLoading();
     localStorage.setItem("theme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
-  const logoutHandler = async () => {
-    const token = localStorage.getItem("loginToken");
-    if (!token) {
-      router.push("/");
-      return;
-    }
+  const handleLogout = () => {
+  logout();  // فقط از context استفاده می‌کنیم
+  router.push("/"); // برگشت به صفحه ورود
+};
 
-    try {
-      await axios.delete("https://api.braintest.ir/v1/auth/", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      localStorage.clear();
-      router.push("/");
-    } catch (error) {
-      console.error("خطا هنگام خروج:", error);
-      localStorage.clear();
-      router.push("/");
-    }
-  };
+
 const navigateWithLoading = (path, message = "در حال بارگذاری...") => {
   showLoader(message);
   router.push(path);
@@ -280,7 +276,7 @@ const navigateWithLoading = (path, message = "در حال بارگذاری...") 
                         <FaUserCircle size={18} />
                         <span className="fw-semibold">اطلاعات کاربری</span>
                       </div>
-                      <span className="user-details">{userName} - {mobile}</span>
+<span className="user-details">{user?.name} - {user?.mobile}</span>
                     </div>
 
                     <hr className="dropdown-divider" />
@@ -291,10 +287,11 @@ const navigateWithLoading = (path, message = "در حال بارگذاری...") 
                     <div className="dropdown-item-box"><VipStatus /></div>
                     <hr className="dropdown-divider" />
 
-                    <div className="dropdown-item-box logout-item" onClick={() => setShowLogoutModal(true)}>
-                      <BsBoxArrowRight size={16} />
-                      <span>خروج</span>
-                    </div>
+                    <div className="dropdown-item-box logout-item" onClick={() => { setShowLogoutModal(true); }}>
+  <BsBoxArrowRight size={16} />
+  <span>خروج</span>
+</div>
+
                   </div>
                 )}
               </div>
@@ -353,9 +350,10 @@ const navigateWithLoading = (path, message = "در حال بارگذاری...") 
             show={showLogoutModal}
             onHide={() => setShowLogoutModal(false)}
             onConfirm={() => {
-              setShowLogoutModal(false);
-              logoutHandler();
-            }}
+  setShowLogoutModal(false);
+  handleLogout();
+}}
+
             title="خروج از حساب"
             message="آیا مطمئن هستی که می‌خوای از حساب خارج بشی؟"
           />
