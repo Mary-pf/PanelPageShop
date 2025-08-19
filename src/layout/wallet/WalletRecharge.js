@@ -385,6 +385,12 @@ const availableMethods = paymentMethods.filter(method =>
               <div className="fs-4 fw-bold">
                 {toPersianNumber(paidAmount.toLocaleString())} تومان
               </div>
+              {selectedMethod && (
+  <div className="mt-2" style={{ fontSize: "0.85rem", color: "#555" }}>
+    ۱۰٪ مالیات بر ارزش افزوده به مبلغ قابل پرداخت اضافه خواهد شد
+  </div>
+)}
+
               <div>روش پرداخت: {selectedMethod ? selectedMethod.name : "-"}</div>
             </div>
 <button 

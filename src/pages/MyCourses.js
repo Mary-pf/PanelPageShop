@@ -416,20 +416,85 @@ useEffect(() => {
         <FiShare2 />
         اشتراک‌گذاری
       </button>
-         <button>
-        بازگشت به کیف پول
-      </button>
+       
     </div>
   );
 }
  else if (test.status === "آماده انجام") {
     return (
+  <div
+      className="d-flex align-items-center justify-content-end"
+      style={{
+        gap: "0.5rem",
+        flexWrap: "nowrap",
+        overflowX: "auto",
+      }}
+    >
       <Link
         href={`/quiz/${quizId}?token=${test.token}`}
         className="btn btn-dark btn-sm text-light"
-      >
+        >
         شروع آزمون
       </Link>
+    
+      <button
+        className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
+        onClick={async () => {
+          try {
+            const { isConfirmed } = await Swal.fire({
+              title: 'بازگشت به کیف پول',
+              text: 'با بازگشت به کیف پول، مبلغ کسری 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده مسترد خواهد شد.',
+              icon: 'warning',
+              showCancelButton: true,
+              confirmButtonText: 'تأیید',
+              cancelButtonText: 'انصراف',
+            });
+
+            if (!isConfirmed) return;
+
+            const token = localStorage.getItem("loginToken");
+            if (!token) throw new Error("توکن ورود یافت نشد");
+
+            const response = await axios.post(
+              `https://api.braintest.ir/v1/record/rollback/${test.token}/`,
+              {},
+              { headers: { Authorization: `Bearer ${token}` } }
+            );
+
+            const deducted = response.data.deducted_amount?.toLocaleString() || "-";
+            const refunded = response.data.refunded_amount?.toLocaleString() || "-";
+
+            Swal.fire({
+              icon: 'success',
+              title: 'عملیات موفق',
+              html: 
+              `
+              // <p>مبلغ <b style="color:red">${deducted} تومان</b> کسر شد.</p>
+                     <p>مبلغ آزمون به کیف پول شما مسترد گردید.</p>`,
+              timer: 4000,
+              showConfirmButton: false,
+            });
+
+            // router.push('/wallet');
+
+          } catch (error) {
+            console.error(error);
+            Swal.fire({
+              icon: 'error',
+              title: 'خطا',
+              text: error.response?.data?.message || error.message || 'عملیات با مشکل مواجه شد.',
+            });
+          }
+        }}
+        style={{
+          whiteSpace: "nowrap",
+          minWidth: "110px",
+          flexShrink: 0,
+        }}
+      >
+        بازگشت به کیف پول
+      </button>
+        </div>
     );
   } else {
     return (
@@ -442,9 +507,7 @@ useEffect(() => {
         >
         پایان اشتراک
       </button>
-         <button>
-        بازگشت به کیف پول
-      </button>
+         
         </div>
     );
   }
