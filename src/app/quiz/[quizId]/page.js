@@ -66,7 +66,7 @@ export default function AuthForm() {
       birth: birthISO,
       is_male: gender,
       age,
-      role: role ? Number(role) : null,  // تبدیل role به عدد اگر هست
+      role: role ? Number(role) : null,
     };
 
     try {

@@ -281,10 +281,8 @@ const handleSendSMS = async () => {
       return;
     }
 
-    // فقط یکبار اضافه می‌کنیم
     receivers.push({ name, mobile });
 
-    // همه آزمون‌های ردیف را جمع می‌کنیم
     row.exams.forEach(exam => {
       if (!ids.includes(exam.id)) ids.push(exam.id);
     });
@@ -309,7 +307,11 @@ const handleSendSMS = async () => {
 
     Swal.fire({ icon: 'success', title: 'پیامک با موفقیت ارسال شد', timer: 2500, showConfirmButton: false });
 
-    const updatedRows = rows.map(row => ({ ...row, name: "", phone: "", exams: [] }));
+    // اضافه کردن آزمون‌های ارسال شده به sentExamIds
+    setSentExamIds(prev => [...prev, ...ids]);
+
+    // پاک کردن ردیف‌ها یا فقط پاک کردن انتخاب‌های آزمون
+    const updatedRows = rows.map(row => ({ ...row, exams: [] }));
     setRows(regenerateRowIds(updatedRows));
 
   } catch (err) {
@@ -319,9 +321,8 @@ const handleSendSMS = async () => {
 };
 
 
-
-  return (
-    <div style={{
+return (
+  <div style={{
     minHeight: '100vh',
     background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
     paddingTop: '3rem',
