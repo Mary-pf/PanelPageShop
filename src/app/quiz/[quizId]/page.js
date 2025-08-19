@@ -7,19 +7,43 @@ import moment from 'moment-jalaali';
 import { useQuiz } from '@/context/QuizContext';
 import axios from 'axios';
 
+// نمایش لودینگ سراسری
+const showLoader = () => {
+  const loader = document.createElement('div');
+  loader.id = 'global-loader';
+  loader.style.cssText = `
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255,255,255,0.8); display: flex; justify-content: center; align-items: center;
+    z-index: 9999;
+  `;
+  loader.innerHTML = `<div class="spinner-border text-primary" role="status" style="width:3rem;height:3rem;"></div>`;
+  document.body.appendChild(loader);
+};
+
+const hideLoader = () => {
+  const loader = document.getElementById('global-loader');
+  if (loader) loader.remove();
+};
+
+// اعتبارسنجی شماره موبایل
 const validateMobile = (mobile) => {
   const re = /^09\d{9}$/;
   return re.test(mobile);
 };
 
+// تبدیل اعداد فارسی به انگلیسی
+const convertToEnglishDigits = (str) => {
+  return str.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+};
+
 export default function AuthForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const params = useParams(); // برای گرفتن quizId از مسیر
+  const params = useParams();
 
-  const recordToken = searchParams.get('token');  // گرفتن token از کوئری
-  const role = searchParams.get('role');          // گرفتن role از کوئری (به صورت رشته)
-  const quizId = params.quizId;                    // گرفتن quizId از مسیر
+  const recordToken = searchParams.get('token');
+  const role = searchParams.get('role');
+  const quizId = params.quizId;
 
   const { setQuestions } = useQuiz();
 
@@ -51,7 +75,10 @@ export default function AuthForm() {
       return;
     }
 
-    if (!validateMobile(mobile)) {
+    // موبایل همیشه به انگلیسی
+    const mobileEnglish = convertToEnglishDigits(mobile);
+
+    if (!validateMobile(mobileEnglish)) {
       setError('شماره موبایل معتبر نیست');
       return;
     }
@@ -62,7 +89,7 @@ export default function AuthForm() {
     const { age, birthISO } = calculateAge(birthDate);
     const userProfile = {
       name: name.trim(),
-      mobile,
+      mobile: mobileEnglish,
       birth: birthISO,
       is_male: gender,
       age,
@@ -70,19 +97,33 @@ export default function AuthForm() {
     };
 
     try {
-      // ذخیره اطلاعات در localStorage (اختیاری)
       localStorage.setItem('quizUserProfile', JSON.stringify(userProfile));
-
-      // ارسال PATCH به API
       await axios.patch(`https://api.braintest.ir/v1/record/${recordToken}/`, userProfile);
 
-      // هدایت به صفحه سوالات با ارسال token و role در کوئری
+      // نمایش لودینگ سراسری
+      showLoader();
+
       router.push(`/quiz/${quizId}/question/1?token=${recordToken}${role ? `&role=${role}` : ''}`);
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'خطا در ارسال اطلاعات.');
-    } finally {
       setLoading(false);
+      hideLoader();
     }
+  };
+
+  // فقط حروف فارسی برای نام
+  const handleNameChange = (e) => {
+    let value = e.target.value;
+    value = value.replace(/[^آ-ی\s]/g, ''); // فقط حروف فارسی و فاصله
+    setName(value);
+  };
+
+  // برای موبایل: تبدیل اعداد فارسی به انگلیسی
+  const handleMobileChange = (e) => {
+    let value = e.target.value;
+    value = convertToEnglishDigits(value);
+    value = value.replace(/[^0-9]/g, ''); // فقط عدد
+    setMobile(value);
   };
 
   return (
@@ -96,7 +137,7 @@ export default function AuthForm() {
             type="text"
             className="form-control text-end"
             value={name}
-            onChange={e => setName(e.target.value)}
+            onChange={handleNameChange}
             disabled={loading}
           />
         </div>
@@ -108,7 +149,7 @@ export default function AuthForm() {
             className="form-control text-end"
             maxLength={11}
             value={mobile}
-            onChange={e => setMobile(e.target.value)}
+            onChange={handleMobileChange}
             disabled={loading}
           />
         </div>
@@ -149,11 +190,12 @@ export default function AuthForm() {
         {error && <div className="alert alert-danger text-center mb-2">{error}</div>}
 
         <button
-          className="btn btn-success w-100 py-2"
+          className="btn btn-success w-100 py-2 d-flex justify-content-center align-items-center gap-2"
           onClick={handleSubmit}
           disabled={loading}
         >
-          {loading ? 'در حال ارسال...' : 'شروع آزمون'}
+          {loading && <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>}
+          {loading ? ' در حال ارسال...' : 'شروع آزمون'}
         </button>
       </div>
     </div>
