@@ -133,7 +133,7 @@ const englishCode = values.code
         Alert("خطا", res.data.message || "کد نادرست", "error");
       }
     } catch (err) {
-      Alert("خطا", err?.response?.data?.message || "خطا در تأیید کد", "error");
+      Alert("خطا", err?.response?.data?.message || "کد تایید وارد شده صحیح نمی‌باشد.", "error");
     } finally {
       hideLoader();
       actions.setSubmitting(false);

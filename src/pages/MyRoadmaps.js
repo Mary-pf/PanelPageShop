@@ -60,143 +60,137 @@ const [roadmapOptions, setRoadmapOptions] = useState([]);
   const resolveImage = async (testId) => `/images/${testId}.png`;
 
   const fetchBoughtTests = async () => {
-    setLoading(true);
-    showLoader();
+  setLoading(true);
+  showLoader();
+  setBoughtTests([]);
+
+  try {
+    const token = localStorage.getItem("loginToken");
+    if (!token) {
+      await Swal.fire({
+        icon: "info",
+        title: "وارد نشده‌اید",
+        text: "برای مشاهده آزمون‌های خریداری‌شده، ابتدا وارد شوید.",
+        confirmButtonText: "ورود",
+      });
+      router.push("/");
+      return;
+    }
+
+    const query = new URLSearchParams();
+    for (const key in filters) {
+      if (filters[key] !== "") query.append(key, filters[key]);
+    }
+
+    const response = await axios.get(
+      `https://api.braintest.ir/v1/roadmap/?${query.toString()}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    const { results } = response.data;
+    const roadmaps = [
+      ...(results.roadmaps || []),
+      ...(results.roadmaps_filter || [])
+    ];
+    setRoadmaps(roadmaps);
+
+    if (roadmaps.length === 0) {
+      Swal.fire({
+        icon: "warning",
+        title: "!هیچ آزمونی خریداری نشده",
+        text: "برای مشاهده آزمون‌ها خرید آزمون  را کلیک کنید",
+        confirmButtonText: "خرید آزمون",
+        showCancelButton: true,
+        cancelButtonText: "برگشت",
+        reverseButtons: true,
+        width: "390px",
+      }).then(({ isConfirmed }) => {
+        if (isConfirmed) router.push("/shop");
+      });
+      return; // 👈 اینجا هم return داریم
+    }
+
+    const mappedTests = await Promise.all(
+      roadmaps.map(async (roadmapItem) => {
+        const roleProfile = roadmapItem.roles?.[0]?.profile;
+        const statusTextMap = {
+          0: "عدم اشتراک",
+          1: "تمام شده",
+          2: "آماده انجام",
+          3: "در حال انجام",
+        };
+        const statusNumber = Number(roadmapItem.status);
+        const statusText = statusTextMap[statusNumber] || "نامشخص";
+
+        const lastTestRecord = roadmapItem.test_records?.[roadmapItem.test_records.length - 1];
+        const testStatus = lastTestRecord?.is_finished
+          ? "انجام‌شده"
+          : lastTestRecord
+          ? "در حال انجام"
+          : "در انتظار";
+
+        const doneDate = lastTestRecord?.submit_on
+          ? new Date(lastTestRecord.submit_on).toLocaleDateString("fa-IR")
+          : null;
+
+        return {
+          id: roadmapItem.id,
+          token: roadmapItem.token,
+          slug: roadmapItem.roadmap?.id?.toLowerCase() || roadmapItem.id,
+          title: roadmapItem.roadmap?.title || roadmapItem.title || `آزمون ${roadmapItem.id}`,
+          description: `وضعیت: ${statusText}`,
+          price: 0,
+          image: await resolveImage(roadmapItem.roadmap?.id || roadmapItem.id),
+          desc: `مناسب برای سنین ${roleProfile?.age ?? "-"} سال`,
+          status: statusText,
+          smsStatus: roadmapItem.sms ? "ارسال شده" : "ارسال نشده",
+          doneDate,
+          expireDate: null,
+          authRequired: roadmapItem.auth_required ?? false,
+          isFinished: roadmapItem.is_finished ?? false,
+          inSmsSendingWaitlist: roadmapItem.in_sms_sending_waitlist ?? false,
+          roles: roadmapItem.roles?.map(r => ({
+            title: r.title,
+            profile: {
+              name: r.profile?.name ?? "-",
+              mobile: r.profile?.mobile ?? "-",
+              age: r.profile?.age ?? null,
+              isMale: r.profile?.is_male ?? null,
+            }
+          })) || [],
+          testRecords: roadmapItem.test_records?.map(tr => ({
+            token: tr.token,
+            submitOn: tr.submit_on ? new Date(tr.submit_on).toLocaleDateString("fa-IR") : null,
+            isFinished: tr.is_finished,
+            test: {
+              id: tr.test?.id ?? "-",
+              minAge: tr.test?.min_age ?? null,
+              maxAge: tr.test?.max_age ?? null,
+              genderPermission: tr.test?.gender_permission ?? null,
+            },
+            role: tr.role ?? null,
+          })) || [],
+          createDate: roadmapItem.create ? new Date(roadmapItem.create).toLocaleDateString("fa-IR") : null,
+        };
+      })
+    );
+
+    setBoughtTests(mappedTests);
+  } catch (error) {
+    console.error("خطا در دریافت آزمون‌ها:", error);
     setBoughtTests([]);
+    await Swal.fire({
+      icon: "error",
+      title: "خطا در دریافت داده‌ها",
+      text: "مشکلی در ارتباط با سرور رخ داده است.",
+      confirmButtonText: "تأیید",
+    });
+  } finally {
+    setLoading(false); // ✅ همیشه اجرا میشه چه return بالا باشه چه error
+    hideLoader();
+  }
+};
 
-    try {
-      const token = localStorage.getItem("loginToken");
-      if (!token) {
-        setLoading(false);
-        hideLoader();
-        await Swal.fire({
-          icon: "info",
-          title: "وارد نشده‌اید",
-          text: "برای مشاهده آزمون‌های خریداری‌شده، ابتدا وارد شوید.",
-          confirmButtonText: "ورود",
-        });
-        router.push("/");
-        return;
-      }
-
-      const query = new URLSearchParams();
-      for (const key in filters) {
-        if (filters[key] !== "") {
-          query.append(key, filters[key]);
-        }
-      }
-
-      const response = await axios.get(
-        `https://api.braintest.ir/v1/roadmap/?${query.toString()}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-const { results } = response.data;
-const roadmaps = [
-  ...(results.roadmaps || []),
-  ...(results.roadmaps_filter || [])
-];
-setRoadmaps(roadmaps);
-
-      if (roadmaps.length === 0) {
-        setLoading(false);
-        hideLoader();
-        await Swal.fire({
-          icon: "warning",
-          title: "موردی پیدا نشد",
-          text: "با این فیلتر چیزی یافت نشد.",
-          confirmButtonText: "تأیید",
-        });
-        return;
-      }
-
-      // تبدیل داده‌ها برای نمایش
-const mappedTests = await Promise.all(
-  roadmaps.map(async (roadmapItem) => {
-    const roleProfile = roadmapItem.roles?.[0]?.profile;
-
-    // وضعیت کلی roadmapItem
-    const statusTextMap = {
-      0: "عدم اشتراک",
-      1: "تمام شده",
-      2: "آماده انجام",
-      3: "در حال انجام",
-    };
-    // تبدیل مقدار status به عدد
-    const statusNumber = Number(roadmapItem.status);
-    const statusText = statusTextMap[statusNumber] || "نامشخص";
-
-    // گرفتن آخرین رکورد تست برای نمایش کارت
-    const lastTestRecord = roadmapItem.test_records?.[roadmapItem.test_records.length - 1];
-
-    const testStatus = lastTestRecord?.is_finished
-      ? "انجام‌شده"
-      : lastTestRecord
-      ? "در حال انجام"
-      : "در انتظار";
-
-    const doneDate = lastTestRecord?.submit_on
-      ? new Date(lastTestRecord.submit_on).toLocaleDateString("fa-IR")
-      : null;
-
-    return {
-      id: roadmapItem.id,
-      token: roadmapItem.token,
-      slug: roadmapItem.roadmap?.id?.toLowerCase() || roadmapItem.id,
-      title: roadmapItem.roadmap?.title || roadmapItem.title || `آزمون ${roadmapItem.id}`,
-      description: `وضعیت: ${statusText}`,
-      price: 0,
-      image: await resolveImage(roadmapItem.roadmap?.id || roadmapItem.id),
-      desc: `مناسب برای سنین ${roleProfile?.age ?? "-"} سال`,
-      status: statusText, // وضعیت نهایی از بک‌اند
-      smsStatus: roadmapItem.sms ? "ارسال شده" : "ارسال نشده",
-      doneDate,
-      expireDate: null, // اگر داده expireDate وجود داشت، جایگزین شود
-      authRequired: roadmapItem.auth_required ?? false,
-      isFinished: roadmapItem.is_finished ?? false,
-      inSmsSendingWaitlist: roadmapItem.in_sms_sending_waitlist ?? false,
-      roles: roadmapItem.roles?.map(r => ({
-        title: r.title,
-        profile: {
-          name: r.profile?.name ?? "-",
-          mobile: r.profile?.mobile ?? "-",
-          age: r.profile?.age ?? null,
-          isMale: r.profile?.is_male ?? null,
-        }
-      })) || [],
-      testRecords: roadmapItem.test_records?.map(tr => ({
-        token: tr.token,
-        submitOn: tr.submit_on ? new Date(tr.submit_on).toLocaleDateString("fa-IR") : null,
-        isFinished: tr.is_finished,
-        test: {
-          id: tr.test?.id ?? "-",
-          minAge: tr.test?.min_age ?? null,
-          maxAge: tr.test?.max_age ?? null,
-          genderPermission: tr.test?.gender_permission ?? null,
-        },
-        role: tr.role ?? null,
-      })) || [],
-      createDate: roadmapItem.create ? new Date(roadmapItem.create).toLocaleDateString("fa-IR") : null,
-    };
-  })
-);
-
-
-           setBoughtTests(mappedTests);
-         } catch (error) {
-           console.error("خطا در دریافت آزمون‌ها:", error);
-           setBoughtTests([]);
-           await Swal.fire({
-             icon: "error",
-             title: "خطا در دریافت داده‌ها",
-             text: "مشکلی در ارتباط با سرور رخ داده است.",
-             confirmButtonText: "تأیید",
-           });
-         } finally {
-           setLoading(false);
-           hideLoader();
-         }
-       };
 
 
 useEffect(() => {
@@ -244,113 +238,74 @@ useEffect(() => {
  router.push('/sendSmsRoadmap');
   }
 
-  const getStatusButton = (test) => {
-    const recordId = test.id || test.token;
+const getStatusButton = (test) => {
+  const handleShare = async () => {
+    try {
+      const token = localStorage.getItem("loginToken");
+      const res = await axios.get(
+        `https://api.braintest.ir/v1/roadmap/share/${test.token}/`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
-    const handleShare = async () => {
-  try {
-    const token = localStorage.getItem("loginToken");
-    const res = await axios.get(
-      `https://api.braintest.ir/v1/roadmap/share/${test.token}/`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
+      const shareLink = res.data.link;
 
-    const shareLink = res.data.link;
+      await Swal.fire({
+        title: '',
+        html: `
+          <div style="padding: 20px; direction: rtl; text-align: center; font-family: inherit;">
+            <h3 style="margin-bottom: 20px;">اشتراک‌گذاری با...</h3>
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
+              ${[
+                { app: 'whatsapp', color: '#25D366', label: 'واتساپ', icon: 'bi bi-whatsapp' },
+                { app: 'telegram', color: '#0088cc', label: 'تلگرام', icon: 'bi bi-telegram' },
+                { app: 'email', color: '#D44638', label: 'ایمیل', icon: 'bi bi-envelope-fill' },
+                { app: 'sms', color: '#4CAF50', label: 'پیامک', icon: 'bi bi-chat-dots-fill' },
+              ].map(({ app, color, label, icon }) => `
+                <button class="share-btn" data-app="${app}" style="
+                  all: unset;
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  cursor: pointer;
+                  width: 70px;
+                ">
+                  <div style="
+                    background-color: ${color}20;
+                    color: ${color};
+                    width: 50px;
+                    height: 50px;
+                    border-radius: 16px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 24px;
+                    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+                    transition: transform 0.2s;
+                  ">
+                    <i class="${icon}" style="font-size: 30px;"></i>
+                  </div>
+                  <div style="margin-top: 6px; font-size: 12px;">${label}</div>
+                </button>
+              `).join('')}
+            </div>
 
-   await Swal.fire({
-  title: '',
-  html: `
-    <div style="padding: 20px; direction: rtl; text-align: center; font-family: inherit;">
-      <h3 style="margin-bottom: 20px;">اشتراک‌گذاری با...</h3>
+            <div style="font-size: 13px; color: #888;">یا لینک زیر را کپی کنید:</div>
+            <div style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; direction: ltr;">
+              <input id="copyInput" type="text" value="${shareLink}" readonly style="width: 250px; padding: 6px; border-radius: 6px; border: 1px solid #ccc; font-size: 13px;" />
+              <button id="copyBtn" style="padding: 6px 10px; background-color: #3085d6; color: white; border: none; border-radius: 6px; font-size: 13px;">کپی</button>
+            </div>
 
-      <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
-        ${[
-          { app: 'whatsapp', color: '#25D366', label: 'واتساپ', icon: 'bi bi-whatsapp' },
-          { app: 'telegram', color: '#0088cc', label: 'تلگرام', icon: 'bi bi-telegram' },
-          { app: 'email', color: '#D44638', label: 'ایمیل', icon: 'bi bi-envelope-fill' },
-          { app: 'sms', color: '#4CAF50', label: 'پیامک', icon: 'bi bi-chat-dots-fill' },
-
-        ]
-          .map(({ app, color, label, icon }) => `
-            <button class="share-btn" data-app="${app}" style="
-              all: unset;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            cursor: pointer;
-            width: 70px;
-            ">
-            <div style="
-              background-color: ${color}20;
-              color: ${color};
-              width: 50px;
-              height: 50px;
-              border-radius: 16px;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              font-size: 24px;
-              box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-              transition: transform 0.2s;
-            ">
-              <i class="${icon}" style="font-size: 30px;"></i>
-              </div>
-              <div style="margin-top: 6px; font-size: 12px;">${label}</div>
+            <button id="closeModalBtn" style="margin-top: 25px; padding: 8px 20px; font-size: 14px; background-color: #ccc; color: #333; border: none; border-radius: 6px; cursor: pointer;">
+              بستن
             </button>
-          `).join('')}
-      </div>
-
-      <div style="font-size: 13px; color: #888;">یا لینک زیر را کپی کنید:</div>
-      <div style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; direction: ltr;">
-        <input id="copyInput" type="text" value="${shareLink}" readonly style="width: 250px; padding: 6px; border-radius: 6px; border: 1px solid #ccc; font-size: 13px;" />
-        <button id="copyBtn" style="padding: 6px 10px; background-color: #3085d6; color: white; border: none; border-radius: 6px; font-size: 13px;">کپی</button>
-        
-      </div>
-
-      <button id="closeModalBtn" style="margin-top: 25px; padding: 8px 20px; font-size: 14px; background-color: #ccc; color: #333; border: none; border-radius: 6px; cursor: pointer;">
-      بستن
-    </button>
-    </div>
-  `,
-  showConfirmButton: false,
-  customClass: {
-    popup: 'share-modal-popup'
-  },
-  didOpen: () => {
-    const copyBtn = document.getElementById("copyBtn");
-    const copyInput = document.getElementById("copyInput");
-
-     const closeBtn = document.getElementById("closeModalBtn");
-  closeBtn?.addEventListener("click", () => {
-    Swal.close();
-  });
-
-    copyBtn?.addEventListener("click", () => {
-      navigator.clipboard.writeText(copyInput.value).then(() => {
-        Swal.fire({
-          icon: "success",
-          title: "کپی شد!",
-          text: "لینک در کلیپ‌بورد ذخیره شد.",
-          timer: 1500,
-          showConfirmButton: false,
-        });
-      });
-    });
-
-    document.querySelectorAll(".share-btn").forEach((btn) => {
-      const app = btn.getAttribute("data-app");
-      const encoded = encodeURIComponent(shareLink);
-
-      btn.addEventListener("click", () => {
-        let url = "";
-        switch (app) {
-          case "whatsapp": url = `https://wa.me/?text=${encoded}`; break;
-          case "telegram": url = `https://t.me/share/url?url=${encoded}`; break;
-          case "email": url = `mailto:?subject=اشتراک‌گذاری لینک&body=${encoded}`; break;
-          case "sms": url = `sms:?body=${encoded}`; break;
-          case "copy":
+          </div>
+        `,
+        showConfirmButton: false,
+        customClass: { popup: 'share-modal-popup' },
+        didOpen: () => {
+          document.getElementById("copyBtn")?.addEventListener("click", () => {
             navigator.clipboard.writeText(shareLink).then(() => {
               Swal.fire({
                 icon: "success",
@@ -360,80 +315,68 @@ useEffect(() => {
                 showConfirmButton: false,
               });
             });
-            return;
-        }
+          });
 
-        if (url) window.open(url, "_blank");
+          document.getElementById("closeModalBtn")?.addEventListener("click", () => Swal.close());
+
+          document.querySelectorAll(".share-btn").forEach((btn) => {
+            const app = btn.getAttribute("data-app");
+            btn.addEventListener("click", () => {
+              const encoded = encodeURIComponent(shareLink);
+              let url = "";
+              switch (app) {
+                case "whatsapp": url = `https://wa.me/?text=${encoded}`; break;
+                case "telegram": url = `https://t.me/share/url?url=${encoded}`; break;
+                case "email": url = `mailto:?subject=اشتراک‌گذاری لینک&body=${encoded}`; break;
+                case "sms": url = `sms:?body=${encoded}`; break;
+              }
+              if (url) window.open(url, "_blank");
+            });
+          });
+        },
       });
-    });
-  },
-});
 
+    } catch (error) {
+      console.error("خطا در دریافت لینک:", error);
 
+      let message = "مشکلی در دریافت لینک رخ داد.";
+      if (error.response?.data?.detail) {
+        message = error.response.data.detail;
+      } else if (error.message) {
+        message = error.message;
+      }
 
-  } catch (err) {
-    Swal.fire({
-      icon: "error",
-      title: "خطا",
-      text: "مشکلی در دریافت لینک رخ داد.",
-    });
-  }
-};
+      Swal.fire({
+        icon: "error",
+        title: "خطا",
+        text: message,
+        confirmButtonText: "تأیید",
+        width: "400px",
+      });
+    }
+  };
 
-  let mainButton;
-
-     if (test.status === "تمام شده") {
-  return (
-    <div
-      className="d-flex align-items-center justify-content-end"
-      style={{
-        gap: "0.5rem",
-        flexWrap: "nowrap",
-        overflowX: "auto",
-      }}
-    >
-      <Link
-        href={`/record/result/${test.token}`}
-        className="btn btn-success btn-sm text-light"
-        style={{
-          whiteSpace: "nowrap",
-          minWidth: "110px",
-          flexShrink: 0,
-        }}
-      >
-        مشاهده گزارش
-      </Link>
-
-      <button
-        className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
-        onClick={handleShare}
-        style={{
-          whiteSpace: "nowrap",
-          minWidth: "110px",
-          flexShrink: 0,
-        }}
-      >
-        <FiShare2 />
-        اشتراک‌گذاری
-      </button>
-    </div>
-  );
-} else if (test.status === "آماده انجام") {
+  if (test.status === "تمام شده") {
     return (
-      <Link
-        href={`/quiz/${quizId}?token=${test.token}`}
-        className="btn btn-dark btn-sm text-light"
-      >
+      <div className="d-flex align-items-center justify-content-end" style={{ gap: "0.5rem", flexWrap: "nowrap", overflowX: "auto" }}>
+        <Link href={`/record/result/${test.token}`} className="btn btn-success btn-sm text-light" style={{ whiteSpace: "nowrap", minWidth: "110px", flexShrink: 0 }}>
+          مشاهده گزارش
+        </Link>
+
+        <button className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1" onClick={handleShare} style={{ whiteSpace: "nowrap", minWidth: "110px", flexShrink: 0 }}>
+          <FiShare2 /> اشتراک‌گذاری
+        </button>
+      </div>
+    );
+  } else if (test.status === "آماده انجام") {
+    return (
+      <Link href={`/quiz/${test.id}?token=${test.token}`} className="btn btn-dark btn-sm text-light">
         شروع آزمون
       </Link>
     );
   } else {
     return (
-      <button
-        className="btn btn-danger btn-sm"
-        disabled
-        style={{ width: "100px" }}
-      >
+      <button className="btn btn-danger btn-sm" disabled style={{ width: "100px" }}>
         پایان اشتراک
       </button>
     );

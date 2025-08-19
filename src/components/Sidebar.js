@@ -132,7 +132,7 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
 
             <li
               className="d-flex align-items-center gap-2 mb-1"
-              onClick={() => handleNavigate("/customer")}
+              onClick={() => handleNavigate("/Myroadmaps")}
             >
               <BsMap />
               <span className="text-dark" role="button">نقشه‌های شناخت من</span>

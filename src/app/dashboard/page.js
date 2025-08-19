@@ -210,7 +210,7 @@ const navigateWithLoading = (path, message = "در حال بارگذاری...") 
                     <span className="text-dark" role="button">آزمون‌های من</span>
                   </li>
       
-                  <li className="d-flex align-items-center gap-2 mb-1" onClick={() => handleNavigate("/customer")}>
+                  <li className="d-flex align-items-center gap-2 mb-1" onClick={() => handleNavigate("/Myroadmaps")}>
                     <BsMap />
                     <span className="text-dark" role="button">نقشه‌های شناخت من</span>
                   </li>

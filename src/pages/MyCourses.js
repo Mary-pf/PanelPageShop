@@ -76,18 +76,51 @@ for (const key in filters) {
         }
       );
 
-      const records = response.data?.results?.records || [];
-      if (records.length === 0) {
-        setLoading(false);
-        hideLoader();
-        await Swal.fire({
-          icon: "warning",
-          title: "موردی پیدا نشد",
-          text: "با این فیلتر چیزی یافت نشد.",
-          confirmButtonText: "تأیید",
-        });
-        return;
-      }
+ const records = response.data?.results?.records || [];
+    if (records.length === 0) {
+      setLoading(false);
+      hideLoader();
+
+      Swal.fire({
+        icon: "warning",
+        title: "!هیچ آزمونی خریداری نشده",
+        text: "برای مشاهده آزمون‌ها خرید آزمون  را کلیک کنید",
+        confirmButtonText: "خرید آزمون",
+        showCancelButton: true,
+        cancelButtonText: "برگشت",
+        reverseButtons: true,
+        width: "390px",
+        customClass: {
+          title: "swal-title",
+          popup: "swal-popup",
+          confirmButton: "swal-confirm",
+          cancelButton: "swal-cancel",
+          htmlContainer: "swal-text",
+        },
+      }).then(({ isConfirmed }) => {
+        if (isConfirmed) router.push("/shop");
+      });
+
+      // 🔹 pushState اضافه کن تا وقتی کاربر back زد SweetAlert بسته نشه
+      window.history.pushState(null, document.title, window.location.href);
+
+      const onPopState = () => {
+        if (Swal.isVisible()) {
+          Swal.close();
+          setTimeout(() => {
+            router.back();
+          }, 100);
+          window.history.pushState(null, document.title, window.location.href);
+        } else {
+          router.back();
+        }
+      };
+
+      // اضافه کردن event فقط همون یکبار
+      window.addEventListener("popstate", onPopState, { once: true });
+
+      return;
+    }
 
       const statusTextMap = {
         0: "عدم اشتراک",

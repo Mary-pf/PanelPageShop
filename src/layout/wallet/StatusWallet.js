@@ -56,37 +56,47 @@ const StatusWallet = () => {
 
   return (
     <div
-      className="dropdown-item d-flex justify-content-between align-items-center px-2"
-      onClick={() => {
-        showLoader("لطفا صبر کنید ..");
-        router.push("/shop");
-      }}
-      style={{ cursor: "pointer", fontSize: "0.85rem" }}
-      title={remainingDays ? `اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده` : undefined}
-    >
-      <div className="vertical-stack">
-        <div className="d-flex align-items-center">
-          <BsWallet2 size={18} />
-          <span className="fw-semibold text-secondary small">
-            {isVip ? "کیف پول VIP" : "کیف پول"}
-          </span>
-        </div>
-
-        <div className="d-flex align-items-center">
-          {isVip && (
-            <BsStarFill
-              size={14}
-              color="#ffc107"
-              className="ms-1"
-              title={`اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده`}
-            />
-          )}
-          <span className="text-muted small">
-            {walletBalance.toLocaleString()} تومان
-          </span>
-        </div>
-      </div>
+  className="dropdown-item d-flex justify-content-between align-items-center px-2"
+  onClick={() => {
+    if (isVip) return; // اگر VIP فعال است کاری انجام نده
+    showLoader("لطفا صبر کنید ..");
+    router.push("/shop");
+  }}
+  style={{
+    cursor: isVip ? "not-allowed" : "pointer", // حالت غیرقابل کلیک برای VIP
+    fontSize: "0.85rem",
+    opacity: isVip ? 0.6 : 1, // می‌تونه کمی خاکستری بشه وقتی VIP است
+  }}
+  title={
+    isVip
+      ? `اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده`
+      : undefined
+  }
+>
+  <div className="vertical-stack">
+    <div className="d-flex align-items-center">
+      <BsWallet2 size={18} />
+      <span className="fw-semibold text-secondary small">
+        {isVip ? "کیف پول VIP" : "کیف پول"}
+      </span>
     </div>
+
+    <div className="d-flex align-items-center">
+      {isVip && (
+        <BsStarFill
+          size={14}
+          color="#ffc107"
+          className="ms-1"
+          title={`اشتراک VIP فعال، ${remainingDays} روز باقی‌مانده`}
+        />
+      )}
+      <span className="text-muted small">
+        {walletBalance.toLocaleString()} تومان
+      </span>
+    </div>
+  </div>
+</div>
+
   );
 };
 

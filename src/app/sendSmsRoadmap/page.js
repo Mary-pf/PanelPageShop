@@ -6,11 +6,15 @@ import axios from 'axios';
 import { FiTrash2 } from 'react-icons/fi';
 import { Bold } from 'lucide-react';
 import Swal from 'sweetalert2';
+import { AiFillHome } from 'react-icons/ai';
+import { useRouter } from 'next/navigation';
 
 
 const BulkSMSPage = () => {
+  const router = useRouter();
+  
 const [rows, setRows] = useState([
-  { id: "1", name: "", phone: "", exams: [] } // به جای examId و exam، آرایه exams داریم
+  { id: "1", name: "", phone: "", exams: [] }
 ]);
   const [focusedCell, setFocusedCell] = useState({ row: null, column: null });
   const [allExams, setAllExams] = useState([]);
@@ -19,7 +23,7 @@ const [rows, setRows] = useState([
   const [genderFilter, setGenderFilter] = useState("");
   const [isFinishedFilter, setIsFinishedFilter] = useState("");
   const [showModal, setShowModal] = useState(false);
-
+ const [boughtTests, setBoughtTests] = useState([]);
 const regenerateRowIds = (rowsWithoutId) => {
   return rowsWithoutId.map((row, index) => ({
     ...row,
@@ -87,28 +91,23 @@ const regenerateRowIds = (rowsWithoutId) => {
 
 
   const getAvailableExams = () => {
-  if (currentRowIndex === null) return [];
+  console.log("boughtTests:", boughtTests); // بررسی مقدار boughtTests
 
-  // گرفتن همه آزمون‌هایی که در همه ردیف‌ها انتخاب شده‌اند (به جز ردیف فعلی)
-  const selectedExamIdsInOtherRows = rows
-    .filter((_, i) => i !== currentRowIndex)
-    .flatMap(row => row.exams.map(exam => exam.id));
+  if (!boughtTests || boughtTests.length === 0) return [];
 
-  // گرفتن همه آزمون‌هایی که در ردیف فعلی انتخاب شده‌اند
-  const selectedExamIdsInCurrentRow = rows[currentRowIndex].exams.map(exam => exam.id);
+  const available = boughtTests.flatMap(roadmapItem => {
+    return roadmapItem.testRecords?.map(record => ({
+      roadmapId: roadmapItem.id,
+      roadmapTitle: roadmapItem.title,
+      token: record.token,
+      testId: record.test?.id ?? "-",
+      isFinished: record.isFinished,
+      submitOn: record.submitOn,
+    })) || [];
+  });
 
-  // ترکیب همه آزمون‌های انتخاب شده برای حذف از لیست
-  const selectedExamIds = [...selectedExamIdsInOtherRows, ...selectedExamIdsInCurrentRow];
-
- return allExams
-  .filter(exam => !selectedExamIds.includes(exam.id))
-  .filter(exam =>
-    exam.status === 2 &&  // فقط آزمون‌های انجام نشده
-    (!searchQuery || exam.test.id.toLowerCase().includes(searchQuery.toLowerCase())) &&
-    (genderFilter === "" || String(exam.profile?.is_male) === genderFilter)
-    // حذف فیلتر isFinishedFilter چون با شرط status=2 پوشش داده شد
-  );
-
+  console.log("available exams:", available); // بررسی خروجی نهایی
+  return available;
 };
 
 
@@ -287,10 +286,30 @@ const handleSendSMS = async () => {
     paddingTop: '3rem',
     paddingBottom: '3rem'
   }}>
-    <div dir='rtl' style={{
-  width: '100%',
-  minHeight: '100vh',
-  padding: '2rem', // فاصله داخلی از لبه‌ها
+
+      <button
+                onClick={() => router.push("/")}
+                className="position-fixed d-flex justify-content-center align-items-center"
+                style={{
+                  top: "30px",
+                  right: "30px",
+                  width: "55px",
+                  height: "55px",
+                  borderRadius: "50%",
+                  border: "2px solid #666",
+                  backgroundColor: "#fff",
+                  zIndex: 1050,
+                  boxShadow: "0 0 10px rgba(0,0,0,0.1)",
+                  cursor: "pointer",
+                }}
+                aria-label="خانه"
+              >
+                      <AiFillHome size={24} />
+              </button>
+      <div dir='rtl' style={{
+  maxWidth: '900px',
+  margin: '3rem auto',
+  padding: '2rem',
   fontFamily: 'inherit',
   color: '#f1f1f1',
   background: 'linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)',
@@ -300,6 +319,7 @@ const handleSendSMS = async () => {
   WebkitBackdropFilter: 'blur(12px)',
   border: '1px solid rgba(255, 255, 255, 0.18)',
 }}>
+
 
 
   <p style={{
@@ -363,8 +383,6 @@ const handleSendSMS = async () => {
   value={row.id}
   disabled
 />
-
-
               </td>
               <td style={{ padding: '10px' }}>
                 <input
@@ -497,20 +515,23 @@ const handleSendSMS = async () => {
             </div>
 
             <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
-              {getAvailableExams().length > 0 ? (
-                getAvailableExams().map(exam => (
-                  <button
-                    key={exam.id}
-                    onClick={() => handleSelectExam(exam)}
-                    style={examButtonStyle}
-                  >
-                    {exam.test?.id}
-                  </button>
-                ))
-              ) : (
-                <p style={{ textAlign: 'center', color: '#666' }}>آزمونی یافت نشد.</p>
-              )}
-            </div>
+  {getAvailableExams()?.length > 0 ? (
+    getAvailableExams().map(record => (
+      <button
+        key={record.token}
+        onClick={() => handleSelectExam(record)}
+        style={examButtonStyle}
+      >
+        آزمون {record.test?.id}
+      </button>
+    ))
+  ) : (
+    <p style={{ textAlign: 'center', color: '#666' }}>
+      آزمونی یافت نشد.
+    </p>
+  )}
+</div>
+
           </div>
         </div>
       )}

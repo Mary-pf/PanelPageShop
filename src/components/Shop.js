@@ -15,13 +15,11 @@ const Shop = () => {
     "آزمون های روانشناختی",
   ];
   
-  // مقدار اولیه ثابت برای جلوگیری از ارور در SSR
   const [activeTab, setActiveTab] = useState("آزمون های روانشناختی");
   const { hideLoader } = useLoading();
   
  
 
-  // پس از لود شدن کامپوننت در کلاینت، مقدار فعال ذخیره شده را بارگذاری کن
   useEffect(() => {
     const storedTab = localStorage.getItem("activeTab");
     if (storedTab && tabs.includes(storedTab)) {
@@ -54,8 +52,6 @@ const Shop = () => {
   };
 
   return (
-    
-
       <div className="mb-4" dir="ltr">
         <div
           className="d-flex flex-wrap shop-color justify-content-center gap-2 sticky-top-tabs"

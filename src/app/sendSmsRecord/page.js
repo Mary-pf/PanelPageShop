@@ -264,7 +264,10 @@ const handleSendSMS = async () => {
   if (!token) return;
 
   const validRows = rows.filter(r => r.name && r.phone);
-  if (validRows.length === 0) return;
+  if (validRows.length === 0) {
+    Swal.fire({ icon: 'error', title: 'هیچ ردیفی برای ارسال وجود ندارد' });
+    return;
+  }
 
   const receivers = [];
   const ids = [];
@@ -273,14 +276,18 @@ const handleSendSMS = async () => {
     const name = row.name.trim();
     const mobile = convertPersianToEnglish(row.phone).trim();
 
-    // اعتبارسنجی نام و شماره
-    if (!isPersianText(name) || !/^09\d{9}$/.test(mobile)) return;
-
-    // هر آزمون را جداگانه اضافه می‌کنیم
-    for (let exam of row.exams) {
-      receivers.push({ name, mobile });
-      ids.push(exam.id);
+    if (!isPersianText(name) || !/^09\d{9}$/.test(mobile)) {
+      Swal.fire({ icon: 'error', title: 'نام یا شماره نامعتبر', text: `ردیف ${row.id} معتبر نیست` });
+      return;
     }
+
+    // فقط یکبار اضافه می‌کنیم
+    receivers.push({ name, mobile });
+
+    // همه آزمون‌های ردیف را جمع می‌کنیم
+    row.exams.forEach(exam => {
+      if (!ids.includes(exam.id)) ids.push(exam.id);
+    });
   }
 
   const payload = { receivers, ids };
@@ -310,6 +317,7 @@ const handleSendSMS = async () => {
     Swal.fire({ icon: 'error', title: 'خطا در ارسال پیامک', text: err.message });
   }
 };
+
 
 
   return (
