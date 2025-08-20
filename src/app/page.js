@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
-import axios from "axios";
+import { sendCode, verifyCode } from "@/api/auth";
 import { Alert } from "@/utils/alerts";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from "@/context/UserContext";
@@ -57,88 +57,86 @@ const Login = () => {
       ),
   });
 
-  const handleSendCode = async (values, actions) => {
-    showLoader("در حال ارسال کد...");
-    try {
-      const englishPhone = toEnglishDigits(values.phone);
-      const res = await axios.get(`${API_BASE}/auth/`, {
-        params: { mobile: englishPhone },
-        timeout: 10000,
-      });
+ const handleSendCode = async (values, actions) => {
+  showLoader("در حال ارسال کد...");
+  try {
+    const englishPhone = toEnglishDigits(values.phone);
+    const res = await sendCode(englishPhone);
 
-      if (res.status === 200) {
-        setPhoneNumber(englishPhone);
-        setStep(2);
-        setTimeout(() => codeInputsRef.current[4]?.focus(), 100);
-      } else {
-        Alert("خطا", res.data.message || "ارسال کد با خطا مواجه شد", "error");
-      }
-    } catch (err) {
-      Alert(
-        "خطا",
-        err?.response?.data?.message ||
-          "درخواست شما بیش از حد مجاز بوده است کمی بعد دوباره تلاش کنید",
-        "error"
-      );
-    } finally {
-      hideLoader();
-      actions.setSubmitting(false);
+    if (res.status === 200) {
+      setPhoneNumber(englishPhone);
+      setStep(2);
+      setTimeout(() => codeInputsRef.current[4]?.focus(), 100);
+    } else {
+      Alert("خطا", res.data.message || "ارسال کد با خطا مواجه شد", "error");
     }
-  };
+  } catch (err) {
+    Alert(
+      "خطا",
+      err?.response?.data?.message ||
+        "درخواست شما بیش از حد مجاز بوده است کمی بعد دوباره تلاش کنید",
+      "error"
+    );
+  } finally {
+    hideLoader();
+    actions.setSubmitting(false);
+  }
+};
+
 
   const handleVerifyCode = async (values, actions) => {
-const englishCode = values.code
-  .map(toEnglishDigits)
-  .reverse()
-  .join("");
+  const englishCode = values.code.map(toEnglishDigits).reverse().join("");
 
-    if (englishCode.length !== 5) {
-      setCodeError("کد تأیید باید ۵ رقم باشد");
-      actions.setSubmitting(false);
-      return;
-    }
+  if (englishCode.length !== 5) {
+    setCodeError("کد تأیید باید ۵ رقم باشد");
+    actions.setSubmitting(false);
+    return;
+  }
 
-    if (/[^\d]/.test(englishCode)) {
-      setCodeError("کد فقط می‌تواند شامل اعداد انگلیسی باشد");
-      actions.setSubmitting(false);
-      return;
-    }
+  if (/[^\d]/.test(englishCode)) {
+    setCodeError("کد فقط می‌تواند شامل اعداد انگلیسی باشد");
+    actions.setSubmitting(false);
+    return;
+  }
 
-    setCodeError("");
-    showLoader("در حال ورود ...");
+  setCodeError("");
+  showLoader("در حال ورود ...");
 
-    try {
-      const res = await axios.post(`${API_BASE}/auth/`, {
-        mobile: phoneNumber,
-        verification_code: englishCode,
+  try {
+    const res = await verifyCode(phoneNumber, englishCode);
+
+    if (res.status === 200) {
+      const userData = res.data;
+      localStorage.setItem("loginToken", userData.token);
+      setUser({
+        id: userData.id,
+        mobile: userData.mobile,
+        aliases: userData.aliases,
+        new_user: userData.new_user,
+        token: userData.token,
       });
 
-      if (res.status === 200) {
-        const userData = res.data;
-        localStorage.setItem("loginToken", userData.token);
-        setUser({
-          id: userData.id,
-          mobile: userData.mobile,
-          aliases: userData.aliases,
-          new_user: userData.new_user,
-          token: userData.token,
-        });
+      const hasCompletedProfile = userData.new_user;
+      showLoader("در حال انتقال به داشبورد ...");
+      await new Promise((resolve) => setTimeout(resolve, 1000));
 
-        const hasCompletedProfile = userData.new_user;
-        showLoader("در حال انتقال به داشبورد ...");
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
-        router.push(hasCompletedProfile ? "/complete-profile" : "/dashboard");
-      } else {
-        Alert("خطا", res.data.message || "کد نادرست", "error");
-      }
-    } catch (err) {
-      Alert("خطا", err?.response?.data?.message || "کد تایید وارد شده صحیح نمی‌باشد.", "error");
-    } finally {
-      hideLoader();
-      actions.setSubmitting(false);
+      router.push(hasCompletedProfile ? "/complete-profile" : "/dashboard");
+    } else {
+      Alert("خطا", res.data.message || "کد نادرست", "error");
     }
-  };
+  } catch (err) {
+    Alert(
+      "خطا",
+      err?.response?.data?.message || "کد تایید وارد شده صحیح نمی‌باشد.",
+      "error"
+    );
+  } finally {
+    hideLoader();
+    actions.setSubmitting(false);
+  }
+};
+
+
 useEffect(() => {
   if (step === 1) {
     // فوکوس روی شماره موبایل

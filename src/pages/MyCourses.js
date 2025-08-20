@@ -76,7 +76,10 @@ for (const key in filters) {
         }
       );
 
- const records = response.data?.results?.records || [];
+const records = response.data?.results?.records || [];
+ const allTestsForFilter = response.data?.results?.records_filter || [];
+setTestOptions(allTestsForFilter);
+
     if (records.length === 0) {
       setLoading(false);
       hideLoader();
@@ -187,19 +190,9 @@ useEffect(() => {
       );
       console.log("fetchTests response:", data);
 
-      // می‌رویم داخل records
-      const records = data.results?.records || [];
-      // از هر رکورد، شناسه‌ی تست رو می‌گیریم و یکتا می‌کنیم
-      const uniqueTests = [
-        ...new Map(
-          records.map(r => [r.test?.id, r])
-        ).values()
-      ].map(r => ({
-        id: r.test.id,
-        title: r.test.title || r.test.id
-      }));
-
-      setTestOptions(uniqueTests);
+      // استفاده مستقیم از records_filter
+      const allTestsForFilter = data.results?.records_filter || [];
+      setTestOptions(allTestsForFilter);
     } catch (error) {
       console.error("خطا در دریافت لیست آزمون‌ها:", error);
     }
@@ -207,6 +200,7 @@ useEffect(() => {
 
   fetchTests();
 }, []);
+
 
 
   useEffect(() => {
