@@ -106,29 +106,35 @@ const { showLoader, hideLoader, showToast } = useGlobalUI();
   const [selectedCategory, setSelectedCategory] = useState("همه");
   const [loadingExams, setLoadingExams] = useState(false);
 
-    useEffect(() => {
-    const fetchExams = async () => {
-  setLoadingExams(true);
-  showLoader("در حال دریافت آزمون‌ها...");
-  try {
-    const token = localStorage.getItem("loginToken");
-    const res = await axios.get("https://api.braintest.ir/v1/public/products/", {
-      headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
-    });
+  const didFetch = React.useRef(false);
 
-    const data = res.data?.products?.tests || [];
-    setExams(data);
-    showToast("آزمون‌ها با موفقیت بارگذاری شدند", "success");
-  } catch (error) {
-    console.error(error);
-    showToast("خطا در دریافت آزمون‌ها", "danger");
-  } finally {
-    hideLoader();
-    setLoadingExams(false);
-  }
-};
-    fetchExams();
-  }, []);
+useEffect(() => {
+  if (didFetch.current) return;
+  didFetch.current = true;
+
+  const fetchExams = async () => {
+    setLoadingExams(true);
+    showLoader("در حال دریافت آزمون‌ها...");
+    try {
+      const token = localStorage.getItem("loginToken");
+      const res = await axios.get("https://api.braintest.ir/v1/public/products/", {
+        headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
+      });
+
+      const data = res.data?.products?.tests || [];
+      setExams(data);
+      showToast("آزمون‌ها با موفقیت بارگذاری شدند", "success");
+    } catch (error) {
+      console.error(error);
+      showToast("خطا در دریافت آزمون‌ها", "danger");
+    } finally {
+      hideLoader();
+      setLoadingExams(false);
+    }
+  };
+  fetchExams();
+}, []);
+
 
   const toggleFlip = (id) => {
     setFlippedCards((prev) => ({ ...prev, [id]: !prev[id] }));

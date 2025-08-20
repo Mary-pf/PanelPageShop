@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { FaCrown } from "react-icons/fa";
 import { useCart } from "@/context/CartContext";
@@ -38,47 +38,54 @@ const VIP = () => {
   const { addToCartServer, loading: cartLoading } = useCart();
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const fetchVIPs = async () => {
-      try {
-        showLoader?.("در حال دریافت بسته‌های VIP...");
-        const token = localStorage.getItem("loginToken");
-        const res = await axios.get("https://api.braintest.ir/v1/public/products/", {
-          headers: {
-            "Content-Type": "application/json",
-            ...(token && { Authorization: `Bearer ${token}` }),
-          },
-        });
 
-        const vips = Array.isArray(res.data?.products?.vips) ? res.data.products.vips : [];
+const didFetchVIP = useRef(false);
 
-        setPlans(
-          vips.map((item) => {
-            const id = item.handler_data?.id?.toString();
-            const staticData = plansStatic[id] || {};
-            return {
-              id,
-              title: item.title,
-              duration: staticData.duration || "",
-              priceValue: item.price,
-              price: item.price ? toPersianNumber(String(item.price)) + " تومان" : "رایگان",
-              image: staticData.image || item.image || item.image_url || "/images/default.jpg",
-              features: staticData.features || item.features || [],
-              highlight: staticData.highlight || item.many === true,
-              handlerId: item.handler ?? item.handler_id ?? "vip",
-            };
-          })
-        );
-      } catch (err) {
-        console.error("Error fetching VIP plans:", err);
-        showToast("دریافت بسته‌ها ناموفق بود. سپس تلاش کنید.", "danger");
-      } finally {
-        hideLoader?.();
-      }
-    };
+useEffect(() => {
+  if (didFetchVIP.current) return;
+  didFetchVIP.current = true;
 
-    fetchVIPs();
-  }, []);
+  const fetchVIPs = async () => {
+    try {
+      showLoader?.("در حال دریافت بسته‌های VIP...");
+      const token = localStorage.getItem("loginToken");
+      const res = await axios.get("https://api.braintest.ir/v1/public/products/", {
+        headers: {
+          "Content-Type": "application/json",
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+      });
+
+      const vips = Array.isArray(res.data?.products?.vips) ? res.data.products.vips : [];
+
+      setPlans(
+        vips.map((item) => {
+          const id = item.handler_data?.id?.toString();
+          const staticData = plansStatic[id] || {};
+          return {
+            id,
+            title: item.title,
+            duration: staticData.duration || "",
+            priceValue: item.price,
+            price: item.price ? toPersianNumber(String(item.price)) + " تومان" : "رایگان",
+            image: staticData.image || item.image || item.image_url || "/images/default.jpg",
+            features: staticData.features || item.features || [],
+            highlight: staticData.highlight || item.many === true,
+            handlerId: item.handler ?? item.handler_id ?? "vip",
+          };
+        })
+      );
+    } catch (err) {
+      console.error("Error fetching VIP plans:", err);
+      showToast("دریافت بسته‌ها ناموفق بود. سپس تلاش کنید.", "danger");
+    } finally {
+      hideLoader?.();
+    }
+  };
+
+  fetchVIPs();
+}, [showLoader, hideLoader, showToast]);
+
 
   const handleBuyClick = async (plan) => {
     const token = localStorage.getItem("loginToken");

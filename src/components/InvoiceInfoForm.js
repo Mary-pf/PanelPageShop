@@ -1,13 +1,12 @@
 
 // -----------------------------------------------------------------------------
-// File: components/InvoiceInfoForm.jsx
 "use client";
 
 import React, { useState } from "react";
 import axios from "axios";
 import "bootstrap/dist/css/bootstrap.rtl.min.css";
 
-const API = "https://api.braintest.ir/v1/pay/invoice"; // بدون اسلش انتهایی
+const API = "https://api.braintest.ir/v1/pay/invoice";
 
 export default function InvoiceInfoForm({ formData, setFormData, onSaved }) {
   const [loading, setLoading] = useState(false);

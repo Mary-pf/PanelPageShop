@@ -1,4 +1,3 @@
-// File: app/(dashboard)/payment-history/page.jsx or components/PaymentHistory.jsx
 "use client";
 
 import React, { useEffect, useState, useMemo, useRef } from "react";
@@ -347,13 +346,16 @@ useEffect(() => {
                           <td>{getMethodText(p.method)}</td>
                           <td><StatusBadge status={p.status} /></td>
                           <td>
-                            {p.has_invoice ? (
-                              <Link href={`/payment-history/invoice/${p.uid}`} target="_blank" className="btn btn-sm btn-outline-primary">
-                                مشاهده
-                              </Link>
-                            ) : (
-                              <span>-</span>
-                            )}
+                            <td>
+  {p.invoice_url ? (
+    <Link href={p.invoice_url} target="_blank" className="btn btn-sm btn-outline-primary">
+      مشاهده
+    </Link>
+  ) : (
+    <span>-</span>
+  )}
+</td>
+
                           </td>
                         </tr>
                       ))}

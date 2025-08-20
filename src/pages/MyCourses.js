@@ -67,7 +67,11 @@ const [prevPageUrl, setPrevPageUrl] = useState(null);
       return;
     }
 
-    const query = new URLSearchParams({ ...filters, page, page_size: pageSize });
+    const query = new URLSearchParams({ 
+      ...filters,
+      page: page,
+      page_size: pageSize  // اینجا 10 است
+    });
 
     const response = await axios.get(
       `https://api.braintest.ir/v1/record/?${query.toString()}`,
@@ -79,22 +83,22 @@ const [prevPageUrl, setPrevPageUrl] = useState(null);
     setTestOptions(allTestsForFilter);
 
     setTotalRecords(response.data.count || 0);
-setTotalPages(Math.ceil(response.data.count / pageSize));
+    setTotalPages(Math.ceil(response.data.count / pageSize));
 
-    // پردازش رکوردها همانند قبل
-    const statusTextMap = { 0: "عدم اشتراک", 1: "تمام شده", 2: "آماده انجام" };
     const mappedTests = records.map((record) => {
-      const statusCode = record.status;
-      const statusText = statusTextMap[statusCode] || "نامشخص";
+      const statusTextMap = { 0: "عدم اشتراک", 1: "تمام شده", 2: "آماده انجام" };
+      const statusText = statusTextMap[record.status] || "نامشخص";
+
       return {
-        id: record.test?.id || record.token,
+        id: record.test?.id || record.id || record.token,
         token: record.token,
-        slug: record.test?.id?.toLowerCase(),
-        title: `آزمون ${record.test?.id}`,
+        slug: record.test?.id?.toLowerCase() || "",
+        title: record.test?.id ? `آزمون ${record.test.id}` : "آزمون نامشخص",
         description: `وضعیت: ${statusText}`,
         price: 0,
-        image: `/images/${record.test?.id}.png`,
-        desc: `مناسب برای سنین ${record.test?.min_age} به بالا`,
+        image: record.test?.id ? `/images/${record.test.id}.png` : "/images/default.png",
+        desc: record.test?.min_age ? `مناسب برای سنین ${record.test.min_age} به بالا` : "",
+        testUrl: record.result_url || null,
         status: statusText,
         smsStatus: record.sms ? "ارسال شده" : "ارسال نشده",
         doneDate: record.submit_on
@@ -104,8 +108,13 @@ setTotalPages(Math.ceil(response.data.count / pageSize));
       };
     });
 
-    const uniqueTests = Array.from(new Map(mappedTests.map(item => [item.id, item])).values());
-    setBoughtTests(uniqueTests);
+    // حذف موارد تکراری
+    const uniqueTestsMap = new Map();
+    mappedTests.forEach((test) => {
+      if (!uniqueTestsMap.has(test.slug)) uniqueTestsMap.set(test.slug, test);
+    });
+
+    setBoughtTests(Array.from(uniqueTestsMap.values()));
 
   } catch (error) {
     console.error("خطا در دریافت آزمون‌ها:", error);
@@ -172,10 +181,11 @@ useEffect(() => {
   };
 
   
-    const handlePageChange = (newPage) => {
+  const handlePageChange = (newPage) => {
   if (newPage < 1 || newPage > totalPages) return;
   setPage(newPage);
 };
+
 
 useEffect(() => {
   fetchBoughtTests();
@@ -185,6 +195,9 @@ useEffect(() => {
 
   const getStatusButton = (test) => {
     const quizId = test.id || test.token;
+      console.log(test.result_url);
+      console.log(test);
+      
 
     const handleShare = async () => {
       try {
@@ -337,7 +350,7 @@ useEffect(() => {
         overflowX: "auto",
       }}
     >
-      <Link
+      {/* <Link
         href={`/quiz/result/${test.token}`}
         className="btn btn-success btn-sm text-light"
         style={{
@@ -347,7 +360,24 @@ useEffect(() => {
         }}
       >
         مشاهده گزارش
-      </Link>
+      </Link> */}
+     
+
+{test.testUrl && (
+  <a
+      href={test.testUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="btn btn-success btn-sm text-light"
+    style={{
+      whiteSpace: "nowrap",
+      minWidth: "110px",
+      flexShrink: 0,
+    }}
+  >
+    مشاهده گزارش
+  </a>
+)}
 
       <button
         className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"

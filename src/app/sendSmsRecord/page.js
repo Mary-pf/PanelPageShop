@@ -131,10 +131,9 @@ const uniqueExams = Object.keys(examCounts).map(id => ({
     .filter((_, i) => i !== currentRowIndex)
     .flatMap(row => row.exams.map(exam => exam.id));
 
-  // گرفتن همه آزمون‌هایی که در ردیف فعلی انتخاب شده‌اند
   const selectedExamIdsInCurrentRow = rows[currentRowIndex].exams.map(exam => exam.id);
 
-  // ترکیب همه آزمون‌های انتخاب شده برای حذف از لیست
+
   const selectedExamIds = [...selectedExamIdsInOtherRows, ...selectedExamIdsInCurrentRow];
 
   return allExams
@@ -167,7 +166,7 @@ const uniqueExams = Object.keys(examCounts).map(id => ({
   const updated = [...rows];
   const exams = updated[currentRowIndex].exams || [];
 
-  // اجازه بده چندبار انتخاب بشه، اما بیش از تعداد موجود در examCounts نشه
+// 
   const countInRow = exams.filter(e => e.id === exam.id).length;
   const maxAvailable = examCounts[exam.test?.id] || 1;
 
@@ -557,22 +556,28 @@ return (
             </div>
 
             <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
-  {Object.keys(examCounts).length > 0 ? (
-  Object.keys(examCounts).map(id => (
-    <button
-      key={id}
-      onClick={() => {
-        const examObj = allExams.find(e => e.test?.id === id);
-        if (examObj) handleSelectExam(examObj);
-      }}
-      style={examButtonStyle}
-    >
-      {id} ({examCounts[id]})
-    </button>
-  ))
+ {Object.keys(examCounts).length > 0 ? (
+  Object.keys(examCounts)
+    .filter(id => {
+      const examObj = allExams.find(e => e.test?.id === id);
+      return examObj && examObj.status === 2; // فقط آزمون‌های آماده انجام
+    })
+    .map(id => (
+      <button
+        key={id}
+        onClick={() => {
+          const examObj = allExams.find(e => e.test?.id === id);
+          if (examObj) handleSelectExam(examObj);
+        }}
+        style={examButtonStyle}
+      >
+        {id} ({examCounts[id]})
+      </button>
+    ))
 ) : (
   <p style={{ textAlign: 'center', color: '#666' }}>آزمونی یافت نشد.</p>
 )}
+
 
 </div>
           </div>

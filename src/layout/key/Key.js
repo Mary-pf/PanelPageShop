@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useCart } from "@/context/CartContext";
 import { useGlobalUI } from "@/context/GlobalUIContext";
@@ -14,26 +14,32 @@ const Wallet = () => {
   const [customAmount, setCustomAmount] = useState("");
   const { showLoader, hideLoader, showToast } = useGlobalUI();
 
-  useEffect(() => {
-    const fetchWallet = async () => {
-      const token = localStorage.getItem("loginToken");
-      if (!token) return;
+const didFetchWallet = useRef(false);
 
-      showLoader("در حال دریافت موجودی کیف پول...");
-      try {
-        const res = await axios.get(`${API_BASE}/auth/`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setWalletBalance(res.data.wallet || 0);
-      } catch (error) {
-        setWalletBalance(0);
-        showToast("خطا در دریافت موجودی کیف پول", "danger");
-      } finally {
-        hideLoader();
-      }
-    };
-    fetchWallet();
-  }, []);
+useEffect(() => {
+  if (didFetchWallet.current) return; // اگر قبلاً اجرا شده، از اجرا دوباره جلوگیری شود
+  didFetchWallet.current = true;
+
+  const fetchWallet = async () => {
+    const token = localStorage.getItem("loginToken");
+    if (!token) return;
+
+    showLoader("در حال دریافت موجودی کیف پول...");
+    try {
+      const res = await axios.get(`${API_BASE}/auth/`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setWalletBalance(res.data.wallet || 0);
+    } catch (error) {
+      setWalletBalance(0);
+      showToast("خطا در دریافت موجودی کیف پول", "danger");
+    } finally {
+      hideLoader();
+    }
+  };
+
+  fetchWallet();
+}, [showLoader, hideLoader, showToast]);
 
   const packages = [
     { id: 1, price: 40000 },

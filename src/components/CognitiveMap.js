@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { useCart } from "@/context/CartContext";
 import { useLoading } from "@/context/LoadingContext";
@@ -40,44 +40,53 @@ const { showLoader, hideLoader, showToast } = useGlobalUI();
   const [flippedCards, setFlippedCards] = useState({});
 
   // دریافت نقشه‌ها
-  useEffect(() => {
-    const fetchRoadmaps = async () => {
-//  setLoadingExams(true);
-      showLoader("در حال دریافت نقشه‌ها...");
-      try {
-        const token = localStorage.getItem("loginToken");
-        const res = await axios.get("https://api.braintest.ir/v1/public/products/", {
-          headers: {
-            "Content-Type": "application/json",
-            ...(token && { Authorization: `Bearer ${token}` }),
-          },
-        });
-        const data = Array.isArray(res.data?.products?.roadmaps)
-          ? res.data.products.roadmaps
-          : [];
-        setRoadmaps(
-          data.map((item) => ({
-          id: item.id,             // تغییر به item.id که به شکل "records/IVA2" هست (تا با cart هماهنگ باشه)
-    handler: item.handler,   // اضافه کردن handler
-    handler_data: item.handler_data, // اضافه کردن handler_data
-    title: item.title,
-    description: item.description,
-    price: item.price,
-    image: item.image || "",
-    category: item.category || [],
-          }))
-        );
- showToast("نقشه‌های شناخت با موفقیت بارگذاری شدند", "success");
-  } catch (error) {
-    console.error("Error fetching roadmaps:", error);
-    showToast("خطا در دریافت نقشه‌ها", "danger");
-  } finally {
-    hideLoader();
-    setLoading(false);
-  }
-    };
-    fetchRoadmaps();
-  }, []);
+const didFetch = useRef(false);
+
+useEffect(() => {
+  if (didFetch.current) return; // اگر قبلاً fetch شده، دیگر اجرا نشود
+  didFetch.current = true;
+
+  const fetchRoadmaps = async () => {
+    setLoading(true);
+    showLoader("در حال دریافت نقشه‌ها...");
+    try {
+      const token = localStorage.getItem("loginToken");
+      const res = await axios.get("https://api.braintest.ir/v1/public/products/", {
+        headers: {
+          "Content-Type": "application/json",
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+      });
+
+      const data = Array.isArray(res.data?.products?.roadmaps)
+        ? res.data.products.roadmaps
+        : [];
+
+      setRoadmaps(
+        data.map((item) => ({
+          id: item.id,
+          handler: item.handler,
+          handler_data: item.handler_data,
+          title: item.title,
+          description: item.description,
+          price: item.price,
+          image: item.image || "",
+          category: item.category || [],
+        }))
+      );
+
+      showToast("نقشه‌های شناخت با موفقیت بارگذاری شدند", "success");
+    } catch (error) {
+      console.error("Error fetching roadmaps:", error);
+      showToast("خطا در دریافت نقشه‌ها", "danger");
+    } finally {
+      hideLoader();
+      setLoading(false);
+    }
+  };
+
+  fetchRoadmaps();
+}, [showLoader, hideLoader, showToast]);
 
   const getQuantity = (id) => {
     const found = cartItems.find((i) => i.id === id);

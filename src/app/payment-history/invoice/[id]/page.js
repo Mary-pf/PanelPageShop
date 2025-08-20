@@ -10,40 +10,47 @@ const InvoicePage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const fetchInvoice = async () => {
-      try {
-        console.log("آیدی دریافت شده:", id);
-        const token = localStorage.getItem("loginToken");
-        const res = await axios.get(`https://api.braintest.ir/v1/pay/invoice/${id}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        console.log("داده دریافت شده از API:", res.data);
-        if (res.data && typeof res.data === "string" && res.data.trim() !== "") {
-          setInvoiceHTML(res.data);
-          setError(null);
-        } else {
-          setInvoiceHTML(null);
-          setError("فاکتور در پاسخ سرور یافت نشد.");
-        }
-      } catch (error) {
-        console.error("خطا در دریافت فاکتور:", error);
-        setError("خطا در دریافت فاکتور از سرور.");
-        setInvoiceHTML(null);
-      } finally {
-        setLoading(false);
-      }
-    };
+useEffect(() => {
+  let ignore = false;
 
-    if (id) {
-      fetchInvoice();
-    } else {
-      setError("شماره فاکتور نامعتبر است.");
+  const fetchInvoice = async () => {
+    try {
+      if (ignore) return;
+      console.log("آیدی دریافت شده:", id);
+      const token = localStorage.getItem("loginToken");
+      const res = await axios.get(`https://api.braintest.ir/v1/pay/invoice/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (res.data && typeof res.data === "string" && res.data.trim() !== "") {
+        setInvoiceHTML(res.data);
+        setError(null);
+      } else {
+        setInvoiceHTML(null);
+        setError("فاکتور در پاسخ سرور یافت نشد.");
+      }
+    } catch (error) {
+      console.error("خطا در دریافت فاکتور:", error);
+      setError("خطا در دریافت فاکتور از سرور.");
+      setInvoiceHTML(null);
+    } finally {
       setLoading(false);
     }
-  }, [id]);
+  };
+
+  if (id) {
+    fetchInvoice();
+  } else {
+    setError("شماره فاکتور نامعتبر است.");
+    setLoading(false);
+  }
+
+  return () => {
+    ignore = true;
+  };
+}, [id]);
+
 
   if (loading) return <p>در حال بارگذاری فاکتور...</p>;
   if (error) return <p style={{ color: "red" }}>{error}</p>;

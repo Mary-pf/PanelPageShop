@@ -96,13 +96,20 @@ export default function QuestionPage() {
         }
 
         Swal.fire({
-          icon: 'success',
-          title: 'آزمون ثبت شد',
-          text: 'نتایج شما با موفقیت ثبت شد.',
-          confirmButtonText: 'مشاهده نتیجه',
-        }).then(() => {
-          router.push(`/quiz/resul/${token}`);
-        });
+  icon: 'success',
+  title: 'آزمون ثبت شد',
+  text: 'نتایج شما با موفقیت ثبت شد.',
+  confirmButtonText: 'مشاهده نتیجه',
+}).then(async () => {
+  const data = await res.json(); // نتیجه برگشتی از API
+  const resultUrl = data?.result_url;
+
+  if (resultUrl) {
+    // باز کردن لینک در تب جدید
+    window.open(resultUrl, "_blank");
+  }
+});
+
       } catch (error) {
         Swal.fire({ icon: 'error', title: 'خطا در ثبت آزمون', text: 'مشکلی در ارسال داده‌ها رخ داد.' });
         console.error(error);
