@@ -23,6 +23,14 @@ const MyCourses = () => {
   const { showLoader, hideLoader } = useLoading() || {};
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [testOptions, setTestOptions] = useState([]);
+const [page, setPage] = useState(1);     
+const [pageSize, setPageSize] = useState(10);
+const [totalPages, setTotalPages] = useState(1); 
+const pageRadius = 2;   
+const [totalRecords, setTotalRecords] = useState(0);
+const [nextPageUrl, setNextPageUrl] = useState(null);
+const [prevPageUrl, setPrevPageUrl] = useState(null);
+
 
   const [filters, setFilters] = useState({
     q: "",
@@ -45,138 +53,70 @@ const MyCourses = () => {
   };
 
   const fetchBoughtTests = async () => {
-    setLoading(true);
-    showLoader();
-    setBoughtTests([]);
-    try {
-      const token = localStorage.getItem("loginToken");
-      if (!token) {
-        setLoading(false);
-        hideLoader();
-        await Swal.fire({
-          icon: "info",
-          title: "وارد نشده‌اید",
-          text: "برای مشاهده آزمون‌های خریداری‌شده، ابتدا وارد شوید.",
-          confirmButtonText: "ورود",
-        });
-        router.push("/");
-        return;
-      }
-
-     const query = new URLSearchParams();
-for (const key in filters) {
-  if (filters[key] !== "") query.append(key, filters[key]);
-}
-
-
-      const response = await axios.get(
-        `https://api.braintest.ir/v1/record/?${query.toString()}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-const records = response.data?.results?.records || [];
- const allTestsForFilter = response.data?.results?.records_filter || [];
-setTestOptions(allTestsForFilter);
-
-    if (records.length === 0) {
+  setLoading(true);
+  showLoader();
+  setBoughtTests([]);
+  
+  try {
+    const token = localStorage.getItem("loginToken");
+    if (!token) {
       setLoading(false);
       hideLoader();
-
-      Swal.fire({
-        icon: "warning",
-        title: "!هیچ آزمونی خریداری نشده",
-        text: "برای مشاهده آزمون‌ها خرید آزمون  را کلیک کنید",
-        confirmButtonText: "خرید آزمون",
-        showCancelButton: true,
-        cancelButtonText: "برگشت",
-        reverseButtons: true,
-        width: "390px",
-        customClass: {
-          title: "swal-title",
-          popup: "swal-popup",
-          confirmButton: "swal-confirm",
-          cancelButton: "swal-cancel",
-          htmlContainer: "swal-text",
-        },
-      }).then(({ isConfirmed }) => {
-        if (isConfirmed) router.push("/shop");
-      });
-
-      // 🔹 pushState اضافه کن تا وقتی کاربر back زد SweetAlert بسته نشه
-      window.history.pushState(null, document.title, window.location.href);
-
-      const onPopState = () => {
-        if (Swal.isVisible()) {
-          Swal.close();
-          setTimeout(() => {
-            router.back();
-          }, 100);
-          window.history.pushState(null, document.title, window.location.href);
-        } else {
-          router.back();
-        }
-      };
-
-      // اضافه کردن event فقط همون یکبار
-      window.addEventListener("popstate", onPopState, { once: true });
-
+      Swal.fire({ icon: "info", title: "وارد نشده‌اید", text: "ابتدا وارد شوید." });
+      router.push("/");
       return;
     }
 
-      const statusTextMap = {
-        0: "عدم اشتراک",
-        1: "تمام شده",
-        2: "آماده انجام",
+    const query = new URLSearchParams({ ...filters, page, page_size: pageSize });
+
+    const response = await axios.get(
+      `https://api.braintest.ir/v1/record/?${query.toString()}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    const records = response.data?.results?.records || [];
+    const allTestsForFilter = response.data?.results?.records_filter || [];
+    setTestOptions(allTestsForFilter);
+
+    setTotalRecords(response.data.count || 0);
+setTotalPages(Math.ceil(response.data.count / pageSize));
+
+    // پردازش رکوردها همانند قبل
+    const statusTextMap = { 0: "عدم اشتراک", 1: "تمام شده", 2: "آماده انجام" };
+    const mappedTests = records.map((record) => {
+      const statusCode = record.status;
+      const statusText = statusTextMap[statusCode] || "نامشخص";
+      return {
+        id: record.test?.id || record.token,
+        token: record.token,
+        slug: record.test?.id?.toLowerCase(),
+        title: `آزمون ${record.test?.id}`,
+        description: `وضعیت: ${statusText}`,
+        price: 0,
+        image: `/images/${record.test?.id}.png`,
+        desc: `مناسب برای سنین ${record.test?.min_age} به بالا`,
+        status: statusText,
+        smsStatus: record.sms ? "ارسال شده" : "ارسال نشده",
+        doneDate: record.submit_on
+          ? new Date(record.submit_on).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" })
+          : null,
+        expireDate: null,
       };
+    });
 
-      // تبدیل رکوردها به آبجکت‌های نمایش
-const mappedTests = records.map((record) => {
-  const statusCode = record.status;
-  const statusText = statusTextMap[statusCode] || "نامشخص";
-  return {
-    id: record.test?.id || record.token,
-    token: record.token,
-    slug: record.test?.id?.toLowerCase(),
-    title: `آزمون ${record.test?.id}`,
-    description: `وضعیت: ${statusText}`,
-    price: 0,
-    image: `/images/${record.test?.id}.png`,
-    desc: `مناسب برای سنین ${record.test?.min_age} به بالا`,
-    status: statusText,
-    smsStatus: record.sms ? "ارسال شده" : "ارسال نشده",
-    doneDate: record.submit_on
-      ? new Date(record.submit_on).toLocaleString("fa-IR", {
-          timeZone: "Asia/Tehran",
-        })
-      : null,
-    expireDate: null,
-  };
-});
+    const uniqueTests = Array.from(new Map(mappedTests.map(item => [item.id, item])).values());
+    setBoughtTests(uniqueTests);
 
-// حذف موارد تکراری بر اساس id آزمون
-const uniqueTests = Array.from(
-  new Map(mappedTests.map(item => [item.id, item])).values()
-);
+  } catch (error) {
+    console.error("خطا در دریافت آزمون‌ها:", error);
+    setBoughtTests([]);
+    Swal.fire({ icon: "error", title: "خطا", text: "مشکل در ارتباط با سرور" });
+  } finally {
+    setLoading(false);
+    hideLoader();
+  }
+};
 
-setBoughtTests(uniqueTests);
-
-      // setBoughtTests(mappedTests);
-    } catch (error) {
-      console.error("خطا در دریافت آزمون‌ها:", error);
-      setBoughtTests([]);
-      await Swal.fire({
-        icon: "error",
-        title: "خطا در دریافت داده‌ها",
-        text: "مشکلی در ارتباط با سرور رخ داده است.",
-        confirmButtonText: "تأیید",
-      });
-    } finally {
-      setLoading(false);
-      hideLoader();
-    }
-  };
 
 useEffect(() => {
   const fetchTests = async () => {
@@ -230,6 +170,17 @@ useEffect(() => {
   const toggleFlip = (id) => {
     setFlippedCards((prev) => ({ ...prev, [id]: !prev[id] }));
   };
+
+  
+    const handlePageChange = (newPage) => {
+  if (newPage < 1 || newPage > totalPages) return;
+  setPage(newPage);
+};
+
+useEffect(() => {
+  fetchBoughtTests();
+}, [page, filters]);  // وقتی صفحه یا فیلترها تغییر کنند
+
 
 
   const getStatusButton = (test) => {
@@ -825,6 +776,63 @@ useEffect(() => {
           </div>
         </div>
       </div>
+
+      <div className="d-flex justify-content-center align-items-center mt-4 gap-2 flex-wrap">
+  {/* دکمه قبلی */}
+  <button
+    className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
+    disabled={page <= 1 || loading}
+    onClick={() => handlePageChange(page - 1)}
+    style={{ minWidth: "75px" }}
+  >
+    <i className="bi bi-chevron-right"></i> قبلی
+  </button>
+
+  {/* صفحات دایره‌ای */}
+  <div className="d-flex align-items-center gap-1">
+    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
+      if (p === 1 || p === totalPages || Math.abs(p - page) <= pageRadius) {
+        return (
+          <button
+            key={p}
+            className={`btn btn-sm rounded-circle ${
+              p === page ? "btn-light text-dark" : "btn-outline-light text-white"
+            }`}
+            style={{ width: "38px", height: "38px", padding: 0 }}
+            onClick={() => handlePageChange(p)}
+          >
+            {p}
+          </button>
+        );
+      } else if (
+        (p === page - (pageRadius + 1) && page > pageRadius + 2) ||
+        (p === page + (pageRadius + 1) && page < totalPages - (pageRadius + 1))
+      ) {
+        return <span key={p} className="mx-1 text-light">...</span>;
+      } else {
+        return null;
+      }
+    })}
+  </div>
+
+  {/* صفحه فعلی */}
+  <span className="mx-2 fw-bold d-none d-md-block text-light">
+    صفحه {page} از {totalPages}
+  </span>
+
+  {/* دکمه بعدی */}
+  <button
+    className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
+    disabled={page >= totalPages || loading}
+    onClick={() => handlePageChange(page + 1)}
+    style={{ minWidth: "75px" }}
+  >
+    بعدی <i className="bi bi-chevron-left"></i>
+  </button>
+</div>
+
+
+
 
       {/* استایل ریسپانسیو داخلی */}
       <style jsx>{`

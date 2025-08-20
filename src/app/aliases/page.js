@@ -2,21 +2,14 @@
 
 import { useUser } from '@/context/UserContext';
 import { useState, useEffect } from 'react';
-import axios from 'axios';
-
+import { addAlias, deleteAlias } from '@/api/api';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-
 import { Trash, PlusLg } from 'react-bootstrap-icons';
-
 import { useLoading } from "@/context/LoadingContext";
 import DashboardLayout from '@/components/layouts/DashboardLayout';
 
  
-
-const API_BASE = "https://api.braintest.ir/v1";
-
-// تبدیل اعداد فارسی به انگلیسی
 const toEnglishDigits = (input) => {
   if (!input) return input;
   return input
@@ -43,38 +36,29 @@ export default function AliasesPage() {
   }, [user]);
 
   const handleAdd = async (values, actions) => {
-    try {
-      const res = await axios.post(`${API_BASE}/auth/alias/`, {
-        mobile: values.mobile,
-      }, {
-        headers: {
-          Authorization: `Bearer ${user.token}`,
-        },
-        timeout:100000
-      });
-      setAliases([...aliases, res.data.alias]);
-      actions.resetForm();
-    } catch (err) {
-      alert(err.response?.data?.message || "خطا در افزودن شماره");
-    } finally {
-      actions.setSubmitting(false);
-    }
-  };
+  try {
+    const res = await addAlias(values.mobile, user.token);
+    setAliases([...aliases, res.data.alias]);
+    actions.resetForm();
+  } catch (err) {
+    alert(err.response?.data?.message || "خطا در افزودن شماره");
+  } finally {
+    actions.setSubmitting(false);
+  }
+};
 
-  const handleDelete = async (aliasId) => {
-    if (!window.confirm('آیا از حذف این شماره مطمئن هستید؟')) return;
 
-    try {
-      await axios.delete(`${API_BASE}/auth/alias/${aliasId}/`, {
-        headers: {
-          Authorization: `Bearer ${user.token}`,
-        },
-      });
-      setAliases(aliases.filter(a => a.id !== aliasId));
-    } catch (err) {
-      alert(err.response?.data?.message || "خطا در حذف شماره");
-    }
-  };
+const handleDelete = async (aliasId) => {
+  if (!window.confirm('آیا از حذف این شماره مطمئن هستید؟')) return;
+
+  try {
+    await deleteAlias(aliasId, user.token);
+    setAliases(aliases.filter(a => a.id !== aliasId));
+  } catch (err) {
+    alert(err.response?.data?.message || "خطا در حذف شماره");
+  }
+};
+
 
   useEffect(() => {
     hideLoader();

@@ -4,13 +4,13 @@ import React, { useEffect, useRef, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import { useRouter } from "next/navigation";
 import * as Yup from "yup";
-import { sendCode, verifyCode } from "@/api/auth";
+import { sendCode, verifyCode } from "@/api/api";
 import { Alert } from "@/utils/alerts";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from "@/context/UserContext";
 import "./css/stylelogin.css";
 
-const API_BASE = "https://api.braintest.ir/v1";
+// const API_BASE = "https://api.braintest.ir/v1";
 
 const Login = () => {
   const router = useRouter();

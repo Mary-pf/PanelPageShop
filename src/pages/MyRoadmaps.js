@@ -25,6 +25,15 @@ const MyRoadmaps = () => {
 const { showLoader, hideLoader, showToast } = useGlobalUI();
   const [isStatusOpen, setIsStatusOpen] = useState(false);
 const [roadmapOptions, setRoadmapOptions] = useState([]);
+const [page, setPage] = useState(1);     
+const [pageSize, setPageSize] = useState(10);
+const [totalPages, setTotalPages] = useState(1); 
+const pageRadius = 2;   
+const [totalRecords, setTotalRecords] = useState(0);
+const [nextPageUrl, setNextPageUrl] = useState(null);
+const [prevPageUrl, setPrevPageUrl] = useState(null);
+
+
 
   const selectStyle = {
     borderRadius: "0.7rem",
@@ -45,7 +54,7 @@ const [roadmapOptions, setRoadmapOptions] = useState([]);
     q: "",
     filter__profile__is_male: "",
     filter__status: "",
-        filter__roadmap__id: "",
+    filter__roadmap__id: "",
   });
 
   const handleFilterChange = (e) => {
@@ -233,6 +242,16 @@ useEffect(() => {
   const toggleFlip = (id) => {
     setFlippedCards((prev) => ({ ...prev, [id]: !prev[id] }));
   };
+
+    const handlePageChange = (newPage) => {
+  if (newPage < 1 || newPage > totalPages) return;
+  setPage(newPage);
+};
+
+useEffect(() => {
+  fetchBoughtTests();
+}, [page, filters]);  // وقتی صفحه یا فیلترها تغییر کنند
+
 
    const handleBulkPaste = () => {
  router.push('/sendSmsRoadmap');
@@ -777,6 +796,61 @@ const getStatusButton = (test) => {
               </div>
             </div>
       
+            <div className="d-flex justify-content-center align-items-center mt-4 gap-2 flex-wrap">
+  {/* دکمه قبلی */}
+  <button
+    className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
+    disabled={page <= 1 || loading}
+    onClick={() => handlePageChange(page - 1)}
+    style={{ minWidth: "75px" }}
+  >
+    <i className="bi bi-chevron-right"></i> قبلی
+  </button>
+
+  {/* صفحات دایره‌ای */}
+  <div className="d-flex align-items-center gap-1">
+    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
+      if (p === 1 || p === totalPages || Math.abs(p - page) <= pageRadius) {
+        return (
+          <button
+            key={p}
+            className={`btn btn-sm rounded-circle ${
+              p === page ? "btn-light text-dark" : "btn-outline-light text-white"
+            }`}
+            style={{ width: "38px", height: "38px", padding: 0 }}
+            onClick={() => handlePageChange(p)}
+          >
+            {p}
+          </button>
+        );
+      } else if (
+        (p === page - (pageRadius + 1) && page > pageRadius + 2) ||
+        (p === page + (pageRadius + 1) && page < totalPages - (pageRadius + 1))
+      ) {
+        return <span key={p} className="mx-1 text-light">...</span>;
+      } else {
+        return null;
+      }
+    })}
+  </div>
+
+  {/* صفحه فعلی */}
+  <span className="mx-2 fw-bold d-none d-md-block text-light">
+    صفحه {page} از {totalPages}
+  </span>
+
+  {/* دکمه بعدی */}
+  <button
+    className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
+    disabled={page >= totalPages || loading}
+    onClick={() => handlePageChange(page + 1)}
+    style={{ minWidth: "75px" }}
+  >
+    بعدی <i className="bi bi-chevron-left"></i>
+  </button>
+</div>
+
+
             {/* استایل ریسپانسیو داخلی */}
             <style jsx>{`
               @media (max-width: 767.98px) {
