@@ -209,6 +209,7 @@ export default function AliasesPage() {
           font-size: 15px;
           line-height: 1.5;
         }
+        
       `}</style>
     </>
   );
