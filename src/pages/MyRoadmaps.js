@@ -408,53 +408,47 @@ const getStatusButton = (test) => {
     flexShrink: 0,
   }}
   onClick={async () => {
-    try {
-      const { isConfirmed } = await Swal.fire({
-        title: 'بازگشت به کیف پول',
-        text: 'با بازگشت به کیف پول، مبلغ کسری بین 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده مسترد خواهد شد.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'تأیید',
-        cancelButtonText: 'انصراف',
-      });
+  try {
+    const { isConfirmed } = await Swal.fire({
+      title: 'بازگشت به کیف پول',
+      text: 'با بازگشت به کیف پول، مبلغ کسری بین 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده مسترد خواهد شد.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'تأیید',
+      cancelButtonText: 'انصراف',
+    });
 
-      if (!isConfirmed) return;
+    if (!isConfirmed) return;
 
-      const token = localStorage.getItem("loginToken");
-      if (!token) throw new Error("توکن ورود یافت نشد");
+    const token = localStorage.getItem("loginToken");
+    if (!token) throw new Error("توکن ورود یافت نشد");
 
-      const response = await axios.post(
-        `https://api.braintest.ir/v1/roadmap/rollback/${test.token}/`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+    await axios.post(
+      `https://api.braintest.ir/v1/roadmap/rollback/${test.token}/`,
+      {},
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
 
-      // فرض بر اینه که سرور در response داده: deducted_amount و refunded_amount
-      // const deducted = response.data.deducted_amount?.toLocaleString() || "-";
-      // const refunded = response.data.refunded_amount?.toLocaleString() || "-";
+    Swal.fire({
+      icon: 'success',
+      title: 'عملیات موفق',
+      html: `<p>هزینه نقشه شناخت به کیف پول شما مسترد گردید.</p>`,
+      timer: 2000,
+      showConfirmButton: false,
+    });
 
-      Swal.fire({
-        icon: 'success',
-        title: 'عملیات موفق',
-        html: `
-          // <p>مبلغ ${deducted} تومان کسر شد.</p>
-          <p>هزینه نقشه شناخت به کیف پول شما مسترد گردید.</p>
-        `,
-        timer: 3000,
-        showConfirmButton: false,
-      });
+    // بازگشت به صفحه کیف پول بعد از 2 ثانیه
+    setTimeout(() => router.push('/wallet'), 2000);
+  } catch (error) {
+    console.error(error);
+    Swal.fire({
+      icon: 'error',
+      title: 'خطا',
+      text: error.response?.data?.message || error.message || 'عملیات با مشکل مواجه شد.',
+    });
+  }
+}}
 
-      // بازگشت به صفحه کیف پول
-      // router.push('/wallet');
-    } catch (error) {
-      console.error(error);
-      Swal.fire({
-        icon: 'error',
-        title: 'خطا',
-        text: error.response?.data?.message || error.message || 'عملیات با مشکل مواجه شد.',
-      });
-    }
-  }}
 >
   بازگشت به کیف پول
 </button>

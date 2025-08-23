@@ -43,6 +43,7 @@ const [prevPageUrl, setPrevPageUrl] = useState(null);
  router.push('/sendSmsRecord');
   }
 
+  
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
@@ -89,32 +90,28 @@ const [prevPageUrl, setPrevPageUrl] = useState(null);
       const statusTextMap = { 0: "عدم اشتراک", 1: "تمام شده", 2: "آماده انجام" };
       const statusText = statusTextMap[record.status] || "نامشخص";
 
-      return {
-        id: record.test?.id || record.id || record.token,
-        token: record.token,
-        slug: record.test?.id?.toLowerCase() || "",
-        title: record.test?.id ? `آزمون ${record.test.id}` : "آزمون نامشخص",
-        description: `وضعیت: ${statusText}`,
-        price: 0,
-        image: record.test?.id ? `/images/${record.test.id}.png` : "/images/default.png",
-        desc: record.test?.min_age ? `مناسب برای سنین ${record.test.min_age} به بالا` : "",
-        testUrl: record.result_url || null,
-        status: statusText,
-        smsStatus: record.sms ? "ارسال شده" : "ارسال نشده",
-        doneDate: record.submit_on
-          ? new Date(record.submit_on).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" })
-          : null,
-        expireDate: null,
-      };
+     return {
+  id: record.test?.id || record.id || record.token,
+  token: record.token,
+  slug: record.test?.id?.toLowerCase() || "",
+  title: record.test?.id ? `آزمون ${record.test.id}` : "آزمون نامشخص",
+  description: `وضعیت: ${statusText}`,
+  price: 0,
+  image: getTestImage(record.test?.id),
+  desc: record.test?.min_age ? `مناسب برای سنین ${record.test.min_age} به بالا` : "",
+  testUrl: record.result_url || null,
+  status: statusText,
+  smsStatus: record.sms ? "ارسال شده" : "ارسال نشده",
+  doneDate: record.submit_on
+    ? new Date(record.submit_on).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" })
+    : null,
+  expireDate: null,
+};
+
     });
 
-    // حذف موارد تکراری
-    const uniqueTestsMap = new Map();
-    mappedTests.forEach((test) => {
-      if (!uniqueTestsMap.has(test.slug)) uniqueTestsMap.set(test.slug, test);
-    });
+setBoughtTests(mappedTests);
 
-    setBoughtTests(Array.from(uniqueTestsMap.values()));
 
   } catch (error) {
     console.error("خطا در دریافت آزمون‌ها:", error);
@@ -413,62 +410,60 @@ useEffect(() => {
       </Link>
     
       <button
-        className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
-        onClick={async () => {
-          try {
-            const { isConfirmed } = await Swal.fire({
-              title: 'بازگشت به کیف پول',
-              text: 'با بازگشت به کیف پول، مبلغ کسری 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده مسترد خواهد شد.',
-              icon: 'warning',
-              showCancelButton: true,
-              confirmButtonText: 'تأیید',
-              cancelButtonText: 'انصراف',
-            });
+  className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
+  onClick={async () => {
+    try {
+      const { isConfirmed } = await Swal.fire({
+        title: 'بازگشت به کیف پول',
+        text: 'با بازگشت به کیف پول، مبلغ کسری 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده مسترد خواهد شد.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'تأیید',
+        cancelButtonText: 'انصراف',
+      });
 
-            if (!isConfirmed) return;
+      if (!isConfirmed) return;
 
-            const token = localStorage.getItem("loginToken");
-            if (!token) throw new Error("توکن ورود یافت نشد");
+      const token = localStorage.getItem("loginToken");
+      if (!token) throw new Error("توکن ورود یافت نشد");
 
-            const response = await axios.post(
-              `https://api.braintest.ir/v1/record/rollback/${test.token}/`,
-              {},
-              { headers: { Authorization: `Bearer ${token}` } }
-            );
+      const response = await axios.post(
+        `https://api.braintest.ir/v1/record/rollback/${test.token}/`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
-            const deducted = response.data.deducted_amount?.toLocaleString() || "-";
-            const refunded = response.data.refunded_amount?.toLocaleString() || "-";
+      // حذف آزمون از state بلافاصله
+      setBoughtTests(prev => prev.filter(t => t.token !== test.token));
 
-            Swal.fire({
-              icon: 'success',
-              title: 'عملیات موفق',
-              html: 
-              `
-              // <p>مبلغ <b style="color:red">${deducted} تومان</b> کسر شد.</p>
-                     <p>مبلغ آزمون به کیف پول شما مسترد گردید.</p>`,
-              timer: 4000,
-              showConfirmButton: false,
-            });
+      // نمایش پیام موفقیت
+      Swal.fire({
+        icon: 'success',
+        title: 'عملیات موفق',
+        html: `
+          <p>مبلغ آزمون به کیف پول شما مسترد گردید.</p>
+        `,
+        confirmButtonText: 'تأیید',
+      });
 
-            // router.push('/wallet');
+    } catch (error) {
+      console.error(error);
+      Swal.fire({
+        icon: 'error',
+        title: 'خطا',
+        text: error.response?.data?.message || error.message || 'عملیات با مشکل مواجه شد.',
+      });
+    }
+  }}
+  style={{
+    whiteSpace: "nowrap",
+    minWidth: "110px",
+    flexShrink: 0,
+  }}
+>
+  بازگشت به کیف پول
+</button>
 
-          } catch (error) {
-            console.error(error);
-            Swal.fire({
-              icon: 'error',
-              title: 'خطا',
-              text: error.response?.data?.message || error.message || 'عملیات با مشکل مواجه شد.',
-            });
-          }
-        }}
-        style={{
-          whiteSpace: "nowrap",
-          minWidth: "110px",
-          flexShrink: 0,
-        }}
-      >
-        بازگشت به کیف پول
-      </button>
         </div>
     );
   } else {
@@ -694,18 +689,28 @@ useEffect(() => {
                         }}
                       >
                         {test.image && (
-                          <img
-                            src={test.image}
-                            alt={test.title}
-                            className="img-fluid rounded-circle me-4 align-self-center"
-                            style={{
-                              width: "100px",
-                              height: "100px",
-                              objectFit: "cover",
-                            }}
-                            loading="lazy"
-                          />
-                        )}
+  <img
+    src={test.image}
+    alt={test.title}
+    className="img-fluid rounded-circle me-4 align-self-center"
+    style={{
+      width: "100px",
+      height: "100px",
+      objectFit: "cover",
+    }}
+    loading="lazy"
+    onError={(e) => {
+      e.currentTarget.onerror = null; // جلوگیری از حلقه بی‌نهایت
+      // امتحان jpg
+      e.currentTarget.src = test.image.replace(".png", ".jpg");
+      e.currentTarget.onError = (e2) => {
+        // امتحان jpeg
+        e2.currentTarget.src = test.image.replace(".png", ".jpeg");
+      };
+    }}
+  />
+)}
+
                         <div className="card-body d-flex flex-column justify-content-between">
                           <div className="d-flex justify-content-between align-items-start">
                             <div>
