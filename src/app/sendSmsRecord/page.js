@@ -1,18 +1,14 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, Form } from 'react-bootstrap';
-import { useRouter } from "next/navigation";
-import axios from 'axios';
 import { FiTrash2 } from 'react-icons/fi';
-import { Bold } from 'lucide-react';
 import { AiFillHome } from 'react-icons/ai';
 import Swal from 'sweetalert2';
+import { useRouter } from "next/navigation";
+import axios from 'axios';
 
 const BulkSMSPage = () => {
-const [rows, setRows] = useState([
-  { id: "1", name: "", phone: "", exams: [] } // به جای examId و exam، آرایه exams داریم
-]);
+  const [rows, setRows] = useState([{ id: 1, name: "", phone: "", exams: [] }]);
   const [focusedCell, setFocusedCell] = useState({ row: null, column: null });
   const [allExams, setAllExams] = useState([]);
   const [currentRowIndex, setCurrentRowIndex] = useState(null);
@@ -20,337 +16,195 @@ const [rows, setRows] = useState([
   const [genderFilter, setGenderFilter] = useState("");
   const [isFinishedFilter, setIsFinishedFilter] = useState("");
   const [showModal, setShowModal] = useState(false);
-  const [sentExamIds, setSentExamIds] = useState([]);
   const [examCounts, setExamCounts] = useState({});
-  const [records, setRecords] = useState([]); // رکوردهایی که در جدول یا مدال نشون داده میشن
 
-  
+  const router = useRouter();
 
-const router = useRouter();
-
-
-const regenerateRowIds = (rowsWithoutId) => {
-  return rowsWithoutId.map((row, index) => ({
-    ...row,
-    id: index + 1,
-  }));
-};
-
-
+  // گرفتن آزمون‌ها
   useEffect(() => {
+    const fetchExams = async () => {
+      try {
+        const token = localStorage.getItem("loginToken");
+        if (!token) throw new Error("توکن ورود موجود نیست");
+
+        const res = await axios.get("https://api.braintest.ir/v1/record/", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setAllExams(res.data.results.records);
+      } catch (error) {
+        console.error("خطا در دریافت آزمون‌ها:", error);
+      }
+    };
     fetchExams();
   }, []);
 
-  const fetchExams = async () => {
-    try {
-      const token = localStorage.getItem("loginToken");
-      if (!token) throw new Error("توکن ورود موجود نیست");
+  // محاسبه تعداد هر آزمون
+  useEffect(() => {
+    const counts = {};
+    allExams.forEach(exam => {
+      const examId = exam.test?.id || "نامشخص";
+      counts[examId] = (counts[examId] || 0) + 1;
+    });
+    setExamCounts(counts);
+  }, [allExams]);
 
-      const res = await axios.get("https://api.braintest.ir/v1/record/", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+  const regenerateRowIds = (rowsWithoutId) => rowsWithoutId.map((r, i) => ({ ...r, id: i + 1 }));
 
-      setAllExams(res.data.results.records);
-    } catch (error) {
-      console.error("خطا در دریافت آزمون‌ها:", error);
-    }
+  // پیست کردن اکسل
+  const handlePaste = (e) => {
+    e.preventDefault();
+    const text = e.clipboardData.getData('text');
+    const lines = text.split('\n');
+    const newRows = lines.map(line => {
+      const [name, phone] = line.split('\t');
+      return { name: name?.trim() || '', phone: phone?.trim() || '', exams: [] };
+    }).filter(r => r.name || r.phone);
+
+    const updated = [...rows];
+    let start = focusedCell.row ?? rows.length;
+    newRows.forEach((newRow, i) => {
+      const targetIndex = start + i;
+      if (updated[targetIndex]) updated[targetIndex] = { ...updated[targetIndex], ...newRow };
+      else updated.push(newRow);
+    });
+    setRows(regenerateRowIds(updated));
   };
 
-  useEffect(() => {
-  const counts = {};
-  allExams.forEach(exam => {
-    const examId = exam.test?.id || "نامشخص";
-    counts[examId] = (counts[examId] || 0) + 1;
-  });
-  setExamCounts(counts);
-}, [allExams]);
-
-
-  const handlePaste = (e) => {
-  e.preventDefault(); // جلو paste شدن پیش‌فرض در input رو می‌گیریم
-
-  const text = e.clipboardData.getData('text');
-  const lines = text.split('\n');
-
-  const newRows = lines
-    .map((line) => {
-      const [name, phone] = line.split('\t');
-      return {
-        id: id?.trim() || '',
-        name: name?.trim() || '',
-        phone: phone?.trim() || '',
-        exam: null,
-      };
-    })
-    .filter((r) => r.id || r.name || r.phone);
-
-  const updated = [...rows];
-  let start = focusedCell.row ?? rows.length;
-
-  newRows.forEach((newRow, i) => {
-    const targetIndex = start + i;
-    if (updated[targetIndex]) {
-      updated[targetIndex] = {
-        ...updated[targetIndex],
-        ...newRow,
-      };
-    } else {
-      updated.push(newRow);
-    }
-  });
-
-  setRows(updated);
-};
-
-const getExamCounts = () => {
-  const counts = {};
-
-  allExams.forEach(exam => {
-    // فرض می‌کنیم شناسه آزمون یکتا exam.test.id هست
-    const examId = exam.test?.id || "نامشخص";
-    counts[examId] = (counts[examId] || 0) + 1;
-  });
-
-  return counts;
-};
-
-
-
-// برای حذف تکراری‌ها و گرفتن لیست یونیک:
-const uniqueExams = Object.keys(examCounts).map(id => ({
-  id,
-  count: examCounts[id],
-  // اگر میخوای عنوان رو هم داشته باشی، باید از allExams یا records_filter بگیری:
-  title: id // فعلاً عنوان رو همون id میذاریم
-}));
+  // Modal
+  const openModal = (index) => { setCurrentRowIndex(index); setSearchQuery(""); setGenderFilter(""); setIsFinishedFilter(""); setShowModal(true); };
+  const closeModal = () => setShowModal(false);
 
   const getAvailableExams = () => {
   if (currentRowIndex === null) return [];
 
-  // گرفتن همه آزمون‌هایی که در همه ردیف‌ها انتخاب شده‌اند (به جز ردیف فعلی)
-  const selectedExamIdsInOtherRows = rows
+  // ✅ اول همه آزمون‌ها رو می‌گیریم
+  let filtered = [...allExams];
+
+  // ✅ فقط استاتوس 2
+  filtered = filtered.filter(exam => exam.status === 2);
+
+  // ✅ اگر توی ردیف دیگه انتخاب شده، حذف کن
+  const selectedIdsOtherRows = rows
     .filter((_, i) => i !== currentRowIndex)
-    .flatMap(row => row.exams.map(exam => exam.id));
+    .flatMap(r => r.exams.map(e => e.id));
+  const selectedIdsCurrent = rows[currentRowIndex].exams.map(e => e.id);
+  const selected = [...selectedIdsOtherRows, ...selectedIdsCurrent];
 
-  const selectedExamIdsInCurrentRow = rows[currentRowIndex].exams.map(exam => exam.id);
+  filtered = filtered.filter(exam => !selected.includes(exam.id));
 
-  const selectedExamIds = [...selectedExamIdsInOtherRows, ...selectedExamIdsInCurrentRow];
-
-  return allExams
-    .filter(exam =>
-      exam.status === 2 &&                        // فقط آماده انجام
-      exam.in_sms_sending_waitlist === false &&   // هنوز پیامک فرستاده نشده
-      !selectedExamIds.includes(exam.id) &&       // هنوز در ردیف فعلی/دیگر ردیف‌ها انتخاب نشده
-      (!searchQuery || exam.test.id.toLowerCase().includes(searchQuery.toLowerCase())) &&
-      (genderFilter === "" || String(exam.profile?.is_male) === genderFilter)
+  // ✅ جستجو
+  if (searchQuery) {
+    filtered = filtered.filter(exam =>
+      exam.test?.id?.toLowerCase().includes(searchQuery.toLowerCase())
     );
+  }
+
+  // ✅ فیلتر جنسیت
+  if (genderFilter !== "") {
+    filtered = filtered.filter(exam => String(exam.profile?.is_male) === genderFilter);
+  }
+
+  // ✅ فیلتر وضعیت پایان آزمون
+  if (isFinishedFilter !== "") {
+    filtered = filtered.filter(exam => String(exam.is_finished) === isFinishedFilter);
+  }
+
+  // ✅ (اختیاری) اگر بخوای برای in_sms_sending_waitlist هم فیلتر جدا بزاری:
+  // if (inSmsFilter !== "") {
+  //   filtered = filtered.filter(exam => String(exam.in_sms_sending_waitlist) === inSmsFilter);
+  // }
+
+  // ✅ حالا گروه‌بندی برای شمارش
+  const map = new Map();
+  filtered.forEach(exam => {
+    const code = exam.test?.id || "نامشخص";
+    if (map.has(code)) {
+      map.get(code).count += 1;
+    } else {
+      map.set(code, { ...exam, count: 1 });
+    }
+  });
+
+  return Array.from(map.values());
 };
 
-
-
-
-  const openModal = (index) => {
-    setCurrentRowIndex(index);
-    setSearchQuery("");
-    setGenderFilter("");
-    setIsFinishedFilter("");
-    setShowModal(true);
-  };
-
-  const closeModal = () => {
-    setShowModal(false);
-  };
 
   const handleSelectExam = (exam) => {
-  const updated = [...rows];
-  const exams = updated[currentRowIndex].exams || [];
+    const updated = [...rows];
+    const exams = updated[currentRowIndex].exams || [];
+    const countInRow = exams.filter(e => e.id === exam.id).length;
+    const maxAvailable = examCounts[exam.test?.id] || 1;
 
-// 
-  const countInRow = exams.filter(e => e.id === exam.id).length;
-  const maxAvailable = examCounts[exam.test?.id] || 1;
+    if (countInRow < maxAvailable) {
+      exams.push({ id: exam.id, code: exam.test?.id || "نامشخص", title: exam.test?.id || "نامشخص" });
+      updated[currentRowIndex].exams = exams;
+      setRows(updated);
+      setExamCounts(prev => ({ ...prev, [exam.test?.id]: (prev[exam.test?.id] || 1) - 1 }));
+    }
+    closeModal();
+  };
 
-  if (countInRow < maxAvailable) {
-    exams.push({
-      id: exam.id,
-      code: exam.test?.id || "نامشخص",
-      title: exam.test?.id || "نامشخص"
-    });
-    updated[currentRowIndex].exams = exams;
+  const handleRemoveExam = (rowIndex, examId, examIdx) => {
+    const updated = [...rows];
+    const removed = updated[rowIndex].exams[examIdx];
+    updated[rowIndex].exams.splice(examIdx, 1);
     setRows(updated);
+    if (removed) setExamCounts(prev => ({ ...prev, [removed.code]: (prev[removed.code] || 0) + 1 }));
+  };
 
-    // کم کردن تعداد آزمون در examCounts
-    setExamCounts(prev => {
-      const newCounts = { ...prev };
-      if (newCounts[exam.test?.id] > 0) {
-        newCounts[exam.test?.id] -= 1;
-        if (newCounts[exam.test?.id] === 0) {
-          delete newCounts[exam.test?.id];
+  const handleDeleteRow = (index) => setRows(regenerateRowIds([...rows].filter((_, i) => i !== index)));
+  const handleAddRow = () => setRows(regenerateRowIds([...rows, { name: "", phone: "", exams: [] }]));
+
+  const convertPersianToEnglish = (str) => str.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+
+  const handleSendSMS = async () => {
+    const token = localStorage.getItem("loginToken");
+    if (!token) return;
+
+    const validRows = rows.filter(r => r.name && r.phone);
+    if (!validRows.length) { Swal.fire({ icon: 'error', title: 'هیچ ردیفی برای ارسال وجود ندارد' }); return; }
+
+    const receivers = [];
+    const ids = [];
+
+    validRows.forEach(row => {
+      const name = row.name.trim();
+      const mobile = convertPersianToEnglish(row.phone).trim();
+      row.exams.forEach(exam => {
+        const examObj = allExams.find(e => e.id === exam.id);
+        if (examObj && examObj.status === 2 && !examObj.is_finished && !examObj.in_sms_sending_waitlist) {
+          receivers.push({ name, mobile });
+          ids.push(exam.id);
         }
-      }
-      return newCounts;
+      });
     });
-  }
-  closeModal();
-};
 
+    if (!receivers.length || !ids.length) { Swal.fire({ icon: 'error', title: 'هیچ آزمونی برای ارسال انتخاب نشده' }); return; }
 
-
-
-
-
-const handleRemoveExam = (rowIndex, examId, examIdx) => {
-  const updated = [...rows];
-
-  const removed = updated[rowIndex].exams[examIdx];
-
-  updated[rowIndex].exams.splice(examIdx, 1);
-  setRows(updated);
-
-  if (removed) {
-    setExamCounts(prev => {
-      const newCounts = { ...prev };
-      const code = removed.code || removed.id; // شناسه یکتا
-      newCounts[code] = (newCounts[code] || 0) + 1;
-      return newCounts;
-    });
-  }
-};
-
-
-const handleDeleteRow = (index) => {
-  const updated = [...rows];
-  updated.splice(index, 1);
-  setRows(regenerateRowIds(updated));
-};
-
-const handleAddRow = () => {
-  const newRows = [...rows, { name: "", phone: "", exams: [] }];
-  setRows(regenerateRowIds(newRows));
-};
-
-
-
-
-  const convertPersianToEnglish = (str) => {
-  const persianNumbers = [/۰/g, /۱/g, /۲/g, /۳/g, /۴/g, /۵/g, /۶/g, /۷/g, /۸/g, /۹/g];
-  const englishNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-  let result = str;
-  persianNumbers.forEach((regex, i) => {
-    result = result.replace(regex, englishNumbers[i]);
-  });
-  return result;
-};
-
-const validExamIds = [];
-
-rows.forEach(row => {
-  row.exams.forEach(exam => {
-
-    const examObj = allExams.find(a => a.id === exam.id);
-    if (examObj && examObj.status === 2) { 
-      if (!validExamIds.includes(exam.id)) {
-        validExamIds.push(exam.id);
-      }
+    try {
+      const res = await fetch("https://api.braintest.ir/v1/record/share/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ receivers, ids }),
+      });
+      if (!res.ok){
+        throw new Error("خطا در ارسال");
+      } 
+        
+      
+      
+      Swal.fire({ icon: 'success', title: 'پیامک با موفقیت ارسال شد', timer: 2500, showConfirmButton: false });
+    } catch (err) {
+      Swal.fire({ icon: 'error', title: 'خطا در ارسال پیامک', text: err.message });
     }
-  });
-});
+  };
 
-const isPersianText = (text) => /^[\u0600-\u06FF\s]+$/.test(text);
-
-const handleSendSMS = async () => {
-  const token = localStorage.getItem("loginToken");
-  if (!token) return;
-
-  // فقط ردیف‌هایی که نام و شماره دارند
-  const validRows = rows.filter(r => r.name && r.phone);
-  if (validRows.length === 0) {
-    Swal.fire({ icon: 'error', title: 'هیچ ردیفی برای ارسال وجود ندارد' });
-    return;
-  }
-
-  const receivers = [];
-  const ids = [];
-
-  validRows.forEach(row => {
-    const name = row.name.trim();
-    const mobile = convertPersianToEnglish(row.phone).trim();
-
-    row.exams.forEach(exam => {
-      if (exam.id) {
-        receivers.push({ name, mobile });
-        ids.push(exam.id); // یا exam.code اگر API آن را نیاز دارد
-      }
-    });
-  });
-
-  if (receivers.length === 0 || ids.length === 0) {
-    Swal.fire({ icon: 'error', title: 'هیچ آزمونی برای ارسال انتخاب نشده' });
-    return;
-  }
-
-  const payload = { receivers, ids };
-  console.log("Payload for SMS:", payload); // برای بررسی قبل از ارسال
-
-  try {
-    const res = await fetch("https://api.braintest.ir/v1/record/share/", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-      const errorBody = await res.json();
-      throw new Error(`${res.status} - ${JSON.stringify(errorBody)}`);
-    }
-
-    Swal.fire({ icon: 'success', title: 'پیامک با موفقیت ارسال شد', timer: 2500, showConfirmButton: false });
-
-    // ذخیره کردن IDs ارسال‌شده
-    setSentExamIds(prev => [...prev, ...ids]);
-
-    // پاک کردن آزمون‌های ردیف‌ها
-    const updatedRows = rows.map(row => ({ ...row, exams: [] }));
-    setRows(regenerateRowIds(updatedRows));
-
-  } catch (err) {
-    console.error("خطا در ارسال:", err);
-    Swal.fire({ icon: 'error', title: 'خطا در ارسال پیامک', text: err.message });
-  }
-};
+  return (
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)', paddingTop: '3rem', paddingBottom: '3rem' }}>
+      <button onClick={() => router.push("/")} style={{ position: 'fixed', top: 30, right: 30, width: 55, height: 55, borderRadius: '50%', border: '2px solid #666', backgroundColor: '#fff', zIndex: 1050 }}><AiFillHome size={24} /></button>
+  
 
 
-return (
-  <div style={{
-    minHeight: '100vh',
-    background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
-    paddingTop: '3rem',
-    paddingBottom: '3rem'
-  }}>
-
-    <button
-            onClick={() => router.push("/")}
-            className="position-fixed d-flex justify-content-center align-items-center"
-            style={{
-              top: "30px",
-              right: "30px",
-              width: "55px",
-              height: "55px",
-              borderRadius: "50%",
-              border: "2px solid #666",
-              backgroundColor: "#fff",
-              zIndex: 1050,
-              boxShadow: "0 0 10px rgba(0,0,0,0.1)",
-              cursor: "pointer",
-            }}
-            aria-label="خانه"
-          >
-                  <AiFillHome size={24} />
-          </button>
    <div dir='rtl' style={{
   maxWidth: '900px',
   margin: '3rem auto',
@@ -563,11 +417,11 @@ return (
   {getAvailableExams().length > 0 ? (
     getAvailableExams().map(exam => (
       <button
-        key={exam.id}
+        key={exam.test?.id}
         onClick={() => handleSelectExam(exam)}
         style={examButtonStyle}
       >
-        {exam.test?.id}
+        {exam.test?.id} {exam.count > 1 ? `(${exam.count})` : ''}
       </button>
     ))
   ) : (

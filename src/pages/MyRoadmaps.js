@@ -70,7 +70,7 @@ const [prevPageUrl, setPrevPageUrl] = useState(null);
 
   const fetchBoughtTests = async () => {
   setLoading(true);
-  showLoader();
+  // showLoader();
   setBoughtTests([]);
 
   try {
@@ -195,7 +195,7 @@ const [prevPageUrl, setPrevPageUrl] = useState(null);
       confirmButtonText: "تأیید",
     });
   } finally {
-    setLoading(false); // ✅ همیشه اجرا میشه چه return بالا باشه چه error
+    setLoading(false);
     hideLoader();
   }
 };

@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import "bootstrap/dist/css/bootstrap.min.css";
+import { Spinner } from "react-bootstrap";
 
 export default function Page() {
   const params = useParams();
   const [htmlContent, setHtmlContent] = useState('');
   const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
 
-  // پیکربندی سه نمودار به صورت آرایه‌ای از آبجکت‌ها
   const charts = [
     {
       id: 'Chart1',
@@ -37,11 +39,14 @@ export default function Page() {
   useEffect(() => {
     const token = params?.token;
     const authToken = localStorage.getItem('loginToken');
+
     if (!authToken) {
       setError('احراز هویت انجام نشده است.');
       return;
     }
     if (!token) return;
+
+    setLoading(true); // شروع لودینگ
 
     fetch(`https://api.braintest.ir/v1/roadmap/result/${token}`, {
       headers: { Authorization: `Bearer ${authToken}` },
@@ -51,7 +56,8 @@ export default function Page() {
         return res.text();
       })
       .then(html => setHtmlContent(html))
-      .catch(() => setError('خطای شبکه یا دریافت HTML.'));
+      .catch(() => setError('خطای شبکه یا دریافت HTML.'))
+      .finally(() => setLoading(false)); // پایان لودینگ
   }, [params]);
 
   // ۲) پس از آپدیت htmlContent، لود Chart.js و رندر نمودارها
@@ -59,7 +65,6 @@ export default function Page() {
     if (!htmlContent) return;
 
     (async () => {
-      // اگر Chart.js قبلاً بارگذاری نشده، از CDN لود کن
       if (typeof Chart === 'undefined') {
         await new Promise((resolve, reject) => {
           const script = document.createElement('script');
@@ -70,7 +75,6 @@ export default function Page() {
         });
       }
 
-      // حلقه روی هر کانواس و ایجاد نمودار
       charts.forEach(cfg => {
         const canvas = document.getElementById(cfg.id);
         if (!canvas) return;
@@ -101,19 +105,34 @@ export default function Page() {
     })();
   }, [htmlContent]);
 
+  // حالت خطا
   if (error) {
     return (
-      <div>
-        <h1>❌ خطا</h1>
-        <p>{error}</p>
+      <div className="d-flex flex-column justify-content-center align-items-center vh-100 bg-light">
+        <div className="bg-white p-4 rounded shadow text-center">
+          <h1 className="text-danger mb-3">❌ خطا</h1>
+          <p>{error}</p>
+        </div>
       </div>
     );
   }
 
+  // حالت لودینگ
+  if (loading) {
+    return (
+      <div className="d-flex flex-column justify-content-center align-items-center vh-100 bg-light">
+        <Spinner animation="border" role="status" variant="primary" />
+        <p className="mt-3">در حال بارگذاری...</p>
+      </div>
+    );
+  }
+
+  // محتوای اصلی
   return (
     <div
       dangerouslySetInnerHTML={{ __html: htmlContent }}
       style={{ direction: 'rtl' }}
+      className="container my-5 p-4 bg-white rounded shadow"
     />
   );
 }
