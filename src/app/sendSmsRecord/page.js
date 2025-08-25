@@ -22,6 +22,9 @@ const [rows, setRows] = useState([
   const [showModal, setShowModal] = useState(false);
   const [sentExamIds, setSentExamIds] = useState([]);
   const [examCounts, setExamCounts] = useState({});
+  const [records, setRecords] = useState([]); // رکوردهایی که در جدول یا مدال نشون داده میشن
+
+  
 
 const router = useRouter();
 
@@ -133,20 +136,18 @@ const uniqueExams = Object.keys(examCounts).map(id => ({
 
   const selectedExamIdsInCurrentRow = rows[currentRowIndex].exams.map(exam => exam.id);
 
-
   const selectedExamIds = [...selectedExamIdsInOtherRows, ...selectedExamIdsInCurrentRow];
 
   return allExams
-  .filter(exam => !selectedExamIds.includes(exam.id))
-  .filter(exam =>
-    exam.status === 2 &&
-    !sentExamIds.includes(exam.id) &&
-    (!searchQuery || exam.test.id.toLowerCase().includes(searchQuery.toLowerCase())) &&
-    (genderFilter === "" || String(exam.profile?.is_male) === genderFilter)
-  );
-
-
+    .filter(exam =>
+      exam.status === 2 &&                        // فقط آماده انجام
+      exam.in_sms_sending_waitlist === false &&   // هنوز پیامک فرستاده نشده
+      !selectedExamIds.includes(exam.id) &&       // هنوز در ردیف فعلی/دیگر ردیف‌ها انتخاب نشده
+      (!searchQuery || exam.test.id.toLowerCase().includes(searchQuery.toLowerCase())) &&
+      (genderFilter === "" || String(exam.profile?.is_male) === genderFilter)
+    );
 };
+
 
 
 
@@ -262,6 +263,7 @@ const handleSendSMS = async () => {
   const token = localStorage.getItem("loginToken");
   if (!token) return;
 
+  // فقط ردیف‌هایی که نام و شماره دارند
   const validRows = rows.filter(r => r.name && r.phone);
   if (validRows.length === 0) {
     Swal.fire({ icon: 'error', title: 'هیچ ردیفی برای ارسال وجود ندارد' });
@@ -271,23 +273,25 @@ const handleSendSMS = async () => {
   const receivers = [];
   const ids = [];
 
-  for (let row of validRows) {
+  validRows.forEach(row => {
     const name = row.name.trim();
     const mobile = convertPersianToEnglish(row.phone).trim();
 
-    if (!isPersianText(name) || !/^09\d{9}$/.test(mobile)) {
-      Swal.fire({ icon: 'error', title: 'نام یا شماره نامعتبر', text: `ردیف ${row.id} معتبر نیست` });
-      return;
-    }
-
-    receivers.push({ name, mobile });
-
     row.exams.forEach(exam => {
-      if (!ids.includes(exam.id)) ids.push(exam.id);
+      if (exam.id) {
+        receivers.push({ name, mobile });
+        ids.push(exam.id); // یا exam.code اگر API آن را نیاز دارد
+      }
     });
+  });
+
+  if (receivers.length === 0 || ids.length === 0) {
+    Swal.fire({ icon: 'error', title: 'هیچ آزمونی برای ارسال انتخاب نشده' });
+    return;
   }
 
   const payload = { receivers, ids };
+  console.log("Payload for SMS:", payload); // برای بررسی قبل از ارسال
 
   try {
     const res = await fetch("https://api.braintest.ir/v1/record/share/", {
@@ -306,10 +310,10 @@ const handleSendSMS = async () => {
 
     Swal.fire({ icon: 'success', title: 'پیامک با موفقیت ارسال شد', timer: 2500, showConfirmButton: false });
 
-    // اضافه کردن آزمون‌های ارسال شده به sentExamIds
+    // ذخیره کردن IDs ارسال‌شده
     setSentExamIds(prev => [...prev, ...ids]);
 
-    // پاک کردن ردیف‌ها یا فقط پاک کردن انتخاب‌های آزمون
+    // پاک کردن آزمون‌های ردیف‌ها
     const updatedRows = rows.map(row => ({ ...row, exams: [] }));
     setRows(regenerateRowIds(updatedRows));
 
@@ -555,31 +559,22 @@ return (
               </select>
             </div>
 
-            <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
- {Object.keys(examCounts).length > 0 ? (
-  Object.keys(examCounts)
-    .filter(id => {
-      const examObj = allExams.find(e => e.test?.id === id);
-      return examObj && examObj.status === 2; // فقط آزمون‌های آماده انجام
-    })
-    .map(id => (
+      <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
+  {getAvailableExams().length > 0 ? (
+    getAvailableExams().map(exam => (
       <button
-        key={id}
-        onClick={() => {
-          const examObj = allExams.find(e => e.test?.id === id);
-          if (examObj) handleSelectExam(examObj);
-        }}
+        key={exam.id}
+        onClick={() => handleSelectExam(exam)}
         style={examButtonStyle}
       >
-        {id} ({examCounts[id]})
+        {exam.test?.id}
       </button>
     ))
-) : (
-  <p style={{ textAlign: 'center', color: '#666' }}>آزمونی یافت نشد.</p>
-)}
-
-
+  ) : (
+    <p style={{ textAlign: 'center', color: '#666' }}>آزمونی یافت نشد.</p>
+  )}
 </div>
+
           </div>
         </div>
       )}

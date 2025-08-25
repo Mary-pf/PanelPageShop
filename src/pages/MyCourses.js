@@ -14,6 +14,56 @@ import { IoIosArrowRoundForward } from "react-icons/io";
 import { TbArrowBackUpDouble } from "react-icons/tb";
 // import "./sweetAlert.css";
 
+import { useRef } from "react";
+
+const LazyImage = ({ src, alt, className, style, fallback }) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const imgRef = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    if (imgRef.current) observer.observe(imgRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  if (!isVisible) {
+    return (
+      <div
+        ref={imgRef}
+        style={{
+          width: style?.width || 100,
+          height: style?.height || 100,
+          borderRadius: "50%",
+          background: "#eee",
+        }}
+      />
+    );
+  }
+
+  return (
+    <img
+      ref={imgRef}
+      src={src}
+      alt={alt}
+      className={className}
+      style={style}
+      onError={(e) => {
+        e.currentTarget.onerror = null;
+        e.currentTarget.src = fallback || "/images/default.png";
+      }}
+    />
+  );
+};
+
+
 const MyCourses = () => {
   const router = useRouter();
   const [boughtTests, setBoughtTests] = useState([]);
@@ -97,7 +147,7 @@ const [prevPageUrl, setPrevPageUrl] = useState(null);
   title: record.test?.id ? `آزمون ${record.test.id}` : "آزمون نامشخص",
   description: `وضعیت: ${statusText}`,
   price: 0,
-  image: getTestImage(record.test?.id),
+// image: record.test?.id ? `/images/${record.test.id}.png` : "/images/default.png",
   desc: record.test?.min_age ? `مناسب برای سنین ${record.test.min_age} به بالا` : "",
   testUrl: record.result_url || null,
   status: statusText,
@@ -107,12 +157,9 @@ const [prevPageUrl, setPrevPageUrl] = useState(null);
     : null,
   expireDate: null,
 };
-
     });
 
 setBoughtTests(mappedTests);
-
-
   } catch (error) {
     console.error("خطا در دریافت آزمون‌ها:", error);
     setBoughtTests([]);
@@ -688,28 +735,14 @@ useEffect(() => {
                           border: "1px solid rgba(255, 255, 255, 0.2)",
                         }}
                       >
-                        {test.image && (
-  <img
-    src={test.image}
-    alt={test.title}
-    className="img-fluid rounded-circle me-4 align-self-center"
-    style={{
-      width: "100px",
-      height: "100px",
-      objectFit: "cover",
-    }}
-    loading="lazy"
-    onError={(e) => {
-      e.currentTarget.onerror = null; // جلوگیری از حلقه بی‌نهایت
-      // امتحان jpg
-      e.currentTarget.src = test.image.replace(".png", ".jpg");
-      e.currentTarget.onError = (e2) => {
-        // امتحان jpeg
-        e2.currentTarget.src = test.image.replace(".png", ".jpeg");
-      };
-    }}
-  />
-)}
+  <LazyImage
+  src={test.image}
+  alt={test.title}
+  className="img-fluid rounded-circle me-4 align-self-center"
+  style={{ width: "100px", height: "100px", objectFit: "cover" }}
+  fallback="/images/default.png"
+/>
+
 
                         <div className="card-body d-flex flex-column justify-content-between">
                           <div className="d-flex justify-content-between align-items-start">
