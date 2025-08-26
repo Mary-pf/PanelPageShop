@@ -103,7 +103,7 @@ const BulkSMSPage = () => {
         exam.sms === null,
     );
 
-    console.log("Exams after filtering:", filtered);
+    // console.log("Exams after filtering:", filtered);
     // ✅ اگر توی ردیف دیگه انتخاب شده، حذف کن
     const selectedIdsOtherRows = rows
       .filter((_, i) => i !== currentRowIndex)
@@ -220,7 +220,7 @@ const BulkSMSPage = () => {
           !examObj.in_sms_sending_waitlist
         ) {
           receivers.push({ name, mobile });
-          ids.push(examObj.id); // توجه: examObj.id واقعی
+          ids.push(examObj.id);
         }
       });
     });
@@ -242,12 +242,18 @@ const BulkSMSPage = () => {
         body: JSON.stringify({ receivers, ids }),
       });
       if (!res.ok) throw new Error("خطا در ارسال");
+
       Swal.fire({
         icon: "success",
         title: "پیامک با موفقیت ارسال شد",
         timer: 2500,
+        timerProgressBar: true,
         showConfirmButton: false,
       });
+
+      // ✅ حذف ردیف‌هایی که ارسال شد
+      const remainingRows = rows.filter((row) => !validRows.includes(row));
+      setRows(regenerateRowIds(remainingRows)); // شماره‌ها مرتب شوند
     } catch (err) {
       Swal.fire({
         icon: "error",
