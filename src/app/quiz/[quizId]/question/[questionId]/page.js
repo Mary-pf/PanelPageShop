@@ -1,128 +1,152 @@
-'use client';
+"use client";
 
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useState, useEffect, useCallback } from 'react';
-import Swal from 'sweetalert2';
-import HTMLRenderer from './components/HTMLRenderer';
-import QuestionsRenderer from './components/QuestionsRenderer';
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useState, useEffect, useCallback } from "react";
+import Swal from "sweetalert2";
+import HTMLRenderer from "./components/HTMLRenderer";
+import QuestionsRenderer from "./components/QuestionsRenderer";
 import "@/app/quiz/[quizId]/question/[questionId]/question.css";
+import axios from "axios";
+
+// تابع دانلود فایل JSON
+function downloadJsonFile(obj, filename = "data.json") {
+  if (typeof window === "undefined") return;
+  const jsonStr = JSON.stringify(obj, null, 2);
+  const blob = new Blob([jsonStr], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 
 export default function QuestionPage() {
   const router = useRouter();
   const { quizId } = useParams();
   const searchParams = useSearchParams();
-  const token = searchParams.get('token');
+  const token = searchParams.get("token");
 
   const [questions, setQuestions] = useState([]);
-  const [htmlContent, setHtmlContent] = useState('');
+  const [htmlContent, setHtmlContent] = useState("");
   const [loading, setLoading] = useState(true);
 
   // دریافت سوالات و تعیین حالت JSON یا HTML
   useEffect(() => {
     const fetchQuestions = async () => {
       if (!token) {
-        Swal.fire({ icon: 'error', title: 'خطا', text: 'توکن آزمون یافت نشد.' });
+        Swal.fire({
+          icon: "error",
+          title: "خطا",
+          text: "توکن آزمون یافت نشد.",
+        });
         setLoading(false);
         return;
       }
 
       try {
-        const target = `https://api.braintest.ir/v1/record/${token}/` 
+        const target = `https://api.braintest.ir/v1/record/${token}/`;
         const res = await fetch(target);
-        const contentType = res.headers.get('content-type') || '';
+        const contentType = res.headers.get("content-type") || "";
         const text = await res.text();
 
-        if (!res.ok) {
-          throw new Error(`خطا از سرور: ${text}`);
-        }
+        if (!res.ok) throw new Error(`خطا از سرور: ${text}`);
 
-        if (contentType.includes('application/json')) {
-        
+        if (contentType.includes("application/json")) {
           const data = JSON.parse(text);
           setQuestions(data.questions || []);
-          setHtmlContent('');
-        } else if (contentType.includes('text/html')) {
-          console.log("x2");
-          console.log(target);
-          
-          router.push(target);
-          console.log("x3");
+          setHtmlContent("");
+        } else if (contentType.includes("text/html")) {
+          router.push(target); // استفاده از router
         } else {
           setQuestions([]);
-          setHtmlContent('');
-          Swal.fire({ icon: 'warning', title: 'هشدار', text: 'فرمت پاسخ ناشناخته است.' });
+          setHtmlContent("");
+          Swal.fire({
+            icon: "warning",
+            title: "هشدار",
+            text: "فرمت پاسخ ناشناخته است.",
+          });
         }
       } catch (error) {
-        console.log(error);
-      
-        Swal.fire({ icon: 'error', title: 'خطا', text: 'مشکلی در دریافت سوالات پیش آمده است.' });
         console.error(error);
+        Swal.fire({
+          icon: "error",
+          title: "خطا",
+          text: "مشکلی در دریافت سوالات پیش آمده است.",
+        });
         setQuestions([]);
-        setHtmlContent('');
+        setHtmlContent("");
       } finally {
         setLoading(false);
       }
     };
 
     fetchQuestions();
-  }, [token]);
+  }, [token, router]);
 
-  // ارسال نتایج به سرور
+  // ارسال نتایج به سرور با قابلیت ذخیره ناموفق در فایل .bt
   const handleSaveAnswers = useCallback(
     async (answers) => {
       if (!quizId) return;
+
+      const record = questions.map((q) => {
+        const ans = answers[q.num];
+        return typeof ans === "number" ? ans : null;
+      });
+
+      if (!record.some((r) => r !== null)) {
+        Swal.fire({
+          icon: "warning",
+          title: "هشدار",
+          text: "هیچ پاسخ معتبری برای ارسال وجود ندارد.",
+        });
+        return;
+      }
+
+      if (!token) {
+        Swal.fire({
+          icon: "error",
+          title: "خطا",
+          text: "توکن آزمون یافت نشد.",
+        });
+        return;
+      }
+
       try {
-        const record = questions.map((q) => {
-          const ans = answers[q.num];
-          return typeof ans === 'number' ? ans : null;
+        const res = await axios.post(
+          `https://api.braintest.ir/v1/record/${token}/`,
+          { record },
+        );
+        Swal.fire({
+          icon: "success",
+          title: "آزمون ثبت شد",
+          text: "نتایج شما با موفقیت ثبت شد.",
+          confirmButtonText: "مشاهده نتیجه",
+        }).then(() => {
+          const resultUrl = res?.data?.result_url;
+          if (resultUrl) window.open(resultUrl, "_blank");
         });
+      } catch (error) {
+        console.error(error);
 
-        if (!record.some((r) => r !== null)) {
-          Swal.fire({ icon: 'warning', title: 'هشدار', text: 'هیچ پاسخ معتبری برای ارسال وجود ندارد.' });
-          return;
-        }
-
-        if (!token) throw new Error('توکن آزمون یافت نشد.');
-
-        const res = await fetch(`https://api.braintest.ir/v1/record/${token}/`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ record }),
-        });
-
-        if (!res.ok) {
-          const errorText = await res.text();
-          throw new Error(`خطا در ذخیره آزمون: ${errorText}`);
-        }
+        // ذخیره فایل .bt در صورت خطا
+        const errorData = error.response?.data || { message: error.message };
+        downloadJsonFile({ record, errors: errorData }, `${token}.bt`);
 
         Swal.fire({
-  icon: 'success',
-  title: 'آزمون ثبت شد',
-  text: 'نتایج شما با موفقیت ثبت شد.',
-  confirmButtonText: 'مشاهده نتیجه',
-}).then(async () => {
-  const data = await res.json(); // نتیجه برگشتی از API
-  const resultUrl = data?.result_url;
-
-  if (resultUrl) {
-    // باز کردن لینک در تب جدید
-    window.open(resultUrl, "_blank");
-  }
-});
-
-      } catch (error) {
-        Swal.fire({ icon: 'error', title: 'خطا در ثبت آزمون', text: 'مشکلی در ارسال داده‌ها رخ داد.' });
-        console.error(error);
+          icon: "error",
+          title: "خطا در ثبت آزمون",
+          text: "مشکلی در ارسال داده‌ها رخ داد. فایل .bt دانلود شد و باید به پشتیبانی ارائه دهید.",
+        });
       }
     },
-    [quizId, questions, router, token]
+    [quizId, questions, token],
   );
 
   if (loading) return <div>در حال بارگذاری سوالات...</div>;
-
-  if (htmlContent) {
-    return <HTMLRenderer htmlContent={htmlContent} />;
-  }
+  if (htmlContent) return <HTMLRenderer htmlContent={htmlContent} />;
 
   return <QuestionsRenderer questions={questions} onSave={handleSaveAnswers} />;
 }
