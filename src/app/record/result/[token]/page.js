@@ -10,25 +10,39 @@ export default function Page() {
   const [htmlContent, setHtmlContent] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(0); // درصد بصری
   const controls = useAnimation();
 
-  const totalTime = 5 * 60 * 1000; // 5 دقیقه
+  const totalTime = 5 * 60 * 1000; // 5 دقیقه واقعی
 
-  // تایمر درصدی
+  // شروع واقعی تایمر
+  const [startTime, setStartTime] = useState(null);
+
+  // مدیریت درصد بصری سریع‌تر و ادامه بعد از رفرش
   useEffect(() => {
     if (!loading) return;
-    setProgress(0);
-    let start = Date.now();
 
-    const timer = setInterval(() => {
-      const elapsed = Date.now() - start;
-      const pct = Math.min((elapsed / totalTime) * 100, 100);
+    let savedStart = localStorage.getItem("progressStartTime");
+    if (!savedStart) {
+      savedStart = Date.now();
+      localStorage.setItem("progressStartTime", savedStart);
+    } else {
+      savedStart = Number(savedStart);
+    }
+    setStartTime(savedStart);
+
+    const updateVisualProgress = () => {
+      const elapsed = Date.now() - savedStart;
+      let pct = Math.min((elapsed / totalTime) * 100, 100);
+      pct = pct + (100 - pct) * 0.05; // حرکت سریع‌تر بصری
+      pct = Math.min(pct, 100);
       setProgress(pct);
-      if (pct >= 100) clearInterval(timer);
-    }, 1000);
+    };
 
-    return () => clearInterval(timer);
+    updateVisualProgress(); // اجرا در شروع
+    const interval = setInterval(updateVisualProgress, 100); // هر 0.1 ثانیه
+
+    return () => clearInterval(interval);
   }, [loading]);
 
   // انیمیشن تکان خوردن گوی
@@ -55,6 +69,14 @@ export default function Page() {
 
     setLoading(true);
 
+    // بررسی محتوای کش شده
+    const cached = localStorage.getItem("examHtmlContent");
+    if (cached) {
+      setHtmlContent(cached);
+      setLoading(false);
+      return;
+    }
+
     fetch(`https://api.braintest.ir/v1/roadmap/result/${token}`, {
       headers: { Authorization: `Bearer ${authToken}` },
     })
@@ -62,7 +84,10 @@ export default function Page() {
         if (!res.ok) throw new Error(`Status ${res.status}`);
         return res.text();
       })
-      .then((html) => setHtmlContent(html))
+      .then((html) => {
+        setHtmlContent(html);
+        localStorage.setItem("examHtmlContent", html); // ذخیره برای استفاده بعدی
+      })
       .catch(() => setError("خطای شبکه یا دریافت HTML."))
       .finally(() => setLoading(false));
   }, [params]);
@@ -82,18 +107,17 @@ export default function Page() {
     );
   }
 
-  // حالت لودینگ با گوی موج‌دار
-  if (loading) {
+  // لودینگ با گوی – فقط وقتی که محتوا آماده نشده
+  if (!htmlContent && progress < 100) {
     return (
       <div
-        className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
+        className="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center"
         style={{
           background:
             "radial-gradient(circle at center, #111827 0%, #000000 100%)",
           overflow: "hidden",
         }}
       >
-        {/* گوی مرکزی */}
         <motion.div
           className="position-relative rounded-circle shadow-lg overflow-hidden"
           style={{
@@ -104,12 +128,9 @@ export default function Page() {
           }}
           animate={controls}
         >
-          {/* متن درصد */}
           <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center fw-bold fs-3 text-white">
             {Math.floor(progress)}%
           </div>
-
-          {/* موج‌ها */}
           <svg className="position-absolute top-0 start-0 w-100 h-100">
             <defs>
               <linearGradient id="grad1" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -121,8 +142,6 @@ export default function Page() {
                 <stop offset="100%" stopColor="#ff8e53" />
               </linearGradient>
             </defs>
-
-            {/* موج اول */}
             <motion.rect
               fill="url(#grad1)"
               width="200%"
@@ -131,8 +150,6 @@ export default function Page() {
               animate={{ x: ["0%", "-50%"] }}
               transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
             />
-
-            {/* موج دوم */}
             <motion.rect
               fill="url(#grad2)"
               width="200%"
@@ -144,21 +161,102 @@ export default function Page() {
             />
           </svg>
         </motion.div>
-
-        {/* متن پایین */}
         <p className="mt-3 text-white fs-6">در حال آماده‌سازی...</p>
       </div>
     );
   }
 
-  // محتوای اصلی
+  // نمایش محتوای اصلی با استایل حرفه‌ای و متن زیر گوی
   if (htmlContent) {
     return (
-      <div
-        dangerouslySetInnerHTML={{ __html: htmlContent }}
-        style={{ direction: "rtl" }}
-        className="container my-5 p-4 bg-white rounded shadow"
-      />
+      <div className="d-flex flex-column justify-content-center align-items-center my-5 px-3">
+        <div
+          dangerouslySetInnerHTML={{ __html: htmlContent }}
+          style={{ direction: "rtl" }}
+          className="content-wrapper bg-white rounded-4 shadow p-4 w-100"
+        />
+        {/* <p className="mt-3 text-center text-success fw-bold fs-5">
+          ✅ آزمون آماده است
+        </p> */}
+        <style jsx>{`
+          .content-wrapper {
+            max-width: 900px;
+            font-family: "IRANSans", "Tahoma", sans-serif;
+            line-height: 1.8;
+            font-size: 1rem;
+            color: #111827;
+          }
+
+          .content-wrapper h1,
+          .content-wrapper h2,
+          .content-wrapper h3 {
+            font-weight: bold;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            color: #0f172a;
+          }
+
+          .content-wrapper p {
+            margin-bottom: 1rem;
+          }
+
+          .content-wrapper a {
+            color: #2563eb;
+            text-decoration: underline;
+          }
+          .content-wrapper a:hover {
+            color: #1d4ed8;
+          }
+
+          .content-wrapper ul,
+          .content-wrapper ol {
+            padding-right: 1.5rem;
+            margin-bottom: 1rem;
+          }
+
+          .content-wrapper li {
+            margin-bottom: 0.5rem;
+          }
+
+          .content-wrapper table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+          }
+          .content-wrapper table,
+          .content-wrapper th,
+          .content-wrapper td {
+            border: 1px solid #ddd;
+          }
+          .content-wrapper th,
+          .content-wrapper td {
+            padding: 0.75rem;
+            text-align: right;
+          }
+          .content-wrapper th {
+            background: #f9fafb;
+          }
+
+          .content-wrapper img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 1rem auto;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+          }
+
+          .content-wrapper blockquote {
+            border-right: 4px solid #00bbf9;
+            padding-right: 1rem;
+            margin: 1.5rem 0;
+            color: #374151;
+            font-style: italic;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+          }
+        `}</style>
+      </div>
     );
   }
 
