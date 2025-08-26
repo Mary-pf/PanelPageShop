@@ -1,0 +1,124 @@
+/* پس‌زمینه مشکی/دودی تمام‌صفحه */
+.bt-loading-wrap {
+  min-height: 100vh;
+  background: radial-gradient(
+    1200px 800px at 50% -20%,
+    #1c1c1c 0%,
+    #0e0e0e 55%,
+    #000 100%
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #e8f7ff;
+}
+
+/* گوی سه‌بعدی بولد */
+.bt-ball {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      150px 150px at 35% 30%,
+      rgba(90, 140, 255, 0.6),
+      rgba(40, 90, 220, 0.2) 60%,
+      transparent 61%
+    ),
+    radial-gradient(220px 220px at 50% 60%, #003366, #001a33);
+  box-shadow:
+    inset -18px -18px 32px rgba(0, 0, 0, 0.65),
+    inset 10px 10px 22px rgba(255, 255, 255, 0.12),
+    0 18px 40px rgba(0, 120, 255, 0.35),
+    0 4px 12px rgba(0, 0, 0, 0.8);
+  transform: translateZ(0); /* برای رندر صاف */
+}
+
+/* لایه مایع که ارتفاعش با درصد تغییر می‌کنه */
+.bt-liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #19e0ff 0%, #0aa0ff 50%, #0056ff 100%);
+  transition: height 0.9s ease; /* بالا آمدن نرم مایع */
+  filter: saturate(1.2);
+}
+
+/* موج‌ها داخل مایع */
+.bt-wave {
+  position: absolute;
+  bottom: 14px; /* کمی بالاتر از کف برای حس عمق */
+  width: 220%;
+  height: 36px;
+  left: -60%;
+  fill: rgba(255, 255, 255, 0.35);
+  opacity: 0.9;
+  animation: bt-wave-move 5.5s linear infinite;
+  mix-blend-mode: screen;
+}
+
+.bt-wave1 {
+  bottom: 10px;
+  opacity: 0.85;
+  animation-duration: 6.8s;
+}
+.bt-wave2 {
+  opacity: 0.55;
+  transform: translateY(3px);
+  animation-duration: 4.8s;
+}
+
+@keyframes bt-wave-move {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(50%);
+  }
+}
+
+/* بازتاب براق روی گوی */
+.bt-gloss {
+  pointer-events: none;
+  position: absolute;
+  top: -8%;
+  left: -8%;
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0.12) 60%,
+    transparent 61%
+  );
+  filter: blur(1px);
+  transform: rotate(-15deg);
+}
+
+/* درصد وسط گوی */
+.bt-percent {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 2rem;
+  letter-spacing: 1px;
+  color: #e9f7ff;
+  text-shadow:
+    0 0 10px rgba(100, 200, 255, 0.7),
+    0 0 24px rgba(0, 120, 255, 0.55);
+}
+
+/* متن پایین گوی */
+.bt-loading-text {
+  margin-top: 22px;
+  font-size: 1.1rem;
+  color: #c9d8ff;
+  opacity: 0.9;
+}

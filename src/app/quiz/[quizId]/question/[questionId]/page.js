@@ -122,8 +122,9 @@ export default function QuestionPage() {
         Swal.fire({
           icon: "success",
           title: "آزمون ثبت شد",
-          text: "نتایج شما با موفقیت ثبت شد.",
-          confirmButtonText: "مشاهده نتیجه",
+          text: "آزمون شما ثبت شد. برای مشاهده نتیجه به پنل خود مراجعه کنید و یا از برگزارکننده آزمون (متخصص، کلینیک، مدرسه و ...) نتیجه را دریافت کنید.",
+          showConfirmButton: true, // دکمه تأیید ساده
+          confirmButtonText: "تایید",
         }).then(() => {
           const resultUrl = res?.data?.result_url;
           if (resultUrl) window.open(resultUrl, "_blank");
