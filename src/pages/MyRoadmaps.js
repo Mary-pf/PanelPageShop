@@ -5,7 +5,13 @@ import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import Link from "next/link";
-import { FiRefreshCcw, FiShare2, FiSearch, FiFilter, FiX } from "react-icons/fi";
+import {
+  FiRefreshCcw,
+  FiShare2,
+  FiSearch,
+  FiFilter,
+  FiX,
+} from "react-icons/fi";
 import { useLoading } from "@/context/LoadingContext";
 // import "@/components/cognitiveMap.css";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
@@ -22,18 +28,16 @@ const MyRoadmaps = () => {
   const [loading, setLoading] = useState(true);
   const [flippedCards, setFlippedCards] = useState({});
   const [showFilters, setShowFilters] = useState(false);
-const { showLoader, hideLoader, showToast } = useGlobalUI();
+  const { showLoader, hideLoader, showToast } = useGlobalUI();
   const [isStatusOpen, setIsStatusOpen] = useState(false);
-const [roadmapOptions, setRoadmapOptions] = useState([]);
-const [page, setPage] = useState(1);     
-const [pageSize, setPageSize] = useState(10);
-const [totalPages, setTotalPages] = useState(1); 
-const pageRadius = 2;   
-const [totalRecords, setTotalRecords] = useState(0);
-const [nextPageUrl, setNextPageUrl] = useState(null);
-const [prevPageUrl, setPrevPageUrl] = useState(null);
-
-
+  const [roadmapOptions, setRoadmapOptions] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+  const pageRadius = 2;
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [nextPageUrl, setNextPageUrl] = useState(null);
+  const [prevPageUrl, setPrevPageUrl] = useState(null);
 
   const selectStyle = {
     borderRadius: "0.7rem",
@@ -69,219 +73,249 @@ const [prevPageUrl, setPrevPageUrl] = useState(null);
   const resolveImage = async (testId) => `/images/${testId}.png`;
 
   const fetchBoughtTests = async () => {
-  setLoading(true);
-  // showLoader();
-  setBoughtTests([]);
-
-  try {
-    const token = localStorage.getItem("loginToken");
-    if (!token) {
-      await Swal.fire({
-        icon: "info",
-        title: "وارد نشده‌اید",
-        text: "برای مشاهده آزمون‌های خریداری‌شده، ابتدا وارد شوید.",
-        confirmButtonText: "ورود",
-      });
-      router.push("/");
-      return;
-    }
-
-    const query = new URLSearchParams();
-    for (const key in filters) {
-      if (filters[key] !== "") query.append(key, filters[key]);
-    }
-
-    const response = await axios.get(
-      `https://api.braintest.ir/v1/roadmap/?${query.toString()}`,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-
-    const { results } = response.data;
-    const roadmaps = [
-      ...(results.roadmaps || []),
-      ...(results.roadmaps_filter || [])
-    ];
-    setRoadmaps(roadmaps);
-
-    if (roadmaps.length === 0) {
-      Swal.fire({
-        icon: "warning",
-        title: "!هیچ آزمونی خریداری نشده",
-        text: "برای مشاهده آزمون‌ها خرید آزمون  را کلیک کنید",
-        confirmButtonText: "خرید آزمون",
-        showCancelButton: true,
-        cancelButtonText: "برگشت",
-        reverseButtons: true,
-        width: "390px",
-      }).then(({ isConfirmed }) => {
-        if (isConfirmed) router.push("/shop");
-      });
-      return;
-    }
-
-    const mappedTests = await Promise.all(
-      roadmaps.map(async (roadmapItem) => {
-        const roleProfile = roadmapItem.roles?.[0]?.profile;
-        const statusTextMap = {
-          0: "عدم اشتراک",
-          1: "تمام شده",
-          2: "آماده انجام",
-          3: "در حال انجام",
-        };
-        const statusNumber = Number(roadmapItem.status);
-        const statusText = statusTextMap[statusNumber] || "نامشخص";
-
-        const lastTestRecord = roadmapItem.test_records?.[roadmapItem.test_records.length - 1];
-        const testStatus = lastTestRecord?.is_finished
-          ? "انجام‌شده"
-          : lastTestRecord
-          ? "در حال انجام"
-          : "در انتظار";
-
-        const doneDate = lastTestRecord?.submit_on
-          ? new Date(lastTestRecord.submit_on).toLocaleDateString("fa-IR")
-          : null;
-
-        return {
-          id: roadmapItem.id,
-          token: roadmapItem.token,
-          slug: roadmapItem.roadmap?.id?.toLowerCase() || roadmapItem.id,
-          title: roadmapItem.roadmap?.title || roadmapItem.title || `آزمون ${roadmapItem.id}`,
-          description: `وضعیت: ${statusText}`,
-          price: 0,
-          image: await resolveImage(roadmapItem.roadmap?.id || roadmapItem.id),
-          desc: `مناسب برای سنین ${roleProfile?.age ?? "-"} سال`,
-          status: statusText,
-          smsStatus: roadmapItem.sms ? "ارسال شده" : "ارسال نشده",
-          doneDate,
-          expireDate: null,
-          authRequired: roadmapItem.auth_required ?? false,
-          isFinished: roadmapItem.is_finished ?? false,
-          inSmsSendingWaitlist: roadmapItem.in_sms_sending_waitlist ?? false,
-          roles: roadmapItem.roles?.map(r => ({
-            title: r.title,
-            profile: {
-              name: r.profile?.name ?? "-",
-              mobile: r.profile?.mobile ?? "-",
-              age: r.profile?.age ?? null,
-              isMale: r.profile?.is_male ?? null,
-            }
-          })) || [],
-          testRecords: roadmapItem.test_records?.map(tr => ({
-            token: tr.token,
-            submitOn: tr.submit_on ? new Date(tr.submit_on).toLocaleDateString("fa-IR") : null,
-            isFinished: tr.is_finished,
-            test: {
-              id: tr.test?.id ?? "-",
-              minAge: tr.test?.min_age ?? null,
-              maxAge: tr.test?.max_age ?? null,
-              genderPermission: tr.test?.gender_permission ?? null,
-            },
-            role: tr.role ?? null,
-          })) || [],
-          createDate: roadmapItem.create ? new Date(roadmapItem.create).toLocaleDateString("fa-IR") : null,
-        };
-      })
-    );
-
-    setBoughtTests(mappedTests);
-  } catch (error) {
-    console.error("خطا در دریافت آزمون‌ها:", error);
+    setLoading(true);
+    // showLoader();
     setBoughtTests([]);
-    await Swal.fire({
-      icon: "error",
-      title: "خطا در دریافت داده‌ها",
-      text: "مشکلی در ارتباط با سرور رخ داده است.",
-      confirmButtonText: "تأیید",
-    });
-  } finally {
-    setLoading(false);
-    hideLoader();
-  }
-};
 
-
-
-useEffect(() => {
-  const fetchRoadmaps = async () => {
     try {
       const token = localStorage.getItem("loginToken");
-      if (!token) return;
+      if (!token) {
+        await Swal.fire({
+          icon: "info",
+          title: "وارد نشده‌اید",
+          text: "برای مشاهده آزمون‌های خریداری‌شده، ابتدا وارد شوید.",
+          confirmButtonText: "ورود",
+        });
+        router.push("/");
+        return;
+      }
 
-      const { data } = await axios.get(
-        "https://api.braintest.ir/v1/roadmap/",
-        { headers: { Authorization: `Bearer ${token}` } }
+      const query = new URLSearchParams();
+      for (const key in filters) {
+        if (filters[key] !== "") query.append(key, filters[key]);
+      }
+
+      const response = await axios.get(
+        `https://api.braintest.ir/v1/roadmap/?${query.toString()}`,
+        { headers: { Authorization: `Bearer ${token}` } },
       );
-      
-      const list = Array.isArray(data.results?.roadmaps)
-        ? data.results.roadmaps
-        : [];
 
-      console.log("list to map:", list);
+      const { results } = response.data;
+      const roadmaps = [
+        ...(results.roadmaps || []),
+        ...(results.roadmaps_filter || []),
+      ];
+      setRoadmaps(roadmaps);
 
-      const options = list.map(item => ({
-        id:   item.roadmap.id,
-        title: item.roadmap.title
-      }));
+      if (roadmaps.length === 0) {
+        Swal.fire({
+          icon: "warning",
+          title: "!هیچ آزمونی خریداری نشده",
+          text: "برای مشاهده آزمون‌ها خرید آزمون  را کلیک کنید",
+          confirmButtonText: "خرید آزمون",
+          showCancelButton: true,
+          cancelButtonText: "برگشت",
+          reverseButtons: true,
+          width: "390px",
+        }).then(({ isConfirmed }) => {
+          if (isConfirmed) router.push("/shop");
+        });
+        return;
+      }
 
-      console.log("options to set:", options);
-      setRoadmapOptions(options);
-    } catch (err) {
-      console.error(err);
+      const mappedTests = await Promise.all(
+        roadmaps.map(async (roadmapItem) => {
+          const roleProfile = roadmapItem.roles?.[0]?.profile;
+          const statusTextMap = {
+            0: "عدم اشتراک",
+            1: "تمام شده",
+            2: "آماده انجام",
+            3: "در حال انجام",
+          };
+          const statusNumber = Number(roadmapItem.status);
+          const statusText = statusTextMap[statusNumber] || "نامشخص";
+
+          const lastTestRecord =
+            roadmapItem.test_records?.[roadmapItem.test_records.length - 1];
+          const testStatus = lastTestRecord?.is_finished
+            ? "انجام‌شده"
+            : lastTestRecord
+              ? "در حال انجام"
+              : "در انتظار";
+
+          const doneDate = lastTestRecord?.submit_on
+            ? new Date(lastTestRecord.submit_on).toLocaleDateString("fa-IR")
+            : null;
+
+          return {
+            id: roadmapItem.id,
+            token: roadmapItem.token,
+            slug: roadmapItem.roadmap?.id?.toLowerCase() || roadmapItem.id,
+            title:
+              roadmapItem.roadmap?.title ||
+              roadmapItem.title ||
+              `آزمون ${roadmapItem.id}`,
+            description: `وضعیت: ${statusText}`,
+            price: 0,
+            image: await resolveImage(
+              roadmapItem.roadmap?.id || roadmapItem.id,
+            ),
+            desc: `مناسب برای سنین ${roleProfile?.age ?? "-"} سال`,
+            status: statusText,
+            smsStatus: roadmapItem.sms ? "ارسال شده" : "ارسال نشده",
+            doneDate,
+            expireDate: null,
+            authRequired: roadmapItem.auth_required ?? false,
+            isFinished: roadmapItem.is_finished ?? false,
+            inSmsSendingWaitlist: roadmapItem.in_sms_sending_waitlist ?? false,
+            roles:
+              roadmapItem.roles?.map((r) => ({
+                title: r.title,
+                profile: {
+                  name: r.profile?.name ?? "-",
+                  mobile: r.profile?.mobile ?? "-",
+                  age: r.profile?.age ?? null,
+                  isMale: r.profile?.is_male ?? null,
+                },
+              })) || [],
+            testRecords:
+              roadmapItem.test_records?.map((tr) => ({
+                token: tr.token,
+                submitOn: tr.submit_on
+                  ? new Date(tr.submit_on).toLocaleDateString("fa-IR")
+                  : null,
+                isFinished: tr.is_finished,
+                test: {
+                  id: tr.test?.id ?? "-",
+                  minAge: tr.test?.min_age ?? null,
+                  maxAge: tr.test?.max_age ?? null,
+                  genderPermission: tr.test?.gender_permission ?? null,
+                },
+                role: tr.role ?? null,
+              })) || [],
+            createDate: roadmapItem.create
+              ? new Date(roadmapItem.create).toLocaleDateString("fa-IR")
+              : null,
+          };
+        }),
+      );
+
+      setBoughtTests(mappedTests);
+    } catch (error) {
+      console.error("خطا در دریافت آزمون‌ها:", error);
+      setBoughtTests([]);
+      await Swal.fire({
+        icon: "error",
+        title: "خطا در دریافت داده‌ها",
+        text: "مشکلی در ارتباط با سرور رخ داده است.",
+        confirmButtonText: "تأیید",
+      });
+    } finally {
+      setLoading(false);
+      hideLoader();
     }
   };
 
-  fetchRoadmaps();
-}, []);
+  useEffect(() => {
+    const fetchRoadmaps = async () => {
+      try {
+        const token = localStorage.getItem("loginToken");
+        if (!token) return;
 
-     
-useEffect(() => {
-         fetchBoughtTests();
-       }, [router]);
+        const { data } = await axios.get(
+          "https://api.braintest.ir/v1/roadmap/",
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+
+        const list = Array.isArray(data.results?.roadmaps)
+          ? data.results.roadmaps
+          : [];
+
+        console.log("list to map:", list);
+
+        const options = list.map((item) => ({
+          id: item.roadmap.id,
+          title: item.roadmap.title,
+        }));
+
+        console.log("options to set:", options);
+        setRoadmapOptions(options);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchRoadmaps();
+  }, []);
+
+  useEffect(() => {
+    fetchBoughtTests();
+  }, [router]);
 
   const toggleFlip = (id) => {
     setFlippedCards((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-    const handlePageChange = (newPage) => {
-  if (newPage < 1 || newPage > totalPages) return;
-  setPage(newPage);
-};
+  const handlePageChange = (newPage) => {
+    if (newPage < 1 || newPage > totalPages) return;
+    setPage(newPage);
+  };
 
-useEffect(() => {
-  fetchBoughtTests();
-}, [page, filters]);  // وقتی صفحه یا فیلترها تغییر کنند
+  useEffect(() => {
+    fetchBoughtTests();
+  }, [page, filters]); // وقتی صفحه یا فیلترها تغییر کنند
 
+  const handleBulkPaste = () => {
+    router.push("/sendSmsRoadmap");
+  };
 
-   const handleBulkPaste = () => {
- router.push('/sendSmsRoadmap');
-  }
+  const getStatusButton = (test) => {
+    const handleShare = async () => {
+      try {
+        const token = localStorage.getItem("loginToken");
+        const res = await axios.get(
+          `https://api.braintest.ir/v1/roadmap/share/${test.token}/`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          },
+        );
 
-const getStatusButton = (test) => {
-  const handleShare = async () => {
-    try {
-      const token = localStorage.getItem("loginToken");
-      const res = await axios.get(
-        `https://api.braintest.ir/v1/roadmap/share/${test.token}/`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+        const shareLink = res.data.link;
 
-      const shareLink = res.data.link;
-
-      await Swal.fire({
-        title: '',
-        html: `
+        await Swal.fire({
+          title: "",
+          html: `
           <div style="padding: 20px; direction: rtl; text-align: center; font-family: inherit;">
             <h3 style="margin-bottom: 20px;">اشتراک‌گذاری با...</h3>
             <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
               ${[
-                { app: 'whatsapp', color: '#25D366', label: 'واتساپ', icon: 'bi bi-whatsapp' },
-                { app: 'telegram', color: '#0088cc', label: 'تلگرام', icon: 'bi bi-telegram' },
-                { app: 'email', color: '#D44638', label: 'ایمیل', icon: 'bi bi-envelope-fill' },
-                { app: 'sms', color: '#4CAF50', label: 'پیامک', icon: 'bi bi-chat-dots-fill' },
-              ].map(({ app, color, label, icon }) => `
+                {
+                  app: "whatsapp",
+                  color: "#25D366",
+                  label: "واتساپ",
+                  icon: "bi bi-whatsapp",
+                },
+                {
+                  app: "telegram",
+                  color: "#0088cc",
+                  label: "تلگرام",
+                  icon: "bi bi-telegram",
+                },
+                {
+                  app: "email",
+                  color: "#D44638",
+                  label: "ایمیل",
+                  icon: "bi bi-envelope-fill",
+                },
+                {
+                  app: "sms",
+                  color: "#4CAF50",
+                  label: "پیامک",
+                  icon: "bi bi-chat-dots-fill",
+                },
+              ]
+                .map(
+                  ({ app, color, label, icon }) => `
                 <button class="share-btn" data-app="${app}" style="
                   all: unset;
                   display: flex;
@@ -307,7 +341,9 @@ const getStatusButton = (test) => {
                   </div>
                   <div style="margin-top: 6px; font-size: 12px;">${label}</div>
                 </button>
-              `).join('')}
+              `,
+                )
+                .join("")}
             </div>
 
             <div style="font-size: 13px; color: #888;">یا لینک زیر را کپی کنید:</div>
@@ -321,153 +357,183 @@ const getStatusButton = (test) => {
             </button>
           </div>
         `,
-        showConfirmButton: false,
-        customClass: { popup: 'share-modal-popup' },
-        didOpen: () => {
-          document.getElementById("copyBtn")?.addEventListener("click", () => {
-            navigator.clipboard.writeText(shareLink).then(() => {
-              Swal.fire({
-                icon: "success",
-                title: "کپی شد!",
-                text: "لینک در کلیپ‌بورد ذخیره شد.",
-                timer: 1500,
-                showConfirmButton: false,
+          showConfirmButton: false,
+          customClass: { popup: "share-modal-popup" },
+          didOpen: () => {
+            document
+              .getElementById("copyBtn")
+              ?.addEventListener("click", () => {
+                navigator.clipboard.writeText(shareLink).then(() => {
+                  Swal.fire({
+                    icon: "success",
+                    title: "کپی شد!",
+                    text: "لینک در کلیپ‌بورد ذخیره شد.",
+                    timer: 1500,
+                    showConfirmButton: false,
+                  });
+                });
+              });
+
+            document
+              .getElementById("closeModalBtn")
+              ?.addEventListener("click", () => Swal.close());
+
+            document.querySelectorAll(".share-btn").forEach((btn) => {
+              const app = btn.getAttribute("data-app");
+              btn.addEventListener("click", () => {
+                const encoded = encodeURIComponent(shareLink);
+                let url = "";
+                switch (app) {
+                  case "whatsapp":
+                    url = `https://wa.me/?text=${encoded}`;
+                    break;
+                  case "telegram":
+                    url = `https://t.me/share/url?url=${encoded}`;
+                    break;
+                  case "email":
+                    url = `mailto:?subject=اشتراک‌گذاری لینک&body=${encoded}`;
+                    break;
+                  case "sms":
+                    url = `sms:?body=${encoded}`;
+                    break;
+                }
+                if (url) window.open(url, "_blank");
               });
             });
-          });
+          },
+        });
+      } catch (error) {
+        console.error("خطا در دریافت لینک:", error);
 
-          document.getElementById("closeModalBtn")?.addEventListener("click", () => Swal.close());
+        let message = "مشکلی در دریافت لینک رخ داد.";
+        if (error.response?.data?.detail) {
+          message = error.response.data.detail;
+        } else if (error.message) {
+          message = error.message;
+        }
 
-          document.querySelectorAll(".share-btn").forEach((btn) => {
-            const app = btn.getAttribute("data-app");
-            btn.addEventListener("click", () => {
-              const encoded = encodeURIComponent(shareLink);
-              let url = "";
-              switch (app) {
-                case "whatsapp": url = `https://wa.me/?text=${encoded}`; break;
-                case "telegram": url = `https://t.me/share/url?url=${encoded}`; break;
-                case "email": url = `mailto:?subject=اشتراک‌گذاری لینک&body=${encoded}`; break;
-                case "sms": url = `sms:?body=${encoded}`; break;
-              }
-              if (url) window.open(url, "_blank");
-            });
-          });
-        },
-      });
-
-    } catch (error) {
-      console.error("خطا در دریافت لینک:", error);
-
-      let message = "مشکلی در دریافت لینک رخ داد.";
-      if (error.response?.data?.detail) {
-        message = error.response.data.detail;
-      } else if (error.message) {
-        message = error.message;
+        Swal.fire({
+          icon: "error",
+          title: "خطا",
+          text: message,
+          confirmButtonText: "تأیید",
+          width: "400px",
+        });
       }
+    };
 
-      Swal.fire({
-        icon: "error",
-        title: "خطا",
-        text: message,
-        confirmButtonText: "تأیید",
-        width: "400px",
-      });
+    if (test.status === "تمام شده") {
+      return (
+        <div
+          className="d-flex align-items-center justify-content-end"
+          style={{ gap: "0.5rem", flexWrap: "nowrap", overflowX: "auto" }}
+        >
+          <Link
+            href={`/record/result/${test.token}`}
+            className="btn btn-success btn-sm text-light"
+            style={{ whiteSpace: "nowrap", minWidth: "110px", flexShrink: 0 }}
+          >
+            مشاهده گزارش
+          </Link>
+
+          <button
+            className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
+            onClick={handleShare}
+            style={{ whiteSpace: "nowrap", minWidth: "110px", flexShrink: 0 }}
+          >
+            <FiShare2 /> اشتراک‌گذاری
+          </button>
+        </div>
+      );
+    } else if (test.status === "آماده انجام") {
+      return (
+        <div
+          className="d-flex align-items-center justify-content-end"
+          style={{
+            gap: "0.5rem",
+            flexWrap: "nowrap",
+            overflowX: "auto",
+          }}
+        >
+          <Link
+            href={`/record/${test.id}?token=${test.token}`}
+            className="btn btn-dark btn-sm text-light"
+          >
+            شروع آزمون
+          </Link>
+          <button
+            className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
+            style={{
+              whiteSpace: "nowrap",
+              minWidth: "110px",
+              flexShrink: 0,
+            }}
+            onClick={async () => {
+              try {
+                const { isConfirmed } = await Swal.fire({
+                  title: "بازگشت به کیف پول",
+                  text: "با بازگشت به کیف پول، مبلغ کسری بین 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده مسترد خواهد شد.",
+                  icon: "warning",
+                  showCancelButton: true,
+                  confirmButtonText: "تأیید",
+                  cancelButtonText: "انصراف",
+                });
+
+                if (!isConfirmed) return;
+
+                const token = localStorage.getItem("loginToken");
+                if (!token) throw new Error("توکن ورود یافت نشد");
+
+                await axios.post(
+                  `https://api.braintest.ir/v1/roadmap/rollback/${test.token}/`,
+                  {},
+                  { headers: { Authorization: `Bearer ${token}` } },
+                );
+
+                Swal.fire({
+                  icon: "success",
+                  title: "عملیات موفق",
+                  html: `<p>هزینه نقشه شناخت به کیف پول شما مسترد گردید.</p>`,
+                  timer: 2000,
+                  showConfirmButton: false,
+                });
+
+                // بازگشت به صفحه کیف پول بعد از 2 ثانیه
+                setTimeout(() => router.push("/wallet"), 2000);
+              } catch (error) {
+                console.error(error);
+                Swal.fire({
+                  icon: "error",
+                  title: "خطا",
+                  text:
+                    error.response?.data?.message ||
+                    error.message ||
+                    "عملیات با مشکل مواجه شد.",
+                });
+              }
+            }}
+          >
+            بازگشت به کیف پول
+          </button>
+        </div>
+      );
+    } else {
+      return (
+        <button
+          className="btn btn-danger btn-sm"
+          disabled
+          style={{ width: "100px" }}
+        >
+          پایان اشتراک
+        </button>
+      );
     }
   };
 
-  if (test.status === "تمام شده") {
-    return (
-      <div className="d-flex align-items-center justify-content-end" style={{ gap: "0.5rem", flexWrap: "nowrap", overflowX: "auto" }}>
-        <Link href={`/record/result/${test.token}`} className="btn btn-success btn-sm text-light" style={{ whiteSpace: "nowrap", minWidth: "110px", flexShrink: 0 }}>
-          مشاهده گزارش
-        </Link>
-
-        <button className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1" onClick={handleShare} style={{ whiteSpace: "nowrap", minWidth: "110px", flexShrink: 0 }}>
-          <FiShare2 /> اشتراک‌گذاری
-        </button>
-      </div>
-    );
-  } else if (test.status === "آماده انجام") {
-    return (
-      <div
-      className="d-flex align-items-center justify-content-end"
-      style={{
-        gap: "0.5rem",
-        flexWrap: "nowrap",
-        overflowX: "auto",
-      }}>
-
-      <Link href={`/quiz/${test.id}?token=${test.token}`} className="btn btn-dark btn-sm text-light">
-        شروع آزمون
-      </Link>
-    <button
-  className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
-  style={{
-    whiteSpace: "nowrap",
-    minWidth: "110px",
-    flexShrink: 0,
-  }}
-  onClick={async () => {
-  try {
-    const { isConfirmed } = await Swal.fire({
-      title: 'بازگشت به کیف پول',
-      text: 'با بازگشت به کیف پول، مبلغ کسری بین 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده مسترد خواهد شد.',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'تأیید',
-      cancelButtonText: 'انصراف',
-    });
-
-    if (!isConfirmed) return;
-
-    const token = localStorage.getItem("loginToken");
-    if (!token) throw new Error("توکن ورود یافت نشد");
-
-    await axios.post(
-      `https://api.braintest.ir/v1/roadmap/rollback/${test.token}/`,
-      {},
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-
-    Swal.fire({
-      icon: 'success',
-      title: 'عملیات موفق',
-      html: `<p>هزینه نقشه شناخت به کیف پول شما مسترد گردید.</p>`,
-      timer: 2000,
-      showConfirmButton: false,
-    });
-
-    // بازگشت به صفحه کیف پول بعد از 2 ثانیه
-    setTimeout(() => router.push('/wallet'), 2000);
-  } catch (error) {
-    console.error(error);
-    Swal.fire({
-      icon: 'error',
-      title: 'خطا',
-      text: error.response?.data?.message || error.message || 'عملیات با مشکل مواجه شد.',
-    });
-  }
-}}
-
->
-  بازگشت به کیف پول
-</button>
-
-          </div>
-    );
-  } else {
-    return (
-      <button className="btn btn-danger btn-sm" disabled style={{ width: "100px" }}>
-        پایان اشتراک
-      </button>
-    );
-  }
-};
-
   useEffect(() => {
-  showLoader?.("در حال دریافت نقشه شناخت‌های من...");
-  fetchBoughtTests().finally(() => hideLoader?.());
-}, []);
+    showLoader?.("در حال دریافت نقشه شناخت‌های من...");
+    fetchBoughtTests().finally(() => hideLoader?.());
+  }, []);
 
   return (
     <DashboardLayout>
@@ -487,387 +553,426 @@ const getStatusButton = (test) => {
             نقشه‌های شناخت من
           </h4>
         </div>
-</div>
-        {/* فیلترها */}
-         <div
-                className="container py-4 d-flex"
-                dir="rtl"
-                style={{ maxWidth: "1180px" }}
+      </div>
+      {/* فیلترها */}
+      <div
+        className="container py-4 d-flex"
+        dir="rtl"
+        style={{ maxWidth: "1180px" }}
+      >
+        {/* سایدبار فیلترها */}
+        {showFilters && (
+          <div
+            className="border rounded-3 p-3 shadow-sm animate__animated"
+            style={{
+              background: "rgba(255, 255, 255, 0.15)",
+              backdropFilter: "blur(18px)",
+              WebkitBackdropFilter: "blur(18px)",
+              borderRadius: "1rem",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+              border: "1px solid rgba(255, 255, 255, 0.25)",
+
+              width: "250px",
+              position: "sticky",
+              top: "1rem",
+              marginLeft: "1rem",
+              flexShrink: 0,
+              zIndex: 10,
+            }}
+          >
+            <button
+              className="btn btn-outline-danger mb-3 w-100"
+              onClick={() =>
+                setFilters({
+                  q: "",
+                  filter__profile__is_male: "",
+                  filter__is_finished: "",
+                  filter__roadmap__id: "",
+                })
+              }
+            >
+              حذف فیلترها
+            </button>
+
+            <select
+              name="filter__profile__is_male"
+              value={filters.filter__profile__is_male}
+              onChange={handleFilterChange}
+              className="form-select mb-3"
+              style={{ borderRadius: "0.7rem" }}
+            >
+              <option value="">جنسیت</option>
+              <option value="true">مرد</option>
+              <option value="false">زن</option>
+            </select>
+
+            <select
+              name="filter__is_finished"
+              value={filters.filter__is_finished}
+              onChange={handleFilterChange}
+              className="form-select mb-3"
+              style={{ borderRadius: "0.7rem" }}
+            >
+              <option value="">وضعیت</option>
+              <option value="true">تمام شده</option>
+              <option value="false">در حال انجام</option>
+            </select>
+
+            <select
+              name="filter__roadmap__id"
+              value={filters.filter__roadmap__id}
+              onChange={handleFilterChange}
+              className="form-select mb-3"
+              style={selectStyle}
+            >
+              <option key="all-roadmaps" value="">
+                نوع نقشه‌ها
+              </option>
+              {roadmapOptions.length === 0 ? (
+                <option key="loading" disabled>
+                  در حال بارگذاری…
+                </option>
+              ) : (
+                roadmapOptions.map((rm) => (
+                  <option key={rm.id} value={rm.id}>
+                    {rm.title}
+                  </option>
+                ))
+              )}
+            </select>
+
+            <button
+              className="btn btn-primary px-4 w-100"
+              onClick={fetchBoughtTests}
+              style={{ borderRadius: "0.75rem", padding: "0.5rem 3.5rem" }}
+            >
+              اعمال فیلتر
+            </button>
+          </div>
+        )}
+
+        <div style={{ flex: 1 }}>
+          {/* بخش اصلی جستجو و لیست */}
+          <div
+            className="mb-4 px-4 py-3 rounded-4 mx-auto"
+            style={{
+              flex: 1,
+              width: "100%",
+              background: "rgba(255, 255, 255, 0.15)",
+              backdropFilter: "blur(18px)",
+              WebkitBackdropFilter: "blur(18px)",
+              borderRadius: "1rem",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
+              border: "1px solid rgba(255, 255, 255, 0.25)",
+            }}
+          >
+            {/* نوار بالای جستجو و دکمه‌ها */}
+            <div className="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
+              <button
+                className="btn btn-outline-dark d-flex align-items-center gap-1"
+                onClick={() => setShowFilters(!showFilters)}
+                style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
+                aria-label={showFilters ? "بستن فیلترها" : "نمایش فیلترها"}
               >
-                {/* سایدبار فیلترها */}
-                {showFilters && (
-                  <div
-                    className="border rounded-3 p-3 shadow-sm animate__animated"
-                    style={{
-                      background: "rgba(255, 255, 255, 0.15)",
-                      backdropFilter: "blur(18px)",
-                      WebkitBackdropFilter: "blur(18px)",
-                      borderRadius: "1rem",
-                      boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
-                      border: "1px solid rgba(255, 255, 255, 0.25)",
-        
-                      width: "250px",
-                      position: "sticky",
-                      top: "1rem",
-                      marginLeft: "1rem",
-                      flexShrink: 0,
-                      zIndex: 10,
-                    }}
-                  >
-                    <button
-                      className="btn btn-outline-danger mb-3 w-100"
-                      onClick={() =>
-                        setFilters({ q: "", filter__profile__is_male: "", filter__is_finished: "", filter__roadmap__id: "" })
-                      }
-                    >
-                      حذف فیلترها
-                    </button>
-        
-                    <select
-                      name="filter__profile__is_male"
-                      value={filters.filter__profile__is_male}
-                      onChange={handleFilterChange}
-                      className="form-select mb-3"
-                      style={{ borderRadius: "0.7rem" }}
-                    >
-                      <option value="">جنسیت</option>
-                      <option value="true">مرد</option>
-                      <option value="false">زن</option>
-                    </select>
-        
-                    <select
-                      name="filter__is_finished"
-                      value={filters.filter__is_finished}
-                      onChange={handleFilterChange}
-                      className="form-select mb-3"
-                      style={{ borderRadius: "0.7rem" }}
-                    >
-                      <option value="">وضعیت</option>
-                      <option value="true">تمام شده</option>
-                      <option value="false">در حال انجام</option>
-                    </select>
+                {showFilters ? <FiX /> : <FiFilter />}
+                فیلترها
+              </button>
 
-    <select
-  name="filter__roadmap__id"
-  value={filters.filter__roadmap__id}
-  onChange={handleFilterChange}
-  className="form-select mb-3"
-  style={selectStyle}
->
-  <option key="all-roadmaps" value="">
-    نوع نقشه‌ها
-  </option>
-  {roadmapOptions.length === 0
-    ? <option key="loading" disabled>در حال بارگذاری…</option>
-    : roadmapOptions.map(rm => (
-        <option key={rm.id} value={rm.id}>
-          {rm.title}
-        </option>
-      ))
-  }
-</select>
+              <button
+                className="btn btn-outline-dark d-flex align-items-center gap-1"
+                style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
+                onClick={handleBulkPaste}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    fill="#000"
+                    d="M1.724 1.053a.5.5 0 0 0-.714.545l1.403 4.85a.5.5 0 0 0 .397.354l5.69.953c.268.053.268.437 0 .49l-5.69.953a.5.5 0 0 0-.397.354l-1.403 4.85a.5.5 0 0 0 .714.545l13-6.5a.5.5 0 0 0 0-.894z"
+                    strokeWidth="0.5"
+                    stroke="#000"
+                  />
+                </svg>{" "}
+                ارسال آزمون
+              </button>
 
-<button
-                        className="btn btn-primary px-4 w-100"
-                        onClick={fetchBoughtTests}
-                        style={{ borderRadius: "0.75rem", padding: "0.5rem 3.5rem" }}
+              <div className="position-relative" style={{ flex: "1 1 280px" }}>
+                <input
+                  type="text"
+                  name="q"
+                  value={filters.q}
+                  onChange={handleFilterChange}
+                  onKeyDown={handleKeyDown}
+                  placeholder="جستجو بر اساس عنوان آزمون"
+                  className="form-control pe-5"
+                  style={{
+                    borderRadius: "0.8rem",
+                    padding: "0.6rem 1rem",
+                    fontSize: "1rem",
+                    boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
+                  }}
+                />
+                <FiSearch
+                  style={{
+                    position: "absolute",
+                    top: "50%",
+                    right: "1rem",
+                    transform: "translateY(-50%)",
+                    color: "#888",
+                  }}
+                />
+              </div>
+
+              <button
+                className="btn btn-primary px-4"
+                onClick={fetchBoughtTests}
+                style={{ borderRadius: "0.75rem", padding: "0.5rem 3.5rem" }}
+              >
+                جستجو
+              </button>
+            </div>
+          </div>
+
+          {/* لیست آزمون‌ها */}
+          <div
+            className={`row g-3 ${
+              showFilters
+                ? "row-cols-1 row-cols-md-2"
+                : "row-cols-1 row-cols-md-3"
+            }`}
+          >
+            {boughtTests.map((test, index) => {
+              const key = test.token || `${test.id}-${index}`;
+              const isFlipped = flippedCards[test.id] || false;
+
+              return (
+                <div key={key} className="col">
+                  <div className="flip-card-container">
+                    <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
+                      {/* جلو کارت */}
+                      <div
+                        className="card h-100 rounded-3 d-flex flex-row flip-card-front"
+                        style={{
+                          minHeight: "180px",
+                          background: "rgba(255, 255, 255, 0.25)",
+                          backdropFilter: "blur(12px)",
+                          WebkitBackdropFilter: "blur(12px)",
+                          border: "1px solid rgba(255, 255, 255, 0.2)",
+                        }}
                       >
-                        اعمال فیلتر
-                      </button>
-
-
-                  </div>
-                )}
-        
-                <div style={{ flex: 1 }}>
-                  {/* بخش اصلی جستجو و لیست */}
-                  <div
-                    className="mb-4 px-4 py-3 rounded-4 mx-auto"
-                    style={{
-                      flex: 1,
-                      width: "100%",
-                      background: "rgba(255, 255, 255, 0.15)",
-                      backdropFilter: "blur(18px)",
-                      WebkitBackdropFilter: "blur(18px)",
-                      borderRadius: "1rem",
-                      boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
-                      border: "1px solid rgba(255, 255, 255, 0.25)",
-                    }}
-                  >
-                    {/* نوار بالای جستجو و دکمه‌ها */}
-                    <div className="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
-                      <button
-                        className="btn btn-outline-dark d-flex align-items-center gap-1"
-                        onClick={() => setShowFilters(!showFilters)}
-                        style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
-                        aria-label={showFilters ? "بستن فیلترها" : "نمایش فیلترها"}
-                      >
-                        {showFilters ? <FiX /> : <FiFilter />}
-                        فیلترها
-                      </button>
-        
-                      <button
-                        className="btn btn-outline-dark d-flex align-items-center gap-1"
-                        style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
-              onClick={handleBulkPaste}
-                      >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#000" d="M1.724 1.053a.5.5 0 0 0-.714.545l1.403 4.85a.5.5 0 0 0 .397.354l5.69.953c.268.053.268.437 0 .49l-5.69.953a.5.5 0 0 0-.397.354l-1.403 4.85a.5.5 0 0 0 .714.545l13-6.5a.5.5 0 0 0 0-.894z" strokeWidth="0.5" stroke="#000"/></svg> ارسال آزمون
-                      </button>
-        
-                      <div className="position-relative" style={{ flex: "1 1 280px" }}>
-                        <input
-                          type="text"
-                          name="q"
-                          value={filters.q}
-                          onChange={handleFilterChange}
-                          onKeyDown={handleKeyDown}
-                          placeholder="جستجو بر اساس عنوان آزمون"
-                          className="form-control pe-5"
-                          style={{
-                            borderRadius: "0.8rem",
-                            padding: "0.6rem 1rem",
-                            fontSize: "1rem",
-                            boxShadow: "0 4px 10px rgba(0,0,0,0.08)",
-                          }}
-                        />
-                        <FiSearch
-                          style={{
-                            position: "absolute",
-                            top: "50%",
-                            right: "1rem",
-                            transform: "translateY(-50%)",
-                            color: "#888",
-                          }}
-                        />
-                      </div>
-        
-                      <button
-                        className="btn btn-primary px-4"
-                        onClick={fetchBoughtTests}
-                        style={{ borderRadius: "0.75rem", padding: "0.5rem 3.5rem" }}
-                      >
-                      جستجو
-                      </button>
-                    </div>
-                  </div>
-        
-                  {/* لیست آزمون‌ها */}
-                  <div
-                    className={`row g-3 ${
-                      showFilters ? "row-cols-1 row-cols-md-2" : "row-cols-1 row-cols-md-3"
-                    }`}
-                  >
-                    {boughtTests.map((test, index) => {
-                      const key = test.token || `${test.id}-${index}`;
-                      const isFlipped = flippedCards[test.id] || false;
-
-       return (
-                      <div key={key} className="col">
-                        <div className="flip-card-container">
-                          <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
-                            {/* جلو کارت */}
-                            <div
-                              className="card h-100 rounded-3 d-flex flex-row flip-card-front"
-                              style={{
-                                minHeight: "180px",
-                                background: "rgba(255, 255, 255, 0.25)",
-                                backdropFilter: "blur(12px)",
-                                WebkitBackdropFilter: "blur(12px)",
-                                border: "1px solid rgba(255, 255, 255, 0.2)",
-                              }}
-                            >
-                              {test.image && (
-                                <img
-                                  src={test.image}
-                                  alt={test.title}
-                                  className="img-fluid rounded-circle me-4 align-self-center"
-                                  style={{
-                                    width: "100px",
-                                    height: "100px",
-                                    objectFit: "cover",
-                                  }}
-                                  loading="lazy"
-                                />
-                              )}
-                              <div className="card-body d-flex flex-column justify-content-between">
-                                <div className="d-flex justify-content-between align-items-start">
-                                  <div>
-                                    <h5 className="card-title fs-6 mb-1">{test.title}</h5>
-                                    {/* <p className="card-text small mb-2 text-secondary">
+                        {test.image && (
+                          <img
+                            src={test.image}
+                            alt={test.title}
+                            className="img-fluid rounded-circle me-4 align-self-center"
+                            style={{
+                              width: "100px",
+                              height: "100px",
+                              objectFit: "cover",
+                            }}
+                            loading="lazy"
+                          />
+                        )}
+                        <div className="card-body d-flex flex-column justify-content-between">
+                          <div className="d-flex justify-content-between align-items-start">
+                            <div>
+                              <h5 className="card-title fs-6 mb-1">
+                                {test.title}
+                              </h5>
+                              {/* <p className="card-text small mb-2 text-secondary">
                                       {test.description}
                                     </p> */}
-                                  </div>
-                                  <button
-                                    className="btn btn-sm btn-light ms-1 mt-1"
-                                    style={{
-                                      borderRadius: "12px",
-                                      color: "#f39c12",
-                                      fontWeight: "bold",
-                                      minWidth: "60px",
-                                      padding: "0.25rem 0.5rem",
-                                      fontSize: "0.8rem",
-                                      whiteSpace: "nowrap",
-                                    }}
-                                    onClick={() => toggleFlip(test.id)}
-                                  >
-                                    راهنما
-                                  </button>
-                                </div>
-      
-                                <div className="mb-2">
-                                  <p className="mb-1 small">
-                                    <strong>وضعیت آزمون: </strong>
-                                    <span
-                                      className={`badge rounded-pill ${
-                                        test.status === "انجام‌شده"
-                                          ? "bg-success"
-                                          : test.status === "در انتظار"
-                                          ? "bg-warning text-dark"
-                                          : "bg-secondary"
-                                      }`}
-                                    >
-                                      {test.status}
-                                    </span>
-                                  </p>
-                                  <p className="mb-1 small">
-                                    <strong>وضعیت پیامک: </strong>
-                                    <span className="badge bg-white text-dark">
-                                      {test.smsStatus || "نامشخص"}
-                                    </span>
-                                  </p>
-                                  {test.doneDate && (
-                                    <p className="mb-1 small">
-                                      <strong>تاریخ انجام: </strong>
-                                      {test.doneDate}
-                                    </p>
-                                  )}
-                                  {test.expireDate && (
-                                    <p className="mb-1 small">
-                                      <strong>تاریخ انقضا: </strong>
-                                      {test.expireDate}
-                                    </p>
-                                  )}
-                                </div>
-      
-                                <div className="d-flex align-items-center gap-2 mt-2 justify-content-end">
-                                  {getStatusButton(test)}
-                                </div>
-                              </div>
                             </div>
-      
-                            {/* پشت کارت */}
-                            <div
-                              className="flip-card-back p-4 rounded text-white"
+                            <button
+                              className="btn btn-sm btn-light ms-1 mt-1"
                               style={{
-                                background: "rgba(82, 121, 111, 0.35)",
-                                backdropFilter: "blur(20px)",
-                                WebkitBackdropFilter: "blur(20px)",
-                                border: "1px solid rgba(255, 255, 255, 0.15)",
+                                borderRadius: "12px",
+                                color: "#f39c12",
+                                fontWeight: "bold",
+                                minWidth: "60px",
+                                padding: "0.25rem 0.5rem",
+                                fontSize: "0.8rem",
+                                whiteSpace: "nowrap",
                               }}
+                              onClick={() => toggleFlip(test.id)}
                             >
-                              <p className="mb-3" style={{ fontSize: "13px" }}>
-                                <strong>{test.desc ?? "توضیحات وجود ندارد."}</strong>
+                              راهنما
+                            </button>
+                          </div>
+
+                          <div className="mb-2">
+                            <p className="mb-1 small">
+                              <strong>وضعیت آزمون: </strong>
+                              <span
+                                className={`badge rounded-pill ${
+                                  test.status === "انجام‌شده"
+                                    ? "bg-success"
+                                    : test.status === "در انتظار"
+                                      ? "bg-warning text-dark"
+                                      : "bg-secondary"
+                                }`}
+                              >
+                                {test.status}
+                              </span>
+                            </p>
+                            <p className="mb-1 small">
+                              <strong>وضعیت پیامک: </strong>
+                              <span className="badge bg-white text-dark">
+                                {test.smsStatus || "نامشخص"}
+                              </span>
+                            </p>
+                            {test.doneDate && (
+                              <p className="mb-1 small">
+                                <strong>تاریخ انجام: </strong>
+                                {test.doneDate}
                               </p>
-      
-                              <Link href={`/tests/${test.slug}`} className="btn btn-light btn-sm">
-                                معرفی آزمون
-                              </Link>
-      
-                              <button
-                className="btn btn-sm mt-2"
-                                onClick={() => toggleFlip(test.id)}
-                                          style={{ transform: "rotateX(180deg)", transition: "transform 0.6s ease" }}
-                      >
-                <TbArrowBackUpDouble size={32} color="#fff" />
-                              </button>
-                            </div>
+                            )}
+                            {test.expireDate && (
+                              <p className="mb-1 small">
+                                <strong>تاریخ انقضا: </strong>
+                                {test.expireDate}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="d-flex align-items-center gap-2 mt-2 justify-content-end">
+                            {getStatusButton(test)}
                           </div>
                         </div>
                       </div>
-                    );
-                  })}
+
+                      {/* پشت کارت */}
+                      <div
+                        className="flip-card-back p-4 rounded text-white"
+                        style={{
+                          background: "rgba(82, 121, 111, 0.35)",
+                          backdropFilter: "blur(20px)",
+                          WebkitBackdropFilter: "blur(20px)",
+                          border: "1px solid rgba(255, 255, 255, 0.15)",
+                        }}
+                      >
+                        <p className="mb-3" style={{ fontSize: "13px" }}>
+                          <strong>{test.desc ?? "توضیحات وجود ندارد."}</strong>
+                        </p>
+
+                        <Link
+                          href={`/tests/${test.slug}`}
+                          className="btn btn-light btn-sm"
+                        >
+                          معرفی آزمون
+                        </Link>
+
+                        <button
+                          className="btn btn-sm mt-2"
+                          onClick={() => toggleFlip(test.id)}
+                          style={{
+                            transform: "rotateX(180deg)",
+                            transition: "transform 0.6s ease",
+                          }}
+                        >
+                          <TbArrowBackUpDouble size={32} color="#fff" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-      
-            <div className="d-flex justify-content-center align-items-center mt-4 gap-2 flex-wrap">
-  {/* دکمه قبلی */}
-  <button
-    className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
-    disabled={page <= 1 || loading}
-    onClick={() => handlePageChange(page - 1)}
-    style={{ minWidth: "75px" }}
-  >
-    <i className="bi bi-chevron-right"></i> قبلی
-  </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
-  {/* صفحات دایره‌ای */}
-  <div className="d-flex align-items-center gap-1">
-    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
-      if (p === 1 || p === totalPages || Math.abs(p - page) <= pageRadius) {
-        return (
-          <button
-            key={p}
-            className={`btn btn-sm rounded-circle ${
-              p === page ? "btn-light text-dark" : "btn-outline-light text-white"
-            }`}
-            style={{ width: "38px", height: "38px", padding: 0 }}
-            onClick={() => handlePageChange(p)}
-          >
-            {p}
-          </button>
-        );
-      } else if (
-        (p === page - (pageRadius + 1) && page > pageRadius + 2) ||
-        (p === page + (pageRadius + 1) && page < totalPages - (pageRadius + 1))
-      ) {
-        return <span key={p} className="mx-1 text-light">...</span>;
-      } else {
-        return null;
-      }
-    })}
-  </div>
+      <div className="d-flex justify-content-center align-items-center mt-4 gap-2 flex-wrap">
+        {/* دکمه قبلی */}
+        <button
+          className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
+          disabled={page <= 1 || loading}
+          onClick={() => handlePageChange(page - 1)}
+          style={{ minWidth: "75px" }}
+        >
+          <i className="bi bi-chevron-right"></i> قبلی
+        </button>
 
-  {/* صفحه فعلی */}
-  <span className="mx-2 fw-bold d-none d-md-block text-light">
-    صفحه {page} از {totalPages}
-  </span>
+        {/* صفحات دایره‌ای */}
+        <div className="d-flex align-items-center gap-1">
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
+            if (
+              p === 1 ||
+              p === totalPages ||
+              Math.abs(p - page) <= pageRadius
+            ) {
+              return (
+                <button
+                  key={p}
+                  className={`btn btn-sm rounded-circle ${
+                    p === page
+                      ? "btn-light text-dark"
+                      : "btn-outline-light text-white"
+                  }`}
+                  style={{ width: "38px", height: "38px", padding: 0 }}
+                  onClick={() => handlePageChange(p)}
+                >
+                  {p}
+                </button>
+              );
+            } else if (
+              (p === page - (pageRadius + 1) && page > pageRadius + 2) ||
+              (p === page + (pageRadius + 1) &&
+                page < totalPages - (pageRadius + 1))
+            ) {
+              return (
+                <span key={p} className="mx-1 text-light">
+                  ...
+                </span>
+              );
+            } else {
+              return null;
+            }
+          })}
+        </div>
 
-  {/* دکمه بعدی */}
-  <button
-    className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
-    disabled={page >= totalPages || loading}
-    onClick={() => handlePageChange(page + 1)}
-    style={{ minWidth: "75px" }}
-  >
-    بعدی <i className="bi bi-chevron-left"></i>
-  </button>
-</div>
+        {/* صفحه فعلی */}
+        <span className="mx-2 fw-bold d-none d-md-block text-light">
+          صفحه {page} از {totalPages}
+        </span>
 
+        {/* دکمه بعدی */}
+        <button
+          className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
+          disabled={page >= totalPages || loading}
+          onClick={() => handlePageChange(page + 1)}
+          style={{ minWidth: "75px" }}
+        >
+          بعدی <i className="bi bi-chevron-left"></i>
+        </button>
+      </div>
 
-            {/* استایل ریسپانسیو داخلی */}
-            <style jsx>{`
-              @media (max-width: 767.98px) {
-                .container.d-flex {
-                  flex-direction: column !important;
-                }
-      
-                .container.d-flex > div:first-child {
-                  width: 100% !important;
-                  margin-left: 0 !important;
-                  position: relative !important;
-                  top: auto !important;
-                  margin-bottom: 1rem;
-                }
-      
-                .row.row-cols-1.row-cols-md-2,
-                .row.row-cols-1.row-cols-md-3 {
-                  --bs-columns: 1 !important;
-                }
-              }
-            `}</style>
-          </DashboardLayout>
-        );
-      };
-      
+      {/* استایل ریسپانسیو داخلی */}
+      <style jsx>{`
+        @media (max-width: 767.98px) {
+          .container.d-flex {
+            flex-direction: column !important;
+          }
+
+          .container.d-flex > div:first-child {
+            width: 100% !important;
+            margin-left: 0 !important;
+            position: relative !important;
+            top: auto !important;
+            margin-bottom: 1rem;
+          }
+
+          .row.row-cols-1.row-cols-md-2,
+          .row.row-cols-1.row-cols-md-3 {
+            --bs-columns: 1 !important;
+          }
+        }
+      `}</style>
+    </DashboardLayout>
+  );
+};
+
 export default MyRoadmaps;

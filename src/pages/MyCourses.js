@@ -121,7 +121,7 @@ const [prevPageUrl, setPrevPageUrl] = useState(null);
     const query = new URLSearchParams({ 
       ...filters,
       page: page,
-      page_size: pageSize  // اینجا 10 است
+      page_size: pageSize
     });
 
     const response = await axios.get(

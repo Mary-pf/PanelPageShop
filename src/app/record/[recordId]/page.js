@@ -1,16 +1,19 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { Formik, Form, Field } from 'formik';
-import moment from 'moment-jalaali';
-import DatePicker from 'react-multi-date-picker';
-import persian from 'react-date-object/calendars/persian';
-import persian_fa from 'react-date-object/locales/persian_fa';
-import 'react-multi-date-picker/styles/colors/purple.css';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from "react";
+import { Formik, Form, Field } from "formik";
+import moment from "moment-jalaali";
+import DatePicker from "react-multi-date-picker";
+import persian from "react-date-object/calendars/persian";
+import persian_fa from "react-date-object/locales/persian_fa";
+import "react-multi-date-picker/styles/colors/purple.css";
+import "bootstrap/dist/css/bootstrap.min.css";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import DateObject from "react-date-object";
 
-const LOCAL_KEY = 'latest_forms';
+const LOCAL_KEY = "latest_forms";
+
+const today = new DateObject({ calendar: persian });
 
 const convertToEnglishNumbers = (str) =>
   str
@@ -19,17 +22,17 @@ const convertToEnglishNumbers = (str) =>
 
 export default function ProfileForm() {
   const [initialValues, setInitialValues] = useState({
-    name: '',
-    mobile: '',
-    birth: '',
-    is_male: 'true',
+    name: "",
+    mobile: "",
+    birth: "",
+    is_male: "true",
   });
 
   const [savedForms, setSavedForms] = useState([]);
   const router = useRouter();
   const searchParams = useSearchParams();
   const params = useParams();
-  const recordToken = searchParams.get('token');
+  const recordToken = searchParams.get("token");
   const recordId = params.recordId;
 
   useEffect(() => {
@@ -39,7 +42,7 @@ export default function ProfileForm() {
 
   const saveToLocalStorage = (newData) => {
     const filtered = savedForms.filter(
-      (f) => f.mobile !== newData.mobile || f.name !== newData.name
+      (f) => f.mobile !== newData.mobile || f.name !== newData.name,
     );
     const updated = [newData, ...filtered].slice(0, 3);
     localStorage.setItem(LOCAL_KEY, JSON.stringify(updated));
@@ -51,31 +54,34 @@ export default function ProfileForm() {
       profile: {
         name: values.name,
         mobile: convertToEnglishNumbers(values.mobile),
-        birth: moment(values.birth).format('YYYY-MM-DD'),
-        is_male: values.is_male === 'true',
+        birth: moment(values.birth).format("YYYY-MM-DD"),
+        is_male: values.is_male === "true",
       },
     };
 
     saveToLocalStorage(payload.profile);
 
     if (!recordId || !recordToken) {
-      alert('شناسه نقشه یا توکن یافت نشد!');
+      alert("شناسه نقشه یا توکن یافت نشد!");
       return;
     }
 
-    const res = await fetch(`https://api.braintest.ir/v1/roadmap/${recordToken}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
+    const res = await fetch(
+      `https://api.braintest.ir/v1/roadmap/${recordToken}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
       },
-      body: JSON.stringify(payload),
-    });
+    );
 
     if (res.ok) {
-      alert('اطلاعات ثبت شد!');
+      alert("اطلاعات ثبت شد، در حال انتقال به صفحه بعد هستید!");
       router.push(`/roadmap?token=${recordToken}`);
     } else {
-      alert('خطا در ارسال اطلاعات');
+      alert("خطا در ارسال اطلاعات");
     }
   };
 
@@ -83,14 +89,21 @@ export default function ProfileForm() {
     <div
       className="container mt-5 card p-5 shadow"
       dir="rtl"
-      style={{ maxWidth: '700px', fontFamily: "'Vazirmatn', sans-serif",   borderRadius: '15px',
-          background: 'linear-gradient(to right, #ffffff, #eaf0ff)',
-          boxShadow: '0 10px 25px rgba(100, 115, 255, 0.15)', }}
+      style={{
+        maxWidth: "700px",
+        fontFamily: "'Vazirmatn', sans-serif",
+        borderRadius: "15px",
+        background: "linear-gradient(to right, #ffffff, #eaf0ff)",
+        boxShadow: "0 10px 25px rgba(100, 115, 255, 0.15)",
+      }}
     >
       {/* بخش نمایش پروفایل‌های ذخیره شده */}
       {savedForms.length > 0 && (
         <div className="mb-5">
-          <h5 className="text-primary mb-3" style={{ fontWeight: '700', fontSize: '1.3rem' }}>
+          <h5
+            className="text-primary mb-3"
+            style={{ fontWeight: "700", fontSize: "1.3rem" }}
+          >
             پروفایل‌های ذخیره شده
           </h5>
           <div className="d-flex gap-3 flex-wrap">
@@ -101,37 +114,47 @@ export default function ProfileForm() {
                 onClick={() => {
                   setInitialValues({
                     ...item,
-                    is_male: item.is_male ? 'true' : 'false',
-                    birth: item.birth ? moment(item.birth, 'YYYY-MM-DD').toDate() : '',
+                    is_male: item.is_male ? "true" : "false",
+                    birth: item.birth
+                      ? moment(item.birth, "YYYY-MM-DD").toDate()
+                      : "",
                   });
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
                 className="shadow-sm"
                 style={{
-                  minWidth: '180px',
-                  background: 'linear-gradient(135deg, #d9e8ff, #b3c7ff)',
-                  borderRadius: '10px',
-                  padding: '15px 20px',
-                  cursor: 'pointer',
-                  userSelect: 'none',
-                  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                  minWidth: "180px",
+                  background: "linear-gradient(135deg, #d9e8ff, #b3c7ff)",
+                  borderRadius: "10px",
+                  padding: "15px 20px",
+                  cursor: "pointer",
+                  userSelect: "none",
+                  transition: "transform 0.2s ease, box-shadow 0.2s ease",
+                  boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'scale(1.05)';
-                  e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.15)';
+                  e.currentTarget.style.transform = "scale(1.05)";
+                  e.currentTarget.style.boxShadow =
+                    "0 8px 24px rgba(0,0,0,0.15)";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'scale(1)';
-                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
+                  e.currentTarget.style.transform = "scale(1)";
+                  e.currentTarget.style.boxShadow =
+                    "0 4px 12px rgba(0,0,0,0.1)";
                 }}
               >
-                <h6 style={{ marginBottom: '6px', color: '#2c3e50', fontWeight: '700' }}>
+                <h6
+                  style={{
+                    marginBottom: "6px",
+                    color: "#2c3e50",
+                    fontWeight: "700",
+                  }}
+                >
                   {item.name}
                 </h6>
                 <p
                   className="text-muted"
-                  style={{ margin: 0, fontSize: '0.9rem', direction: 'ltr' }}
+                  style={{ margin: 0, fontSize: "0.9rem", direction: "ltr" }}
                 >
                   {item.mobile}
                 </p>
@@ -141,31 +164,48 @@ export default function ProfileForm() {
         </div>
       )}
 
-<hr style={{boxShadow: '10px 4px 6px rgba(19, 18, 18, 0.3)', height: '1px;'}} />
+      <hr
+        style={{
+          boxShadow: "10px 4px 6px rgba(19, 18, 18, 0.3)",
+          height: "1px;",
+        }}
+      />
 
       {/* فرم اصلی */}
       <div
-        // className="card p-5 shadow"
-        // // style={{
-        // //   borderRadius: '15px',
-        // //   background: 'linear-gradient(to right, #ffffff, #eaf0ff)',
-        // //   boxShadow: '0 10px 25px rgba(100, 115, 255, 0.15)',
-        // // }}
+      // className="card p-5 shadow"
+      // // style={{
+      // //   borderRadius: '15px',
+      // //   background: 'linear-gradient(to right, #ffffff, #eaf0ff)',
+      // //   boxShadow: '0 10px 25px rgba(100, 115, 255, 0.15)',
+      // // }}
       >
         <h3
           className="mb-4 text-center"
-          style={{ fontWeight: '700', color: '#4255ff', letterSpacing: '1.2px' }}
+          style={{
+            fontWeight: "700",
+            color: "#4255ff",
+            letterSpacing: "1.2px",
+          }}
         >
           فرم اطلاعات پروفایل
         </h3>
 
-        <Formik initialValues={initialValues} enableReinitialize onSubmit={handleSubmit}>
+        <Formik
+          initialValues={initialValues}
+          enableReinitialize
+          onSubmit={handleSubmit}
+        >
           {({ setFieldValue, values }) => (
             <Form>
               <div className="mb-4">
                 <label
                   className="form-label"
-                  style={{ fontWeight: '600', color: '#35478c', fontSize: '1rem' }}
+                  style={{
+                    fontWeight: "600",
+                    color: "#35478c",
+                    fontSize: "1rem",
+                  }}
                 >
                   نام
                 </label>
@@ -175,11 +215,11 @@ export default function ProfileForm() {
                   placeholder="مثلاً علیرضا"
                   autoComplete="off"
                   style={{
-                    borderRadius: '10px',
-                    borderColor: '#ced4da',
-                    fontSize: '1rem',
-                    padding: '12px 15px',
-                    transition: 'border-color 0.3s ease',
+                    borderRadius: "10px",
+                    borderColor: "#ced4da",
+                    fontSize: "1rem",
+                    padding: "12px 15px",
+                    transition: "border-color 0.3s ease",
                   }}
                 />
               </div>
@@ -187,7 +227,11 @@ export default function ProfileForm() {
               <div className="mb-4">
                 <label
                   className="form-label"
-                  style={{ fontWeight: '600', color: '#35478c', fontSize: '1rem' }}
+                  style={{
+                    fontWeight: "600",
+                    color: "#35478c",
+                    fontSize: "1rem",
+                  }}
                 >
                   شماره موبایل
                 </label>
@@ -197,59 +241,56 @@ export default function ProfileForm() {
                   placeholder="مثلاً ۰۹۱۲..."
                   autoComplete="off"
                   onChange={(e) =>
-                    setFieldValue('mobile', e.target.value.replace(/[^\d۰-۹٠-٩]/g, ''))
+                    setFieldValue(
+                      "mobile",
+                      e.target.value.replace(/[^\d۰-۹٠-٩]/g, ""),
+                    )
                   }
                   style={{
-                    borderRadius: '10px',
-                    borderColor: '#ced4da',
-                    fontSize: '1rem',
-                    padding: '12px 15px',
-                    transition: 'border-color 0.3s ease',
+                    borderRadius: "10px",
+                    borderColor: "#ced4da",
+                    fontSize: "1rem",
+                    padding: "12px 15px",
+                    transition: "border-color 0.3s ease",
                   }}
                 />
               </div>
 
-      <div className="mb-4">
-  <label
-    htmlFor="birth"
-    className="form-label"
-    style={{
-      fontWeight: '600',
-      color: '#35478c',
-      fontSize: '1rem',
-      display: 'block',
-    }}
-  >
-    تاریخ تولد
-  </label>
-  <DatePicker
-    id="birth"
-    calendar={persian}
-    locale={persian_fa}
-    calendarPosition="bottom-right"
-    value={values.birth}
-    onChange={(date) => setFieldValue('birth', date?.toDate())}
-    className="purple shadow-sm"
-    inputClass="form-control"
-    placeholder="انتخاب تاریخ"
-    style={{
-      borderRadius: '10px',
-      fontSize: '1rem',
-      padding: '10px 15px',
-      boxShadow: '0 0 8px rgba(100, 115, 255, 0.1)',
-      border: '1px solid #ced4da',
-      width: '100%',         // تمام عرض فرم
-      maxWidth: '480px',     // نهایتاً ۴۸۰ پیکسل
-    }}
-  />
-</div>
-
-
+              <div className="mb-4">
+                <label
+                  htmlFor="birth"
+                  className="form-label"
+                  style={{
+                    fontWeight: "600",
+                    color: "#35478c",
+                    fontSize: "1rem",
+                    display: "block",
+                  }}
+                >
+                  تاریخ تولد
+                </label>
+                <DatePicker
+                  id="birth"
+                  calendar={persian}
+                  locale={persian_fa}
+                  calendarPosition="bottom-right"
+                  value={values.birth}
+                  onChange={(date) => setFieldValue("birth", date?.toDate())}
+                  className="purple shadow-sm"
+                  inputClass="form-control"
+                  placeholder="انتخاب تاریخ"
+                  maxDate={today}
+                />
+              </div>
 
               <div className="mb-4">
                 <label
                   className="form-label d-block"
-                  style={{ fontWeight: '600', color: '#35478c', fontSize: '1rem' }}
+                  style={{
+                    fontWeight: "600",
+                    color: "#35478c",
+                    fontSize: "1rem",
+                  }}
                 >
                   جنسیت
                 </label>
@@ -260,7 +301,7 @@ export default function ProfileForm() {
                     value="true"
                     as="input"
                     className="form-check-input"
-                    checked={values.is_male === 'true'}
+                    checked={values.is_male === "true"}
                   />
                   <label className="form-check-label">مرد</label>
                 </div>
@@ -271,7 +312,7 @@ export default function ProfileForm() {
                     value="false"
                     as="input"
                     className="form-check-input"
-                    checked={values.is_male === 'false'}
+                    checked={values.is_male === "false"}
                   />
                   <label className="form-check-label">زن</label>
                 </div>
@@ -282,18 +323,24 @@ export default function ProfileForm() {
                 className="btn btn-gradient w-100 mt-4"
                 style={{
                   background:
-                    'linear-gradient(90deg, rgba(66,85,255,1) 0%, rgba(100,115,255,1) 100%)',
-                  border: 'none',
-                  fontWeight: '700',
-                  fontSize: '1.1rem',
-                  padding: '12px 0',
-                  borderRadius: '12px',
-                  boxShadow: '0 6px 15px rgba(66,85,255,0.5)',
-                  color: 'white',
-                  transition: 'background 0.3s ease',
+                    "linear-gradient(90deg, rgba(66,85,255,1) 0%, rgba(100,115,255,1) 100%)",
+                  border: "none",
+                  fontWeight: "700",
+                  fontSize: "1.1rem",
+                  padding: "12px 0",
+                  borderRadius: "12px",
+                  boxShadow: "0 6px 15px rgba(66,85,255,0.5)",
+                  color: "white",
+                  transition: "background 0.3s ease",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = 'linear-gradient(90deg, #4255ff, #6073ff)')}
-                onMouseLeave={(e) => (e.currentTarget.style.background = 'linear-gradient(90deg, rgba(66,85,255,1) 0%, rgba(100,115,255,1) 100%)')}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background =
+                    "linear-gradient(90deg, #4255ff, #6073ff)")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background =
+                    "linear-gradient(90deg, rgba(66,85,255,1) 0%, rgba(100,115,255,1) 100%)")
+                }
               >
                 ثبت اطلاعات
               </button>
