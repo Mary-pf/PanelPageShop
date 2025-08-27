@@ -1,4 +1,5 @@
-// components/UserMenuMobile.jsx
+"use client";
+
 import React, { useState, useRef, useEffect } from "react";
 import { BsPerson } from "react-icons/bs";
 import { FaUserCircle } from "react-icons/fa";
@@ -12,7 +13,7 @@ import StatusWallet from "./wallet/StatusWallet";
 const UserMenuMobile = ({ userName }) => {
   const [dropdownUser, setDropdownUser] = useState(false);
   const userRef = useRef(null);
-const router = useRouter();
+  const router = useRouter();
 
   const toggleDropdownUser = () => {
     setDropdownUser(!dropdownUser);
@@ -68,7 +69,7 @@ const router = useRouter();
 
           <div
             className="dropdown-item d-flex align-items-center gap-2 py-1 px-2"
- onClick={() => router.push("/user")}
+            onClick={() => router.push("/user")}
           >
             <FaUserCircle size={16} />
             <span>اطلاعات کاربری</span>

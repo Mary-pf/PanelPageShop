@@ -13,8 +13,9 @@
   --clr-grey-2: #617d98;
   --clr-grey-3: rgb(241, 245, 248);
   --clr-white: #fff;
-  --ff-primary: "vazir";
-  --bs-body-font-family: "Vazir", sans-serif !important;
+  --ff-title: "Lalezar";
+  --ff-body: "Gandom";
+  --bs-body-font-family: var(--ff-body), sans-serif !important;
   --transition: all 0.3s linear;
   --radius: 0.5rem;
   --light-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
@@ -23,17 +24,31 @@
   --bs-list-group-bg: transparent;
 }
 
+/* فونت Lalezar */
 @font-face {
-  font-family: "Vazir", sans-serif;
-  src:
-    url("/fonts/Vazir.woff2") format("woff2"),
-    url("/fonts/Vazir.woff") format("woff"),
-    url("/fonts/Vazir.ttf") format("truetype");
+  font-family: "Lalezar";
+  src: 
+    url("/fonts/Lalezar-Regular.ttf") format("truetype"),
+    url("/fonts/Lalezar-Regular.woff") format("woff"),
+    url("/fonts/Lalezar-Regular.woff2") format("woff2");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
 }
 
+/* فونت Gandom */
+@font-face {
+  font-family: "Gandom";
+  src: 
+    url("/fonts/Gandom.ttf") format("truetype"),
+    url("/fonts/Gandom.woff") format("woff"),
+    url("/fonts/Gandom.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* تنظیم عمومی */
 * {
   padding: 0;
   margin: 0;
@@ -41,11 +56,26 @@
 }
 
 body {
-  font-family: "Vazir", sans-serif;
+  font-family: var(--ff-body), sans-serif; /* متن‌ها گندم */
   background: #fef8f6;
-  /* font-family:  -serif; */
-  /* text-align: center; */
 }
+
+/* تیترها و متن‌های مهم */
+h1, h2, h3, h4, h5, h6,
+strong, b, .title {
+  font-family: var(--ff-title), sans-serif;
+}
+
+h5, p {
+  font-family: var(--ff-body), sans-serif;
+}
+
+/* فقط دکمه‌های داخل این بخش */
+.filters-actions button,
+.filters-actions .btn {
+  font-family: "Lalezar", sans-serif !important;
+}
+
 
 /* ساختار کلی */
 .dashboard-container {
@@ -577,7 +607,7 @@ body.dark {
 
 body.light {
   /* background: "#f0f4ef" !important; */
-  background-image: url("/images/download (11).jpeg") !important;
+  background-image: url("/images/1002839270.jpg") !important;
   background-repeat: no-repeat;
   background-position: center top;
   background-size: cover;
@@ -1334,6 +1364,8 @@ border: 1px solid #495057 !important;
   transform-style: preserve-3d;
   font-weight: 500;
   transform: translateZ(0);
+  font-family: "Lalezar", sans-serif !important;
+  font-size: 1.1rem;
 }
 
 .tab-item:hover {

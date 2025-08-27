@@ -680,7 +680,7 @@ const MyRoadmaps = () => {
             }}
           >
             {/* نوار بالای جستجو و دکمه‌ها */}
-            <div className="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
+            <div className="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3 filters-actions">
               <button
                 className="btn btn-outline-dark d-flex align-items-center gap-1"
                 onClick={() => setShowFilters(!showFilters)}

@@ -1,11 +1,13 @@
+"use client";
+
 /* eslint-disable react-hooks/rules-of-hooks */
 import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 const sweetalert = () => {
-const router = useRouter();
-    
+  const router = useRouter();
+
   useEffect(() => {
     const boughtTests = JSON.parse(localStorage.getItem("boughtTests")) || [];
     if (!boughtTests.length) {
@@ -31,6 +33,5 @@ const router = useRouter();
     }
   }, [navigate]);
 };
-
 
 export default sweetalert;

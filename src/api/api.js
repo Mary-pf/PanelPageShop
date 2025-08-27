@@ -77,16 +77,21 @@ export const removeCartItem = async (token, productToken) => {
   if (!productToken) throw new Error("توکن محصول برای حذف لازم است.");
   const url = `pay/cart/${productToken}/`;
   console.log("DELETE URL:", url);
-  return axiosInstance.delete(
-    `https://api.braintest.ir/v1/pay/cart/7867b3f6-fd76-4c36-a4a9-230bd00f2bb6/`,
+  const res = await axiosInstance.delete(
+    url,
     {
       headers: { Authorization: `Bearer ${token}` },
     },
   );
+  console.log(res);
+  
+  return res;
 };
 
 // حذف همه محصولات
 export const clearCart = async (token) => {
+  console.log("delete All call");
+  
   await axiosInstance.delete("/pay/cart/", {
     headers: { Authorization: `Bearer ${token}` },
   });
