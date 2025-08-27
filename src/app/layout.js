@@ -16,6 +16,7 @@ import { TokenProvider } from '@/context/TokenContext';
 import { AuthProvider } from '@/context/AuthContext';
 import NetworkStatusAlert from '@/components/NetworkStatusAlert';
 import { GlobalUIProvider } from '@/context/GlobalUIContext';
+
 // import { BoughtTestsProvider } from '@/context/BoughtTestsContext';
 
 export const metadata = {
@@ -40,8 +41,8 @@ export default function RootLayout({ children }) {
         /> */}
       </head>
       <body>
-            <AuthProvider>
                <GlobalUIProvider>
+            <AuthProvider>
         <UserProvider>
           <LoadingProvider>
               <CartProvider>
@@ -55,8 +56,8 @@ export default function RootLayout({ children }) {
               </CartProvider>
           </LoadingProvider>
         </UserProvider>
-               </GlobalUIProvider>
             </AuthProvider>
+               </GlobalUIProvider>
 
         <Script
           src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"
