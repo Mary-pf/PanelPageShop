@@ -12,7 +12,7 @@ const GlobalNetworkToast = () => {
 
   // تابع ارسال به واتساپ پشتیبانی
   const sendToWhatsapp = (statusCode, message) => {
-    const supportNumber = '989123456789'; // شماره واتساپ بدون 0 و +  
+    const supportNumber = '989123456789';
     const text = encodeURIComponent(`گزارش خطا: ${message} (کد: ${statusCode})`);
     window.open(`https://wa.me/${supportNumber}?text=${text}`, '_blank');
   };

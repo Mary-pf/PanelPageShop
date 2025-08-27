@@ -3,18 +3,14 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
 import { Toast, Spinner } from "react-bootstrap";
 
-// Context
 const GlobalUIContext = createContext();
 
-// Hook برای استفاده راحت
 export const useGlobalUI = () => useContext(GlobalUIContext);
 
-// Provider
 export const GlobalUIProvider = ({ children }) => {
   const [loading, setLoading] = useState({ active: false, text: "" });
   const [toast, setToast] = useState({ show: false, message: "", type: "info" });
 
-  // مدیریت لودینگ
   const showLoader = useCallback((text = "در حال انجام عملیات...") => {
     setLoading({ active: true, text });
   }, []);
