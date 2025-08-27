@@ -41,8 +41,8 @@ export default function RootLayout({ children }) {
         /> */}
       </head>
       <body>
-               <GlobalUIProvider>
             <AuthProvider>
+               <GlobalUIProvider>
         <UserProvider>
           <LoadingProvider>
               <CartProvider>
@@ -56,8 +56,8 @@ export default function RootLayout({ children }) {
               </CartProvider>
           </LoadingProvider>
         </UserProvider>
-            </AuthProvider>
                </GlobalUIProvider>
+            </AuthProvider>
 
         <Script
           src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"
