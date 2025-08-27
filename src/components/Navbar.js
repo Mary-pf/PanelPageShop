@@ -131,10 +131,10 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
                 <div className="dropdown-item-box">
                   <StatusWallet />
                 </div>
-                {/* <hr className="dropdown-divider" />
+                <hr className="dropdown-divider" />
                 <div className="dropdown-item-box">
                   <StatusKeys />
-                </div> */}
+                </div>
                 <hr className="dropdown-divider" />
                 <div className="dropdown-item-box">
                   <VipStatus />

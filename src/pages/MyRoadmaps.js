@@ -833,7 +833,7 @@ const MyRoadmaps = () => {
                             </p>
                             <p className="mb-1 small">
                               <strong>وضعیت پیامک: </strong>
-                              <span className="badge sms-badge">
+                              <span className="badge sms-badge d-block">
                                 {test.smsStatus || "نامشخص"}
                               </span>
                             </p>
@@ -971,6 +971,9 @@ const MyRoadmaps = () => {
           font-weight: 500;
           padding: 0.25rem 0.5rem;
           border-radius: 0.5rem;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         @media (max-width: 767.98px) {

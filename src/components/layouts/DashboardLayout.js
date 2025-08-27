@@ -19,6 +19,7 @@ import { useUser } from '@/context/UserContext'; // اتصال به UserContext
 import WhatsAppButton from '@/layout/Support';
 
 import 'react-calendar/dist/Calendar.css';
+import StatusKeys from '@/layout/key/statusKey';
 
 const DashboardLayout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -135,8 +136,8 @@ const DashboardLayout = ({ children }) => {
 
                     <hr className="dropdown-divider" />
                     <div className="dropdown-item-box"><StatusWallet /></div>
-                    {/* <hr className="dropdown-divider" />
-                    <div className="dropdown-item-box"><StatusKeys /></div> */}
+                    <hr className="dropdown-divider" />
+                    <div className="dropdown-item-box"><StatusKeys /></div>
                     <hr className="dropdown-divider" />
                     <div className="dropdown-item-box"><VipStatus /></div>
                     <hr className="dropdown-divider" />
