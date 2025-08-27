@@ -68,7 +68,7 @@ const Shop = () => {
           {tabs.map((tab, index) => {
   const isActive = activeTab === tab;
   const colorClass = isActive
-    ? `active-tab-${index}` // کلاس داینامیک بر اساس index یا tab
+    ? `active-tab-${index}`
     : "";
 
   return (

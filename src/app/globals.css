@@ -1367,22 +1367,30 @@ border: 1px solid #495057 !important;
 
 .active-tab-0 {
   background-color: var(--clr-white) !important;
-  box-shadow: 0 4px 8px rgba(110, 27, 34, 0.6);
+  box-shadow: 0 10px 12px rgba(110, 27, 34, 0.6);
+   transform: translateY(-6px); /* تب بالاتر می‌آید */
+  transition: all 0.2s ease;  
 }
 
 .active-tab-1 {
   background-color: var(--clr-white) !important;
-  box-shadow: 0 4px 8px rgba(21, 91, 205, 0.6);
+  box-shadow: 0 10px 12px rgba(21, 91, 205, 0.6);
+   transform: translateY(-6px);
+  transition: all 0.2s ease;  
 }
 
 .active-tab-2 {
   background-color: var(--clr-white) !important;
-  box-shadow: 0 4px 8px rgba(14, 144, 45, 0.6);
+  box-shadow: 0 10px 12px rgba(14, 144, 45, 0.6);
+   transform: translateY(-6px);
+  transition: all 0.2s ease;  
 }
 
 .active-tab-3 {
   background-color: var(--clr-white) !important;
-  box-shadow: 0 4px 8px rgba(218, 137, 8, 0.6);
+  box-shadow: 0 10px 12px rgba(218, 137, 8, 0.6);
+   transform: translateY(-6px);
+  transition: all 0.2s ease;  
 }
 
 /* card */
@@ -1720,3 +1728,20 @@ body.dash-bg {
   color: white !important;
   transition: background-color 0.3s ease;
 }
+
+
+/*  */
+/* CSS عمومی تب‌ها */
+.tab-item {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+/* تب فعال با افکت جدید */
+.tab-item-active-pop {
+  transform: translateY(-6px); /* تب کمی بالاتر می‌آید */
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25); /* سایه قوی‌تر */
+  background-color: #fff; /* در صورت نیاز رنگ متفاوت */
+  transition: all 0.2s ease;
+}
+

@@ -8,6 +8,7 @@ import { sendCode, verifyCode } from "@/api/api";
 import { Alert } from "@/utils/alerts";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from "@/context/UserContext";
+import { useSearchParams } from "next/navigation";
 import "./css/stylelogin.css";
 
 // const API_BASE = "https://api.braintest.ir/v1";
@@ -20,6 +21,8 @@ const Login = () => {
   const [step, setStep] = useState(1);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [codeError, setCodeError] = useState("");
+  const searchParams = useSearchParams();
+  const isAdmin = searchParams.get("as-admin") === "1";
 
   const codeInputsRef = useRef([]);
 
@@ -61,7 +64,7 @@ const Login = () => {
   showLoader("در حال ارسال کد...");
   try {
     const englishPhone = toEnglishDigits(values.phone);
-    const res = await sendCode(englishPhone);
+    const res = await sendCode(englishPhone, isAdmin);
 
     if (res.status === 200) {
       setPhoneNumber(englishPhone);
@@ -103,7 +106,7 @@ const Login = () => {
   showLoader("در حال ورود ...");
 
   try {
-    const res = await verifyCode(phoneNumber, englishCode);
+    const res = await verifyCode(phoneNumber, englishCode, isAdmin);
 
     if (res.status === 200) {
       const userData = res.data;

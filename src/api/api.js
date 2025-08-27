@@ -1,18 +1,23 @@
 import axiosInstance from "./axiosInstance";
 // ======================= Login ============================
 
-export const sendCode = (mobile) => {
+export const sendCode = (mobile, isAdmin = false) => {
   return axiosInstance.get("/auth/", {
-    params: { mobile },
+    params: { mobile,
+      ...(isAdmin ? {"as-admin": 1} : {}),
+     },
     timeout: 10000,
   });
 };
 
-export const verifyCode = (mobile, code) => {
+export const verifyCode = (mobile, code, isAdmin = false) => {
   return axiosInstance.post("/auth/", {
     mobile,
     verification_code: code,
-  });
+  },
+{
+  params:isAdmin ? {"as-admin": 1} : {},
+});
 };
 
 //  ========================= alias ============================
