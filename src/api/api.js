@@ -8,7 +8,6 @@ export const sendCode = (mobile) => {
   });
 };
 
-
 export const verifyCode = (mobile, code) => {
   return axiosInstance.post("/auth/", {
     mobile,
@@ -30,7 +29,7 @@ export const addAlias = (mobile, token) => {
     {
       headers: { Authorization: `Bearer ${token}` },
       timeout: 100000,
-    }
+    },
   );
 };
 
@@ -40,8 +39,6 @@ export const deleteAlias = (aliasId, token) => {
     headers: { Authorization: `Bearer ${token}` },
   });
 };
-
-
 
 //  ===================== cart ========================
 
@@ -57,7 +54,7 @@ export const increaseCartItem = async (token, productToken, count) => {
   await axiosInstance.put(
     `/pay/cart/${productToken}/`,
     { count },
-    { headers: { Authorization: `Bearer ${token}` } }
+    { headers: { Authorization: `Bearer ${token}` } },
   );
 };
 
@@ -66,19 +63,22 @@ export const decreaseCartItem = async (token, productToken, count) => {
   await axiosInstance.put(
     `/pay/cart/${productToken}/`,
     { count },
-    { headers: { Authorization: `Bearer ${token}` } }
+    { headers: { Authorization: `Bearer ${token}` } },
   );
 };
 
 // حذف یک محصول
 export const removeCartItem = async (token, productToken) => {
   if (!productToken) throw new Error("توکن محصول برای حذف لازم است.");
-
-  return axiosInstance.delete(`/pay/cart/${productToken}/`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const url = `pay/cart/${productToken}/`;
+  console.log("DELETE URL:", url);
+  return axiosInstance.delete(
+    `https://api.braintest.ir/v1/pay/cart/7867b3f6-fd76-4c36-a4a9-230bd00f2bb6/`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
 };
-
 
 // حذف همه محصولات
 export const clearCart = async (token) => {
@@ -86,7 +86,6 @@ export const clearCart = async (token) => {
     headers: { Authorization: `Bearer ${token}` },
   });
 };
-
 
 // پرداخت نهایی
 export const checkoutCart = async (token, payload = {}) => {

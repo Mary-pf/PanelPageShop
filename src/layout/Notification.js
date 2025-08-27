@@ -1,34 +1,41 @@
-import React, {useRef, useState} from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BsBell } from "react-icons/bs";
 
-
 const Notifications = () => {
-    const [dropdownNotif, setDropdownNotif] = useState(false);
-    const [notifications, setNotifications] = useState([]);
-    const [cartItems, setCartItems] = useState([]);
-      
-    const notifRef = useRef(null);
-        
-    const toggleDropdownNotif = () => {
-      setDropdownNotif(!dropdownNotif);
+  const [dropdownNotif, setDropdownNotif] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+  const [cartItems, setCartItems] = useState([]);
+
+  const notifRef = useRef(null);
+
+  const toggleDropdownNotif = () => {
+    setDropdownNotif(!dropdownNotif);
     //   setDropdownUser(false);
     //   setDropdownCart(false);
+  };
+
+  const totalQuantity = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (notifRef.current && !notifRef.current.contains(event.target)) {
+        setDropdownNotif(false);
+      }
     };
 
-    const totalQuantity = cartItems.reduce(
-      (sum, item) => sum + item.quantity,
-      0,
-    );
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
-
-    return (
+  return (
     <div
       className="notif-icon position-relative"
       style={{ cursor: "pointer" }}
-      onClick={toggleDropdownNotif}
       ref={notifRef}
     >
-      <BsBell size={20} />
+      <BsBell size={20} onClick={toggleDropdownNotif} />
       {totalQuantity > 0 && (
         <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
           {totalQuantity}

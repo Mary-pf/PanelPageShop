@@ -34,44 +34,40 @@ export const CartProvider = ({ children }) => {
       return;
     }
 
-
-    
-
     // با توکن: از سرور بگیر و همه دسته‌ها رو ترکیب کن
     const fetchCartFromServer = async () => {
-  setLoading(true);
-  try {
-    const res = await axios.get("https://api.braintest.ir/v1/pay/cart/", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+      setLoading(true);
+      try {
+        const res = await axios.get("https://api.braintest.ir/v1/pay/cart/", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
-    // *** تغییر اصلی این خط: به جای res.data.products از res.data.cart.details استفاده کردم ***
-    const details = res.data.cart?.details || [];
+        // *** تغییر اصلی این خط: به جای res.data.products از res.data.cart.details استفاده کردم ***
+        const details = res.data.cart?.details || [];
 
-    // *** تغییر در اینجا: به جای چند دسته‌بندی مختلف، مستقیم روی details مپ کردم ***
-    const formatted = details.map((item) => ({
-      id: String(item.id),
-      title: item.title,
-      price: item.price,
-      quantity: item.count || 1,
-      // *** اینجا productToken را از item.token می‌گیریم ***
-      productToken: item.token || null,  
-      image: item.image || "",           
-      // اگر توکن handler_id یا handler_data نداری، مقدار پیشفرض می‌ذاری
-      handler_id: item.handler_id || "record",  
-      handler_data: item.handler_data || {},
-    }));
+        // *** تغییر در اینجا: به جای چند دسته‌بندی مختلف، مستقیم روی details مپ کردم ***
+        const formatted = details.map((item) => ({
+          id: String(item.id),
+          title: item.title,
+          price: item.price,
+          quantity: item.count || 1,
+          // *** اینجا productToken را از item.token می‌گیریم ***
+          productToken: item.token || null,
+          image: item.image || "",
+          // اگر توکن handler_id یا handler_data نداری، مقدار پیشفرض می‌ذاری
+          handler_id: item.handler_id || "record",
+          handler_data: item.handler_data || {},
+        }));
 
-    setCartItems(formatted);
-    console.log("سبد خرید بارگذاری شد:", formatted);
-  } catch (error) {
-    console.error("خطا در دریافت سبد خرید از سرور:", error);
-    setCartItems([]);
-  } finally {
-    setLoading(false);
-  }
-};
-
+        setCartItems(formatted);
+        console.log("سبد خرید بارگذاری شد:", formatted);
+      } catch (error) {
+        console.error("خطا در دریافت سبد خرید از سرور:", error);
+        setCartItems([]);
+      } finally {
+        setLoading(false);
+      }
+    };
 
     fetchCartFromServer();
   }, [typeof window !== "undefined" && localStorage.getItem("loginToken")]);
@@ -108,14 +104,15 @@ export const CartProvider = ({ children }) => {
       const existing = prev.find((item) => item.id === idStr);
 
       if (existing) {
+        // اگر محصول موجود بود، دقیقاً مقدار quantity جدید رو ست کن
         return prev.map((item) =>
-          item.id === idStr ? { ...item, quantity: item.quantity + 1 } : item
+          item.id === idStr ? { ...item, quantity: exam.quantity } : item,
         );
       } else {
         const newExam = {
           ...exam,
           id: idStr,
-          quantity: 1,
+          quantity: exam.quantity || 1, // ← اینجا مهمه
           handler_id: exam.handler_id || exam.handler || "record",
           handler_data: exam.handler_data || {},
           productToken: exam.token || null,
@@ -136,9 +133,9 @@ export const CartProvider = ({ children }) => {
     setCartItems((prev) =>
       prev
         .map((item) =>
-          item.id === id ? { ...item, quantity: item.quantity - 1 } : item
+          item.id === id ? { ...item, quantity: item.quantity - 1 } : item,
         )
-        .filter((item) => item.quantity > 0)
+        .filter((item) => item.quantity > 0),
     );
 
     const token = localStorage.getItem("loginToken");
@@ -157,7 +154,7 @@ export const CartProvider = ({ children }) => {
         `https://api.braintest.ir/v1/pay/cart/${product.productToken}/`,
         {
           headers: { Authorization: `Bearer ${token}` },
-        }
+        },
       );
     } catch (error) {
       console.error("خطا در حذف محصول از سرور:", error);
@@ -166,50 +163,49 @@ export const CartProvider = ({ children }) => {
 
   // آپدیت تعداد محصول همراه با ارسال به سرور
   const updateQuantity = async (id, quantity) => {
-  const product = cartItems.find((item) => item.id === id);
-  if (!product) {
-    console.warn("محصول یافت نشد در سبد خرید");
-    return;
-  }
+    const product = cartItems.find((item) => item.id === id);
+    if (!product) {
+      console.warn("محصول یافت نشد در سبد خرید");
+      return;
+    }
 
-  setCartItems((prev) =>
-    quantity <= 0
-      ? prev.filter((item) => item.id !== id)
-      : prev.map((item) => (item.id === id ? { ...item, quantity } : item))
-  );
+    setCartItems((prev) =>
+      quantity <= 0
+        ? prev.filter((item) => item.id !== id)
+        : prev.map((item) => (item.id === id ? { ...item, quantity } : item)),
+    );
 
-  const token = localStorage.getItem("loginToken");
-  if (!token) {
-    console.warn("توکن ورود موجود نیست، فقط محلی آپدیت شد.");
-    return;
-  }
+    const token = localStorage.getItem("loginToken");
+    if (!token) {
+      console.warn("توکن ورود موجود نیست، فقط محلی آپدیت شد.");
+      return;
+    }
 
-  if (!product.handler_id || !product.productToken) {
-    console.warn("handler_id یا توکن محصول موجود نیست", product);
-    return;
-  }
+    if (!product.handler_id || !product.productToken) {
+      console.warn("handler_id یا توکن محصول موجود نیست", product);
+      return;
+    }
 
-  try {
-    console.log("در حال ارسال به سرور:", {
-      handler_id: product.handler_id,
-      data: { id: product.handler_data?.id || product.id, count: quantity },
-    });
-
-    await axios.put(
-      `https://api.braintest.ir/v1/pay/cart/${product.productToken}/`,
-      {
+    try {
+      console.log("در حال ارسال به سرور:", {
         handler_id: product.handler_id,
         data: { id: product.handler_data?.id || product.id, count: quantity },
-      },
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
-  } catch (error) {
-    console.error("خطا در آپدیت تعداد محصول:", error);
-  }
-};
+      });
 
+      await axios.put(
+        `https://api.braintest.ir/v1/pay/cart/${product.productToken}/`,
+        {
+          handler_id: product.handler_id,
+          data: { id: product.handler_data?.id || product.id, count: quantity },
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+    } catch (error) {
+      console.error("خطا در آپدیت تعداد محصول:", error);
+    }
+  };
 
   // پاک کردن کل سبد
   const clearCart = () => {
@@ -219,7 +215,7 @@ export const CartProvider = ({ children }) => {
   // جمع کل قیمت
   const totalPrice = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
-    0
+    0,
   );
 
   return (

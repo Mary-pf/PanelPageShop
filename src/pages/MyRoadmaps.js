@@ -126,6 +126,7 @@ const MyRoadmaps = () => {
       const mappedTests = await Promise.all(
         roadmaps.map(async (roadmapItem) => {
           const roleProfile = roadmapItem.roles?.[0]?.profile;
+
           const statusTextMap = {
             0: "عدم اشتراک",
             1: "تمام شده",
@@ -147,6 +148,18 @@ const MyRoadmaps = () => {
             ? new Date(lastTestRecord.submit_on).toLocaleDateString("fa-IR")
             : null;
 
+          // وضعیت پیامک با شماره و تاریخ ارسال
+          let smsStatus = "پیامک ارسال نشده";
+          if (roadmapItem.sms?.mobile) {
+            smsStatus = `پیامک به شماره ${roadmapItem.sms.mobile} ارسال شد`;
+            if (roadmapItem.sms.send_date) {
+              const sendDate = new Date(
+                roadmapItem.sms.send_date,
+              ).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" });
+              smsStatus += ` در تاریخ ${sendDate}`;
+            }
+          }
+
           return {
             id: roadmapItem.id,
             token: roadmapItem.token,
@@ -162,7 +175,7 @@ const MyRoadmaps = () => {
             ),
             desc: `مناسب برای سنین ${roleProfile?.age ?? "-"} سال`,
             status: statusText,
-            smsStatus: roadmapItem.sms ? "ارسال شده" : "ارسال نشده",
+            smsStatus, // اضافه شد
             doneDate,
             expireDate: null,
             authRequired: roadmapItem.auth_required ?? false,
@@ -820,7 +833,7 @@ const MyRoadmaps = () => {
                             </p>
                             <p className="mb-1 small">
                               <strong>وضعیت پیامک: </strong>
-                              <span className="badge bg-white text-dark">
+                              <span className="badge sms-badge">
                                 {test.smsStatus || "نامشخص"}
                               </span>
                             </p>
@@ -952,6 +965,14 @@ const MyRoadmaps = () => {
 
       {/* استایل ریسپانسیو داخلی */}
       <style jsx>{`
+        .sms-badge {
+          background-color: #e0f7fa; /* رنگ زمینه روشن */
+          color: #006064; /* رنگ متن */
+          font-weight: 500;
+          padding: 0.25rem 0.5rem;
+          border-radius: 0.5rem;
+        }
+
         @media (max-width: 767.98px) {
           .container.d-flex {
             flex-direction: column !important;

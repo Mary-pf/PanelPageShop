@@ -5,7 +5,13 @@ import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import Link from "next/link";
-import { FiRefreshCcw, FiShare2, FiSearch, FiFilter, FiX } from "react-icons/fi";
+import {
+  FiRefreshCcw,
+  FiShare2,
+  FiSearch,
+  FiFilter,
+  FiX,
+} from "react-icons/fi";
 import { useLoading } from "@/context/LoadingContext";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
 // import "@/components/cognitiveMap.css";
@@ -28,7 +34,7 @@ const LazyImage = ({ src, alt, className, style, fallback }) => {
           observer.disconnect();
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
     if (imgRef.current) observer.observe(imgRef.current);
     return () => observer.disconnect();
@@ -63,7 +69,6 @@ const LazyImage = ({ src, alt, className, style, fallback }) => {
   );
 };
 
-
 const MyCourses = () => {
   const router = useRouter();
   const [boughtTests, setBoughtTests] = useState([]);
@@ -73,14 +78,13 @@ const MyCourses = () => {
   const { showLoader, hideLoader } = useLoading() || {};
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [testOptions, setTestOptions] = useState([]);
-const [page, setPage] = useState(1);     
-const [pageSize, setPageSize] = useState(10);
-const [totalPages, setTotalPages] = useState(1); 
-const pageRadius = 2;   
-const [totalRecords, setTotalRecords] = useState(0);
-const [nextPageUrl, setNextPageUrl] = useState(null);
-const [prevPageUrl, setPrevPageUrl] = useState(null);
-
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+  const pageRadius = 2;
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [nextPageUrl, setNextPageUrl] = useState(null);
+  const [prevPageUrl, setPrevPageUrl] = useState(null);
 
   const [filters, setFilters] = useState({
     q: "",
@@ -90,10 +94,9 @@ const [prevPageUrl, setPrevPageUrl] = useState(null);
   });
 
   const handleBulkPaste = () => {
- router.push('/sendSmsRecord');
-  }
+    router.push("/sendSmsRecord");
+  };
 
-  
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
@@ -104,106 +107,129 @@ const [prevPageUrl, setPrevPageUrl] = useState(null);
   };
 
   const fetchBoughtTests = async () => {
-  setLoading(true);
-  showLoader();
-  setBoughtTests([]);
-  
-  try {
-    const token = localStorage.getItem("loginToken");
-    if (!token) {
-      setLoading(false);
-      hideLoader();
-      Swal.fire({ icon: "info", title: "وارد نشده‌اید", text: "ابتدا وارد شوید." });
-      router.push("/");
-      return;
-    }
-
-    const query = new URLSearchParams({ 
-      ...filters,
-      page: page,
-      page_size: pageSize
-    });
-
-    const response = await axios.get(
-      `https://api.braintest.ir/v1/record/?${query.toString()}`,
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-
-    const records = response.data?.results?.records || [];
-    const allTestsForFilter = response.data?.results?.records_filter || [];
-    setTestOptions(allTestsForFilter);
-
-    setTotalRecords(response.data.count || 0);
-    setTotalPages(Math.ceil(response.data.count / pageSize));
-
-    const mappedTests = records.map((record) => {
-      const statusTextMap = { 0: "عدم اشتراک", 1: "تمام شده", 2: "آماده انجام" };
-      const statusText = statusTextMap[record.status] || "نامشخص";
-
-     return {
-  id: record.test?.id || record.id || record.token,
-  token: record.token,
-  slug: record.test?.id?.toLowerCase() || "",
-  title: record.test?.id ? `آزمون ${record.test.id}` : "آزمون نامشخص",
-  description: `وضعیت: ${statusText}`,
-  price: 0,
-// image: record.test?.id ? `/images/${record.test.id}.png` : "/images/default.png",
-  desc: record.test?.min_age ? `مناسب برای سنین ${record.test.min_age} به بالا` : "",
-  testUrl: record.result_url || null,
-  status: statusText,
-  smsStatus: record.sms ? "ارسال شده" : "ارسال نشده",
-  doneDate: record.submit_on
-    ? new Date(record.submit_on).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" })
-    : null,
-  expireDate: null,
-};
-    });
-
-setBoughtTests(mappedTests);
-  } catch (error) {
-    console.error("خطا در دریافت آزمون‌ها:", error);
+    setLoading(true);
+    showLoader();
     setBoughtTests([]);
-    Swal.fire({ icon: "error", title: "خطا", text: "مشکل در ارتباط با سرور" });
-  } finally {
-    setLoading(false);
-    hideLoader();
-  }
-};
 
-
-useEffect(() => {
-  const fetchTests = async () => {
     try {
       const token = localStorage.getItem("loginToken");
-      if (!token) return console.warn("توکنی پیدا نشد.");
+      if (!token) {
+        setLoading(false);
+        hideLoader();
+        Swal.fire({
+          icon: "info",
+          title: "وارد نشده‌اید",
+          text: "ابتدا وارد شوید.",
+        });
+        router.push("/");
+        return;
+      }
 
-      const { data } = await axios.get(
-        "https://api.braintest.ir/v1/record/",
-        { headers: { Authorization: `Bearer ${token}` } }
+      const query = new URLSearchParams({
+        ...filters,
+        page: page,
+        page_size: pageSize,
+      });
+
+      const response = await axios.get(
+        `https://api.braintest.ir/v1/record/?${query.toString()}`,
+        { headers: { Authorization: `Bearer ${token}` } },
       );
-      console.log("fetchTests response:", data);
 
-      // استفاده مستقیم از records_filter
-      const allTestsForFilter = data.results?.records_filter || [];
+      const records = response.data?.results?.records || [];
+      const allTestsForFilter = response.data?.results?.records_filter || [];
       setTestOptions(allTestsForFilter);
+
+      setTotalRecords(response.data.count || 0);
+      setTotalPages(Math.ceil(response.data.count / pageSize));
+
+      const mappedTests = records.map((record) => {
+        const statusTextMap = {
+          0: "عدم اشتراک",
+          1: "تمام شده",
+          2: "آماده انجام",
+        };
+        const statusText = statusTextMap[record.status] || "نامشخص";
+
+        let smsStatus = "پیامک ارسال نشده";
+        if (record.sms?.mobile) {
+          smsStatus = `پیامک به شماره ${record.sms.mobile} ارسال شد`;
+          if (record.sms.send_date) {
+            const sendDate = new Date(record.sms.send_date).toLocaleString(
+              "fa-IR",
+              { timeZone: "Asia/Tehran" },
+            );
+            smsStatus += ` در تاریخ ${sendDate}`;
+          }
+        }
+
+        return {
+          id: record.test?.id || record.id || record.token,
+          token: record.token,
+          slug: record.test?.id?.toLowerCase() || "",
+          title: record.test?.id ? `آزمون ${record.test.id}` : "آزمون نامشخص",
+          description: `وضعیت: ${statusText}`,
+          price: 0,
+          desc: record.test?.min_age
+            ? `مناسب برای سنین ${record.test.min_age} به بالا`
+            : "",
+          testUrl: record.result_url || null,
+          status: statusText,
+          smsStatus, // وضعیت پیامک با شماره و تاریخ
+          doneDate: record.submit_on
+            ? new Date(record.submit_on).toLocaleString("fa-IR", {
+                timeZone: "Asia/Tehran",
+              })
+            : null,
+          expireDate: null,
+        };
+      });
+
+      setBoughtTests(mappedTests);
     } catch (error) {
-      console.error("خطا در دریافت لیست آزمون‌ها:", error);
+      console.error("خطا در دریافت آزمون‌ها:", error);
+      setBoughtTests([]);
+      Swal.fire({
+        icon: "error",
+        title: "خطا",
+        text: "مشکل در ارتباط با سرور",
+      });
+    } finally {
+      setLoading(false);
+      hideLoader();
     }
   };
 
-  fetchTests();
-}, []);
+  useEffect(() => {
+    const fetchTests = async () => {
+      try {
+        const token = localStorage.getItem("loginToken");
+        if (!token) return console.warn("توکنی پیدا نشد.");
 
+        const { data } = await axios.get(
+          "https://api.braintest.ir/v1/record/",
+          { headers: { Authorization: `Bearer ${token}` } },
+        );
+        console.log("fetchTests response:", data);
 
+        // استفاده مستقیم از records_filter
+        const allTestsForFilter = data.results?.records_filter || [];
+        setTestOptions(allTestsForFilter);
+      } catch (error) {
+        console.error("خطا در دریافت لیست آزمون‌ها:", error);
+      }
+    };
+
+    fetchTests();
+  }, []);
 
   useEffect(() => {
     fetchBoughtTests();
   }, [router]);
 
   useEffect(() => {
-  console.log("آزمون‌های خریداری‌شده:", boughtTests);
-}, [boughtTests]);
-
+    console.log("آزمون‌های خریداری‌شده:", boughtTests);
+  }, [boughtTests]);
 
   const selectStyle = {
     borderRadius: "0.7rem",
@@ -224,24 +250,19 @@ useEffect(() => {
     setFlippedCards((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  
   const handlePageChange = (newPage) => {
-  if (newPage < 1 || newPage > totalPages) return;
-  setPage(newPage);
-};
+    if (newPage < 1 || newPage > totalPages) return;
+    setPage(newPage);
+  };
 
-
-useEffect(() => {
-  fetchBoughtTests();
-}, [page, filters]);  // وقتی صفحه یا فیلترها تغییر کنند
-
-
+  useEffect(() => {
+    fetchBoughtTests();
+  }, [page, filters]); // وقتی صفحه یا فیلترها تغییر کنند
 
   const getStatusButton = (test) => {
     const quizId = test.id || test.token;
-      console.log(test.result_url);
-      console.log(test);
-      
+    console.log(test.result_url);
+    console.log(test);
 
     const handleShare = async () => {
       try {
@@ -250,7 +271,7 @@ useEffect(() => {
           `https://api.braintest.ir/v1/record/share/${test.token}/`,
           {
             headers: { Authorization: `Bearer ${token}` },
-          }
+          },
         );
 
         const shareLink = res.data.link;
@@ -263,10 +284,30 @@ useEffect(() => {
       
             <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-bottom: 20px;">
               ${[
-                { app: "whatsapp", color: "#25D366", label: "واتساپ", icon: "bi bi-whatsapp" },
-                { app: "telegram", color: "#0088cc", label: "تلگرام", icon: "bi bi-telegram" },
-                { app: "email", color: "#D44638", label: "ایمیل", icon: "bi bi-envelope-fill" },
-                { app: "sms", color: "#4CAF50", label: "پیامک", icon: "bi bi-chat-dots-fill" },
+                {
+                  app: "whatsapp",
+                  color: "#25D366",
+                  label: "واتساپ",
+                  icon: "bi bi-whatsapp",
+                },
+                {
+                  app: "telegram",
+                  color: "#0088cc",
+                  label: "تلگرام",
+                  icon: "bi bi-telegram",
+                },
+                {
+                  app: "email",
+                  color: "#D44638",
+                  label: "ایمیل",
+                  icon: "bi bi-envelope-fill",
+                },
+                {
+                  app: "sms",
+                  color: "#4CAF50",
+                  label: "پیامک",
+                  icon: "bi bi-chat-dots-fill",
+                },
               ]
                 .map(
                   ({ app, color, label, icon }) => `
@@ -295,7 +336,7 @@ useEffect(() => {
                     </div>
                     <div style="margin-top: 6px; font-size: 12px;">${label}</div>
                   </button>
-                `
+                `,
                 )
                 .join("")}
             </div>
@@ -384,17 +425,17 @@ useEffect(() => {
 
     let mainButton;
 
-   if (test.status === "تمام شده") {
-  return (
-    <div
-      className="d-flex align-items-center justify-content-end"
-      style={{
-        gap: "0.5rem",
-        flexWrap: "nowrap",
-        overflowX: "auto",
-      }}
-    >
-      {/* <Link
+    if (test.status === "تمام شده") {
+      return (
+        <div
+          className="d-flex align-items-center justify-content-end"
+          style={{
+            gap: "0.5rem",
+            flexWrap: "nowrap",
+            overflowX: "auto",
+          }}
+        >
+          {/* <Link
         href={`/quiz/result/${test.token}`}
         className="btn btn-success btn-sm text-light"
         style={{
@@ -405,133 +446,131 @@ useEffect(() => {
       >
         مشاهده گزارش
       </Link> */}
-     
 
-{test.testUrl && (
-  <a
-      href={test.testUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="btn btn-success btn-sm text-light"
-    style={{
-      whiteSpace: "nowrap",
-      minWidth: "110px",
-      flexShrink: 0,
-    }}
-  >
-    مشاهده گزارش
-  </a>
-)}
+          {test.testUrl && (
+            <a
+              href={test.testUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-success btn-sm text-light"
+              style={{
+                whiteSpace: "nowrap",
+                minWidth: "110px",
+                flexShrink: 0,
+              }}
+            >
+              مشاهده گزارش
+            </a>
+          )}
 
-      <button
-        className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
-        onClick={handleShare}
-        style={{
-          whiteSpace: "nowrap",
-          minWidth: "110px",
-          flexShrink: 0,
-        }}
-      >
-        <FiShare2 />
-        اشتراک‌گذاری
-      </button>
-       
-    </div>
-  );
-}
- else if (test.status === "آماده انجام") {
-    return (
-  <div
-      className="d-flex align-items-center justify-content-end"
-      style={{
-        gap: "0.5rem",
-        flexWrap: "nowrap",
-        overflowX: "auto",
-      }}
-    >
-      <Link
-        href={`/quiz/${quizId}?token=${test.token}`}
-        className="btn btn-dark btn-sm text-light"
-        >
-        شروع آزمون
-      </Link>
-    
-      <button
-  className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
-  onClick={async () => {
-    try {
-      const { isConfirmed } = await Swal.fire({
-        title: 'بازگشت به کیف پول',
-        text: 'با بازگشت به کیف پول، مبلغ کسری 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده مسترد خواهد شد.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'تأیید',
-        cancelButtonText: 'انصراف',
-      });
-
-      if (!isConfirmed) return;
-
-      const token = localStorage.getItem("loginToken");
-      if (!token) throw new Error("توکن ورود یافت نشد");
-
-      const response = await axios.post(
-        `https://api.braintest.ir/v1/record/rollback/${test.token}/`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
+          <button
+            className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
+            onClick={handleShare}
+            style={{
+              whiteSpace: "nowrap",
+              minWidth: "110px",
+              flexShrink: 0,
+            }}
+          >
+            <FiShare2 />
+            اشتراک‌گذاری
+          </button>
+        </div>
       );
+    } else if (test.status === "آماده انجام") {
+      return (
+        <div
+          className="d-flex align-items-center justify-content-end"
+          style={{
+            gap: "0.5rem",
+            flexWrap: "nowrap",
+            overflowX: "auto",
+          }}
+        >
+          <Link
+            href={`/quiz/${quizId}?token=${test.token}`}
+            className="btn btn-dark btn-sm text-light"
+          >
+            شروع آزمون
+          </Link>
 
-      // حذف آزمون از state بلافاصله
-      setBoughtTests(prev => prev.filter(t => t.token !== test.token));
+          <button
+            className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
+            onClick={async () => {
+              try {
+                const { isConfirmed } = await Swal.fire({
+                  title: "بازگشت به کیف پول",
+                  text: "با بازگشت به کیف پول، مبلغ کسری 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده مسترد خواهد شد.",
+                  icon: "warning",
+                  showCancelButton: true,
+                  confirmButtonText: "تأیید",
+                  cancelButtonText: "انصراف",
+                });
 
-      // نمایش پیام موفقیت
-      Swal.fire({
-        icon: 'success',
-        title: 'عملیات موفق',
-        html: `
+                if (!isConfirmed) return;
+
+                const token = localStorage.getItem("loginToken");
+                if (!token) throw new Error("توکن ورود یافت نشد");
+
+                const response = await axios.post(
+                  `https://api.braintest.ir/v1/record/rollback/${test.token}/`,
+                  {},
+                  { headers: { Authorization: `Bearer ${token}` } },
+                );
+
+                // حذف آزمون از state بلافاصله
+                setBoughtTests((prev) =>
+                  prev.filter((t) => t.token !== test.token),
+                );
+
+                // نمایش پیام موفقیت
+                Swal.fire({
+                  icon: "success",
+                  title: "عملیات موفق",
+                  html: `
           <p>مبلغ آزمون به کیف پول شما مسترد گردید.</p>
         `,
-        confirmButtonText: 'تأیید',
-      });
-
-    } catch (error) {
-      console.error(error);
-      Swal.fire({
-        icon: 'error',
-        title: 'خطا',
-        text: error.response?.data?.message || error.message || 'عملیات با مشکل مواجه شد.',
-      });
+                  confirmButtonText: "تأیید",
+                });
+              } catch (error) {
+                console.error(error);
+                Swal.fire({
+                  icon: "error",
+                  title: "خطا",
+                  text:
+                    error.response?.data?.message ||
+                    error.message ||
+                    "عملیات با مشکل مواجه شد.",
+                });
+              }
+            }}
+            style={{
+              whiteSpace: "nowrap",
+              minWidth: "110px",
+              flexShrink: 0,
+            }}
+          >
+            بازگشت به کیف پول
+          </button>
+        </div>
+      );
+    } else {
+      return (
+        <div>
+          <button
+            className="btn btn-danger btn-sm"
+            disabled
+            style={{ width: "100px" }}
+          >
+            پایان اشتراک
+          </button>
+        </div>
+      );
     }
-  }}
-  style={{
-    whiteSpace: "nowrap",
-    minWidth: "110px",
-    flexShrink: 0,
-  }}
->
-  بازگشت به کیف پول
-</button>
+  };
 
-        </div>
-    );
-  } else {
-    return (
-      <div>
-
-      <button
-        className="btn btn-danger btn-sm"
-        disabled
-        style={{ width: "100px" }}
-        >
-        پایان اشتراک
-      </button>
-         
-        </div>
-    );
-  }
-};
-
-
-  if (loading) return <p className="text-center mt-5">در حال بارگذاری آزمون‌ها ...</p>;
+  if (loading)
+    return <p className="text-center mt-5">در حال بارگذاری آزمون‌ها ...</p>;
 
   return (
     <DashboardLayout>
@@ -582,7 +621,12 @@ useEffect(() => {
             <button
               className="btn btn-outline-danger mb-3 w-100"
               onClick={() =>
-                setFilters({ q: "", filter__profile__is_male: "", filter__is_finished: "",  filter__test__id: "", })
+                setFilters({
+                  q: "",
+                  filter__profile__is_male: "",
+                  filter__is_finished: "",
+                  filter__test__id: "",
+                })
               }
             >
               حذف فیلترها
@@ -612,29 +656,28 @@ useEffect(() => {
               <option value="false">در حال انجام</option>
             </select>
 
-        <select
-  name="filter__test__id"
-  value={filters.filter__test__id}
-  onChange={handleFilterChange}
-  className="form-select mb-3"
-  style={{ borderRadius: "0.7rem" }}
->
-  <option value="">نوع آزمون</option>
-  {testOptions.map((test) => (
-    <option key={test.id} value={test.id}>
-      {test.title || test.id}
-    </option>
-  ))}
-</select>
+            <select
+              name="filter__test__id"
+              value={filters.filter__test__id}
+              onChange={handleFilterChange}
+              className="form-select mb-3"
+              style={{ borderRadius: "0.7rem" }}
+            >
+              <option value="">نوع آزمون</option>
+              {testOptions.map((test) => (
+                <option key={test.id} value={test.id}>
+                  {test.title || test.id}
+                </option>
+              ))}
+            </select>
 
-
-              <button
-                className="btn btn-primary px-5 w-100"
-                onClick={fetchBoughtTests}
-                style={{ borderRadius: "0.75rem", padding: "0.9rem 3.5rem"}}
-              >
-                اعمال فیلتر
-              </button>
+            <button
+              className="btn btn-primary px-5 w-100"
+              onClick={fetchBoughtTests}
+              style={{ borderRadius: "0.75rem", padding: "0.9rem 3.5rem" }}
+            >
+              اعمال فیلتر
+            </button>
           </div>
         )}
 
@@ -668,9 +711,22 @@ useEffect(() => {
               <button
                 className="btn btn-outline-dark d-flex align-items-center gap-1"
                 style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
-      onClick={handleBulkPaste}
+                onClick={handleBulkPaste}
               >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill="#000" d="M1.724 1.053a.5.5 0 0 0-.714.545l1.403 4.85a.5.5 0 0 0 .397.354l5.69.953c.268.053.268.437 0 .49l-5.69.953a.5.5 0 0 0-.397.354l-1.403 4.85a.5.5 0 0 0 .714.545l13-6.5a.5.5 0 0 0 0-.894z" strokeWidth="0.5" stroke="#000"/></svg> ارسال آزمون
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    fill="#000"
+                    d="M1.724 1.053a.5.5 0 0 0-.714.545l1.403 4.85a.5.5 0 0 0 .397.354l5.69.953c.268.053.268.437 0 .49l-5.69.953a.5.5 0 0 0-.397.354l-1.403 4.85a.5.5 0 0 0 .714.545l13-6.5a.5.5 0 0 0 0-.894z"
+                    strokeWidth="0.5"
+                    stroke="#000"
+                  />
+                </svg>{" "}
+                ارسال آزمون
               </button>
 
               <div className="position-relative" style={{ flex: "1 1 280px" }}>
@@ -703,7 +759,7 @@ useEffect(() => {
               <button
                 className="btn btn-primary px-5"
                 onClick={fetchBoughtTests}
-                style={{ borderRadius: "0.75rem", padding: "0.9rem 3.5rem"}}
+                style={{ borderRadius: "0.75rem", padding: "0.9rem 3.5rem" }}
               >
                 جستجو
               </button>
@@ -713,7 +769,9 @@ useEffect(() => {
           {/* لیست آزمون‌ها */}
           <div
             className={`row g-3 ${
-              showFilters ? "row-cols-1 row-cols-md-2" : "row-cols-1 row-cols-md-3"
+              showFilters
+                ? "row-cols-1 row-cols-md-2"
+                : "row-cols-1 row-cols-md-3"
             }`}
           >
             {boughtTests.map((test, index) => {
@@ -735,19 +793,24 @@ useEffect(() => {
                           border: "1px solid rgba(255, 255, 255, 0.2)",
                         }}
                       >
-  <LazyImage
-  src={test.image}
-  alt={test.title}
-  className="img-fluid rounded-circle me-4 align-self-center"
-  style={{ width: "100px", height: "100px", objectFit: "cover" }}
-  fallback="/images/default.png"
-/>
-
+                        <LazyImage
+                          src={test.image}
+                          alt={test.title}
+                          className="img-fluid rounded-circle me-4 align-self-center"
+                          style={{
+                            width: "100px",
+                            height: "100px",
+                            objectFit: "cover",
+                          }}
+                          fallback="/images/default.png"
+                        />
 
                         <div className="card-body d-flex flex-column justify-content-between">
                           <div className="d-flex justify-content-between align-items-start">
                             <div>
-                              <h5 className="card-title fs-6 mb-1">{test.title}</h5>
+                              <h5 className="card-title fs-6 mb-1">
+                                {test.title}
+                              </h5>
                               {/* <p className="card-text small mb-2 text-secondary">
                                 {test.description}
                               </p> */}
@@ -777,8 +840,8 @@ useEffect(() => {
                                   test.status === "انجام‌شده"
                                     ? "bg-success"
                                     : test.status === "در انتظار"
-                                    ? "bg-warning text-dark"
-                                    : "bg-secondary"
+                                      ? "bg-warning text-dark"
+                                      : "bg-secondary"
                                 }`}
                               >
                                 {test.status}
@@ -786,10 +849,11 @@ useEffect(() => {
                             </p>
                             <p className="mb-1 small">
                               <strong>وضعیت پیامک: </strong>
-                              <span className="badge bg-white text-dark">
+                              <span className="badge sms-badge">
                                 {test.smsStatus || "نامشخص"}
                               </span>
                             </p>
+
                             {test.doneDate && (
                               <p className="mb-1 small">
                                 <strong>تاریخ انجام: </strong>
@@ -824,16 +888,22 @@ useEffect(() => {
                           <strong>{test.desc ?? "توضیحات وجود ندارد."}</strong>
                         </p>
 
-                        <Link href={`/tests/${test.slug}`} className="btn btn-light btn-sm">
+                        <Link
+                          href={`/tests/${test.slug}`}
+                          className="btn btn-light btn-sm"
+                        >
                           معرفی آزمون
                         </Link>
 
                         <button
-                className="btn btn-sm mt-2"
+                          className="btn btn-sm mt-2"
                           onClick={() => toggleFlip(test.id)}
-                                          style={{ transform: "rotateX(180deg)", transition: "transform 0.6s ease" }}
+                          style={{
+                            transform: "rotateX(180deg)",
+                            transition: "transform 0.6s ease",
+                          }}
                         >
-                <TbArrowBackUpDouble size={32} color="#fff" />
+                          <TbArrowBackUpDouble size={32} color="#fff" />
                         </button>
                       </div>
                     </div>
@@ -846,64 +916,80 @@ useEffect(() => {
       </div>
 
       <div className="d-flex justify-content-center align-items-center mt-4 gap-2 flex-wrap">
-  {/* دکمه قبلی */}
-  <button
-    className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
-    disabled={page <= 1 || loading}
-    onClick={() => handlePageChange(page - 1)}
-    style={{ minWidth: "75px" }}
-  >
-    <i className="bi bi-chevron-right"></i> قبلی
-  </button>
+        {/* دکمه قبلی */}
+        <button
+          className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
+          disabled={page <= 1 || loading}
+          onClick={() => handlePageChange(page - 1)}
+          style={{ minWidth: "75px" }}
+        >
+          <i className="bi bi-chevron-right"></i> قبلی
+        </button>
 
-  {/* صفحات دایره‌ای */}
-  <div className="d-flex align-items-center gap-1">
-    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
-      if (p === 1 || p === totalPages || Math.abs(p - page) <= pageRadius) {
-        return (
-          <button
-            key={p}
-            className={`btn btn-sm rounded-circle ${
-              p === page ? "btn-light text-dark" : "btn-outline-light text-white"
-            }`}
-            style={{ width: "38px", height: "38px", padding: 0 }}
-            onClick={() => handlePageChange(p)}
-          >
-            {p}
-          </button>
-        );
-      } else if (
-        (p === page - (pageRadius + 1) && page > pageRadius + 2) ||
-        (p === page + (pageRadius + 1) && page < totalPages - (pageRadius + 1))
-      ) {
-        return <span key={p} className="mx-1 text-light">...</span>;
-      } else {
-        return null;
-      }
-    })}
-  </div>
+        {/* صفحات دایره‌ای */}
+        <div className="d-flex align-items-center gap-1">
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
+            if (
+              p === 1 ||
+              p === totalPages ||
+              Math.abs(p - page) <= pageRadius
+            ) {
+              return (
+                <button
+                  key={p}
+                  className={`btn btn-sm rounded-circle ${
+                    p === page
+                      ? "btn-light text-dark"
+                      : "btn-outline-light text-white"
+                  }`}
+                  style={{ width: "38px", height: "38px", padding: 0 }}
+                  onClick={() => handlePageChange(p)}
+                >
+                  {p}
+                </button>
+              );
+            } else if (
+              (p === page - (pageRadius + 1) && page > pageRadius + 2) ||
+              (p === page + (pageRadius + 1) &&
+                page < totalPages - (pageRadius + 1))
+            ) {
+              return (
+                <span key={p} className="mx-1 text-light">
+                  ...
+                </span>
+              );
+            } else {
+              return null;
+            }
+          })}
+        </div>
 
-  {/* صفحه فعلی */}
-  <span className="mx-2 fw-bold d-none d-md-block text-light">
-    صفحه {page} از {totalPages}
-  </span>
+        {/* صفحه فعلی */}
+        <span className="mx-2 fw-bold d-none d-md-block text-light">
+          صفحه {page} از {totalPages}
+        </span>
 
-  {/* دکمه بعدی */}
-  <button
-    className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
-    disabled={page >= totalPages || loading}
-    onClick={() => handlePageChange(page + 1)}
-    style={{ minWidth: "75px" }}
-  >
-    بعدی <i className="bi bi-chevron-left"></i>
-  </button>
-</div>
-
-
-
+        {/* دکمه بعدی */}
+        <button
+          className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
+          disabled={page >= totalPages || loading}
+          onClick={() => handlePageChange(page + 1)}
+          style={{ minWidth: "75px" }}
+        >
+          بعدی <i className="bi bi-chevron-left"></i>
+        </button>
+      </div>
 
       {/* استایل ریسپانسیو داخلی */}
       <style jsx>{`
+        .sms-badge {
+          background-color: #e0f7fa; /* رنگ زمینه روشن */
+          color: #006064; /* رنگ متن */
+          font-weight: 500;
+          padding: 0.25rem 0.5rem;
+          border-radius: 0.5rem;
+        }
+
         @media (max-width: 767.98px) {
           .container.d-flex {
             flex-direction: column !important;

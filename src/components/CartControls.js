@@ -4,13 +4,18 @@ import React, { useEffect, useState } from "react";
 import { FaPlus, FaMinus } from "react-icons/fa";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
+import { useCart } from "@/context/CartContext";
 
 const MySwal = withReactContent(Swal);
 
-export default function CartControls({ item, apiUrl = "https://api.braintest.ir/v1/pay/cart/" }) {
+export default function CartControls({
+  item,
+  apiUrl = "https://api.braintest.ir/v1/pay/cart/",
+}) {
   const [quantity, setQuantity] = useState(0);
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { addToCart, removeFromCart, updateQuantity } = useCart();
 
   useEffect(() => {
     const initial = item?.quantity ?? item?.handler_data?.count ?? 0;
@@ -28,22 +33,21 @@ export default function CartControls({ item, apiUrl = "https://api.braintest.ir/
     });
   };
 
-const increment = () => {
-  setQuantity((q) => {
-    const next = Math.min(q + 1, 100);
-    setEditing(next > 0);
-    return next;
-  });
-};
+  const increment = () => {
+    setQuantity((q) => {
+      const next = Math.min(q + 1, 100);
+      setEditing(next > 0);
+      return next;
+    });
+  };
 
-const handleChange = (e) => {
-  const digitsOnly = String(e.target.value || "").replace(/\D/g, "");
-  let val = parseInt(digitsOnly || "0", 10);
-  if (val > 100) val = 100; // اگر بیشتر از 100 شد، 100 بگذار
-  setQuantity(val);
-  setEditing(val > 0);
-};
-
+  const handleChange = (e) => {
+    const digitsOnly = String(e.target.value || "").replace(/\D/g, "");
+    let val = parseInt(digitsOnly || "0", 10);
+    if (val > 100) val = 100; // اگر بیشتر از 100 شد، 100 بگذار
+    setQuantity(val);
+    setEditing(val > 0);
+  };
 
   const handleAddClick = () => {
     setQuantity(1);
@@ -54,17 +58,23 @@ const handleChange = (e) => {
     const handler = itm?.handler ?? itm?.handler_id ?? null;
     let dataId = undefined;
     if (itm?.handler_data?.id != null) dataId = itm.handler_data.id;
-    else if (typeof itm?.id === "string" && itm.id.includes("/")) dataId = itm.id.split("/")[1];
+    else if (typeof itm?.id === "string" && itm.id.includes("/"))
+      dataId = itm.id.split("/")[1];
     else if (typeof itm?.id === "string") dataId = itm.id;
 
     const data = {};
     if (dataId !== undefined) data.id = dataId;
     data.count = count;
 
-    if (itm?.handler_data?.amount !== undefined) data.amount = itm.handler_data.amount;
+    if (itm?.handler_data?.amount !== undefined)
+      data.amount = itm.handler_data.amount;
     else if (itm?.amount !== undefined) data.amount = itm.amount;
 
-    if (!data.amount && handler && String(handler).toLowerCase().includes("wallet")) {
+    if (
+      !data.amount &&
+      handler &&
+      String(handler).toLowerCase().includes("wallet")
+    ) {
       if (itm?.price) data.amount = itm.price;
       else if (itm?.handler_data?.price) data.amount = itm.handler_data.price;
     }
@@ -73,8 +83,11 @@ const handleChange = (e) => {
   };
 
   const formatNumber = (n) => {
-    try { return new Intl.NumberFormat("fa-IR").format(n); } 
-    catch { return String(n); }
+    try {
+      return new Intl.NumberFormat("fa-IR").format(n);
+    } catch {
+      return String(n);
+    }
   };
 
   const sendSingleItem = async () => {
@@ -113,7 +126,10 @@ const handleChange = (e) => {
 
     const payloadObj = buildPayloadForItem(item, quantity);
 
-    if (!payloadObj.handler_id || typeof payloadObj.data.count === "undefined") {
+    if (
+      !payloadObj.handler_id ||
+      typeof payloadObj.data.count === "undefined"
+    ) {
       console.error("Invalid payload:", payloadObj);
       return MySwal.fire({
         icon: "error",
@@ -137,33 +153,55 @@ const handleChange = (e) => {
 
       const text = await res.text();
       let json = null;
-      try { json = JSON.parse(text); } catch {}
+      try {
+        json = JSON.parse(text);
+      } catch {}
 
       if (!res.ok) {
         const devMsgs = json?.devMessages;
-        const msg = Array.isArray(devMsgs) && devMsgs.length ? devMsgs.join("\n") : (json?.message || text);
+        const msg =
+          Array.isArray(devMsgs) && devMsgs.length
+            ? devMsgs.join("\n")
+            : json?.message || text;
         console.error("Server error:", res.status, text);
-        return MySwal.fire({ icon: "error", text: msg, confirmButtonColor: "#d33", color: "#fff", background: "#222" });
+        return MySwal.fire({
+          icon: "error",
+          text: msg,
+          confirmButtonColor: "#d33",
+          color: "#fff",
+          background: "#222",
+        });
+      }
+
+      if (quantity > 0) {
+        addToCart({ ...item, quantity });
+        updateQuantity(item.id, quantity);
+      } else {
+        removeFromCart(item.id);
       }
 
       if (json?.cart) {
-  const total = json.cart.total_price ?? null;
-  const details = Array.isArray(json.cart.details) ? json.cart.details : [];
+        const total = json.cart.total_price ?? null;
+        const details = Array.isArray(json.cart.details)
+          ? json.cart.details
+          : [];
 
-  const linesHtml = details.map((d, idx) => {
-    const title = d?.title || d?.id || `آیتم ${idx + 1}`;
-    const count = d?.count ?? "-";
-    const price = d?.price ?? "-";
-    return `
+        const linesHtml = details
+          .map((d, idx) => {
+            const title = d?.title || d?.id || `آیتم ${idx + 1}`;
+            const count = d?.count ?? "-";
+            const price = d?.price ?? "-";
+            return `
       <div style="margin-bottom:6px;">
         <strong>${title}</strong><br/>
         <span style="color:#ffd700;">تعداد: ${formatNumber(count)}</span> —
         <span style="color:#333;">قیمت: ${formatNumber(price)}</span>
       </div>
     `;
-  }).join("");
+          })
+          .join("");
 
-  const htmlMsg = `
+        const htmlMsg = `
     <div style="text-align:right;">
       <p style="font-weight:bold;">سبد خرید شما به‌روزرسانی شد.</p>
       ${total !== null ? `<p>مجموع سبد: <strong>${formatNumber(total)}</strong></p>` : ""}
@@ -171,17 +209,22 @@ const handleChange = (e) => {
     </div>
   `;
 
-  MySwal.fire({
-    icon: "success",
-    html: htmlMsg,
-    confirmButtonColor: "#3085d6",
-    color: "#fff",
-    background: "#222",
-  });
-}
- else {
+        MySwal.fire({
+          icon: "success",
+          html: htmlMsg,
+          confirmButtonColor: "#3085d6",
+          color: "#fff",
+          background: "#222",
+        });
+      } else {
         const successMsg = json?.message || "درخواست با موفقیت ارسال شد.";
-        MySwal.fire({ icon: "success", text: successMsg, confirmButtonColor: "#3085d6", color: "#fff", background: "#222" });
+        MySwal.fire({
+          icon: "success",
+          text: successMsg,
+          confirmButtonColor: "#3085d6",
+          color: "#fff",
+          background: "#222",
+        });
       }
     } catch (networkErr) {
       console.error("Network error:", networkErr);
@@ -200,12 +243,20 @@ const handleChange = (e) => {
   return (
     <div className="d-flex align-items-center gap-2 justify-content-end w-100">
       {!editing ? (
-        <button onClick={handleAddClick} className="btn btn-sm btn-light mb-2" disabled={loading}>
+        <button
+          onClick={handleAddClick}
+          className="btn btn-sm btn-light mb-2"
+          disabled={loading}
+        >
           افزودن
         </button>
       ) : (
         <div className="d-flex align-items-center gap-1">
-          <button onClick={decrement} className="btn btn-sm btn-outline-secondary" disabled={loading}>
+          <button
+            onClick={decrement}
+            className="btn btn-sm btn-outline-secondary"
+            disabled={loading}
+          >
             <FaMinus />
           </button>
           <input
@@ -219,12 +270,12 @@ const handleChange = (e) => {
             aria-label="تعداد"
           />
           <button
-  onClick={increment}
-  className="btn btn-sm btn-outline-secondary"
-  disabled={loading || quantity >= 100}
->
-  <FaPlus />
-</button>
+            onClick={increment}
+            className="btn btn-sm btn-outline-secondary"
+            disabled={loading || quantity >= 100}
+          >
+            <FaPlus />
+          </button>
         </div>
       )}
 
