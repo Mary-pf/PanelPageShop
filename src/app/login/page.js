@@ -9,7 +9,7 @@ import axios from 'axios';
 import { Alert } from "@/utils/alerts";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from "@/context/UserContext";
-import "./stylelogin.css";
+// import "./stylelogin.css";
 
 
 const API_BASE = "https://api.braintest.ir/v1";
