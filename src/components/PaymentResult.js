@@ -1,3 +1,5 @@
+"use client";
+
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { useEffect } from "react";
 import { BsCheckCircle, BsXCircle, BsExclamationCircle } from "react-icons/bs";
@@ -43,7 +45,8 @@ const PaymentResult = () => {
 
     case "2":
       title = "خطای بانکی رخ داده است";
-      message = "در صورتی که پولی از حساب شما کسر شده است تا 72 ساعت آینده برمیگردد.";
+      message =
+        "در صورتی که پولی از حساب شما کسر شده است تا 72 ساعت آینده برمیگردد.";
       bgColor = "#f8d7da";
       textColor = "#721c24";
       boxColor = "#f5c6cb";
@@ -53,7 +56,8 @@ const PaymentResult = () => {
 
     case "3":
       title = "اعتبار کیف پول کافی نیست";
-      message = " کیف پول شما شارژ کافی ندارد، لطفاً کیف پول خود را شارژ کرده و مجدداً اقدام کنید.";
+      message =
+        " کیف پول شما شارژ کافی ندارد، لطفاً کیف پول خود را شارژ کرده و مجدداً اقدام کنید.";
       bgColor = "#fff3cd";
       textColor = "#856404";
       boxColor = "#ffeeba";
@@ -63,7 +67,8 @@ const PaymentResult = () => {
 
     case "4":
       title = "مشکل در پرداخت";
-      message = "لطفاً این کد پیگیری را به پشتیبانی ارسال کنید، تا اطلاعات برای شما ارسال شود.";
+      message =
+        "لطفاً این کد پیگیری را به پشتیبانی ارسال کنید، تا اطلاعات برای شما ارسال شود.";
       bgColor = "#d1ecf1";
       textColor = "#0c5460";
       boxColor = "#bee5eb";
@@ -115,8 +120,12 @@ const PaymentResult = () => {
           marginBottom: "20px",
         }}
       >
-        <p><strong>تاریخ پرداخت:</strong> {date}</p>
-        <p><strong>کد پیگیری:</strong> {t_num}</p>
+        <p>
+          <strong>تاریخ پرداخت:</strong> {date}
+        </p>
+        <p>
+          <strong>کد پیگیری:</strong> {t_num}
+        </p>
       </div>
 
       <button
