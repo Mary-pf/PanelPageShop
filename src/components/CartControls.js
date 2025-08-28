@@ -254,7 +254,7 @@ export default function CartControls({
         <div className="d-flex align-items-center gap-1">
           <button
             onClick={decrement}
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline-light"
             disabled={loading}
           >
             <FaMinus />
@@ -271,7 +271,7 @@ export default function CartControls({
           />
           <button
             onClick={increment}
-            className="btn btn-sm btn-outline-secondary"
+            className="btn btn-sm btn-outline-light"
             disabled={loading || quantity >= 100}
           >
             <FaPlus />
