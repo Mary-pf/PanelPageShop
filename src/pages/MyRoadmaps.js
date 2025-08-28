@@ -18,8 +18,11 @@ import DashboardLayout from "@/components/layouts/DashboardLayout";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { IoIosArrowRoundForward } from "react-icons/io";
 import { TbArrowBackUpDouble } from "react-icons/tb";
-import { useGlobalUI } from "@/context/GlobalUIContext";
+// import { useGlobalUI } from "@/context/GlobalUIContext";
 // import "./sweetAlert.css"
+
+import { useRef } from "react";
+
 
 const MyRoadmaps = () => {
   const router = useRouter();
@@ -28,7 +31,8 @@ const MyRoadmaps = () => {
   const [loading, setLoading] = useState(true);
   const [flippedCards, setFlippedCards] = useState({});
   const [showFilters, setShowFilters] = useState(false);
-  const { showLoader, hideLoader, showToast } = useGlobalUI();
+    const { showLoader, hideLoader } = useLoading() || {};
+  // const { showLoader, hideLoader, showToast } = useGlobalUI();
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [roadmapOptions, setRoadmapOptions] = useState([]);
   const [page, setPage] = useState(1);
@@ -74,7 +78,7 @@ const MyRoadmaps = () => {
 
   const fetchBoughtTests = async () => {
     setLoading(true);
-    // showLoader();
+    showLoader();
     setBoughtTests([]);
 
     try {
@@ -539,10 +543,14 @@ const MyRoadmaps = () => {
     }
   };
 
-  useEffect(() => {
-    showLoader?.("در حال دریافت نقشه شناخت‌های من...");
-    fetchBoughtTests().finally(() => hideLoader?.());
-  }, []);
+    if (loading)
+      return <p className="text-center mt-5">در حال بارگذاری نقشه شناخت‌ها ...</p>;
+
+
+  // useEffect(() => {
+  //   showLoader?.("در حال دریافت نقشه شناخت‌های من...");
+  //   fetchBoughtTests().finally(() => hideLoader?.());
+  // }, []);
 
   return (
     <DashboardLayout>

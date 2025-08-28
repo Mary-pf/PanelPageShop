@@ -257,7 +257,7 @@ const MyCourses = () => {
 
   useEffect(() => {
     fetchBoughtTests();
-  }, [page, filters]); // وقتی صفحه یا فیلترها تغییر کنند
+  }, [page, filters]);
 
   const getStatusButton = (test) => {
     const quizId = test.id || test.token;
