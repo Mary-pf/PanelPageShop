@@ -20,6 +20,8 @@ import { IoIosArrowRoundForward } from "react-icons/io";
 import { TbArrowBackUpDouble } from "react-icons/tb";
 // import { useGlobalUI } from "@/context/GlobalUIContext";
 // import "./sweetAlert.css"
+import NameAgeGenderToggle from "@/pages/NameAgeGenderToggle";
+
 
 import { useRef } from "react";
 
@@ -773,7 +775,7 @@ const MyRoadmaps = () => {
                       <div
                         className="card h-100 rounded-3 d-flex flex-row flip-card-front"
                         style={{
-                          minHeight: "180px",
+                          minHeight: "240px",
                           background: "rgba(255, 255, 255, 0.25)",
                           backdropFilter: "blur(12px)",
                           WebkitBackdropFilter: "blur(12px)",
@@ -793,16 +795,15 @@ const MyRoadmaps = () => {
                             loading="lazy"
                           />
                         )}
+
                         <div className="card-body d-flex flex-column justify-content-between">
                           <div className="d-flex justify-content-between align-items-start">
                             <div>
                               <h5 className="card-title fs-6 mb-1">
                                 {test.title}
                               </h5>
-                              {/* <p className="card-text small mb-2 text-secondary">
-                                      {test.description}
-                                    </p> */}
                             </div>
+
                             <button
                               className="btn btn-sm btn-light ms-1 mt-1"
                               style={{
@@ -820,6 +821,7 @@ const MyRoadmaps = () => {
                             </button>
                           </div>
 
+                          {/* بقیه کارت */}
                           <div className="mb-2">
                             <p className="mb-1 small">
                               <strong>وضعیت آزمون: </strong>
@@ -852,6 +854,13 @@ const MyRoadmaps = () => {
                                 <strong>تاریخ انقضا: </strong>
                                 {test.expireDate}
                               </p>
+                            )}
+
+                            {/* نام، سن، جنسیت با قابلیت باز شدن */}
+                            {test.roles && test.roles.length > 0 && (
+                              <NameAgeGenderToggle
+                                profile={test.roles[0].profile}
+                              />
                             )}
                           </div>
 
