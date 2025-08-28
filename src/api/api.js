@@ -1,5 +1,3 @@
-"use client";
-
 import axiosInstance from "./axiosInstance";
 // ======================= Login ============================
 

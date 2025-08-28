@@ -1,5 +1,3 @@
-"use client";
-
 /* eslint-disable react-hooks/rules-of-hooks */
 import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";

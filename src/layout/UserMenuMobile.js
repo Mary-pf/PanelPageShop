@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState, useRef, useEffect } from "react";
 import { BsPerson } from "react-icons/bs";
 import { FaUserCircle } from "react-icons/fa";

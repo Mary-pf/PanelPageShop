@@ -1,4 +1,3 @@
-"use client";
 import React, { useEffect, useMemo } from "react";
 
 export default function HTMLRenderer({ htmlContent }) {
@@ -12,7 +11,6 @@ export default function HTMLRenderer({ htmlContent }) {
   useEffect(() => {
     if (!htmlBody) return;
 
-    // پاک کردن اسکریپت‌های قبلی که با این داده اضافه شدند
     const prevScripts = document.querySelectorAll(
       "script[data-dynamic-script]",
     );
