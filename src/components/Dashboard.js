@@ -24,7 +24,7 @@ import Link from "next/link";
 
 const Dashboard = () => {
   const [userName, setUserName] = useState("");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [dropdownUser, setDropdownUser] = useState(false);
   const [dropdownCart, setDropdownCart] = useState(false);
   const [darkMode, setDarkMode] = useState(false);

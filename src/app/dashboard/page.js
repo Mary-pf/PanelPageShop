@@ -35,7 +35,7 @@ const Dashboard = () => {
   const [userName, setUserName] = useState("");
   const { user, loadingUser, logout } = useUser();
   const [mobile, setMobile] = useState("");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [dropdownUser, setDropdownUser] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);

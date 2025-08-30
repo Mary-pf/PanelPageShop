@@ -22,7 +22,7 @@ import 'react-calendar/dist/Calendar.css';
 import StatusKeys from '@/layout/key/statusKey';
 
 const DashboardLayout = ({ children }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [dropdownUser, setDropdownUser] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);
