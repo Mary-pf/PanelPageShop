@@ -6,7 +6,9 @@ import React, { useState } from "react";
 import axios from "axios";
 import "bootstrap/dist/css/bootstrap.rtl.min.css";
 
-const API = "https://api.braintest.ir/v1/pay/invoice";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
+
+const API = `${API_BASE}/pay/invoice`;
 
 export default function InvoiceInfoForm({ formData, setFormData, onSaved }) {
   const [loading, setLoading] = useState(false);
@@ -27,7 +29,7 @@ export default function InvoiceInfoForm({ formData, setFormData, onSaved }) {
       const token = localStorage.getItem("loginToken");
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
-      const res = await axios.post(API, formData, { headers });
+      const res = await axios.post(`${API_BASE}/pay/invoice`, formData, { headers });
       console.log("invoice save raw response:", res?.status, res?.data);
 
       const returned = res.data?.data?.official_information ?? res.data?.data ?? res.data ?? null;

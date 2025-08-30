@@ -13,6 +13,7 @@ import StatusKeys from "@/layout/key/statusKey";
 import StatusWallet from "@/layout/wallet/StatusWallet";
 import ConfirmModal from "@/components/ConfirmModal";
 import { useLoading } from "@/context/LoadingContext";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 const Navbar = ({ darkMode, toggleDarkMode }) => {
   const [userName, setUserName] = useState("");
@@ -34,7 +35,7 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
           return router.push("/");
         }
 
-        const res = await fetch("https://api.braintest.ir/v1/auth/", {
+        const res = await fetch(`${API_BASE}/auth/`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) throw new Error("Failed to fetch user data");
@@ -68,7 +69,7 @@ const Navbar = ({ darkMode, toggleDarkMode }) => {
     const token = localStorage.getItem("loginToken");
     if (!token) return router.push("/");
     try {
-      await fetch("https://api.braintest.ir/v1/auth/", {
+      await fetch(`${API_BASE}/auth/`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });

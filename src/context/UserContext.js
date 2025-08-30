@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
-const API_BASE = "https://api.braintest.ir/v1";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 const UserContext = createContext(null);
 
 export const useUser = () => useContext(UserContext);

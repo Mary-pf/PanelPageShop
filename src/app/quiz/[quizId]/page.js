@@ -35,6 +35,7 @@ const validateMobile = (mobile) => {
 const convertToEnglishDigits = (str) => {
   return str.replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d).toString());
 };
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 export default function AuthForm() {
   const router = useRouter();
@@ -100,10 +101,7 @@ export default function AuthForm() {
 
     try {
       localStorage.setItem("quizUserProfile", JSON.stringify(userProfile));
-      await axios.patch(
-        `https://api.braintest.ir/v1/record/${recordToken}/`,
-        userProfile,
-      );
+      await axios.patch(`${API_BASE}/record/${recordToken}/`, userProfile);
 
       // نمایش لودینگ سراسری
       showLoader();

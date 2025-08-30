@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import axios from "axios";
-
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 const InvoicePage = () => {
   const { id } = useParams();
   const [invoiceHTML, setInvoiceHTML] = useState(null);
@@ -18,7 +18,7 @@ useEffect(() => {
       if (ignore) return;
       console.log("آیدی دریافت شده:", id);
       const token = localStorage.getItem("loginToken");
-      const res = await axios.get(`https://api.braintest.ir/v1/pay/invoice/${id}`, {
+      const res = await axios.get(`${API_BASE}/pay/invoice/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

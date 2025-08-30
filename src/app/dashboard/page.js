@@ -30,7 +30,7 @@ import { useLoading } from "@/context/LoadingContext";
 import { useUser } from '@/context/UserContext';
 
 import 'react-calendar/dist/Calendar.css';
-
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 const Dashboard = () => {
   const [userName, setUserName] = useState("");
   const { user, loadingUser, logout } = useUser();

@@ -25,7 +25,7 @@ import NameAgeGenderToggle from "@/pages/NameAgeGenderToggle";
 
 import { useRef } from "react";
 
-
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 const MyRoadmaps = () => {
   const router = useRouter();
   const [roadmaps, setRoadmaps] = useState([]);
@@ -102,7 +102,8 @@ const MyRoadmaps = () => {
       }
 
       const response = await axios.get(
-        `https://api.braintest.ir/v1/roadmap/?${query.toString()}`,
+        `${API_BASE}
+/roadmap/?${query.toString()}`,
         { headers: { Authorization: `Bearer ${token}` } },
       );
 
@@ -242,7 +243,8 @@ const MyRoadmaps = () => {
         if (!token) return;
 
         const { data } = await axios.get(
-          "https://api.braintest.ir/v1/roadmap/",
+          `${API_BASE}
+/roadmap/`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
 
@@ -289,7 +291,8 @@ const MyRoadmaps = () => {
       try {
         const token = localStorage.getItem("loginToken");
         const res = await axios.get(
-          `https://api.braintest.ir/v1/roadmap/share/${test.token}/`,
+          `${API_BASE}
+/roadmap/share/${test.token}/`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -500,7 +503,8 @@ const MyRoadmaps = () => {
                 if (!token) throw new Error("توکن ورود یافت نشد");
 
                 await axios.post(
-                  `https://api.braintest.ir/v1/roadmap/rollback/${test.token}/`,
+                  `${API_BASE}
+/roadmap/rollback/${test.token}/`,
                   {},
                   { headers: { Authorization: `Bearer ${token}` } },
                 );

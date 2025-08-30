@@ -8,7 +8,7 @@ import {
   clearCart,
   checkoutCart,
 } from "@/api/api";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Swal from "sweetalert2";
 import { useLoading } from "@/context/LoadingContext";
 import { useRouter } from "next/navigation";
@@ -16,6 +16,7 @@ import DashboardLayout from "@/components/layouts/DashboardLayout";
 
 const CartPage = () => {
   const [cart, setCart] = useState({ details: [], total_price: 0 });
+    const didFetch = useRef(false);
   const [isClearing, setIsClearing] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 
@@ -24,7 +25,7 @@ const CartPage = () => {
   const token =
     typeof window !== "undefined" ? localStorage.getItem("loginToken") : null;
 
-  // =================== Fetch Cart ===================
+  // // =================== Fetch Cart ===================
   const fetchCart = async () => {
     if (!token) return;
     try {
@@ -32,7 +33,14 @@ const CartPage = () => {
       const cartData = await fetchCartAPI(token);
       setCart(cartData || { details: [], total_price: 0 });
     } catch (error) {
-      console.error("خطا در دریافت سبد خرید:", error);
+      console.error("❌ خطا در دریافت سبد خرید:", error);
+
+      // ✅ جلوگیری از لوپ: اگر API شما ریدایرکت یا Unauthorized داد
+      if (error.response?.status === 302 || error.response?.status === 401) {
+        localStorage.removeItem("loginToken");
+        return; // جلوگیری از حلقه
+      }
+
       Swal.fire({
         icon: "error",
         title: "خطا",
@@ -43,62 +51,16 @@ const CartPage = () => {
     }
   };
 
+
+
   useEffect(() => {
-    fetchCart();
+    if (token && !didFetch.current) {
+      didFetch.current = true;
+      fetchCart();
+    }
   }, [token]);
 
-  // =================== Increase / Decrease ===================
-  const handleIncrease = async (productToken) => {
-    if (!token)
-      return Swal.fire({
-        icon: "warning",
-        title: "خطا",
-        text: "لطفاً ابتدا وارد شوید.",
-      });
-    try {
-      showLoader("در حال افزایش تعداد محصول...");
-      const item = cart.details.find((i) => i.token === productToken);
-      if (!item) throw new Error("محصول یافت نشد.");
-      await increaseCartItem(token, productToken, item.count + 1);
-      await fetchCart();
-    } catch (error) {
-      console.error("خطا در افزایش تعداد:", error);
-      Swal.fire({
-        icon: "error",
-        title: "خطا",
-        text: error.response?.data?.message || "افزایش تعداد انجام نشد.",
-      });
-    } finally {
-      hideLoader();
-    }
-  };
-
-  const handleDecrease = async (productToken) => {
-    if (!token)
-      return Swal.fire({
-        icon: "warning",
-        title: "خطا",
-        text: "لطفاً ابتدا وارد شوید.",
-      });
-    try {
-      showLoader("در حال کاهش تعداد محصول...");
-      const item = cart.details.find((i) => i.token === productToken);
-      if (!item) throw new Error("محصول یافت نشد.");
-      if (item.count <= 1) return;
-      await decreaseCartItem(token, productToken, item.count - 1);
-      await fetchCart();
-    } catch (error) {
-      console.error("خطا در کاهش تعداد:", error);
-      Swal.fire({
-        icon: "error",
-        title: "خطا",
-        text: error.response?.data?.message || "کاهش تعداد انجام نشد.",
-      });
-    } finally {
-      hideLoader();
-    }
-  };
-
+  
   // =================== Remove / Clear ===================
   const handleRemove = async (productToken) => {
     if (!token)
@@ -119,7 +81,7 @@ const CartPage = () => {
         title: "موفقیت",
         text: "محصول با موفقیت حذف شد.",
       });
-      await fetchCart(); // بروزرسانی سبد
+      await fetchCart();
     } catch (error) {
       console.error("خطا در حذف محصول:", error);
       Swal.fire({
@@ -140,7 +102,7 @@ const CartPage = () => {
         text: "لطفا ابتدا وارد شوید.",
       });
 
-    if (isClearing) return; // جلوگیری از چند بار کلیک
+    if (isClearing) return;
 
     try {
       setIsClearing(true);
@@ -154,7 +116,7 @@ const CartPage = () => {
         title: "موفقیت",
         text: "سبد خرید با موفقیت خالی شد.",
       });
-      await fetchCart(); // یکبار fetch بعد از پاکسازی
+      // await fetchCart(); // یکبار fetch بعد از پاکسازی
     } catch (error) {
       console.error("خطا در حذف همه محصولات:", error);
 
@@ -283,14 +245,14 @@ const CartPage = () => {
                         <p className="card-text small">
                           قیمت واحد:{" "}
                           <span className="fw-semibold">
-                            {item.price?.toLocaleString()} تومان
+                            {(item.price / item.count).toLocaleString()} تومان
                           </span>
                         </p>
                       </div>
                     </div>
                     <div className="col-md-3 text-start ps-4 pb-4">
                       <p className="mt-3 fw-semibold fs-6 text-light">
-                        {(item.price * item.count).toLocaleString()} تومان
+                        {item.price?.toLocaleString()} تومان
                       </p>
                       <button
                         className="btn btn-danger text-start btn-sm rounded-pill"
@@ -333,7 +295,7 @@ const CartPage = () => {
                         {item.title} × {item.count}
                       </span>
                       <span className="fw-bold text-light">
-                        {(item.price * item.count).toLocaleString()} تومان
+                        {item.price?.toLocaleString()} تومان
                       </span>
                     </li>
                   ))}

@@ -63,6 +63,8 @@ const items = [
   // },
 ];
 
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
+
 const estimateDuration = (testId) => {
   switch (testId) {
     case "MBTI":
@@ -144,7 +146,8 @@ export default function InfographicPage() {
       }));
 
       const res = await fetch(
-        `https://api.braintest.ir/v1/roadmap/${recordToken}`,
+        `${API_BASE}
+/roadmap/${recordToken}`,
         {
           method: "PATCH",
           headers: {
@@ -169,7 +172,8 @@ export default function InfographicPage() {
 
       // const res = await fetch(`https://api.braintest.ir/v1/roadmap/result/${recordToken}/`, {
       const res = await fetch(
-        `https://api.braintest.ir/v1/roadmap/${recordToken}/`,
+        `${API_BASE}
+/roadmap/${recordToken}/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -207,7 +211,8 @@ export default function InfographicPage() {
     const fetchRoadmap = async () => {
       try {
         const res = await fetch(
-          `https://api.braintest.ir/v1/roadmap/${recordToken}/`,
+          `${API_BASE}
+/roadmap/${recordToken}/`,
         );
         if (!res.ok) throw new Error("خطا در دریافت داده نقشه شناخت");
         const data = await res.json();

@@ -7,6 +7,7 @@ import HTMLRenderer from "./components/HTMLRenderer";
 import QuestionsRenderer from "./components/QuestionsRenderer";
 import "@/app/quiz/[quizId]/question/[questionId]/question.css";
 import axios from "axios";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 // تابع دانلود فایل JSON
 function downloadJsonFile(obj, filename = "data.json") {
@@ -47,7 +48,7 @@ export default function QuestionPage() {
       }
 
       try {
-        const target = `https://api.braintest.ir/v1/record/${token}/`;
+        const target = `${API_BASE}/record/${token}/`;
         const res = await fetch(target);
         const contentType = res.headers.get("content-type") || "";
         const text = await res.text();
@@ -115,10 +116,9 @@ export default function QuestionPage() {
       }
 
       try {
-        const res = await axios.post(
-          `https://api.braintest.ir/v1/record/${token}/`,
-          { record },
-        );
+        const res = await axios.post(`${API_BASE}/record/${token}/`, {
+          record,
+        });
         Swal.fire({
           icon: "success",
           title: "آزمون ثبت شد",

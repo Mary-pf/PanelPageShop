@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
+
 const BoughtTestsContext = createContext();
 
 export const useBoughtTests = () => useContext(BoughtTestsContext);
@@ -20,7 +22,7 @@ export const BoughtTestsProvider = ({ children }) => {
           return;
         }
 
-        const res = await axios.get('https://api.braintest.ir/v1/record/', {
+        const res = await axios.get(`${API_BASE}/record/`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

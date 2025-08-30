@@ -5,7 +5,7 @@ import axios from "axios";
 import { useCart } from "@/context/CartContext";
 import { useGlobalUI } from "@/context/GlobalUIContext";
 
-const API_BASE = "https://api.braintest.ir/v1";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 const Wallet = () => {
   const { addToCart } = useCart();

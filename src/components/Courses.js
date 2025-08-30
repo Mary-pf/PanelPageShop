@@ -95,6 +95,8 @@ const toPersianDigits = (num) =>
 //   "ویژه کلینیک‌ها",
 // ];
 
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
+
 const Courses = () => {
   const router = useRouter();
   const { cartItems } = useCart();
@@ -117,7 +119,7 @@ useEffect(() => {
     showLoader("در حال دریافت آزمون‌ها...");
     try {
       const token = localStorage.getItem("loginToken");
-      const res = await axios.get("https://api.braintest.ir/v1/public/products/", {
+      const res = await axios.get(`${API_BASE}/public/products/`, {
         headers: { "Content-Type": "application/json", ...(token && { Authorization: `Bearer ${token}` }) },
       });
 

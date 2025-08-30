@@ -21,7 +21,7 @@ import { TbArrowBackUpDouble } from "react-icons/tb";
 // import "./sweetAlert.css";
 
 import { useRef } from "react";
-
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 const LazyImage = ({ src, alt, className, style, fallback }) => {
   const [isVisible, setIsVisible] = useState(false);
   const imgRef = useRef(null);
@@ -132,7 +132,8 @@ const MyCourses = () => {
       });
 
       const response = await axios.get(
-        `https://api.braintest.ir/v1/record/?${query.toString()}`,
+        `${API_BASE}
+/record/?${query.toString()}`,
         { headers: { Authorization: `Bearer ${token}` } },
       );
 
@@ -207,7 +208,8 @@ const MyCourses = () => {
         if (!token) return console.warn("توکنی پیدا نشد.");
 
         const { data } = await axios.get(
-          "https://api.braintest.ir/v1/record/",
+          `${API_BASE}
+/record/`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
         console.log("fetchTests response:", data);
@@ -268,7 +270,8 @@ const MyCourses = () => {
       try {
         const token = localStorage.getItem("loginToken");
         const res = await axios.get(
-          `https://api.braintest.ir/v1/record/share/${test.token}/`,
+          `${API_BASE}
+/record/share/${test.token}/`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -513,7 +516,8 @@ const MyCourses = () => {
                 if (!token) throw new Error("توکن ورود یافت نشد");
 
                 const response = await axios.post(
-                  `https://api.braintest.ir/v1/record/rollback/${test.token}/`,
+                  `${API_BASE}
+/record/rollback/${test.token}/`,
                   {},
                   { headers: { Authorization: `Bearer ${token}` } },
                 );

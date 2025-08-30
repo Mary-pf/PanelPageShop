@@ -103,7 +103,7 @@ function useDebounce(value, delay) {
   }, [value, delay]);
   return debounced;
 }
-
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 // normalize API invoice data to shape expected by form
 function normalizeInvoiceData(data) {
   if (!data) return {
@@ -179,7 +179,7 @@ const invoiceCache = useRef(null);
         const token = localStorage.getItem("loginToken");
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
-        const res = await axios.get("https://api.braintest.ir/v1/pay/history/", { params, headers });
+        const res = await axios.get(`${API_BASE}/pay/history/`, { params, headers });
         const results = Array.isArray(res.data?.results?.transactions) ? res.data.results.transactions : (Array.isArray(res.data?.results) ? res.data.results : (Array.isArray(res.data) ? res.data : []));
         setPayments(results);
         setTotalCount(res.data?.count ?? results.length);
@@ -205,7 +205,7 @@ const invoiceCache = useRef(null);
       setLoadingInvoice(true);
       const token = localStorage.getItem("loginToken");
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const res = await axios.get("https://api.braintest.ir/v1/pay/invoice/", { headers });
+      const res = await axios.get(`${API_BASE}/pay/invoice/`, { headers });
 
       const raw = res.data?.official_information
                 ?? res.data?.data?.official_information
@@ -237,7 +237,7 @@ useEffect(() => {
       setLoadingInvoice(true);
       const token = localStorage.getItem("loginToken");
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const res = await axios.get("https://api.braintest.ir/v1/pay/invoice/", { headers });
+      const res = await axios.get(`${API_BASE}/pay/invoice/`, { headers });
 
       const raw = res.data?.official_information
                 ?? res.data?.data?.official_information

@@ -75,16 +75,14 @@ export const decreaseCartItem = async (token, productToken, count) => {
 // حذف یک محصول
 export const removeCartItem = async (token, productToken) => {
   if (!productToken) throw new Error("توکن محصول برای حذف لازم است.");
-  const url = `pay/cart/${productToken}/`;
+  const url = `/pay/cart/${productToken}/`;
+
   console.log("DELETE URL:", url);
-  const res = await axiosInstance.delete(
-    url,
-    {
-      headers: { Authorization: `Bearer ${token}` },
-    },
-  );
-  console.log(res);
-  
+
+  const res = await axiosInstance.delete(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
   return res;
 };
 

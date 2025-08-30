@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import { useLoading } from "@/context/LoadingContext";
 
-const API_BASE = "https://api.braintest.ir/v1";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 const StatusKeys = () => {
   const [activeKeysCount, setActiveKeysCount] = useState(null); // null = هنوز لود نشده

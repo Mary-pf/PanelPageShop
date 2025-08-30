@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 // توجه: این کاملاً در سرور اجرا میشه (Server Component)
 export async function generateMetadata({ params }) {
   return {
@@ -11,7 +11,7 @@ export default async function Page({ params }) {
   const { token } = params;
 
   // فرض: آدرس سایت مقصد که قراره توکن بهش داده بشه:
-  const externalURL = `https://api.braintest.ir/v1/roadmap/${token}/`;
+  const externalURL = `${API_BASE}/roadmap/${token}/`;
 
   // دریافت HTML از سایت خارجی:
   const res = await fetch(externalURL, {

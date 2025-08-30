@@ -6,6 +6,7 @@ import { AiFillHome } from "react-icons/ai";
 import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 const BulkSMSPage = () => {
   const [rows, setRows] = useState([{ id: 1, name: "", phone: "", exams: [] }]);
@@ -27,7 +28,7 @@ const BulkSMSPage = () => {
         const token = localStorage.getItem("loginToken");
         if (!token) throw new Error("توکن ورود موجود نیست");
 
-        const res = await axios.get("https://api.braintest.ir/v1/record/", {
+        const res = await axios.get(`${API_BASE}/record/`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         setAllExams(res.data.results.records);
@@ -233,7 +234,7 @@ const BulkSMSPage = () => {
     }
 
     try {
-      const res = await fetch("https://api.braintest.ir/v1/record/share/", {
+      const res = await fetch(`${API_BASE}/record/share/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

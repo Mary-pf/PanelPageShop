@@ -10,6 +10,7 @@ import "react-multi-date-picker/styles/colors/purple.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import DateObject from "react-date-object";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 const LOCAL_KEY = "latest_forms";
 
@@ -66,16 +67,13 @@ export default function ProfileForm() {
       return;
     }
 
-    const res = await fetch(
-      `https://api.braintest.ir/v1/roadmap/${recordToken}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
+    const res = await fetch(`${API_BASE}/roadmap/${recordToken}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
+      body: JSON.stringify(payload),
+    });
 
     if (res.ok) {
       alert("اطلاعات ثبت شد، در حال انتقال به صفحه بعد هستید!");

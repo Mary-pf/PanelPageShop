@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useLoading } from "@/context/LoadingContext";
 
 
-const API_BASE = "https://api.braintest.ir/v1";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 const amounts = [50000, 100000, 200000, 500000];
 
@@ -88,12 +88,13 @@ const topupAmountFromQuery = searchParams.get("topupAmount");
       if (!token || !transactionId) return;
 
       const res = await axios.get(
-        `https://api.braintest.ir/v1/pay/checkout/${transactionId}/`,
+        `${API_BASE}
+/pay/checkout/${transactionId}/`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       const checkoutData = res.data.checkout;
@@ -121,13 +122,14 @@ const topupAmountFromQuery = searchParams.get("topupAmount");
     try {
       const token = localStorage.getItem("loginToken");
       const response = await axios.post(
-        `https://api.braintest.ir/v1/pay/discount/${transactionId}/${discountCode}/`,
+        `${API_BASE}
+/pay/discount/${transactionId}/${discountCode}/`,
         {},
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       const { message, status } = response.data;
@@ -154,12 +156,13 @@ const handleRemoveDiscount = async () => {
   try {
     const token = localStorage.getItem("loginToken");
     const response = await axios.delete(
-      `https://api.braintest.ir/v1/pay/discount/${transactionId}/`,
+      `${API_BASE}
+/pay/discount/${transactionId}/`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
 setDiscountMessage("");
 setDiscountStatus("");
@@ -212,11 +215,12 @@ const availableMethods = paymentMethods.filter(method =>
     }
 
     const res = await axios.post(
-      `https://api.braintest.ir/v1/pay/checkout/${transactionId}/`,
+      `${API_BASE}
+/pay/checkout/${transactionId}/`,
       { method: selectedMethod.id },
       {
         headers: { Authorization: `Bearer ${token}` },
-      }
+      },
     );
 
     if (res.data.url) {

@@ -5,12 +5,12 @@ import { FaPlus, FaMinus } from "react-icons/fa";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import { useCart } from "@/context/CartContext";
-
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 const MySwal = withReactContent(Swal);
 
 export default function CartControls({
   item,
-  apiUrl = "https://api.braintest.ir/v1/pay/cart/",
+  apiUrl = `${API_BASE}/pay/cart/`,
 }) {
   const [quantity, setQuantity] = useState(0);
   const [editing, setEditing] = useState(false);
@@ -241,52 +241,72 @@ export default function CartControls({
   };
 
   return (
-    <div className="d-flex align-items-center gap-2 justify-content-end w-100">
-      {!editing ? (
-        <button
-          onClick={handleAddClick}
-          className="btn btn-sm btn-light mb-2"
-          disabled={loading}
-        >
-          افزودن
-        </button>
-      ) : (
-        <div className="d-flex align-items-center gap-1">
-          <button
-            onClick={decrement}
-            className="btn btn-sm btn-outline-light"
-            disabled={loading}
-          >
-            <FaMinus />
-          </button>
-          <input
-            type="text"
-            inputMode="numeric"
-            value={quantity}
-            onChange={handleChange}
-            className="form-control form-control-sm text-center"
-            style={{ width: "60px" }}
-            disabled={loading}
-            aria-label="تعداد"
-          />
-          <button
-            onClick={increment}
-            className="btn btn-sm btn-outline-light"
-            disabled={loading || quantity >= 100}
-          >
-            <FaPlus />
-          </button>
-        </div>
-      )}
+    <div className="w-100">
+      <div className="d-flex flex-wrap justify-content-end gap-2">
+        {/* وقتی editing نیست، همان حالت افزودن + ارسال */}
+        {!editing ? (
+          <div className="d-flex flex-column flex-md-row">
+            <button
+              onClick={handleAddClick}
+              className="btn btn-sm btn-light mb-2 ms-2"
+              disabled={loading}
+            >
+              افزودن
+            </button>
+            <button
+              onClick={sendSingleItem}
+              className="btn btn-primary mb-2 d-flex align-items-center px-3"
+              disabled={loading}
+              title="ارسال به سرور"
+            >
+              {loading ? "در حال ارسال..." : "ارسال به سبد خرید"}
+            </button>
+          </div>
+        ) : (
+          // وقتی editing شد، دو ردیف برای دسکتاپ و تبلت
+          <div className="d-flex flex-column align-items-end gap-2 w-100">
+            {/* ردیف اول: افزایش/کاهش و اینپوت */}
+            <div className="d-flex align-items-center gap-1 order-1">
+              <button
+                onClick={decrement}
+                className="btn btn-sm btn-outline-light"
+                disabled={loading}
+              >
+                <FaMinus />
+              </button>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={quantity}
+                onChange={handleChange}
+                className="form-control form-control-sm text-center"
+                style={{ width: "60px" }}
+                disabled={loading}
+                aria-label="تعداد"
+              />
+              <button
+                onClick={increment}
+                className="btn btn-sm btn-outline-light"
+                disabled={loading || quantity >= 100}
+              >
+                <FaPlus />
+              </button>
+            </div>
 
-      <button
-        onClick={sendSingleItem}
-        className="btn btn-primary mb-2 d-flex align-items-center px-3"
-        disabled={loading}
-        title="ارسال به سرور"
-      >
-        {loading ? "در حال ارسال..." : " ارسال به سبد خرید"}
-      </button>
+            {/* ردیف دوم: ارسال به سبد خرید */}
+            <div className="order-2 mt-2 mt-md-0">
+              <button
+                onClick={sendSingleItem}
+                className="btn btn-primary d-flex align-items-center px-3"
+                disabled={loading}
+                title="ارسال به سرور"
+              >
+                {loading ? "در حال ارسال..." : "ارسال به سبد خرید"}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

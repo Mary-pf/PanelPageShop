@@ -7,6 +7,7 @@ import axios from "axios";
 import "@/app/complete-profile/complete.css";
 import { useLoading } from "@/context/LoadingContext";
 
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 export default function CompleteProfile() {
   const router = useRouter();
 
@@ -138,7 +139,7 @@ export default function CompleteProfile() {
       };
 
       const response = await axios.put(
-        "https://api.braintest.ir/v1/auth/",
+        `${API_BASE}/auth/`,
         payload,
         {
           headers: {

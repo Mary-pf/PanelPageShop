@@ -10,7 +10,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLoading } from "@/context/LoadingContext";
 import Swal from "sweetalert2";
 
-
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 const UserSettings = () => {
   const router = useRouter();
@@ -49,7 +49,7 @@ const UserSettings = () => {
           return;
         }
 
-        const res = await axios.get("https://api.braintest.ir/v1/auth", {
+        const res = await axios.get(`${API_BASE}/auth`, {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -93,7 +93,7 @@ const UserSettings = () => {
       };
 
       const response = await axios.put(
-        "https://api.braintest.ir/v1/auth",
+        `${API_BASE}/auth`,
         payload,
         { headers: { Authorization: `Bearer ${token}` } }
       );

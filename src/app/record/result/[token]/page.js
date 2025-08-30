@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { motion, useAnimation } from "framer-motion";
 import "bootstrap/dist/css/bootstrap.min.css";
-
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 export default function Page() {
   const params = useParams();
   const [htmlContent, setHtmlContent] = useState("");
@@ -78,7 +78,7 @@ export default function Page() {
       return;
     }
 
-    fetch(`https://api.braintest.ir/v1/roadmap/result/${token}`, {
+    fetch(`${API_BASE}/roadmap/result/${token}`, {
       headers: { Authorization: `Bearer ${authToken}` },
     })
       .then((res) => {

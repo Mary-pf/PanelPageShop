@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 export default function Page() {
   const params = useParams();
   const [htmlContent, setHtmlContent] = useState('');
@@ -18,15 +18,15 @@ export default function Page() {
     }
 
     if (!token) return;
-    fetch(`https://api.braintest.ir/v1/record/result/${token}`, {
+    fetch(`${API_BASE}/record/result/${token}`, {
       headers: { Authorization: `Bearer ${authToken}` },
     })
-      .then(res => {
+      .then((res) => {
         if (!res.ok) throw new Error(`Status ${res.status}`);
         return res.text();
       })
-      .then(html => setHtmlContent(html))
-      .catch(() => setError('خطای شبکه یا دریافت HTML.'));
+      .then((html) => setHtmlContent(html))
+      .catch(() => setError("خطای شبکه یا دریافت HTML."));
   }, [params]);
 
   if (error) {

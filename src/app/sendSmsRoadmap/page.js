@@ -6,6 +6,7 @@ import { FiTrash2 } from 'react-icons/fi';
 import Swal from 'sweetalert2';
 import { AiFillHome } from 'react-icons/ai';
 import { useRouter } from 'next/navigation';
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 const BulkSMSPage = () => {
   const router = useRouter();
@@ -36,7 +37,7 @@ const BulkSMSPage = () => {
       const token = localStorage.getItem('loginToken');
       if (!token) throw new Error('توکن ورود موجود نیست');
 
-      const res = await axios.get('https://api.braintest.ir/v1/roadmap/', {
+      const res = await axios.get(`${API_BASE}/roadmap/`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -257,7 +258,7 @@ const BulkSMSPage = () => {
     const payload = { receivers, ids };
 
     try {
-      const res = await fetch('https://api.braintest.ir/v1/roadmap/share/', {
+      const res = await fetch(`${API_BASE}/roadmap/share/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(payload),

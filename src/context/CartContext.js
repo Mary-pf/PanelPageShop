@@ -2,6 +2,7 @@
 
 import React, { createContext, useState, useContext, useEffect } from "react";
 import axios from "axios";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 const CartContext = createContext();
 
@@ -38,7 +39,7 @@ export const CartProvider = ({ children }) => {
     const fetchCartFromServer = async () => {
       setLoading(true);
       try {
-        const res = await axios.get("https://api.braintest.ir/v1/pay/cart/", {
+        const res = await axios.get(`${API_BASE}/pay/cart/`, {
           headers: { Authorization: `Bearer ${token}` },
         });
 
@@ -123,7 +124,6 @@ export const CartProvider = ({ children }) => {
   };
 
   const removeFromCart = async (id) => {
-    // اول محصول را پیدا کن
     const product = cartItems.find((item) => item.id === id);
     if (!product) {
       console.warn("محصول برای حذف یافت نشد");
@@ -150,12 +150,9 @@ export const CartProvider = ({ children }) => {
     }
 
     try {
-      await axios.delete(
-        `https://api.braintest.ir/v1/pay/cart/${product.productToken}/`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
+      await axios.delete(`${API_BASE}/pay/cart/${product.productToken}/`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
     } catch (error) {
       console.error("خطا در حذف محصول از سرور:", error);
     }
@@ -169,13 +166,30 @@ export const CartProvider = ({ children }) => {
       return;
     }
 
+    const token = localStorage.getItem("loginToken");
+
+    if (quantity <= 0) {
+      // از استیت حذف کن
+      setCartItems((prev) => prev.filter((item) => item.id !== id));
+
+      // اگر توکن بود از سرور هم حذف کن
+      if (token && product.productToken) {
+        try {
+          await axios.delete(`${API_BASE}/pay/cart/${product.productToken}/`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+        } catch (error) {
+          console.error("خطا در حذف محصول از سرور:", error);
+        }
+      }
+      return; // چون صفر شده، دیگه نیازی به PUT نیست
+    }
+
+    // اگر بزرگ‌تر از صفر بود:
     setCartItems((prev) =>
-      quantity <= 0
-        ? prev.filter((item) => item.id !== id)
-        : prev.map((item) => (item.id === id ? { ...item, quantity } : item)),
+      prev.map((item) => (item.id === id ? { ...item, quantity } : item)),
     );
 
-    const token = localStorage.getItem("loginToken");
     if (!token) {
       console.warn("توکن ورود موجود نیست، فقط محلی آپدیت شد.");
       return;
@@ -193,7 +207,7 @@ export const CartProvider = ({ children }) => {
       });
 
       await axios.put(
-        `https://api.braintest.ir/v1/pay/cart/${product.productToken}/`,
+        `${API_BASE}/pay/cart/${product.productToken}/`,
         {
           handler_id: product.handler_id,
           data: { id: product.handler_data?.id || product.id, count: quantity },
@@ -206,6 +220,7 @@ export const CartProvider = ({ children }) => {
       console.error("خطا در آپدیت تعداد محصول:", error);
     }
   };
+
 
   // پاک کردن کل سبد
   const clearCart = () => {

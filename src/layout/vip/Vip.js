@@ -49,7 +49,8 @@ useEffect(() => {
     try {
       showLoader?.("در حال دریافت بسته‌های VIP...");
       const token = localStorage.getItem("loginToken");
-      const res = await axios.get("https://api.braintest.ir/v1/public/products/", {
+      const res = await axios.get(`${API_BASE}
+/public/products/`, {
         headers: {
           "Content-Type": "application/json",
           ...(token && { Authorization: `Bearer ${token}` }),
@@ -110,7 +111,8 @@ useEffect(() => {
     showLoader?.("در حال ارسال درخواست خرید...");
 
     try {
-      const res = await fetch("https://api.braintest.ir/v1/pay/cart/", {
+      const res = await fetch(`${API_BASE}
+/pay/cart/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -6,7 +6,7 @@ import Swal from 'sweetalert2';
 import HTMLRenderer from './[recordId]/components/HTMLRenderer';
 import QuestionsRenderer from './[recordId]/components/QuestionsRenderer';
 import "@/app/quiz/[quizId]/question/[questionId]/question.css";
-
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 export default function QuestionPage() {
   
   const router = useRouter();
@@ -26,7 +26,7 @@ useEffect(() => {
         throw new Error("توکن یافت نشد.");
       }
 
-      const res = await fetch(`https://api.braintest.ir/v1/roadmap/${token}/`);
+      const res = await fetch(`${API_BASE}/roadmap/${token}/`);
       if (!res.ok) {
         throw new Error("خطا در دریافت سوالات");
       }
@@ -76,7 +76,7 @@ useEffect(() => {
       if (!token) throw new Error("توکن آزمون یافت نشد.");
 
       // ارسال پاسخ‌ها
-      const res = await fetch(`https://api.braintest.ir/v1/roadmap/${token}/`, {
+      const res = await fetch(`${API_BASE}/roadmap/${token}/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -98,16 +98,13 @@ useEffect(() => {
       if (inGenerateWaitlist === false) {
         // ارسال PATCH برای شروع تولید گزارش AI
         try {
-          const reportRes = await fetch(
-            `https://api.braintest.ir/v1/roadmap/${token}/`,
-            {
-              method: "PATCH",
-              headers: {
-                "Content-Type": "application/json",
-                Accept: "application/json",
-              },
-            }
-          );
+          const reportRes = await fetch(`${API_BASE}/roadmap/${token}/`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+          });
 
           if (!reportRes.ok) {
             const errorMsg = await reportRes.text();
