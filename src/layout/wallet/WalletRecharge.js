@@ -117,18 +117,15 @@ const topupAmountFromQuery = searchParams.get("topupAmount");
   }, [transactionId]);
 
   const handleApplyDiscount = async () => {
-    if (!discountCode) return;
+    if (!discountCode) return false;
 
     try {
       const token = localStorage.getItem("loginToken");
       const response = await axios.post(
-        `${API_BASE}
-/pay/discount/${transactionId}/${discountCode}/`,
+        `${API_BASE}/pay/discount/${transactionId}/${discountCode}/`,
         {},
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         },
       );
 
@@ -137,9 +134,9 @@ const topupAmountFromQuery = searchParams.get("topupAmount");
       setDiscountMessage(message || "کد تخفیف با موفقیت اعمال شد.");
       setDiscountStatus("valid");
 
-      // اینجا فراخوانی تابع اصلاح شد
       await fetchCheckoutInfo();
 
+      return true; // موفق
     } catch (error) {
       console.log(error);
 
@@ -147,33 +144,41 @@ const topupAmountFromQuery = searchParams.get("topupAmount");
       setDiscountMessage(msg);
       setDiscountStatus("invalid");
       setIsDiscountApplied(false);
+
+      return false; // ناموفق
     }
   };
-
 
 
 const handleRemoveDiscount = async () => {
   try {
     const token = localStorage.getItem("loginToken");
     const response = await axios.delete(
-      `${API_BASE}
-/pay/discount/${transactionId}/`,
+      `${API_BASE}/pay/discount/${transactionId}/`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       },
     );
-setDiscountMessage("");
-setDiscountStatus("");
 
     console.log("کد تخفیف حذف شد:", response.data);
-    // وضعیت مربوطه رو ریست کن
+
+    // ریست کردن state
+    setDiscountMessage("");
+    setDiscountStatus("");
+    setDiscountCode("");
+    setIsDiscountApplied(false);
+
+    // 🔹 دوباره گرفتن اطلاعات پرداخت
+    await fetchCheckoutInfo();
   } catch (error) {
-    console.error("خطا در حذف کد تخفیف:", error.response?.data || error.message);
+    console.error(
+      "خطا در حذف کد تخفیف:",
+      error.response?.data || error.message,
+    );
   }
 };
-
 
 
 const availableMethods = paymentMethods.filter(method =>
@@ -278,109 +283,107 @@ const availableMethods = paymentMethods.filter(method =>
           </div>
 
           {/* موجودی */}
-           <div className="wallet-balance-box mb-3 p-3 bg-light rounded shadow-sm">
-  <strong>جمع کل سفارش</strong>
-  <span className="txt-size text-primary fw-bold pe-3">
-  {toPersianNumber(paidAmount.toLocaleString())} تومان
-</span>
-</div>
+          <div className="wallet-balance-box mb-3 p-3 bg-light rounded shadow-sm">
+            <strong>جمع کل سفارش</strong>
+            <span className="txt-size text-primary fw-bold pe-3">
+              {toPersianNumber(paidAmount.toLocaleString())} تومان
+            </span>
+          </div>
 
-<div className="wallet-balance-box mb-3 p-3 bg-light rounded shadow-sm">
-  <strong>تخفیف شما</strong>
-  <span className="txt-size text-success fw-bold pe-3">
-  {toPersianNumber(discountAmount.toLocaleString())} تومان
-</span>
-</div>
+          <div className="wallet-balance-box mb-3 p-3 bg-light rounded shadow-sm">
+            <strong>تخفیف شما</strong>
+            <span className="txt-size text-success fw-bold pe-3">
+              {toPersianNumber(discountAmount.toLocaleString())} تومان
+            </span>
+          </div>
 
+          <div
+            className="input-group mb-3 summary-box position-relative"
+            dir="rtl"
+          >
+            <input
+              type="text"
+              className="form-control"
+              value={discountCode}
+              disabled={isDiscountApplied}
+              onChange={(e) => {
+                setDiscountCode(e.target.value);
 
-    <div className="input-group mb-3 summary-box position-relative" dir="rtl">
-<input
-  type="text"
-  className="form-control"
-  value={discountCode}
-  onChange={(e) => {
-    setDiscountCode(e.target.value);
+                // اگر دستی پاک شد، پیغام‌ها هم پاک بشن
+                if (e.target.value.trim() === "") {
+                  setIsDiscountApplied(false);
+                  setDiscountMessage("");
+                  setDiscountStatus("");
+                }
+              }}
+            />
 
-    // اگر کد دستی خالی شد، پیغام‌ها هم پاک بشن
-    if (e.target.value.trim() === "") {
-      setIsDiscountApplied(false);
-      setDiscountMessage("");
-      setDiscountStatus("");
-    }
-  }}
-/>
+            {/* دکمه اعمال یا حذف کد تخفیف */}
+            <button
+              className={`btn rounded-2 me-3 ${
+                isDiscountApplied ? "btn-outline-danger" : "btn-success"
+              }`}
+              type="button"
+              onClick={async () => {
+                if (isDiscountApplied) {
+                  await handleRemoveDiscount();
+                  setDiscountCode("");
+                  setDiscountAmount(0);
+                  setIsDiscountApplied(false);
+                  setDiscountMessage("");
+                  setDiscountStatus("");
+                } else {
+                  setLoading(true);
+                  const success = await handleApplyDiscount(); // فقط اگر موفق بود
+                  if (success) {
+                    setIsDiscountApplied(true);
+                  }
+                  setLoading(false);
+                }
+              }}
+              disabled={(!discountCode && !isDiscountApplied) || loading}
+            >
+              {isDiscountApplied ? "حذف" : "اعمال"}
+            </button>
+          </div>
 
-
-  {/* دکمه اعمال یا حذف کد تخفیف */}
-  <button
-    className={`btn rounded-2 me-3 ${isDiscountApplied ? "btn-outline-danger" : "btn-success"}`}
-    type="button"
-    onClick={async () => {
-      if (isDiscountApplied) {
-        await handleRemoveDiscount();
-        setDiscountCode("");
-        setDiscountAmount(0);
-        setIsDiscountApplied(false);
-        setDiscountMessage("");
-        setDiscountStatus("");
-      } else {
-        setLoading(true);
-        await handleApplyDiscount();
-        setIsDiscountApplied(true);
-        setLoading(false);
-      }
-    }}
-    disabled={(!discountCode && !isDiscountApplied) || loading}
-  >
-    {isDiscountApplied ? "حذف" : "اعمال"}
-  </button>
-</div>
-
-
-{discountMessage && (
-  <div
-    className={`mt-2 text-sm ${
-      discountStatus === "valid" ? "text-success" : "text-danger"
-    }`}
-  >
-    {discountMessage}
-  </div>
-)}
-
-
-
+          {discountMessage && (
+            <div
+              className={`mt-2 text-sm ${
+                discountStatus === "valid" ? "text-success" : "text-danger"
+              }`}
+            >
+              {discountMessage}
+            </div>
+          )}
 
           {/* روش پرداخت */}
           <div className="payment-methods mb-4">
-  <label>روش پرداخت</label>
-  <div className="d-flex gap-3">
-    {paymentMethods.map((method) => {
-  const isDisabled = !validPaymentMethods.includes(method.id);
-  return (
-    <div
-      key={method.id}
-      className={`payment-card ${selectedMethod?.id === method.id ? "selected" : ""}`}
-      onClick={() => {
-        if (!isDisabled) setSelectedMethod(method);
-      }}
-      style={{
-        "--selected-color": method.color,
-        "--selected-color-shadow": method.color + "80",
-        height: 50,
-        opacity: isDisabled ? 0.5 : 1,
-        cursor: isDisabled ? "not-allowed" : "pointer",
-      }}
-    >
-      <span style={{ fontSize: "14px" }}>{method.name}</span>
-    </div>
-  );
-})}
-
-  </div>
-</div>
-
-
-
+            <label>روش پرداخت</label>
+            <div className="d-flex gap-3">
+              {paymentMethods.map((method) => {
+                const isDisabled = !validPaymentMethods.includes(method.id);
+                return (
+                  <div
+                    key={method.id}
+                    className={`payment-card ${selectedMethod?.id === method.id ? "selected" : ""}`}
+                    onClick={() => {
+                      if (!isDisabled) setSelectedMethod(method);
+                    }}
+                    style={{
+                      "--selected-color": method.color,
+                      "--selected-color-shadow": method.color + "80",
+                      height: 50,
+                      opacity: isDisabled ? 0.5 : 1,
+                      cursor: isDisabled ? "not-allowed" : "pointer",
+                    }}
+                  >
+                    <span style={{ fontSize: "14px" }}>{method.name}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           {/* خلاصه و دکمه پرداخت */}
           <div className="summary-box">
@@ -390,25 +393,29 @@ const availableMethods = paymentMethods.filter(method =>
                 {toPersianNumber(paidAmount.toLocaleString())} تومان
               </div>
               {selectedMethod && (
-  <div className="mt-2" style={{ fontSize: "0.85rem", color: "#555" }}>
-    ۱۰٪ مالیات بر ارزش افزوده به مبلغ قابل پرداخت اضافه خواهد شد
-  </div>
-)}
+                <div
+                  className="mt-2"
+                  style={{ fontSize: "0.85rem", color: "#555" }}
+                >
+                  ۱۰٪ مالیات بر ارزش افزوده به مبلغ قابل پرداخت اضافه خواهد شد
+                </div>
+              )}
 
-              <div>روش پرداخت: {selectedMethod ? selectedMethod.name : "-"}</div>
+              <div>
+                روش پرداخت: {selectedMethod ? selectedMethod.name : "-"}
+              </div>
             </div>
-<button 
-  onClick={handlePay} 
-  disabled={isPaying}
->
-  {isPaying ? "در حال انتقال به درگاه..." : "پرداخت"}
-</button>
-
+            <button onClick={handlePay} disabled={isPaying}>
+              {isPaying ? "در حال انتقال به درگاه..." : "پرداخت"}
+            </button>
           </div>
 
           {/* پیام */}
           {message && (
-            <div className={`alert ${message.type === "success" ? "alert-success" : "alert-danger"} mt-3`} role="alert">
+            <div
+              className={`alert ${message.type === "success" ? "alert-success" : "alert-danger"} mt-3`}
+              role="alert"
+            >
               {message.text}
             </div>
           )}

@@ -230,10 +230,20 @@ export default function CompleteProfile() {
     }
   };
 
+  
+  useEffect(() => {
+    const prevClass = document.body.className;
+    document.body.classList.remove("light");
+    document.body.classList.add("wrapper");
+    return () => {
+      document.body.className = prevClass;
+    };
+  }, []);
 
 
   
   return (
+    <div className="page-wrapper">
     <div className="oval-bg">
       <div className="background-shape1" />
       <div className="background-shape2" />
@@ -276,6 +286,7 @@ export default function CompleteProfile() {
           )}
         </div>
       </form>
+    </div>
     </div>
   );
 }

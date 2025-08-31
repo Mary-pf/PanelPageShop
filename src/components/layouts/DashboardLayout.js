@@ -15,7 +15,7 @@ import VipStatus from '@/layout/vip/StatusVip';
 import StatusWallet from '@/layout/wallet/StatusWallet';
 import ConfirmModal from '@/components/ConfirmModal';
 import { useLoading } from '@/context/LoadingContext';
-import { useUser } from '@/context/UserContext'; // اتصال به UserContext
+import { useUser } from '@/context/UserContext';
 import WhatsAppButton from '@/layout/Support';
 
 import 'react-calendar/dist/Calendar.css';
@@ -32,9 +32,9 @@ const DashboardLayout = ({ children }) => {
   const router = useRouter();
   const userRef = useRef(null);
   const { showLoader, hideLoader } = useLoading();
-  const { user, logout, loadingUser } = useUser(); // گرفتن اطلاعات کاربر از context
+  const { user, logout, loadingUser } = useUser();
 
-  // 📌 وقتی کاربر لاگین نیست -> ریدایرکت به صفحه اصلی
+  
   useEffect(() => {
     if (!loadingUser && !user) {
       router.push('/');

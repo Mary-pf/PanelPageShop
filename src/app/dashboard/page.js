@@ -28,9 +28,10 @@ import { IoClose } from "react-icons/io5";
 // import { useRouter } from "next/navigation";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from '@/context/UserContext';
-
 import 'react-calendar/dist/Calendar.css';
+
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
+
 const Dashboard = () => {
   const [userName, setUserName] = useState("");
   const { user, loadingUser, logout } = useUser();
@@ -112,8 +113,8 @@ const { showLoader, hideLoader } = useLoading();
   }, [darkMode]);
 
   const handleLogout = () => {
-  logout();  // فقط از context استفاده می‌کنیم
-  router.push("/"); // برگشت به صفحه ورود
+  logout();
+  router.push("/");
 };
 
 

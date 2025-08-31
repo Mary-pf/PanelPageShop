@@ -27,7 +27,7 @@ const { showLoader, hideLoader } = useLoading();
     }
   }, []);
 
-  // هر بار که activeTab تغییر کرد، در localStorage ذخیره شود
+
   useEffect(() => {
     localStorage.setItem("activeTab", activeTab);
   }, [activeTab]);
