@@ -16,7 +16,7 @@ const Shop = () => {
   ];
   
   const [activeTab, setActiveTab] = useState("آزمون های روانشناختی");
-  const { hideLoader } = useLoading();
+const { showLoader, hideLoader } = useLoading();
   
  
 
@@ -34,7 +34,11 @@ const Shop = () => {
 
 
    useEffect(() => {
-    hideLoader();
+    showLoader("در حال بارگذاری...");
+    const timer = setTimeout(() => {
+      hideLoader();
+    }, 1000);
+ return () => clearTimeout(timer);
   }, []);
   const renderTabContent = () => {
     switch (activeTab) {

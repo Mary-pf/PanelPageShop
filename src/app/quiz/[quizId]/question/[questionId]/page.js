@@ -7,9 +7,9 @@ import HTMLRenderer from "./components/HTMLRenderer";
 import QuestionsRenderer from "./components/QuestionsRenderer";
 import "@/app/quiz/[quizId]/question/[questionId]/question.css";
 import axios from "axios";
+import { useLoading } from "@/context/LoadingContext";
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
-// تابع دانلود فایل JSON
 function downloadJsonFile(obj, filename = "data.json") {
   if (typeof window === "undefined") return;
   const jsonStr = JSON.stringify(obj, null, 2);
@@ -32,9 +32,9 @@ export default function QuestionPage() {
 
   const [questions, setQuestions] = useState([]);
   const [htmlContent, setHtmlContent] = useState("");
-  const [loading, setLoading] = useState(true);
 
-  // دریافت سوالات و تعیین حالت JSON یا HTML
+  const { showLoader, hideLoader } = useLoading();
+
   useEffect(() => {
     const fetchQuestions = async () => {
       if (!token) {
@@ -43,11 +43,11 @@ export default function QuestionPage() {
           title: "خطا",
           text: "توکن آزمون یافت نشد.",
         });
-        setLoading(false);
         return;
       }
 
       try {
+        showLoader("در حال دریافت سوالات...");
         const target = `${API_BASE}/record/${token}/`;
         const res = await fetch(target);
         const contentType = res.headers.get("content-type") || "";
@@ -60,7 +60,8 @@ export default function QuestionPage() {
           setQuestions(data.questions || []);
           setHtmlContent("");
         } else if (contentType.includes("text/html")) {
-          router.push(target); // استفاده از router
+          // برای HTML بهتره با window.location رفرش کنیم
+          window.location.href = target;
         } else {
           setQuestions([]);
           setHtmlContent("");
@@ -72,22 +73,21 @@ export default function QuestionPage() {
         }
       } catch (error) {
         console.error(error);
+        setQuestions([]);
+        setHtmlContent("");
         Swal.fire({
           icon: "error",
           title: "خطا",
           text: "مشکلی در دریافت سوالات پیش آمده است.",
         });
-        setQuestions([]);
-        setHtmlContent("");
       } finally {
-        setLoading(false);
+        hideLoader();
       }
     };
 
     fetchQuestions();
   }, [token, router]);
 
-  // ارسال نتایج به سرور با قابلیت ذخیره ناموفق در فایل .bt
   const handleSaveAnswers = useCallback(
     async (answers) => {
       if (!quizId) return;
@@ -116,14 +116,16 @@ export default function QuestionPage() {
       }
 
       try {
+        showLoader("در حال ارسال پاسخ‌ها...");
         const res = await axios.post(`${API_BASE}/record/${token}/`, {
           record,
         });
+
         Swal.fire({
           icon: "success",
           title: "آزمون ثبت شد",
-          text: "آزمون شما ثبت شد. برای مشاهده نتیجه به پنل خود مراجعه کنید و یا از برگزارکننده آزمون (متخصص، کلینیک، مدرسه و ...) نتیجه را دریافت کنید.",
-          showConfirmButton: true, // دکمه تأیید ساده
+          text: "آزمون شما ثبت شد. برای مشاهده نتیجه به پنل خود مراجعه کنید.",
+          showConfirmButton: true,
           confirmButtonText: "تایید",
         }).then(() => {
           const resultUrl = res?.data?.result_url;
@@ -131,22 +133,20 @@ export default function QuestionPage() {
         });
       } catch (error) {
         console.error(error);
-
-        // ذخیره فایل .bt در صورت خطا
         const errorData = error.response?.data || { message: error.message };
         downloadJsonFile({ record, errors: errorData }, `${token}.bt`);
-
         Swal.fire({
           icon: "error",
           title: "خطا در ثبت آزمون",
-          text: "مشکلی در ارسال داده‌ها رخ داد. فایل .bt دانلود شد و باید به پشتیبانی ارائه دهید.",
+          text: "فایل .bt دانلود شد و باید به پشتیبانی ارائه دهید.",
         });
+      } finally {
+        hideLoader();
       }
     },
-    [quizId, questions, token],
+    [quizId, questions, token, showLoader, hideLoader],
   );
 
-  if (loading) return <div>در حال بارگذاری سوالات...</div>;
   if (htmlContent) return <HTMLRenderer htmlContent={htmlContent} />;
 
   return <QuestionsRenderer questions={questions} onSave={handleSaveAnswers} />;

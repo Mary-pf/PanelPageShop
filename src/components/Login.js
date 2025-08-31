@@ -143,7 +143,7 @@ const Login = () => {
   const handleCodeInputChange = (e, index, values, setFieldValue) => {
     const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
     setFieldValue(`code[${index}]`, val);
-    setCodeError(""); // ریست ارور هنگام تایپ مجدد
+    setCodeError("");
 
     if (val && index > 0) codeInputsRef.current[index - 1]?.focus();
   };
