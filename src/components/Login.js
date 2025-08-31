@@ -127,14 +127,10 @@ const Login = () => {
         Alert("خطا", res.data.message || "کد نادرست", "error");
       }
     } catch (err) {
-      Alert(
-        "خطا",
-        err?.response?.data?.message || "کد تایید وارد شده صحیح نمی‌باشد.",
-        "error",
-      );
-    } finally {
-      hideLoader();
-      actions.setSubmitting(false);
+      setCodeError("کد تایید وارد شده صحیح نمی‌باشد.");
+      actions.resetForm({
+        values: { phone: phoneNumber, code: ["", "", "", "", ""] },
+      });
     }
   };
 
@@ -147,9 +143,11 @@ const Login = () => {
   const handleCodeInputChange = (e, index, values, setFieldValue) => {
     const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
     setFieldValue(`code[${index}]`, val);
+    setCodeError(""); // ریست ارور هنگام تایپ مجدد
 
     if (val && index > 0) codeInputsRef.current[index - 1]?.focus();
   };
+
 
   const handleKeyDown = (e, index, values) => {
     if (
