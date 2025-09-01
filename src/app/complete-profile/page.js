@@ -17,11 +17,17 @@ export default function CompleteProfile() {
       .required("وارد کردن نام الزامی است")
       .matches(/^[\u0600-\u06FF\s]+$/, "فقط حروف فارسی بدون عدد مجاز است")
       .test(
+        "no-numbers",
+        "نام نمی‌تواند شامل عدد فارسی یا انگلیسی باشد",
+        (value) => !/[0-9۰-۹]/.test(value),
+      )
+      .test(
         "no-forbidden-words",
         "نام نباید شامل واژه‌های غیرمجاز مانند «کلینیک» باشد",
-        (value) => !value || !forbiddenWords.some((w) => value.includes(w))
+        (value) => !forbiddenWords.some((w) => value?.includes(w)),
       ),
   });
+
 
   const [step, setStep] = useState(1);
   const [clinics, setClinics] = useState([]);
@@ -197,14 +203,18 @@ export default function CompleteProfile() {
               className="oval-input"
               placeholder="نام شما"
               value={formData.name}
-  onChange={(e) => {
-    // فقط حروف فارسی و فاصله مجاز است
-    const filtered = e.target.value.replace(/[^\u0600-\u06FF\s]/g, "");
-    setFormData(prev => ({ ...prev, name: filtered }));
-    setErrors(prev => ({ ...prev, name: undefined }));
-  }}
+              onChange={(e) => {
+                const filtered = e.target.value.replace(
+                  /[^\u0600-\u06FF\s]/g,
+                  "",
+                );
+                setFormData((prev) => ({ ...prev, name: filtered }));
+                setErrors((prev) => ({ ...prev, name: undefined }));
+              }}
             />
-            {errors.name && <div className="error my-2 pb-2">{errors.name}</div>}
+            {errors.name && (
+              <div className="error my-2 pb-2">{errors.name}</div>
+            )}
           </>
         );
       case 3:

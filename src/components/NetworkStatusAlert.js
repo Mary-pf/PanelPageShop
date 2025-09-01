@@ -18,45 +18,78 @@ const GlobalNetworkToast = () => {
   };
 
   const showToast = (type, userMessage, errorDetails = null, statusCode = null, redirectAfter = null) => {
-    const icons = { success: 'success', error: 'error', warning: 'warning', info: 'info' };
-    const colors = { success: '#16a34a', error: '#dc2626', warning: '#f59e0b', info: '#2563eb' };
+    const icons = {
+      success: "success",
+      error: "error",
+      warning: "warning",
+      info: "info",
+    };
+    const colors = {
+      success: "#16a34a",
+      error: "#dc2626",
+      warning: "#f59e0b",
+      info: "#2563eb",
+    };
 
-    if (errorDetails) console.error('Error Details:', errorDetails);
+    if (errorDetails) console.error("Error Details:", errorDetails);
 
     if (isAlertVisible.current) {
-      toastQueue.current.push({ type, title: userMessage, statusCode, redirectAfter });
+      toastQueue.current.push({
+        type,
+        title: userMessage,
+        statusCode,
+        redirectAfter,
+      });
       return;
     }
 
     isAlertVisible.current = true;
 
+    // 🔹 شرط واتساپ
+    // 🔹 شرط واتساپ
+    const shouldShowWhatsapp =
+      (statusCode === 400 && !errorDetails?.response?.data?.message) ||
+      statusCode === 403 ||
+      statusCode >= 500;
+
     const htmlContent = `
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span>${userMessage}</span>
-        ${statusCode ? `<span style="font-size:0.7rem; opacity:0.6; margin-left:8px;">${statusCode}</span>` : ''}
-      </div>
-      ${statusCode && (statusCode >= 400 && statusCode < 600) ? `<button id="sendSupportBtn" style="margin-top:5px; font-size:0.7rem; color:#fff; background:#25D366; border:none; border-radius:4px; padding:2px 5px; cursor:pointer;">ارسال به واتساپ پشتیبانی</button>` : ''}
-    `;
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <span>${userMessage}</span>
+${
+  statusCode
+    ? `<span style="font-size:0.8rem; font-weight:bold; margin-left:8px; color:#f87171;">${statusCode}</span>`
+    : ""
+}
+
+    </div>
+    ${
+      shouldShowWhatsapp
+        ? `<button id="sendSupportBtn" style="margin-top:5px; font-size:0.7rem; color:#fff; background:#25D366; border:none; border-radius:4px; padding:2px 5px; cursor:pointer;">ارسال به واتساپ پشتیبانی</button>`
+        : ""
+    }
+  `;
 
     Swal.fire({
       toast: true,
-      position: 'bottom-end',
+      position: "bottom-end",
       showConfirmButton: false,
       timer: 4000,
       timerProgressBar: true,
-      icon: icons[type] || 'info',
+      icon: icons[type] || "info",
       html: htmlContent,
-      background: 'rgba(0,0,0,0.85)',
-      color: colors[type] || '#fff',
+      background: "rgba(0,0,0,0.85)",
+      color: colors[type] || "#fff",
       didOpen: (toast) => {
-        toast.addEventListener('mouseenter', Swal.stopTimer);
-        toast.addEventListener('mouseleave', Swal.resumeTimer);
+        toast.addEventListener("mouseenter", Swal.stopTimer);
+        toast.addEventListener("mouseleave", Swal.resumeTimer);
 
-        const btn = toast.querySelector('#sendSupportBtn');
+        const btn = toast.querySelector("#sendSupportBtn");
         if (btn) {
-          btn.addEventListener('click', () => sendToWhatsapp(statusCode, userMessage));
+          btn.addEventListener("click", () =>
+            sendToWhatsapp(statusCode, userMessage),
+          );
         }
-      }
+      },
     }).then(() => {
       isAlertVisible.current = false;
 
@@ -66,10 +99,17 @@ const GlobalNetworkToast = () => {
 
       if (toastQueue.current.length > 0) {
         const nextToast = toastQueue.current.shift();
-        showToast(nextToast.type, nextToast.title, errorDetails, nextToast.statusCode, nextToast.redirectAfter);
+        showToast(
+          nextToast.type,
+          nextToast.title,
+          errorDetails,
+          nextToast.statusCode,
+          nextToast.redirectAfter,
+        );
       }
     });
   };
+
 
   // بررسی وضعیت اینترنت
   useEffect(() => {
@@ -105,7 +145,7 @@ const GlobalNetworkToast = () => {
 
         switch(status) {
           case 400: 
-            msg = `درخواست نامعتبر${serverMessage ? `: ${serverMessage}` : ''}`; 
+            msg = `${serverMessage ? `: ${serverMessage}` : ''}`; 
             type='error'; 
             break;
           case 401: 

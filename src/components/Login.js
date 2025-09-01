@@ -5,7 +5,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as Yup from "yup";
 import { sendCode, verifyCode } from "@/api/api";
-import { Alert } from "@/utils/alerts";
+// import { Alert } from "@/utils/alerts";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from "@/context/UserContext";
 import "@/app/css/stylelogin.css";

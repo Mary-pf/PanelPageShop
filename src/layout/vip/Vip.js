@@ -20,16 +20,66 @@ const toPersianNumber = (input) => {
 };
 
 const plansStatic = {
-  "1": { image: "/images/gold-logo.png", duration: "365 روز", features: ["مدل زئوس: بله","مدل افلاطون: بله","حالت‌های خاص: بله"], highlight: false },
-  "2": { image: "/images/silver-logo.png", duration: "365 روز", features: ["مدل زئوس: بله","مدل افلاطون: بله","حالت‌های خاص: بله"], highlight: true },
-  "3": { image: "/images/bronze-logo.png", duration: "365 روز", features: ["مدل زئوس: بله","مدل افلاطون: بله","حالت‌های خاص: بله"], highlight: false },
-  "4": { image: "/images/leather-logo.png", duration: "365 روز", features: ["مدل زئوس: بله","مدل افلاطون: بله","حالت‌های خاص: بله"], highlight: true },
-  "5": { image: "/images/carbon-logo.png", duration: "365 روز", features: ["مدل زئوس: بله","مدل افلاطون: بله","حالت‌های خاص: بله"], highlight: false },
-  "6": { image: "/images/ruby-logo.png", duration: "180 روز", features: ["مدل زئوس: بله","مدل افلاطون: بله","حالت‌های خاص: بله"], highlight: true },
-  "7": { image: "/images/jade-logo.png", duration: "180 روز", features: ["مدل زئوس: بله","مدل افلاطون: بله","حالت‌های خاص: بله"], highlight: false },
-  "8": { image: "/images/turquoise-logo.png", duration: "180 روز", features: ["مدل زئوس: بله","مدل افلاطون: بله","حالت‌های خاص: بله"], highlight: true },
-  "9": { image: "/images/water-logo.png", duration: "90 روز", features: ["مدل زئوس: -","مدل افلاطون: بله","حالت‌های خاص: -"], highlight: false },
-  "10": { image: "/images/soil-logo.png", duration: "90 روز", features: ["مدل زئوس: بله","مدل افلاطون: -","حالت‌های خاص: -"], highlight: true },
+  1: {
+    image: "/images/gold-logo.png",
+    duration: "365 روز",
+    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    highlight: false,
+  },
+  2: {
+    image: "/images/silver-logo.png",
+    duration: "365 روز",
+    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    highlight: true,
+  },
+  3: {
+    image: "/images/bronze-logo.png",
+    duration: "365 روز",
+    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    highlight: false,
+  },
+  4: {
+    image: "/images/leather-logo.png",
+    duration: "365 روز",
+    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    highlight: true,
+  },
+  5: {
+    image: "/images/carbon-logo.png",
+    duration: "365 روز",
+    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    highlight: false,
+  },
+  6: {
+    image: "/images/ruby-logo.png",
+    duration: "180 روز",
+    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    highlight: true,
+  },
+  7: {
+    image: "/images/jade-logo.png",
+    duration: "180 روز",
+    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    highlight: false,
+  },
+  8: {
+    image: "/images/turquoise-logo.png",
+    duration: "180 روز",
+    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    highlight: true,
+  },
+  9: {
+    image: "/images/water-logo.png",
+    duration: "90 روز",
+    features: ["مدل زئوس: -", "مدل افلاطون: بله", "حالت‌های خاص: -"],
+    highlight: false,
+  },
+  10: {
+    image: "/images/soil-logo.png",
+    duration: "90 روز",
+    features: ["مدل زئوس: بله", "مدل افلاطون: -", "حالت‌های خاص: -"],
+    highlight: true,
+  },
 };
 
 const VIP = () => {
@@ -38,55 +88,63 @@ const VIP = () => {
   const { addToCartServer, loading: cartLoading } = useCart();
   const [loading, setLoading] = useState(false);
 
+  const didFetchVIP = useRef(false);
 
-const didFetchVIP = useRef(false);
+  useEffect(() => {
+    if (didFetchVIP.current) return;
+    didFetchVIP.current = true;
 
-useEffect(() => {
-  if (didFetchVIP.current) return;
-  didFetchVIP.current = true;
+    const fetchVIPs = async () => {
+      try {
+        showLoader?.("در حال دریافت بسته‌های VIP...");
+        const token = localStorage.getItem("loginToken");
+        const res = await axios.get(
+          "https://api.braintest.ir/v1/public/products/",
+          {
+            headers: {
+              "Content-Type": "application/json",
+              ...(token && { Authorization: `Bearer ${token}` }),
+            },
+          },
+        );
 
-  const fetchVIPs = async () => {
-    try {
-      showLoader?.("در حال دریافت بسته‌های VIP...");
-      const token = localStorage.getItem("loginToken");
-      const res = await axios.get(`${API_BASE}
-/public/products/`, {
-        headers: {
-          "Content-Type": "application/json",
-          ...(token && { Authorization: `Bearer ${token}` }),
-        },
-      });
+        const vips = Array.isArray(res.data?.products?.vips)
+          ? res.data.products.vips
+          : [];
 
-      const vips = Array.isArray(res.data?.products?.vips) ? res.data.products.vips : [];
+        setPlans(
+          vips.map((item) => {
+            const id = item.handler_data?.id?.toString();
+            const staticData = plansStatic[id] || {};
+            return {
+              id,
+              title: item.title,
+              duration: staticData.duration || "",
+              priceValue: item.price,
+              price: item.price
+                ? toPersianNumber(String(item.price)) + " تومان"
+                : "رایگان",
+              image:
+                staticData.image ||
+                item.image ||
+                item.image_url ||
+                "/images/default.jpg",
+              features: staticData.features || item.features || [],
+              highlight: staticData.highlight || item.many === true,
+              handlerId: item.handler ?? item.handler_id ?? "vip",
+            };
+          }),
+        );
+      } catch (err) {
+        console.error("Error fetching VIP plans:", err);
+        showToast("دریافت بسته‌ها ناموفق بود. سپس تلاش کنید.", "danger");
+      } finally {
+        hideLoader?.();
+      }
+    };
 
-      setPlans(
-        vips.map((item) => {
-          const id = item.handler_data?.id?.toString();
-          const staticData = plansStatic[id] || {};
-          return {
-            id,
-            title: item.title,
-            duration: staticData.duration || "",
-            priceValue: item.price,
-            price: item.price ? toPersianNumber(String(item.price)) + " تومان" : "رایگان",
-            image: staticData.image || item.image || item.image_url || "/images/default.jpg",
-            features: staticData.features || item.features || [],
-            highlight: staticData.highlight || item.many === true,
-            handlerId: item.handler ?? item.handler_id ?? "vip",
-          };
-        })
-      );
-    } catch (err) {
-      console.error("Error fetching VIP plans:", err);
-      showToast("دریافت بسته‌ها ناموفق بود. سپس تلاش کنید.", "danger");
-    } finally {
-      hideLoader?.();
-    }
-  };
-
-  fetchVIPs();
-}, [showLoader, hideLoader, showToast]);
-
+    fetchVIPs();
+  }, [showLoader, hideLoader, showToast]);
 
   const handleBuyClick = async (plan) => {
     const token = localStorage.getItem("loginToken");
@@ -111,8 +169,7 @@ useEffect(() => {
     showLoader?.("در حال ارسال درخواست خرید...");
 
     try {
-      const res = await fetch(`${API_BASE}
-/pay/cart/`, {
+      const res = await fetch("https://api.braintest.ir/v1/pay/cart/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -123,11 +180,18 @@ useEffect(() => {
 
       const text = await res.text();
       let json = null;
-      try { json = JSON.parse(text); } catch {}
+      try {
+        json = JSON.parse(text);
+      } catch {}
 
       if (!res.ok) {
         const devMsgs = json?.devMessages;
-        showToast(devMsgs?.join("\n") || json?.message || `خطا در ارسال (HTTP ${res.status})`, "danger");
+        showToast(
+          devMsgs?.join("\n") ||
+            json?.message ||
+            `خطا در ارسال (HTTP ${res.status})`,
+          "danger",
+        );
         return;
       }
 
@@ -144,11 +208,15 @@ useEffect(() => {
   return (
     <div className="container my-5" dir="rtl">
       <h4 className="text-center mb-4 text-light">
-        <FaCrown className="mx-2" style={{ color: "#d9aa00", fontSize: "1.8rem" }} />
+        <FaCrown
+          className="mx-2"
+          style={{ color: "#d9aa00", fontSize: "1.8rem" }}
+        />
         بسته‌های VIP
       </h4>
       <p className="mb-4 text-center text-light">
-        - با خرید اشتراک VIP علاوه بر شارژ فوق‌العاده و دسترسی به تمام امکانات، از تخفیف استثنائی محصولات ما بهره‌مند خواهید شد!
+        - با خرید اشتراک VIP علاوه بر شارژ فوق‌العاده و دسترسی به تمام امکانات،
+        از تخفیف استثنائی محصولات ما بهره‌مند خواهید شد!
       </p>
 
       {plans.length === 0 ? (
@@ -167,11 +235,17 @@ useEffect(() => {
                       src={plan.image}
                       alt={plan.title}
                       className="mb-3 rounded-circle border border-secondary"
-                      style={{ width: "90px", height: "90px", objectFit: "cover" }}
+                      style={{
+                        width: "90px",
+                        height: "90px",
+                        objectFit: "cover",
+                      }}
                     />
                   )}
                   <h5 className="card-title fw-bold">{plan.title}</h5>
-                  <h6 className="card-subtitle mb-1 text-muted">{plan.duration}</h6>
+                  <h6 className="card-subtitle mb-1 text-muted">
+                    {plan.duration}
+                  </h6>
 
                   {plan.features?.length > 0 && (
                     <ul className="list-group list-group-flush my-3">
@@ -179,7 +253,10 @@ useEffect(() => {
                         <li
                           className="list-group-item text-end"
                           key={i}
-                          style={{ fontSize: "0.9rem", background: "transparent" }}
+                          style={{
+                            fontSize: "0.9rem",
+                            background: "transparent",
+                          }}
                         >
                           {toPersianNumber(feature)}
                         </li>
@@ -187,14 +264,20 @@ useEffect(() => {
                     </ul>
                   )}
 
-                  <h6 className="card-subtitle mb-3 text-muted">{plan.price}</h6>
+                  <h6 className="card-subtitle mb-3 text-muted">
+                    {plan.price}
+                  </h6>
 
                   <button
                     className="btn btn-outline-light rounded-pill px-4"
                     onClick={() => handleBuyClick(plan)}
                     disabled={loading || cartLoading}
                   >
-                    {plan.priceValue === 0 ? "رایگان" : loading ? "در حال ارسال..." : "ارسال به سبد خرید"}
+                    {plan.priceValue === 0
+                      ? "رایگان"
+                      : loading
+                        ? "در حال ارسال..."
+                        : "ارسال به سبد خرید"}
                   </button>
                 </div>
               </div>
