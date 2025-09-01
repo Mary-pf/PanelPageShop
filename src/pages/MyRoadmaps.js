@@ -33,7 +33,7 @@ const MyRoadmaps = () => {
   const [loading, setLoading] = useState(true);
   const [flippedCards, setFlippedCards] = useState({});
   const [showFilters, setShowFilters] = useState(false);
-    const { showLoader, hideLoader } = useLoading() || {};
+  const { showLoader, hideLoader } = useLoading() || {};
   // const { showLoader, hideLoader, showToast } = useGlobalUI();
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [roadmapOptions, setRoadmapOptions] = useState([]);
@@ -73,7 +73,10 @@ const MyRoadmaps = () => {
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === "Enter") fetchBoughtTests();
+    if (e.key === "Enter") {
+            e.preventDefault();
+            fetchBoughtTests();
+    } 
   };
 
   const resolveImage = async (testId) => `/images/${testId}.png`;
@@ -115,20 +118,37 @@ const MyRoadmaps = () => {
       setRoadmaps(roadmaps);
 
       if (roadmaps.length === 0) {
-        Swal.fire({
-          icon: "warning",
-          title: "!هیچ آزمونی خریداری نشده",
-          text: "برای مشاهده آزمون‌ها خرید آزمون  را کلیک کنید",
-          confirmButtonText: "خرید آزمون",
-          showCancelButton: true,
-          cancelButtonText: "برگشت",
-          reverseButtons: true,
-          width: "390px",
-        }).then(({ isConfirmed }) => {
-          if (isConfirmed) router.push("/shop");
-        });
+        if (
+          filters.q ||
+          filters.filter__profile__is_male ||
+          filters.filter__is_finished ||
+          filters.filter__roadmap__id
+        ) {
+          // حالت جستجو یا فیلتر: نتیجه‌ای یافت نشد
+          Swal.fire({
+            icon: "info",
+            title: "نتیجه‌ای یافت نشد",
+            text: "آزمونی مطابق فیلتر یا جستجوی شما پیدا نشد.",
+            confirmButtonText: "تأیید",
+            width: "390px",
+          });
+        } else {
+          Swal.fire({
+            icon: "warning",
+            title: "!هیچ آزمونی خریداری نشده",
+            text: "برای مشاهده آزمون‌ها خرید آزمون را کلیک کنید",
+            confirmButtonText: "خرید آزمون",
+            showCancelButton: true,
+            cancelButtonText: "برگشت",
+            reverseButtons: true,
+            width: "390px",
+          }).then(({ isConfirmed }) => {
+            if (isConfirmed) router.push("/shop");
+          });
+        }
         return;
       }
+
 
       const mappedTests = await Promise.all(
         roadmaps.map(async (roadmapItem) => {
@@ -182,7 +202,7 @@ const MyRoadmaps = () => {
             ),
             desc: `مناسب برای سنین ${roleProfile?.age ?? "-"} سال`,
             status: statusText,
-            smsStatus, // اضافه شد
+            smsStatus,
             doneDate,
             expireDate: null,
             authRequired: roadmapItem.auth_required ?? false,
@@ -279,7 +299,7 @@ const MyRoadmaps = () => {
   };
 
   useEffect(() => {
-    fetchBoughtTests();
+    fetchBoughtTests(true);
   }, [page, filters]); // وقتی صفحه یا فیلترها تغییر کنند
 
   const handleBulkPaste = () => {
@@ -476,6 +496,10 @@ const MyRoadmaps = () => {
           <Link
             href={`/record/${test.id}?token=${test.token}`}
             className="btn btn-dark btn-sm text-light"
+            style={{
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+            }}
           >
             شروع آزمون
           </Link>
@@ -841,7 +865,7 @@ const MyRoadmaps = () => {
                                 {test.status}
                               </span>
                             </p>
-                            <p className="mb-1 small">
+                            <p className="mb-2 small">
                               <strong>وضعیت پیامک: </strong>
                               <span className="badge sms-badge d-block">
                                 {test.smsStatus || "نامشخص"}
@@ -985,6 +1009,7 @@ const MyRoadmaps = () => {
         .sms-badge {
           background-color: #e0f7fa; /* رنگ زمینه روشن */
           color: #006064; /* رنگ متن */
+          margin-top:6px;
           font-weight: 500;
           padding: 0.25rem 0.5rem;
           border-radius: 0.5rem;

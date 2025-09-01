@@ -71,6 +71,7 @@ const LazyImage = ({ src, alt, className, style, fallback }) => {
 
 const MyCourses = () => {
   const router = useRouter();
+  const [noTestsAlertShown, setNoTestsAlertShown] = useState(false);
   const [boughtTests, setBoughtTests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [flippedCards, setFlippedCards] = useState({});
@@ -103,25 +104,33 @@ const MyCourses = () => {
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === "Enter") fetchBoughtTests();
+    if (e.key === "Enter"){
+      e.preventDefault();
+      fetchBoughtTests();
+    } 
+      
   };
 
-  const fetchBoughtTests = async () => {
-    setLoading(true);
-    showLoader();
-    setBoughtTests([]);
+  const fetchBoughtTests = async (background = false) => {
+    if (!background) {
+      setLoading(true);
+      showLoader();
+      setBoughtTests([]);
+    }
 
     try {
       const token = localStorage.getItem("loginToken");
       if (!token) {
-        setLoading(false);
-        hideLoader();
-        Swal.fire({
-          icon: "info",
-          title: "وارد نشده‌اید",
-          text: "ابتدا وارد شوید.",
-        });
-        router.push("/");
+        if (!background) {
+          setLoading(false);
+          hideLoader();
+          Swal.fire({
+            icon: "info",
+            title: "وارد نشده‌اید",
+            text: "ابتدا وارد شوید.",
+          });
+          router.push("/");
+        }
         return;
       }
 
@@ -132,17 +141,15 @@ const MyCourses = () => {
       });
 
       const response = await axios.get(
-        `${API_BASE}
-/record/?${query.toString()}`,
-        { headers: { Authorization: `Bearer ${token}` } },
+        `${API_BASE}/record/?${query.toString()}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
       );
 
       const records = response.data?.results?.records || [];
       const allTestsForFilter = response.data?.results?.records_filter || [];
       setTestOptions(allTestsForFilter);
-
-      setTotalRecords(response.data.count || 0);
-      setTotalPages(Math.ceil(response.data.count / pageSize));
 
       const mappedTests = records.map((record) => {
         const statusTextMap = {
@@ -176,7 +183,7 @@ const MyCourses = () => {
             : "",
           testUrl: record.result_url || null,
           status: statusText,
-          smsStatus, // وضعیت پیامک با شماره و تاریخ
+          smsStatus,
           doneDate: record.submit_on
             ? new Date(record.submit_on).toLocaleString("fa-IR", {
                 timeZone: "Asia/Tehran",
@@ -189,17 +196,22 @@ const MyCourses = () => {
       setBoughtTests(mappedTests);
     } catch (error) {
       console.error("خطا در دریافت آزمون‌ها:", error);
-      setBoughtTests([]);
-      Swal.fire({
-        icon: "error",
-        title: "خطا",
-        text: "مشکل در ارتباط با سرور",
-      });
+      if (!background) {
+        setBoughtTests([]);
+        Swal.fire({
+          icon: "error",
+          title: "خطا",
+          text: "مشکل در ارتباط با سرور",
+        });
+      }
     } finally {
-      setLoading(false);
-      hideLoader();
+      if (!background) {
+        setLoading(false);
+        hideLoader();
+      }
     }
   };
+
 
   useEffect(() => {
     const fetchTests = async () => {
@@ -224,6 +236,47 @@ const MyCourses = () => {
 
     fetchTests();
   }, []);
+
+useEffect(() => {
+  if (!loading && boughtTests.length === 0 && !noTestsAlertShown) {
+    setNoTestsAlertShown(true);
+
+    const isFilterActive =
+      filters.q ||
+      filters.filter__profile__is_male ||
+      filters.filter__is_finished ||
+      filters.filter__test__id;
+
+    if (isFilterActive) {
+      // حالت فیلتر: نتیجه‌ای یافت نشد
+      Swal.fire({
+        icon: "info",
+        title: "هیچ محصولی یافت نشد",
+        text: "محصولی با مشخصات انتخاب شده پیدا نشد.",
+        confirmButtonText: "باشه",
+      });
+    } else {
+      // حالت هیچ آزمونی وجود ندارد
+      Swal.fire({
+        title: "آزمونی یافت نشد",
+        text: "شما در حال حاضر آزمونی ندارید. برای خرید آزمون به صفحه محصولات مراجعه کنید.",
+        icon: "info",
+        showCancelButton: true,
+        confirmButtonText: "بازگشت",
+        cancelButtonText: "خرید محصولات",
+        reverseButtons: true,
+      }).then((result) => {
+        if (result.isConfirmed) {
+          router.back();
+        } else if (result.dismiss === Swal.DismissReason.cancel) {
+          router.push("/shop");
+        }
+      });
+    }
+  }
+}, [loading, boughtTests, router, noTestsAlertShown, filters]);
+
+
 
   useEffect(() => {
     fetchBoughtTests();
@@ -258,7 +311,7 @@ const MyCourses = () => {
   };
 
   useEffect(() => {
-    fetchBoughtTests();
+fetchBoughtTests(true);
   }, [page, filters]);
 
   const getStatusButton = (test) => {
@@ -493,6 +546,11 @@ const MyCourses = () => {
           <Link
             href={`/quiz/${quizId}?token=${test.token}`}
             className="btn btn-dark btn-sm text-light"
+            style={{
+              whiteSpace: "nowrap",
+              minWidth: "110px",
+              flexShrink: 0,
+            }}
           >
             شروع آزمون
           </Link>
@@ -851,7 +909,7 @@ const MyCourses = () => {
                                 {test.status}
                               </span>
                             </p>
-                            <p className="mb-1 small">
+                            <p className="mb-2 small">
                               <strong>وضعیت پیامک: </strong>
                               <span className="badge sms-badge">
                                 {test.smsStatus || "نامشخص"}
@@ -992,6 +1050,7 @@ const MyCourses = () => {
           font-weight: 500;
           padding: 0.25rem 0.5rem;
           border-radius: 0.5rem;
+          margin-top: 6px;
         }
 
         @media (max-width: 767.98px) {
