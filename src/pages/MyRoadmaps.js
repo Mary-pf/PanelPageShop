@@ -28,6 +28,7 @@ import { useRef } from "react";
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 const MyRoadmaps = () => {
   const router = useRouter();
+  const [localLoading, setLocalLoading] = useState(false);
   const [roadmaps, setRoadmaps] = useState([]);
   const [boughtTests, setBoughtTests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -74,17 +75,21 @@ const MyRoadmaps = () => {
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter") {
-            e.preventDefault();
-            fetchBoughtTests();
-    } 
+      e.preventDefault();
+      fetchBoughtTests();
+    }
   };
 
   const resolveImage = async (testId) => `/images/${testId}.png`;
 
-  const fetchBoughtTests = async () => {
-    setLoading(true);
-    showLoader();
-    setBoughtTests([]);
+  const fetchBoughtTests = async (showGlobalLoader = true) => {
+    if (showGlobalLoader) {
+      setLoading(true);
+      showLoader();
+    } else {
+      setLocalLoading(true);
+    }
+    // setBoughtTests([]);
 
     try {
       const token = localStorage.getItem("loginToken");
@@ -110,6 +115,8 @@ const MyRoadmaps = () => {
         { headers: { Authorization: `Bearer ${token}` } },
       );
 
+      
+
       const { results } = response.data;
       const roadmaps = [
         ...(results.roadmaps || []),
@@ -124,7 +131,6 @@ const MyRoadmaps = () => {
           filters.filter__is_finished ||
           filters.filter__roadmap__id
         ) {
-          // حالت جستجو یا فیلتر: نتیجه‌ای یافت نشد
           Swal.fire({
             icon: "info",
             title: "نتیجه‌ای یافت نشد",
@@ -148,7 +154,6 @@ const MyRoadmaps = () => {
         }
         return;
       }
-
 
       const mappedTests = await Promise.all(
         roadmaps.map(async (roadmapItem) => {
