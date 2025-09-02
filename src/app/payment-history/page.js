@@ -273,16 +273,51 @@ useEffect(() => {
 
   return (
     <DashboardLayout>
-      <div dir="rtl" className="py-5" style={{ minHeight: "100vh", fontFamily: "Vazirmatn, sans-serif", padding: "2rem 1rem" }}>
-        <div className="container" style={{ background: "rgba(255,255,255,0.1)", borderRadius: "1.5rem", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)", boxShadow: "inset 0 0 25px rgba(255,255,255,0.1),0 15px 35px rgba(0,0,0,0.4)", border: "1px solid rgba(255,255,255,0.2)", padding: "1rem" }}>
-          <div className="card shadow-lg rounded-4" style={{ border: "none", backgroundColor: "#fff", boxShadow: "0 10px 30px rgba(0,0,0,0.07)" }}>
+      <div
+        dir="rtl"
+        className="py-5"
+        style={{
+          minHeight: "100vh",
+          fontFamily: "Vazirmatn, sans-serif",
+          padding: "2rem 1rem",
+        }}
+      >
+        <div
+          className="container"
+          style={{
+            background: "rgba(255,255,255,0.1)",
+            borderRadius: "1.5rem",
+            backdropFilter: "blur(20px)",
+            WebkitBackdropFilter: "blur(20px)",
+            boxShadow:
+              "inset 0 0 25px rgba(255,255,255,0.1),0 15px 35px rgba(0,0,0,0.4)",
+            border: "1px solid rgba(255,255,255,0.2)",
+            padding: "1rem",
+          }}
+        >
+          <div
+            className="card shadow-lg rounded-4"
+            style={{
+              border: "none",
+              backgroundColor: "#fff",
+              boxShadow: "0 10px 30px rgba(0,0,0,0.07)",
+              
+              overflowX: "auto",
+            }}
+          >
             <div className="card-header d-flex flex-column gap-3 card-header-custom">
               <div className="mt-3">
-                <button className="btn btn-outline-dark btn-sm" onClick={handleShow}>
+                <button
+                  className="btn btn-outline-dark btn-sm"
+                  onClick={handleShow}
+                >
                   ثبت اطلاعات فاکتور
                 </button>
               </div>
-              <div className="d-flex align-items-center gap-2"><i className="bi bi-wallet2" style={{ fontSize: "1.5rem" }}></i>سابقه پرداخت‌ها</div>
+              <div className="d-flex align-items-center gap-2">
+                <i className="bi bi-wallet2" style={{ fontSize: "1.5rem" }}></i>
+                سابقه پرداخت‌ها
+              </div>
               <div className="d-flex flex-wrap align-items-center gap-3">
                 <input
                   type="search"
@@ -290,13 +325,19 @@ useEffect(() => {
                   className="form-control form-control-sm"
                   style={{ width: 200 }}
                   value={searchTerm}
-                  onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1);
+                  }}
                 />
                 <select
                   className="form-select form-select-sm"
                   style={{ width: 120 }}
                   value={statusFilter}
-                  onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
                 >
                   <option value="">همه</option>
                   <option value="1">موفق</option>
@@ -309,7 +350,10 @@ useEffect(() => {
                   className="form-select form-select-sm"
                   style={{ width: 140 }}
                   value={methodFilter}
-                  onChange={(e) => { setMethodFilter(e.target.value); setCurrentPage(1); }}
+                  onChange={(e) => {
+                    setMethodFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
                 >
                   <option value="">همه</option>
                   <option value="1">درگاه بانکی</option>
@@ -321,20 +365,38 @@ useEffect(() => {
 
             <div className="card-body p-2 p-md-3">
               {loadingPayments ? (
-                <div className="d-flex justify-content-center align-items-center" style={{ height: 200 }}>
+                <div
+                  className="d-flex justify-content-center align-items-center"
+                  style={{ height: 200 }}
+                >
                   <Spinner animation="border" variant="primary" />
                 </div>
               ) : (
                 <div className="table-responsive" style={{ overflowX: "auto" }}>
-                  <table className="table table-sm text-center mb-0" style={{ minWidth: 600 }}>
+                  <table
+                    className="table table-sm text-center mb-0"
+                    style={{ minWidth: 600 }}
+                  >
                     <thead className="bg-primary text-white">
                       <tr>
-                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>شماره سفارش</th>
-                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>مبلغ</th>
-                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>تاریخ</th>
-                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>روش پرداخت</th>
-                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>وضعیت</th>
-                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>فاکتور</th>
+                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
+                          شماره سفارش
+                        </th>
+                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
+                          مبلغ
+                        </th>
+                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
+                          تاریخ
+                        </th>
+                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
+                          روش پرداخت
+                        </th>
+                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
+                          وضعیت
+                        </th>
+                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
+                          فاکتور
+                        </th>
                       </tr>
                     </thead>
                     <tbody style={{ fontSize: "0.75rem" }}>
@@ -344,23 +406,32 @@ useEffect(() => {
                           <td>{formatPrice(p.paid_amount)}</td>
                           <td>{formatDate(p.submit_on)}</td>
                           <td>{getMethodText(p.method)}</td>
-                          <td><StatusBadge status={p.status} /></td>
+                          <td>
+                            <StatusBadge status={p.status} />
+                          </td>
                           <td>
                             <td>
-  {p.invoice_url ? (
-    <Link href={p.invoice_url} target="_blank" className="btn btn-sm btn-outline-primary">
-      مشاهده
-    </Link>
-  ) : (
-    <span>-</span>
-  )}
-</td>
-
+                              {p.invoice_url ? (
+                                <Link
+                                  href={p.invoice_url}
+                                  target="_blank"
+                                  className="btn btn-sm btn-outline-primary"
+                                >
+                                  مشاهده
+                                </Link>
+                              ) : (
+                                <span>-</span>
+                              )}
+                            </td>
                           </td>
                         </tr>
                       ))}
                       {paginatedPayments.length === 0 && (
-                        <tr><td colSpan={6} className="text-center py-4">هیچ پرداختی یافت نشد</td></tr>
+                        <tr>
+                          <td colSpan={6} className="text-center py-4">
+                            هیچ پرداختی یافت نشد
+                          </td>
+                        </tr>
                       )}
                     </tbody>
                   </table>
@@ -392,11 +463,18 @@ useEffect(() => {
           </Modal.Header>
           <Modal.Body>
             {loadingInvoice ? (
-              <div className="d-flex justify-content-center align-items-center" style={{ height: 150 }}>
+              <div
+                className="d-flex justify-content-center align-items-center"
+                style={{ height: 150 }}
+              >
                 <Spinner animation="border" variant="primary" />
               </div>
             ) : (
-              <InvoiceInfoForm formData={invoiceFormData} setFormData={setInvoiceFormData} onSaved={handleInvoiceSaved} />
+              <InvoiceInfoForm
+                formData={invoiceFormData}
+                setFormData={setInvoiceFormData}
+                onSaved={handleInvoiceSaved}
+              />
             )}
           </Modal.Body>
         </Modal>
