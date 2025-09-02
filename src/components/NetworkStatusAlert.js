@@ -183,32 +183,12 @@ ${
   // هندل خطاهای کلاینت
   useEffect(() => {
     const handleJsError = (message, source, lineno, colno, error) => {
-      const errorMessage = `
-  ${message}
-  ${source ? `فایل: ${source}` : ""}
-  ${lineno ? `خط: ${lineno}` : ""}${colno ? `، ستون: ${colno}` : ""}
-  ${error?.stack ? `<br/><pre>${error.stack}</pre>` : ""}
-  `;
-      showToast(
-        "error",
-        `خطای جاوااسکریپت رخ داد`,
-        { message, source, lineno, colno, error },
-        null,
-        null,
-        errorMessage,
-      );
+      showToast('error', `خطای جاوااسکریپت: ${message}`, { message, source, lineno, colno, error });
     };
-
 
     const handlePromiseRejection = (event) => {
-      const reason = event.reason;
-      const errorMessage = `
-    ${reason?.message || reason}
-    ${reason?.stack ? `<br/><pre>${reason.stack}</pre>` : ""}
-  `;
-      showToast("error", `Promise رد شد`, reason, null, null, errorMessage);
+      showToast('error', `${event.reason?.message || event.reason}`, event.reason);
     };
-
 
     window.addEventListener('error', handleJsError);
     window.addEventListener('unhandledrejection', handlePromiseRejection);

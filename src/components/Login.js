@@ -5,7 +5,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as Yup from "yup";
 import { sendCode, verifyCode } from "@/api/api";
-// import { Alert } from "@/utils/alerts";
+import { Alert } from "@/utils/alerts";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from "@/context/UserContext";
 import "@/app/css/stylelogin.css";
@@ -62,6 +62,7 @@ const Login = () => {
   });
 
   const handleSendCode = async (values, actions) => {
+    setCodeError(""); // ← پاک کردن ارور قبل از ارسال مجدد
     showLoader("در حال ارسال کد...");
     try {
       const englishPhone = toEnglishDigits(values.phone);
@@ -75,17 +76,28 @@ const Login = () => {
         Alert("خطا", res.data.message || "ارسال کد با خطا مواجه شد", "error");
       }
     } catch (err) {
-      Alert(
-        "خطا",
-        err?.response?.data?.message ||
-          "درخواست شما بیش از حد مجاز بوده است کمی بعد دوباره تلاش کنید",
-        "error",
-      );
+      const status = err.response?.status;
+      const serverMessage =
+        err.response?.data?.message || err.response?.data?.detail;
+
+      if (status === 429) {
+        setCodeError(
+          serverMessage ||
+            "تعداد درخواست‌ها زیاد بوده است. لطفاً کمی بعد دوباره تلاش کنید.",
+        );
+      } else if (serverMessage) {
+        setCodeError(`خطا: ${serverMessage} (کد ${status || "نامشخص"})`);
+      } else {
+        setCodeError(`خطای شبکه یا داخلی: ${err.message}`);
+      }
+
+      console.error("Send Code Error:", err);
     } finally {
       hideLoader();
       actions.setSubmitting(false);
     }
   };
+
 
   const handleVerifyCode = async (values, actions) => {
     const englishCode = values.code.map(toEnglishDigits).reverse().join("");
@@ -255,7 +267,10 @@ const Login = () => {
                           <button
                             type="button"
                             className="btn btn-link text-decoration-none"
-                            onClick={() => setStep(1)}
+                            onClick={() => {
+                              setStep(1);
+                              setCodeError(""); // ← این خط اضافه شود
+                            }}
                             style={{ fontSize: "0.9rem" }}
                           >
                             ویرایش شماره موبایل
