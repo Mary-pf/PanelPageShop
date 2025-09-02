@@ -293,6 +293,9 @@ useEffect(() => {
               "inset 0 0 25px rgba(255,255,255,0.1),0 15px 35px rgba(0,0,0,0.4)",
             border: "1px solid rgba(255,255,255,0.2)",
             padding: "1rem",
+            maxWidth: "100%",
+            // overflowX: "auto",
+            // overflowY: "auto",
           }}
         >
           <div
@@ -301,8 +304,7 @@ useEffect(() => {
               border: "none",
               backgroundColor: "#fff",
               boxShadow: "0 10px 30px rgba(0,0,0,0.07)",
-              
-              overflowX: "auto",
+              margin: "0 auto",
             }}
           >
             <div className="card-header d-flex flex-column gap-3 card-header-custom">
