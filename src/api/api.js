@@ -6,7 +6,7 @@ export const sendCode = (mobile, isAdmin = false) => {
     params: { mobile,
       ...(isAdmin ? {"as-admin": 1} : {}),
      },
-    timeout: 10000,
+    timeout: 30000,
   });
 };
 
@@ -33,7 +33,7 @@ export const addAlias = (mobile, token) => {
     { mobile },
     {
       headers: { Authorization: `Bearer ${token}` },
-      timeout: 100000,
+      timeout: 200000,
     },
   );
 };

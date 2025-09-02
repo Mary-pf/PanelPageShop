@@ -268,11 +268,11 @@ export default function CartControls({
             {/* ردیف اول: افزایش/کاهش و اینپوت */}
             <div className="d-flex align-items-center gap-1 order-1">
               <button
-                onClick={decrement}
+                onClick={increment}
                 className="btn btn-sm btn-outline-light"
-                disabled={loading}
+                disabled={loading || quantity >= 100}
               >
-                <FaMinus />
+                <FaPlus />
               </button>
               <input
                 type="text"
@@ -285,11 +285,11 @@ export default function CartControls({
                 aria-label="تعداد"
               />
               <button
-                onClick={increment}
+                onClick={decrement}
                 className="btn btn-sm btn-outline-light"
-                disabled={loading || quantity >= 100}
+                disabled={loading}
               >
-                <FaPlus />
+                <FaMinus />
               </button>
             </div>
 

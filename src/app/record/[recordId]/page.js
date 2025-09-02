@@ -165,7 +165,7 @@ export default function ProfileForm() {
       <hr
         style={{
           boxShadow: "10px 4px 6px rgba(19, 18, 18, 0.3)",
-          height: "1px;",
+          height: "1px",
         }}
       />
 

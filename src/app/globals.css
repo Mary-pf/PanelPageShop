@@ -184,6 +184,14 @@ body.dark .text-decoration-none {
   color: var(--clr-white) !important;
 }
 
+body.light .vip-title{
+  color: #333 !important;
+}
+
+body.dark .vip-title{
+  color: var(--clr-white) !important;
+}
+
 .sidebar.closed {
   transform: translateX(100%); /* بیرون از صفحه سمت راست */
   right: -240px;
