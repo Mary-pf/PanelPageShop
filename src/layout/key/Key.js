@@ -164,7 +164,7 @@ useEffect(() => {
         </label>
         <input
           type="text"
-          className="form-control text-center mb-3 rounded-4 bg-gray-800 border-0 text-white"
+          className="form-control text-center mb-3 rounded-4 bg-gray-800 border-0"
           placeholder="مثلا 50,000"
           value={customAmount}
           onChange={(e) => setCustomAmount(formatNumber(e.target.value))}

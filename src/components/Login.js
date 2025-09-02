@@ -228,25 +228,30 @@ const Login = () => {
                                   )
                                 }
                                 onKeyDown={(e) => handleKeyDown(e, idx, values)}
-                                className={`form-control text-center mx-1 ${
-                                  codeError ? "is-invalid" : ""
-                                }`}
+                                className="form-control text-center mx-1"
                                 style={{
                                   width: "50px",
                                   fontSize: "1.2rem",
                                   borderRadius: "6px",
-                                  border: "1px solid #ccc",
+                                  border: codeError
+                                    ? "1px solid #dc2626"
+                                    : "1px solid #ccc",
                                   textAlign: "center",
                                   direction: "rtl",
                                 }}
                               />
                             ))}
                           </div>
+
                           {codeError && (
-                            <div className="invalid-feedback d-block mb-2">
+                            <div
+                              className="invalid-feedback d-block mb-2"
+                              style={{ textAlign: "center" }}
+                            >
                               {codeError}
                             </div>
                           )}
+
                           <button
                             type="button"
                             className="btn btn-link text-decoration-none"

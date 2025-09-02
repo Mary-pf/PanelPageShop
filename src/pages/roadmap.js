@@ -504,8 +504,9 @@ export default function InfographicPage() {
                         onClick={() => {
                           if (recordToken && test) {
                             router.push(
-                              `/quiz/${test.test?.id}?token=${test.token}&role=${test.role}`,
+                              `/quiz/${test.test?.id}/question/1?token=${test.token}&role=${test.role}`,
                             );
+
                           } else {
                             alert("توکن یا آزمون یافت نشد!");
                           }
