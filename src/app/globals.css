@@ -135,20 +135,20 @@ h5, p {
   scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
 }
 .card-header-custom {
-  color: #fff;
-  border-top-left-radius: 1rem;
-  border-top-right-radius: 1rem;
-  padding: 1.25rem 1.5rem;
-  font-weight: 700;
-  font-size: 1.6rem;
+  color: #fff !important;
+  border-top-left-radius: 1rem !important;
+  border-top-right-radius: 1rem !important;
+  padding: 1.25rem 1.5rem !important;
+  font-weight: 700 !important;
+  font-size: 1.6rem !important;
 }
 
 body.light .card-header-custom {
-  background-color: var(--clr-primary-5);
+  background-color: var(--clr-primary-5) !important;
 }
 
 body.dark .card-header-custom {
-  background-image: linear-gradient(315deg, #4b6cb7 0%, #182848 74%);
+  background-image: linear-gradient(315deg, #4b6cb7 0%, #182848 74%) !important;
 }
 
 body.dark .close {

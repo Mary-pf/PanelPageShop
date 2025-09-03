@@ -23,7 +23,7 @@ export function middleware(request) {
 
       return NextResponse.redirect(new URL('/dashboard', request.url));
     } catch (e) {
-      return NextResponse.redirect(new URL('/login', request.url));
+      return NextResponse.redirect(new URL('/', request.url));
     }
   }
 

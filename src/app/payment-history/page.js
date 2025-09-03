@@ -273,7 +273,7 @@ useEffect(() => {
   };
 
   return (
-    // <DashboardLayout>
+    <DashboardLayout>
     <div
       dir="rtl"
       className="py-5"
@@ -283,7 +283,7 @@ useEffect(() => {
         padding: "2rem 1rem",
       }}
     >
-      <button
+      {/* <button
         onClick={() => router.push("/")}
         style={{
           position: "fixed",
@@ -294,12 +294,12 @@ useEffect(() => {
           borderRadius: "50%",
           border: "2px solid #666",
           backgroundColor: "#2c3e50",
-          color:"white",
+          color: "white",
           zIndex: 1050,
         }}
       >
         <AiFillHome size={24} />
-      </button>
+      </button> */}
       <div
         className="container"
         style={{
@@ -414,7 +414,10 @@ useEffect(() => {
                       <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
                         وضعیت
                       </th>
-                      <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
+                      <th
+                        style={{ fontSize: "0.8rem", padding: "0.5rem" }}
+                        className="text-lg-center"
+                      >
                         فاکتور
                       </th>
                     </tr>
@@ -429,7 +432,7 @@ useEffect(() => {
                         <td>
                           <StatusBadge status={p.status} />
                         </td>
-                        <td>
+                        <td className="text-lg-center">
                           {p.invoice_url ? (
                             <Link
                               href={p.invoice_url}
@@ -497,7 +500,7 @@ useEffect(() => {
         </Modal.Body>
       </Modal>
     </div>
-    // </DashboardLayout>
+     </DashboardLayout>
   );
 }
 

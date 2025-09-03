@@ -151,7 +151,7 @@ ${
           case 401: 
             msg = 'دسترسی غیرمجاز، لطفاً وارد شوید.'; 
             type='warning'; 
-            redirectAfter = '/login'; 
+            redirectAfter = '/'; 
             break;
           case 403: 
             msg = 'شما اجازه دسترسی به این بخش را ندارید. با پشتیبانی تماس بگیرید'; 
