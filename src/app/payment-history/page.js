@@ -21,6 +21,12 @@ function formatDate(dateString) {
   });
 }
 
+function toPersianDigits(str) {
+  if (!str) return "";
+  return str.toString().replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+}
+
+
 function formatPrice(amount = 0) {
   try {
     return Number(amount).toLocaleString("fa-IR") + " تومان";
@@ -274,16 +280,8 @@ useEffect(() => {
 
   return (
     <DashboardLayout>
-    <div
-      dir="rtl"
-      className="py-5"
-      style={{
-        minHeight: "100vh",
-        // fontFamily: "Vazirmatn, sans-serif",
-        padding: "2rem 1rem",
-      }}
-    >
-      {/* <button
+      <div className="payment-history-page py-5">
+        {/* <button
         onClick={() => router.push("/")}
         style={{
           position: "fixed",
@@ -300,207 +298,217 @@ useEffect(() => {
       >
         <AiFillHome size={24} />
       </button> */}
-      <div
-        className="container"
-        style={{
-          background: "rgba(255,255,255,0.1)",
-          borderRadius: "1.5rem",
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
-          boxShadow:
-            "inset 0 0 25px rgba(255,255,255,0.1),0 15px 35px rgba(0,0,0,0.4)",
-          border: "1px solid rgba(255,255,255,0.2)",
-          padding: "1rem",
-          maxWidth: "100%",
-          // overflowX: "auto",
-          // overflowY: "auto",
-        }}
-      >
         <div
-          className="card shadow-lg rounded-4"
+          className="container"
           style={{
-            border: "none",
-            backgroundColor: "#fff",
-            boxShadow: "0 10px 30px rgba(0,0,0,0.07)",
-            margin: "0 auto",
+            background: "rgba(255,255,255,0.1)",
+            borderRadius: "1.5rem",
+            backdropFilter: "blur(20px)",
+            WebkitBackdropFilter: "blur(20px)",
+            boxShadow:
+              "inset 0 0 25px rgba(255,255,255,0.1),0 15px 35px rgba(0,0,0,0.4)",
+            border: "1px solid rgba(255,255,255,0.2)",
+            padding: "1rem",
+            maxWidth: "100%",
+            // overflowX: "auto",
+            // overflowY: "auto",
           }}
         >
-          <div className="card-header d-flex flex-column gap-3 card-header-custom">
-            <div className="mt-3">
-              <button
-                className="btn btn-outline-dark btn-sm"
-                onClick={handleShow}
-              >
-                ثبت اطلاعات فاکتور
-              </button>
-            </div>
-            <div className="d-flex align-items-center gap-2">
-              <i className="bi bi-wallet2" style={{ fontSize: "1.5rem" }}></i>
-              سابقه پرداخت‌ها
-            </div>
-            <div className="d-flex flex-wrap align-items-center gap-3">
-              <input
-                type="search"
-                placeholder="جستجو شماره سفارش"
-                className="form-control form-control-sm"
-                style={{ width: 200 }}
-                value={searchTerm}
-                onChange={(e) => {
-                  setSearchTerm(e.target.value);
-                  setCurrentPage(1);
-                }}
-              />
-              <select
-                className="form-select form-select-sm"
-                style={{ width: 120 }}
-                value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value);
-                  setCurrentPage(1);
-                }}
-              >
-                <option value="">همه</option>
-                <option value="1">موفق</option>
-                <option value="0">ناموفق</option>
-                <option value="3">در انتظار</option>
-                <option value="4">ناتمام</option>
-              </select>
+          <div
+            className="card shadow-lg rounded-4"
+            style={{
+              border: "none",
+              backgroundColor: "#fff",
+              boxShadow: "0 10px 30px rgba(0,0,0,0.07)",
+              margin: "0 auto",
+            }}
+          >
+            <div className="card-header d-flex flex-column gap-3 card-header-custom">
+              <div className="mt-3">
+                <button
+                  className="btn btn-dark text-white btn-sm"
+                  onClick={handleShow}
+                >
+                  ثبت اطلاعات فاکتور
+                </button>
+              </div>
+              <div className="d-flex align-items-center gap-2">
+                <i className="bi bi-wallet2" style={{ fontSize: "1.5rem" }}></i>
+                سابقه پرداخت‌ها
+              </div>
+              <div className="d-flex flex-wrap align-items-center gap-3">
+                <input
+                  type="search"
+                  placeholder="جستجو شماره سفارش"
+                  className="form-control form-control-sm"
+                  style={{ width: 200 }}
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                />
+                <select
+                  className="form-select form-select-sm"
+                  style={{ width: 120 }}
+                  value={statusFilter}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                >
+                  <option value="">همه</option>
+                  <option value="1">موفق</option>
+                  <option value="0">ناموفق</option>
+                  <option value="3">در انتظار</option>
+                  <option value="4">ناتمام</option>
+                </select>
 
-              <select
-                className="form-select form-select-sm"
-                style={{ width: 140 }}
-                value={methodFilter}
-                onChange={(e) => {
-                  setMethodFilter(e.target.value);
-                  setCurrentPage(1);
-                }}
-              >
-                <option value="">همه</option>
-                <option value="1">درگاه بانکی</option>
-                <option value="2">کیف پول</option>
-                <option value="3">کارت به کارت</option>
-              </select>
+                <select
+                  className="form-select form-select-sm"
+                  style={{ width: 140 }}
+                  value={methodFilter}
+                  onChange={(e) => {
+                    setMethodFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                >
+                  <option value="">همه</option>
+                  <option value="1">درگاه بانکی</option>
+                  <option value="2">کیف پول</option>
+                  <option value="3">کارت به کارت</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="card-body p-2 p-md-3">
+              {loadingPayments ? (
+                <div
+                  className="d-flex justify-content-center align-items-center"
+                  style={{ height: 200 }}
+                >
+                  <Spinner animation="border" variant="primary" />
+                </div>
+              ) : (
+                <div className="table-responsive" style={{ overflowX: "auto" }}>
+                  <table
+                    className="table table-sm text-center mb-0"
+                    style={{ minWidth: 600 }}
+                  >
+                    <thead className="bg-primary text-white">
+                      <tr>
+                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
+                          شماره سفارش
+                        </th>
+                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
+                          مبلغ
+                        </th>
+                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
+                          تاریخ
+                        </th>
+                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
+                          روش پرداخت
+                        </th>
+                        <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
+                          وضعیت
+                        </th>
+                        <th
+                          style={{ fontSize: "0.8rem", padding: "0.5rem" }}
+                          className="text-lg-center"
+                        >
+                          فاکتور
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody style={{ fontSize: "0.75rem" }}>
+                      {paginatedPayments.map((p, index) => (
+                        <tr key={p.id || p.uid || index}>
+                          <td>{toPersianDigits(p.uid)}</td>
+                          <td>{formatPrice(p.paid_amount)}</td>
+                          <td>{formatDate(p.submit_on)}</td>
+                          <td>{getMethodText(p.method)}</td>
+                          <td>
+                            <StatusBadge status={p.status} />
+                          </td>
+                          <td className="text-lg-center">
+                            {p.invoice_url ? (
+                              <Link
+                                href={p.invoice_url}
+                                target="_blank"
+                                className="btn btn-sm btn-outline-primary"
+                              >
+                                مشاهده
+                              </Link>
+                            ) : (
+                              <span>-</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                      {paginatedPayments.length === 0 && (
+                        <tr>
+                          <td colSpan={6} className="text-center py-4">
+                            هیچ پرداختی یافت نشد
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="d-flex justify-content-center mt-3 gap-2 flex-wrap">
+                  {Array.from({ length: totalPages }, (_, i) => (
+                    <button
+                      key={i + 1}
+                      onClick={() => setCurrentPage(i + 1)}
+                      className={`btn btn-sm ${currentPage === i + 1 ? "btn-primary" : "btn-outline-primary"}`}
+                    >
+                      {i + 1}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
+        </div>
 
-          <div className="card-body p-2 p-md-3">
-            {loadingPayments ? (
+        {/* Modal ثبت اطلاعات فاکتور */}
+        <Modal show={showModal} onHide={handleClose} size="lg">
+          <Modal.Header closeButton>
+            <Modal.Title>ثبت اطلاعات فاکتور</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            {loadingInvoice ? (
               <div
                 className="d-flex justify-content-center align-items-center"
-                style={{ height: 200 }}
+                style={{ height: 150 }}
               >
                 <Spinner animation="border" variant="primary" />
               </div>
             ) : (
-              <div className="table-responsive" style={{ overflowX: "auto" }}>
-                <table
-                  className="table table-sm text-center mb-0"
-                  style={{ minWidth: 600 }}
-                >
-                  <thead className="bg-primary text-white">
-                    <tr>
-                      <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
-                        شماره سفارش
-                      </th>
-                      <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
-                        مبلغ
-                      </th>
-                      <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
-                        تاریخ
-                      </th>
-                      <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
-                        روش پرداخت
-                      </th>
-                      <th style={{ fontSize: "0.8rem", padding: "0.5rem" }}>
-                        وضعیت
-                      </th>
-                      <th
-                        style={{ fontSize: "0.8rem", padding: "0.5rem" }}
-                        className="text-lg-center"
-                      >
-                        فاکتور
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody style={{ fontSize: "0.75rem" }}>
-                    {paginatedPayments.map((p, index) => (
-                      <tr key={p.id || p.uid || index}>
-                        <td>{p.uid}</td>
-                        <td>{formatPrice(p.paid_amount)}</td>
-                        <td>{formatDate(p.submit_on)}</td>
-                        <td>{getMethodText(p.method)}</td>
-                        <td>
-                          <StatusBadge status={p.status} />
-                        </td>
-                        <td className="text-lg-center">
-                          {p.invoice_url ? (
-                            <Link
-                              href={p.invoice_url}
-                              target="_blank"
-                              className="btn btn-sm btn-outline-primary"
-                            >
-                              مشاهده
-                            </Link>
-                          ) : (
-                            <span>-</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                    {paginatedPayments.length === 0 && (
-                      <tr>
-                        <td colSpan={6} className="text-center py-4">
-                          هیچ پرداختی یافت نشد
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <InvoiceInfoForm
+                formData={invoiceFormData}
+                setFormData={setInvoiceFormData}
+                onSaved={handleInvoiceSaved}
+              />
             )}
-
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="d-flex justify-content-center mt-3 gap-2 flex-wrap">
-                {Array.from({ length: totalPages }, (_, i) => (
-                  <button
-                    key={i + 1}
-                    onClick={() => setCurrentPage(i + 1)}
-                    className={`btn btn-sm ${currentPage === i + 1 ? "btn-primary" : "btn-outline-primary"}`}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+          </Modal.Body>
+        </Modal>
       </div>
 
-      {/* Modal ثبت اطلاعات فاکتور */}
-      <Modal show={showModal} onHide={handleClose} size="lg">
-        <Modal.Header closeButton>
-          <Modal.Title>ثبت اطلاعات فاکتور</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          {loadingInvoice ? (
-            <div
-              className="d-flex justify-content-center align-items-center"
-              style={{ height: 150 }}
-            >
-              <Spinner animation="border" variant="primary" />
-            </div>
-          ) : (
-            <InvoiceInfoForm
-              formData={invoiceFormData}
-              setFormData={setInvoiceFormData}
-              onSaved={handleInvoiceSaved}
-            />
-          )}
-        </Modal.Body>
-      </Modal>
-    </div>
-     </DashboardLayout>
+      <style jsx>{`
+        @media (max-width: 700px) {
+          .payment-history-page {
+            direction: rtl;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+          }
+        }
+      `}</style>
+    </DashboardLayout>
   );
 }
 
