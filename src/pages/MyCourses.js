@@ -146,10 +146,13 @@ const MyCourses = () => {
           headers: { Authorization: `Bearer ${token}` },
         },
       );
+ const records = response.data?.results?.records || [];
+ const allTestsForFilter = response.data?.results?.records_filter || [];
+ setTestOptions(allTestsForFilter);
 
-      const records = response.data?.results?.records || [];
-      const allTestsForFilter = response.data?.results?.records_filter || [];
-      setTestOptions(allTestsForFilter);
+setTotalRecords(response.data.count || 0);
+setTotalPages(Math.max(1, Math.ceil((response.data.count || 0) / pageSize)));
+
 
       const mappedTests = records.map((record) => {
         const statusTextMap = {

@@ -159,6 +159,7 @@ body.dark .sidebar {
   background-color: var(--clr-grey-1) !important;
   color: var(--clr-white) !important;
 }
+
 .dark-logo {
   display: none;
 }
@@ -592,7 +593,7 @@ body.dark .text-muted {
 }
 
 .card .btn {
-  min-width: 36px;
+  /* min-width: 36px; */
   text-align: center;
 }
 
@@ -1784,4 +1785,5 @@ body.dash-bg {
   background-color: #fff; /* در صورت نیاز رنگ متفاوت */
   transition: all 0.2s ease;
 }
+
 

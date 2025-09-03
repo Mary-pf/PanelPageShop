@@ -11,7 +11,8 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import DateObject from "react-date-object";
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
-
+import * as Yup from "yup";
+import { ErrorMessage } from "formik";
 const LOCAL_KEY = "latest_forms";
 
 const today = new DateObject({ calendar: persian });
@@ -27,6 +28,13 @@ export default function ProfileForm() {
     mobile: "",
     birth: "",
     is_male: "true",
+  });
+
+  const validationSchema = Yup.object().shape({
+    name: Yup.string().required("نام اجباری است"),
+    mobile: Yup.string().required("شماره موبایل اجباری است"),
+    birth: Yup.date().required("تاریخ تولد اجباری است").nullable(),
+    is_male: Yup.string().required("لطفاً جنسیت را انتخاب کنید"),
   });
 
   const [savedForms, setSavedForms] = useState([]);
@@ -192,65 +200,36 @@ export default function ProfileForm() {
         <Formik
           initialValues={initialValues}
           enableReinitialize
+          validationSchema={validationSchema}
           onSubmit={handleSubmit}
         >
           {({ setFieldValue, values }) => (
             <Form>
               <div className="mb-4">
-                <label
-                  className="form-label"
-                  style={{
-                    fontWeight: "600",
-                    color: "#35478c",
-                    fontSize: "1rem",
-                  }}
-                >
-                  نام
-                </label>
+                <label className="form-label">نام</label>
                 <Field
                   name="name"
                   className="form-control shadow-sm"
                   placeholder="مثلاً علیرضا"
-                  autoComplete="off"
-                  style={{
-                    borderRadius: "10px",
-                    borderColor: "#ced4da",
-                    fontSize: "1rem",
-                    padding: "12px 15px",
-                    transition: "border-color 0.3s ease",
-                  }}
+                />
+                <ErrorMessage
+                  name="name"
+                  component="div"
+                  className="text-danger mt-1 small"
                 />
               </div>
 
               <div className="mb-4">
-                <label
-                  className="form-label"
-                  style={{
-                    fontWeight: "600",
-                    color: "#35478c",
-                    fontSize: "1rem",
-                  }}
-                >
-                  شماره موبایل
-                </label>
+                <label className="form-label">شماره موبایل</label>
                 <Field
                   name="mobile"
                   className="form-control shadow-sm"
                   placeholder="مثلاً ۰۹۱۲..."
-                  autoComplete="off"
-                  onChange={(e) =>
-                    setFieldValue(
-                      "mobile",
-                      e.target.value.replace(/[^\d۰-۹٠-٩]/g, ""),
-                    )
-                  }
-                  style={{
-                    borderRadius: "10px",
-                    borderColor: "#ced4da",
-                    fontSize: "1rem",
-                    padding: "12px 15px",
-                    transition: "border-color 0.3s ease",
-                  }}
+                />
+                <ErrorMessage
+                  name="mobile"
+                  component="div"
+                  className="text-danger mt-1 small"
                 />
               </div>
 
@@ -277,7 +256,11 @@ export default function ProfileForm() {
                   className="purple shadow-sm"
                   inputClass="form-control"
                   placeholder="انتخاب تاریخ"
-                  maxDate={today}
+                />
+                <ErrorMessage
+                  name="birth"
+                  component="div"
+                  className="text-danger mt-1 small"
                 />
               </div>
 

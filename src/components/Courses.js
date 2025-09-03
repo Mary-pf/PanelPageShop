@@ -228,11 +228,15 @@ useEffect(() => {
                   <div>
                     <h5 className="card-title fs-6">{exam.title}</h5>
                   </div>
-
                   <button
                     className="btn btn-sm btn-light ms-1 mt-1"
                     onClick={() => toggleFlip(exam.id)}
-                    style={{ borderRadius: "12px", color: "#f39c12", fontWeight: "bold" }}
+                    style={{
+                      borderRadius: "12px",
+                      color: "#f39c12",
+                      fontWeight: "bold",
+                      whiteSpace: "nowrap",
+                    }}
                   >
                     راهنما
                   </button>
@@ -251,16 +255,24 @@ useEffect(() => {
 
             <div className="flip-card-back bg-back text-white p-4 rounded">
               <p className="text-sm text-white">
-                {staticDescriptions[exam.slug] || staticDescriptions[exam.title] || "توضیحی برای این آزمون ثبت نشده است."}
+                {staticDescriptions[exam.slug] ||
+                  staticDescriptions[exam.title] ||
+                  "توضیحی برای این آزمون ثبت نشده است."}
               </p>
 
-              <Link href={`/tests/${exam.slug}`} className="btn btn-light btn-sm">
+              <Link
+                href={`/tests/${exam.slug}`}
+                className="btn btn-light btn-sm"
+              >
                 معرفی آزمون
               </Link>
               <button
                 className="btn btn-sm mt-2"
                 onClick={() => toggleFlip(exam.id)}
-                style={{ transform: "rotateX(180deg)", transition: "transform 0.6s ease" }}
+                style={{
+                  transform: "rotateX(180deg)",
+                  transition: "transform 0.6s ease",
+                }}
               >
                 <TbArrowBackUpDouble size={32} color="#fff" />
               </button>

@@ -24,6 +24,8 @@ export default function CartControls({
   }, [item]);
 
   const getToken = () => localStorage.getItem("loginToken");
+const toPersianDigits = (num) =>
+  String(num).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
 
   const decrement = () => {
     setQuantity((q) => {
@@ -42,9 +44,18 @@ export default function CartControls({
   };
 
   const handleChange = (e) => {
-    const digitsOnly = String(e.target.value || "").replace(/\D/g, "");
+    const raw = String(e.target.value || "");
+
+    // تبدیل اعداد فارسی به انگلیسی
+    const fixDigits = raw.replace(
+      /[۰-۹]/g,
+      (d) => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)],
+    );
+
+    const digitsOnly = fixDigits.replace(/\D/g, "");
     let val = parseInt(digitsOnly || "0", 10);
-    if (val > 100) val = 100; // اگر بیشتر از 100 شد، 100 بگذار
+
+    if (val > 100) val = 100; // محدود به حداکثر
     setQuantity(val);
     setEditing(val > 0);
   };
@@ -277,7 +288,7 @@ export default function CartControls({
               <input
                 type="text"
                 inputMode="numeric"
-                value={quantity}
+                value={toPersianDigits(quantity)}
                 onChange={handleChange}
                 className="form-control form-control-sm text-center"
                 style={{ width: "60px" }}

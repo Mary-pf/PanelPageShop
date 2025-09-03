@@ -113,91 +113,97 @@ useEffect(() => {
         <p className="text-center">در حال دریافت نقشه‌ها...</p>
       ) : (
         <div className="row g-3">
-          {roadmaps.map((item) => {
-            const isFlipped = flippedCards[item.id] || false;
+          {roadmaps.map((item, index) => {
+  const isFlipped = flippedCards[item.id] || false;
 
-            return (
-              <div key={item.id} className="col-12 col-md-6 col-lg-4">
-                <div className="flip-card-container">
-                  <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
-                    <div
-                      className="card h-100 shadow-sm d-flex flex-row"
-                      style={{ minHeight: 180 }}
-                    >
-                      {(item.image || staticImages[item.title]) && (
-                        <img
-                          loading="lazy"
-                          src={item.image || staticImages[item.title]}
-                          alt={item.title}
-                          className="img-fluid rounded-circle me-3 align-self-center"
-                          style={{ width: 100, height: 100, objectFit: "cover" }}
-                        />
-                      )}
+  const cardBgClass =
+    index % 2 === 0 ? "card-bg-light" : "card-bg-dark";
 
-                      <div
-                        className="card-body card-w d-flex flex-column justify-content-between"
-                        style={{ flex: 1 }}
-                      >
-                        <div className="d-flex justify-content-between align-items-start">
-                          <div>
-                            <h5 className="card-title fs-6">{item.title}</h5>
-                          </div>
-                                            <button
-                            className="btn btn-sm btn-light ms-1 mt-1"
-                            onClick={() => toggleFlip(item.id)}
-                            style={{
-                              borderRadius: "12px",
-                              color: "#f39c12",
-                              fontWeight: "bold",
-                              whiteSpace: "nowrap"
-                            }}>
-                            راهنما
-                          </button>
-                        </div>
-
-                        <p className="card-text fw-bold small">
-                          قیمت: {toPersianDigits(item.price.toLocaleString())} تومان
-                        </p>
-                        <div
-  className="d-flex align-items-center gap-2 mt-2 justify-content-end"
-  style={{ minHeight: "32px" }}
->
-  <div className="d-flex align-items-center gap-1">
-    <CartControls item={item} />
-  </div>
-</div>
-
-                      </div>
-                    </div>
-
-                    <div className="flip-card-back bg-back text-white p-4 rounded d-flex flex-column justify-content-between">
-                      <p className="text-sm text-white">
-                        {staticDescriptions[item.title] || "توضیحی برای این نقشه ثبت نشده است."}
-                      </p>
-
-                      <button
-                        className="btn btn-light btn-sm mb-2"
-                        style={{ width: "100px" }}
-                        onClick={() => handleNavigate(item.id)}
-                      >
-                        معرفی نقشه
-                      </button>
-
-                      <button
-                        className="btn btn-sm mt-1 align-self-start"
-                        onClick={() => toggleFlip(item.id)}
-                        style={{
-                          transform: "rotateX(180deg)",
-                          transition: "transform 0.6s ease",
-                        }}
-                      >
-                        <TbArrowBackUpDouble size={32} color="#fff" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
+  return (
+    <div key={item.id} className="col-12 col-md-6 col-lg-4">
+      <div className={`flip-card-container ${cardBgClass}`}>
+        <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
+          <div
+            className="card card-e h-100 shadow-sm d-flex flex-row"
+            style={{ minHeight: "190px" }}
+          >
+            {(item.image || staticImages[item.title]) && (
+              <img
+                loading="lazy"
+                src={item.image || staticImages[item.title]}
+                alt={item.title}
+                className="img-fluid rounded-circle me-3 align-self-center"
+                style={{ width: 100, height: 100, objectFit: "cover" }}
+              />
+            )}
+            <div
+              className="card-body card-w d-flex flex-column justify-content-between"
+              style={{ flex: 1 }}
+            >
+              <div className="d-flex justify-content-between align-items-start">
+                <h5 className="card-title fs-6">{item.title}</h5>
+                <button
+                  className="btn btn-sm btn-light ms-1 mt-1"
+                  onClick={() => toggleFlip(item.id)}
+                  style={{
+                    borderRadius: "12px",
+                    color: "#f39c12",
+                    fontWeight: "bold",
+                  }}
+                >
+                  راهنما
+                </button>
               </div>
-            );
+
+              <p className="card-text fw-bold small">
+                قیمت:{" "}
+                {item.price
+                  ? toPersianDigits(Number(item.price).toLocaleString())
+                  : "ناموجود"}{" "}
+                تومان
+              </p>
+
+              <div
+                className="d-flex align-items-center gap-2 mt-2 justify-content-end"
+                style={{ minHeight: "32px" }}
+              >
+                <CartControls item={item} />
+              </div>
+            </div>
+          </div>
+
+          <div className="flip-card-back bg-back text-white p-4 rounded d-flex flex-column justify-content-between">
+            <p className="text-sm text-white">
+              {staticDescriptions[item.title] ||
+                "توضیحی برای این نقشه ثبت نشده است."}
+            </p>
+
+            {/* دکمه‌ها کنار هم */}
+            <div className="d-flex justify-content-between gap-2 mt-2">
+              <button
+                className="btn btn-light btn-sm"
+                style={{ width: "100px" }}
+                onClick={() => handleNavigate(item.id)}
+              >
+                معرفی نقشه
+              </button>
+
+              <button
+                className="btn btn-sm"
+                onClick={() => toggleFlip(item.id)}
+                style={{
+                  transform: "rotateX(180deg)",
+                  transition: "transform 0.6s ease",
+                }}
+              >
+                <TbArrowBackUpDouble size={28} color="#fff" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
           })}
         </div>
       )}

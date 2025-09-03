@@ -192,7 +192,9 @@ const UserSettings = () => {
         }}
       >
         <Card.Body>
-          <h4 className="text-center mb-4 fw-bold text-success">ویرایش اطلاعات کاربری</h4>
+          <h4 className="text-center mb-4 fw-bold text-success">
+            ویرایش اطلاعات کاربری
+          </h4>
           <Form>
             <div className="d-flex flex-column gap-3">
               <Form.Group>
@@ -212,19 +214,19 @@ const UserSettings = () => {
                 </Form.Select>
               </Form.Group>
 
-             <Form.Group>
-  <Form.Label className="fw-semibold">نام</Form.Label>
-  <Form.Control
-    type="text"
-    value={userName}
-    onChange={(e) => {
-      const filtered = e.target.value.replace(/[^\u0600-\u06FF\s]/g, "");
-      setUserName(filtered);
-    }}
-    disabled={!editing}
-    className="shadow-sm w-100"
-  />
-</Form.Group>
+              <Form.Group>
+                <Form.Label className="fw-semibold">نام</Form.Label>
+                <Form.Control
+                  type="text"
+                  value={userName}
+                  onChange={(e) => {
+                    const filtered = e.target.value.replace(/[^آ-ی\s]/g, "");
+                    setUserName(filtered);
+                  }}
+                  disabled={!editing}
+                  className="shadow-sm w-100"
+                />
+              </Form.Group>
 
               <Form.Group>
                 <Form.Label className="fw-semibold">آدرس محل کار</Form.Label>
@@ -241,16 +243,28 @@ const UserSettings = () => {
             <div className="mt-4">
               {editing ? (
                 <div className="d-flex justify-content-between">
-                  <Button variant="success" onClick={handleSave} className="d-flex align-items-center gap-2 w-50 me-2">
+                  <Button
+                    variant="success"
+                    onClick={handleSave}
+                    className="d-flex align-items-center gap-2 w-50 me-2"
+                  >
                     <CheckCircle size={18} /> ذخیره اطلاعات
                   </Button>
-                  <Button variant="outline-secondary" onClick={handleCancel} className="d-flex align-items-center gap-2 w-50">
+                  <Button
+                    variant="outline-secondary"
+                    onClick={handleCancel}
+                    className="d-flex align-items-center gap-2 w-50"
+                  >
                     <XCircle size={18} /> لغو تغییرات
                   </Button>
                 </div>
               ) : (
                 <div className="text-center">
-                  <Button variant="outline-primary" onClick={() => setEditing(true)} className="d-flex align-items-center gap-2 px-4">
+                  <Button
+                    variant="outline-primary"
+                    onClick={() => setEditing(true)}
+                    className="d-flex align-items-center gap-2 px-4"
+                  >
                     <PencilSquare size={18} /> ویرایش اطلاعات
                   </Button>
                 </div>

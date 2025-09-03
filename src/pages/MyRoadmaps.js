@@ -115,7 +115,11 @@ const MyRoadmaps = () => {
         { headers: { Authorization: `Bearer ${token}` } },
       );
 
-      
+      // page management
+      setTotalRecords(response.data.count || 0);
+      setTotalPages(
+        Math.max(1, Math.ceil((response.data.count || 0) / pageSize)),
+      );
 
       const { results } = response.data;
       const roadmaps = [
