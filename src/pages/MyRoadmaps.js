@@ -13,54 +13,76 @@ import {
   FiX,
 } from "react-icons/fi";
 import { useLoading } from "@/context/LoadingContext";
-// import "@/components/cognitiveMap.css";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { IoIosArrowRoundForward } from "react-icons/io";
 import { TbArrowBackUpDouble } from "react-icons/tb";
-// import { useGlobalUI } from "@/context/GlobalUIContext";
-// import "./sweetAlert.css"
 import NameAgeGenderToggle from "@/pages/NameAgeGenderToggle";
-
-
 import { useRef } from "react";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
+
+const LazyImage = ({ src, alt, className, style, fallback }) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const imgRef = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 },
+    );
+    if (imgRef.current) observer.observe(imgRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  if (!isVisible) {
+    return (
+      <div
+        ref={imgRef}
+        style={{
+          width: style?.width || 100,
+          height: style?.height || 100,
+          borderRadius: "50%",
+          background: "#eee",
+        }}
+      />
+    );
+  }
+
+  return (
+    <img
+      ref={imgRef}
+      src={src}
+      alt={alt}
+      className={className}
+      style={style}
+      onError={(e) => {
+        e.currentTarget.onerror = null;
+        e.currentTarget.src = fallback || "/images/default.png";
+      }}
+    />
+  );
+};
+
 const MyRoadmaps = () => {
   const router = useRouter();
-  const [localLoading, setLocalLoading] = useState(false);
-  const [roadmaps, setRoadmaps] = useState([]);
+  const [noTestsAlertShown, setNoTestsAlertShown] = useState(false);
   const [boughtTests, setBoughtTests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [flippedCards, setFlippedCards] = useState({});
   const [showFilters, setShowFilters] = useState(false);
   const { showLoader, hideLoader } = useLoading() || {};
-  // const { showLoader, hideLoader, showToast } = useGlobalUI();
   const [searchValue, setSearchValue] = useState("");
-  const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [roadmapOptions, setRoadmapOptions] = useState([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
   const pageRadius = 2;
   const [totalRecords, setTotalRecords] = useState(0);
-  const [nextPageUrl, setNextPageUrl] = useState(null);
-  const [prevPageUrl, setPrevPageUrl] = useState(null);
-
-  const selectStyle = {
-    borderRadius: "0.7rem",
-    padding: "0.55rem 1.2rem",
-    color: "#222",
-    backgroundColor: "#f9f9f9",
-    border: "1.5px solid #ccc",
-    boxShadow: "inset 0 2px 6px rgba(0,0,0,0.05)",
-    fontWeight: "500",
-    cursor: "pointer",
-    transition: "border-color 0.3s ease, box-shadow 0.3s ease",
-    flex: "1 1 120px",
-    minWidth: "120px",
-    textIndent: "1.5rem",
-  };
 
   const [filters, setFilters] = useState({
     q: "",
@@ -76,6 +98,7 @@ const MyRoadmaps = () => {
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
+    setPage(1); // ریست کردن صفحه به 1 بعد از تغییر فیلتر
   };
 
   const handleSearch = () => {
@@ -83,7 +106,7 @@ const MyRoadmaps = () => {
       ...prev,
       q: searchValue,
     }));
-    fetchBoughtTests(false);
+    setPage(1); // ریست کردن صفحه به 1 بعد از جستجو
   };
 
   const handleKeyDown = (e) => {
@@ -93,73 +116,77 @@ const MyRoadmaps = () => {
     }
   };
 
-  const resolveImage = async (testId) => `/images/${testId}.png`;
-
-  const fetchBoughtTests = async (showGlobalLoader = true) => {
-    if (showGlobalLoader) {
-  setLoading(true);
-  showLoader();
-} else {
-  setLocalLoading(true);
-}    // setBoughtTests([]);
+  const fetchBoughtTests = async (background = false) => {
+    if (!background) {
+      setLoading(true);
+      showLoader();
+      setBoughtTests([]);
+    }
 
     try {
       const token = localStorage.getItem("loginToken");
       if (!token) {
-        await Swal.fire({
-          icon: "info",
-          title: "وارد نشده‌اید",
-          text: "برای مشاهده آزمون‌های خریداری‌شده، ابتدا وارد شوید.",
-          confirmButtonText: "ورود",
-        });
-        router.push("/");
+        if (!background) {
+          setLoading(false);
+          hideLoader();
+          await Swal.fire({
+            icon: "info",
+            title: "وارد نشده‌اید",
+            text: "برای مشاهده آزمون‌های خریداری‌شده، ابتدا وارد شوید.",
+            confirmButtonText: "ورود",
+          });
+          router.push("/");
+        }
         return;
       }
 
-      const query = new URLSearchParams();
-      for (const key in filters) {
-        if (filters[key] !== "") query.append(key, filters[key]);
-      }
+      const query = new URLSearchParams({
+        ...filters,
+        page: page,
+        page_size: pageSize,
+      });
 
       const response = await axios.get(
-        `${API_BASE}
-/roadmap/?${query.toString()}`,
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
-
-      // page management
-      setTotalRecords(response.data.count || 0);
-      setTotalPages(
-        Math.max(1, Math.ceil((response.data.count || 0) / pageSize)),
+        `${API_BASE}/roadmap/?${query.toString()}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
       );
 
       const { results } = response.data;
-      const roadmaps = [
-        ...(results.roadmaps || []),
-        ...(results.roadmaps_filter || []),
-      ];
-      setRoadmaps(roadmaps);
+      const roadmaps = results.roadmaps || [];
+      const allRoadmapsForFilter = results.roadmaps_filter || [];
+      setRoadmapOptions(allRoadmapsForFilter);
 
-      if (roadmaps.length === 0) {
-        if (
+      const totalRecords = roadmaps.length || 0;
+      setTotalRecords(totalRecords);
+      const calculatedTotalPages = Math.max(
+        1,
+        Math.ceil(totalRecords / pageSize),
+      );
+      setTotalPages(calculatedTotalPages);
+
+      if (roadmaps.length === 0 && !background) {
+        const isFilterActive =
           filters.q ||
           filters.filter__profile__is_male ||
-          filters.filter__is_finished ||
-          filters.filter__roadmap__id
-        ) {
+          filters.filter__status ||
+          filters.filter__roadmap__id;
+
+        if (isFilterActive) {
           Swal.fire({
             icon: "info",
             title: "نتیجه‌ای یافت نشد",
-            text: "آزمونی مطابق فیلتر یا جستجوی شما پیدا نشد.",
+            text: "نقشه شناختی مطابق فیلتر یا جستجوی شما پیدا نشد.",
             confirmButtonText: "تأیید",
             width: "390px",
           });
         } else {
           Swal.fire({
             icon: "warning",
-            title: "!هیچ آزمونی خریداری نشده",
-            text: "برای مشاهده آزمون‌ها خرید آزمون را کلیک کنید",
-            confirmButtonText: "خرید آزمون",
+            title: "هیچ نقشه شناختی خریداری نشده",
+            text: "برای مشاهده نقشه‌ها خرید نقشه شناخت را کلیک کنید",
+            confirmButtonText: "خرید نقشه شناخت",
             showCancelButton: true,
             cancelButtonText: "برگشت",
             reverseButtons: true,
@@ -168,7 +195,6 @@ const MyRoadmaps = () => {
             if (isConfirmed) router.push("/shop");
           });
         }
-        return;
       }
 
       const mappedTests = await Promise.all(
@@ -196,7 +222,6 @@ const MyRoadmaps = () => {
             ? new Date(lastTestRecord.submit_on).toLocaleDateString("fa-IR")
             : null;
 
-          // وضعیت پیامک با شماره و تاریخ ارسال
           let smsStatus = "پیامک ارسال نشده";
           if (roadmapItem.sms?.mobile) {
             smsStatus = `پیامک به شماره ${roadmapItem.sms.mobile} ارسال شد`;
@@ -215,12 +240,10 @@ const MyRoadmaps = () => {
             title:
               roadmapItem.roadmap?.title ||
               roadmapItem.title ||
-              `آزمون ${roadmapItem.id}`,
+              `نقشه شناخت ${roadmapItem.id}`,
             description: `وضعیت: ${statusText}`,
             price: 0,
-            image: await resolveImage(
-              roadmapItem.roadmap?.id || roadmapItem.id,
-            ),
+            image: `/images/${roadmapItem.roadmap?.id || roadmapItem.id}.png`,
             desc: `مناسب برای سنین ${roleProfile?.age ?? "-"} سال`,
             status: statusText,
             smsStatus,
@@ -262,53 +285,29 @@ const MyRoadmaps = () => {
       );
 
       setBoughtTests(mappedTests);
+      setNoTestsAlertShown(false);
     } catch (error) {
-      console.error("خطا در دریافت آزمون‌ها:", error);
-      setBoughtTests([]);
-      await Swal.fire({
-        icon: "error",
-        title: "خطا در دریافت داده‌ها",
-        text: "مشکلی در ارتباط با سرور رخ داده است.",
-        confirmButtonText: "تأیید",
-      });
+      console.error("خطا در دریافت نقشه شناخت‌ها:", error);
+      if (!background) {
+        setBoughtTests([]);
+        await Swal.fire({
+          icon: "error",
+          title: "خطا در دریافت داده‌ها",
+          text: "مشکلی در ارتباط با سرور رخ داده است.",
+          confirmButtonText: "تأیید",
+        });
+      }
     } finally {
-      setLoading(false);
-      hideLoader();
+      if (!background) {
+        setLoading(false);
+        hideLoader();
+      }
     }
   };
 
   useEffect(() => {
-    const fetchRoadmaps = async () => {
-      try {
-        const token = localStorage.getItem("loginToken");
-        if (!token) return;
-
-        const { data } = await axios.get(
-          `${API_BASE}
-/roadmap/`,
-          { headers: { Authorization: `Bearer ${token}` } },
-        );
-
-        const list = Array.isArray(data.results?.roadmaps)
-          ? data.results.roadmaps
-          : [];
-
-        console.log("list to map:", list);
-
-        const options = list.map((item) => ({
-          id: item.roadmap.id,
-          title: item.roadmap.title,
-        }));
-
-        console.log("options to set:", options);
-        setRoadmapOptions(options);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-
-    fetchRoadmaps();
-  }, []);
+    fetchBoughtTests();
+  }, [page, filters]);
 
   const toggleFlip = (id) => {
     setFlippedCards((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -318,11 +317,6 @@ const MyRoadmaps = () => {
     if (newPage < 1 || newPage > totalPages) return;
     setPage(newPage);
   };
-  
-useEffect(() => {
-  fetchBoughtTests(true);
-}, [page, filters]);
-
 
   const handleBulkPaste = () => {
     router.push("/sendSmsRoadmap");
@@ -333,8 +327,7 @@ useEffect(() => {
       try {
         const token = localStorage.getItem("loginToken");
         const res = await axios.get(
-          `${API_BASE}
-/roadmap/share/${test.token}/`,
+          `${API_BASE}/roadmap/share/${test.token}/`,
           {
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -549,8 +542,7 @@ useEffect(() => {
                 if (!token) throw new Error("توکن ورود یافت نشد");
 
                 await axios.post(
-                  `${API_BASE}
-/roadmap/rollback/${test.token}/`,
+                  `${API_BASE}/roadmap/rollback/${test.token}/`,
                   {},
                   { headers: { Authorization: `Bearer ${token}` } },
                 );
@@ -563,8 +555,9 @@ useEffect(() => {
                   showConfirmButton: false,
                 });
 
-                // بازگشت به صفحه کیف پول بعد از 2 ثانیه
-                // setTimeout(() => router.push("/wallet"), 2000);
+                setBoughtTests((prev) =>
+                  prev.filter((t) => t.token !== test.token),
+                );
               } catch (error) {
                 console.error(error);
                 Swal.fire({
@@ -595,14 +588,10 @@ useEffect(() => {
     }
   };
 
-    if (loading)
-      return <p className="text-center mt-5">در حال بارگذاری نقشه شناخت‌ها ...</p>;
-
-
-  // useEffect(() => {
-  //   showLoader?.("در حال دریافت نقشه شناخت‌های من...");
-  //   fetchBoughtTests().finally(() => hideLoader?.());
-  // }, []);
+  if (loading)
+    return (
+      <p className="text-center mt-5">در حال بارگذاری نقشه شناخت‌ها ...</p>
+    );
 
   return (
     <DashboardLayout>
@@ -615,7 +604,6 @@ useEffect(() => {
             textAlign: "center",
             width: "30vw",
             boxShadow: "inset -4px 2px 55px 18px rgba(224, 224, 229, 1)",
-            // backgroundImage: "url('/images/Aesthetic wallpaper for phone.jpeg')"
           }}
         >
           <h4 className="fw-bold mb-0" style={{ color: "#2c3e50" }}>
@@ -623,13 +611,12 @@ useEffect(() => {
           </h4>
         </div>
       </div>
-      {/* فیلترها */}
+
       <div
         className="container py-4 d-flex"
         dir="rtl"
         style={{ maxWidth: "1180px" }}
       >
-        {/* سایدبار فیلترها */}
         {showFilters && (
           <div
             className="border rounded-3 p-3 shadow-sm animate__animated"
@@ -640,7 +627,6 @@ useEffect(() => {
               borderRadius: "1rem",
               boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
               border: "1px solid rgba(255, 255, 255, 0.25)",
-
               width: "250px",
               position: "sticky",
               top: "1rem",
@@ -651,14 +637,15 @@ useEffect(() => {
           >
             <button
               className="btn btn-outline-danger mb-3 w-100"
-              onClick={() =>
+              onClick={() => {
                 setFilters({
                   q: "",
                   filter__profile__is_male: "",
-                  filter__is_finished: "",
+                  filter__status: "",
                   filter__roadmap__id: "",
-                })
-              }
+                });
+                setPage(1);
+              }}
             >
               حذف فیلترها
             </button>
@@ -676,15 +663,16 @@ useEffect(() => {
             </select>
 
             <select
-              name="filter__is_finished"
-              value={filters.filter__is_finished}
+              name="filter__status"
+              value={filters.filter__status}
               onChange={handleFilterChange}
               className="form-select mb-3"
               style={{ borderRadius: "0.7rem" }}
             >
               <option value="">وضعیت</option>
-              <option value="true">تمام شده</option>
-              <option value="false">در حال انجام</option>
+              <option value="1">تمام شده</option>
+              <option value="2">آماده انجام</option>
+              <option value="3">در حال انجام</option>
             </select>
 
             <select
@@ -692,27 +680,19 @@ useEffect(() => {
               value={filters.filter__roadmap__id}
               onChange={handleFilterChange}
               className="form-select mb-3"
-              style={selectStyle}
+              style={{ borderRadius: "0.7rem" }}
             >
-              <option key="all-roadmaps" value="">
-                نوع نقشه‌ها
-              </option>
-              {roadmapOptions.length === 0 ? (
-                <option key="loading" disabled>
-                  در حال بارگذاری…
+              <option value="">نوع نقشه‌ها</option>
+              {roadmapOptions.map((rm) => (
+                <option key={rm.id} value={rm.id}>
+                  {rm.title}
                 </option>
-              ) : (
-                roadmapOptions.map((rm) => (
-                  <option key={rm.id} value={rm.id}>
-                    {rm.title}
-                  </option>
-                ))
-              )}
+              ))}
             </select>
 
             <button
               className="btn btn-primary px-4 w-100"
-              onClick={fetchBoughtTests}
+              onClick={() => fetchBoughtTests()}
               style={{ borderRadius: "0.75rem", padding: "0.5rem 3.5rem" }}
             >
               اعمال فیلتر
@@ -721,7 +701,6 @@ useEffect(() => {
         )}
 
         <div style={{ flex: 1 }}>
-          {/* بخش اصلی جستجو و لیست */}
           <div
             className="mb-4 px-4 py-3 rounded-4 mx-auto"
             style={{
@@ -735,7 +714,6 @@ useEffect(() => {
               border: "1px solid rgba(255, 255, 255, 0.25)",
             }}
           >
-            {/* نوار بالای جستجو و دکمه‌ها */}
             <div className="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3 filters-actions">
               <button
                 className="btn btn-outline-dark d-flex align-items-center gap-1"
@@ -805,7 +783,6 @@ useEffect(() => {
             </div>
           </div>
 
-          {/* لیست آزمون‌ها */}
           <div
             className={`row g-3 ${
               showFilters
@@ -821,7 +798,6 @@ useEffect(() => {
                 <div key={key} className="col">
                   <div className="flip-card-container">
                     <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
-                      {/* جلو کارت */}
                       <div
                         className="card h-100 rounded-3 d-flex flex-row flip-card-front"
                         style={{
@@ -832,19 +808,17 @@ useEffect(() => {
                           border: "1px solid rgba(255, 255, 255, 0.2)",
                         }}
                       >
-                        {test.image && (
-                          <img
-                            src={test.image}
-                            alt={test.title}
-                            className="img-fluid rounded-circle me-4 align-self-center"
-                            style={{
-                              width: "100px",
-                              height: "100px",
-                              objectFit: "cover",
-                            }}
-                            loading="lazy"
-                          />
-                        )}
+                        <LazyImage
+                          src={test.image}
+                          alt={test.title}
+                          className="img-fluid rounded-circle me-4 align-self-center"
+                          style={{
+                            width: "100px",
+                            height: "100px",
+                            objectFit: "cover",
+                          }}
+                          fallback="/images/default.png"
+                        />
 
                         <div className="card-body d-flex flex-column justify-content-between">
                           <div className="d-flex justify-content-between align-items-start">
@@ -871,7 +845,6 @@ useEffect(() => {
                             </button>
                           </div>
 
-                          {/* بقیه کارت */}
                           <div className="mb-2">
                             <p className="mb-1 small">
                               <strong>وضعیت آزمون: </strong>
@@ -906,7 +879,6 @@ useEffect(() => {
                               </p>
                             )}
 
-                            {/* نام، سن، جنسیت با قابلیت باز شدن */}
                             {test.roles && test.roles.length > 0 && (
                               <NameAgeGenderToggle
                                 profile={test.roles[0].profile}
@@ -920,7 +892,6 @@ useEffect(() => {
                         </div>
                       </div>
 
-                      {/* پشت کارت */}
                       <div
                         className="flip-card-back p-4 rounded text-white"
                         style={{
@@ -962,7 +933,6 @@ useEffect(() => {
       </div>
 
       <div className="d-flex justify-content-center align-items-center mt-4 gap-2 flex-wrap">
-        {/* دکمه قبلی */}
         <button
           className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
           disabled={page <= 1 || loading}
@@ -972,13 +942,13 @@ useEffect(() => {
           <i className="bi bi-chevron-right"></i> قبلی
         </button>
 
-        {/* صفحات دایره‌ای */}
         <div className="d-flex align-items-center gap-1">
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
             if (
               p === 1 ||
               p === totalPages ||
-              Math.abs(p - page) <= pageRadius
+              (p >= Math.max(1, page - pageRadius) &&
+                p <= Math.min(totalPages, page + pageRadius))
             ) {
               return (
                 <button
@@ -990,32 +960,38 @@ useEffect(() => {
                   }`}
                   style={{ width: "38px", height: "38px", padding: 0 }}
                   onClick={() => handlePageChange(p)}
+                  disabled={loading}
                 >
                   {p}
                 </button>
               );
             } else if (
-              (p === page - (pageRadius + 1) && page > pageRadius + 2) ||
-              (p === page + (pageRadius + 1) &&
-                page < totalPages - (pageRadius + 1))
+              p === Math.max(1, page - pageRadius - 1) &&
+              page > pageRadius + 1
             ) {
               return (
                 <span key={p} className="mx-1 text-light">
                   ...
                 </span>
               );
-            } else {
-              return null;
+            } else if (
+              p === Math.min(totalPages, page + pageRadius + 1) &&
+              page < totalPages - pageRadius
+            ) {
+              return (
+                <span key={p} className="mx-1 text-light">
+                  ...
+                </span>
+              );
             }
+            return null;
           })}
         </div>
 
-        {/* صفحه فعلی */}
         <span className="mx-2 fw-bold d-none d-md-block text-light">
           صفحه {page} از {totalPages}
         </span>
 
-        {/* دکمه بعدی */}
         <button
           className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
           disabled={page >= totalPages || loading}
@@ -1026,11 +1002,10 @@ useEffect(() => {
         </button>
       </div>
 
-      {/* استایل ریسپانسیو داخلی */}
       <style jsx>{`
         .sms-badge {
-          background-color: #e0f7fa; /* رنگ زمینه روشن */
-          color: #006064; /* رنگ متن */
+          background-color: #e0f7fa;
+          color: #006064;
           margin-top: 6px;
           font-weight: 500;
           padding: 0.25rem 0.5rem;
