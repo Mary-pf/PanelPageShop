@@ -256,6 +256,7 @@ export default function ProfileForm() {
                   className="purple shadow-sm"
                   inputClass="form-control"
                   placeholder="انتخاب تاریخ"
+                  maxDate={new DateObject({ calendar: persian })}
                 />
                 <ErrorMessage
                   name="birth"
