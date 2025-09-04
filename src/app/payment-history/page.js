@@ -8,6 +8,7 @@ import { Modal, Spinner } from "react-bootstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
 import { AiFillHome } from "react-icons/ai";
+import { useLoading } from "@/context/LoadingContext";
 
 // توابع کمکی
 function formatDate(dateString) {
@@ -151,7 +152,7 @@ function normalizeInvoiceData(data) {
 
 export default function PaymentHistory() {
 const invoiceCache = useRef(null);
-
+const { showLoader, hideLoader } = useLoading();
   const [payments, setPayments] = useState([]);
   const [loadingPayments, setLoadingPayments] = useState(true);
 
@@ -242,6 +243,7 @@ useEffect(() => {
   const fetchInvoiceOnOpen = async () => {
     try {
       setLoadingInvoice(true);
+      showLoader("در حال بارگذاری پرداخت‌ها...");
       const token = localStorage.getItem("loginToken");
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const res = await axios.get(`${API_BASE}/pay/invoice/`, { headers });
@@ -259,6 +261,7 @@ useEffect(() => {
       console.error("Error fetching invoice info on open:", err);
     } finally {
       setLoadingInvoice(false);
+      hideLoader();
     }
   };
   fetchInvoiceOnOpen();

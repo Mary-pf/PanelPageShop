@@ -36,6 +36,7 @@ const MyRoadmaps = () => {
   const [showFilters, setShowFilters] = useState(false);
   const { showLoader, hideLoader } = useLoading() || {};
   // const { showLoader, hideLoader, showToast } = useGlobalUI();
+  const [searchValue, setSearchValue] = useState("");
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [roadmapOptions, setRoadmapOptions] = useState([]);
   const [page, setPage] = useState(1);
@@ -68,15 +69,27 @@ const MyRoadmaps = () => {
     filter__roadmap__id: "",
   });
 
+  const handleSearchInputChange = (e) => {
+    setSearchValue(e.target.value);
+  };
+
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleSearch = () => {
+    setFilters((prev) => ({
+      ...prev,
+      q: searchValue,
+    }));
+    fetchBoughtTests(false);
+  };
+
   const handleKeyDown = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      fetchBoughtTests();
+      handleSearch();
     }
   };
 
@@ -84,12 +97,11 @@ const MyRoadmaps = () => {
 
   const fetchBoughtTests = async (showGlobalLoader = true) => {
     if (showGlobalLoader) {
-      setLoading(true);
-      showLoader();
-    } else {
-      setLocalLoading(true);
-    }
-    // setBoughtTests([]);
+  setLoading(true);
+  showLoader();
+} else {
+  setLocalLoading(true);
+}    // setBoughtTests([]);
 
     try {
       const token = localStorage.getItem("loginToken");
@@ -307,9 +319,9 @@ const MyRoadmaps = () => {
     setPage(newPage);
   };
 
-  useEffect(() => {
-    fetchBoughtTests(true);
-  }, [page, filters]); // وقتی صفحه یا فیلترها تغییر کنند
+useEffect(() => {
+  fetchBoughtTests(true);
+}, [page, filters]);
 
   const handleBulkPaste = () => {
     router.push("/sendSmsRoadmap");
@@ -759,8 +771,8 @@ const MyRoadmaps = () => {
                 <input
                   type="text"
                   name="q"
-                  value={filters.q}
-                  onChange={handleFilterChange}
+                  value={searchValue}
+                  onChange={handleSearchInputChange}
                   onKeyDown={handleKeyDown}
                   placeholder="جستجو بر اساس عنوان آزمون"
                   className="form-control pe-5"
@@ -784,7 +796,7 @@ const MyRoadmaps = () => {
 
               <button
                 className="btn btn-primary px-4"
-                onClick={fetchBoughtTests}
+                onClick={handleSearch}
                 style={{ borderRadius: "0.75rem", padding: "0.5rem 3.5rem" }}
               >
                 جستجو
@@ -1018,7 +1030,7 @@ const MyRoadmaps = () => {
         .sms-badge {
           background-color: #e0f7fa; /* رنگ زمینه روشن */
           color: #006064; /* رنگ متن */
-          margin-top:6px;
+          margin-top: 6px;
           font-weight: 500;
           padding: 0.25rem 0.5rem;
           border-radius: 0.5rem;

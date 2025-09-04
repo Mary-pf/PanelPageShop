@@ -89,9 +89,7 @@ const { showLoader, hideLoader } = useLoading();
 })}
 
         </div>
-
         <div style={{ marginTop: "20px" }} />
-
         <div className="w-100">{renderTabContent()}</div>
       </div>
   );

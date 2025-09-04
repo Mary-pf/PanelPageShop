@@ -76,14 +76,15 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
 
       {/* لینک‌ها */}
       <ul className="nav-links list-unstyled px-3 mt-3">
-
         {/* داشبورد */}
         <li
           className="d-flex align-items-center gap-2 mb-1 glass-bg"
           onClick={() => handleNavigate("/dashboard")}
         >
           <BsGridFill />
-          <span className="text-dark" role="button">داشبورد</span>
+          <span className="text-dark" role="button">
+            داشبورد
+          </span>
         </li>
 
         {/* فروشگاه */}
@@ -92,7 +93,9 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
           onClick={() => handleNavigate("/shop")}
         >
           <BsBasket />
-          <span className="text-dark" role="button">خرید محصولات</span>
+          <span className="text-dark" role="button">
+            خرید محصولات
+          </span>
         </li>
 
         {/* VIP */}
@@ -114,11 +117,12 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
           <ul className="list-unstyled m-0">
             <li
               className="d-flex align-items-center gap-2 mb-1"
-              onClick={() => handleNavigate("/files")}
+              style={{ cursor: "not-allowed" }}
             >
               <BsFolder2 />
-              <span className="text-dark" role="button">
-                پرونده‌های من <span className="badge bg-primary ms-1">به‌زودی</span>
+              <span>
+                پرونده‌های من{" "}
+                <span className="badge bg-primary ms-1">به‌زودی</span>
               </span>
             </li>
 
@@ -127,7 +131,9 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
               onClick={() => handleNavigate("/records")}
             >
               <BsFileEarmarkText />
-              <span className="text-dark" role="button">آزمون‌های من</span>
+              <span className="text-dark" role="button">
+                آزمون‌های من
+              </span>
             </li>
 
             <li
@@ -135,7 +141,9 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
               onClick={() => handleNavigate("/Myroadmaps")}
             >
               <BsMap />
-              <span className="text-dark" role="button">نقشه‌های شناخت من</span>
+              <span className="text-dark" role="button">
+                نقشه‌های شناخت من
+              </span>
             </li>
           </ul>
         </div>
@@ -146,7 +154,9 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
           onClick={() => handleNavigate("/aliases")}
         >
           <BsPerson />
-          <span className="text-dark" role="button">همکاران من</span>
+          <span className="text-dark" role="button">
+            همکاران من
+          </span>
         </li>
 
         {/* سابقه پرداخت */}
@@ -155,7 +165,9 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
           onClick={() => handleNavigate("/payment-history")}
         >
           <BsPerson />
-          <span className="text-dark" role="button">سابقه پرداخت‌های من</span>
+          <span className="text-dark" role="button">
+            سابقه پرداخت‌های من
+          </span>
         </li>
 
         {/* ابزارهای AI */}
