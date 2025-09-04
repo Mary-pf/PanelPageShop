@@ -71,6 +71,8 @@ const LazyImage = ({ src, alt, className, style, fallback }) => {
 
 const MyCourses = () => {
   const router = useRouter();
+  const [records, setRecords] = useState([]);
+
   const [noTestsAlertShown, setNoTestsAlertShown] = useState(false);
   const [boughtTests, setBoughtTests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -145,14 +147,16 @@ const MyCourses = () => {
           headers: { Authorization: `Bearer ${token}` },
         },
       );
-      const records = response.data?.results?.records || [];
+
+      // const records = response.data?.results?.records || [];
       const allTestsForFilter = response.data?.results?.records_filter || [];
       setTestOptions(allTestsForFilter);
 
-      setTotalRecords(response.data.count || 0);
-      setTotalPages(
-        Math.max(1, Math.ceil((response.data.count || 0) / pageSize)),
-      );
+      const records = response.data?.results?.records || [];
+      setRecords(records);
+
+      const effectivePageSize = records.length || pageSize; // اگر خالی بود، همون pageSize
+      setTotalPages(Math.ceil((response.data.count || 0) / effectivePageSize));
 
       const mappedTests = records.map((record) => {
         const statusTextMap = {
@@ -848,7 +852,7 @@ const MyCourses = () => {
                       <div
                         className="card h-100 rounded-3 d-flex flex-row flip-card-front"
                         style={{
-                          minHeight: "180px",
+                          minHeight: "197px",
                           background: "rgba(255, 255, 255, 0.25)",
                           backdropFilter: "blur(12px)",
                           WebkitBackdropFilter: "blur(12px)",

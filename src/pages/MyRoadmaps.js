@@ -801,7 +801,7 @@ const MyRoadmaps = () => {
                       <div
                         className="card h-100 rounded-3 d-flex flex-row flip-card-front"
                         style={{
-                          minHeight: "240px",
+                          minHeight: "244px",
                           background: "rgba(255, 255, 255, 0.25)",
                           backdropFilter: "blur(12px)",
                           WebkitBackdropFilter: "blur(12px)",
