@@ -31,16 +31,16 @@ export default function ProfileForm() {
   });
 
   const validationSchema = Yup.object().shape({
-    name: Yup.string().required("نام اجباری است"),
+    name: Yup.string()
+      .required("نام اجباری است")
+      .matches(/^[\u0600-\u06FF\s]+$/, "نام باید فقط شامل حروف فارسی باشد"),
     mobile: Yup.string()
       .required("شماره موبایل اجباری است")
-      .matches(
-        /^09\d{9}$/, // اعتبارسنجی شماره موبایل ایران
-        "شماره موبایل معتبر نیست",
-      ),
+      .matches(/^09\d{9}$/, "شماره موبایل معتبر نیست"),
     birth: Yup.date().required("تاریخ تولد اجباری است").nullable(),
     is_male: Yup.string().required("لطفاً جنسیت را انتخاب کنید"),
   });
+
 
   const [savedForms, setSavedForms] = useState([]);
   const router = useRouter();
@@ -216,6 +216,13 @@ export default function ProfileForm() {
                   name="name"
                   className="form-control shadow-sm"
                   placeholder="مثلاً علیرضا"
+                  onChange={(e) => {
+                    const persianOnly = e.target.value.replace(
+                      /[^\u0600-\u06FF\s]/g,
+                      "",
+                    );
+                    setFieldValue("name", persianOnly);
+                  }}
                 />
                 <ErrorMessage
                   name="name"
@@ -230,6 +237,16 @@ export default function ProfileForm() {
                   name="mobile"
                   className="form-control shadow-sm"
                   placeholder="مثلاً ۰۹۱۲..."
+                  onChange={(e) => {
+                    // فقط اعداد فارسی و انگلیسی قبول شود
+                    let value = e.target.value.replace(
+                      /[^\d\u06F0-\u06F9]/g,
+                      "",
+                    );
+                    // تبدیل اعداد فارسی به انگلیسی
+                    value = convertToEnglishNumbers(value);
+                    setFieldValue("mobile", value);
+                  }}
                 />
                 <ErrorMessage
                   name="mobile"

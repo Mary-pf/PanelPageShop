@@ -173,7 +173,8 @@ const Sidebar = ({ sidebarOpen, toggleSidebar }) => {
         {/* ابزارهای AI */}
         <li
           className="d-flex align-items-center gap-2 mb-1 glass-bg"
-          onClick={() => handleNavigate("/tools")}
+          // onClick={() => handleNavigate("/tools")}
+          style={{ cursor: "not-allowed" }}
         >
           <RiRobot2Fill />
           <span

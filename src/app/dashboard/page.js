@@ -50,20 +50,18 @@ const { showLoader, hideLoader } = useLoading();
     const isAdmin = user?.aliases?.some(alias => alias.id === user.id);
   
 
-  const handleNavigate = async (path) => {
+  const handleNavigate = (path) => {
     showLoader("در حال بارگذاری...");
-    await router.push(path); // منتظر بماند تا مسیر تغییر کند
-    hideLoader(); // بعد از تغییر مسیر
+    router.push(path);
   };
 
-
-  //  useEffect(() => {
-  //   if (loadingUser) {
-  //     showLoader("در حال بارگذاری اطلاعات کاربر...");
-  //   } else {
-  //     hideLoader();
-  //   }
-  // }, [loadingUser]);
+   useEffect(() => {
+    if (loadingUser) {
+      showLoader("در حال بارگذاری اطلاعات کاربر...");
+    } else {
+      hideLoader();
+    }
+  }, [loadingUser]);
 
   // useEffect(() => {
   //   const fetchUserData = async () => {
@@ -120,13 +118,11 @@ const { showLoader, hideLoader } = useLoading();
 };
 
 
-const navigateWithLoading = async (path, message = "در حال بارگذاری...") => {
+const navigateWithLoading = (path, message = "در حال بارگذاری...") => {
   showLoader(message);
-  await router.push(path);
+  router.push(path);
   setDropdownUser(false);
-  hideLoader();
 };
-
 
   const getShortName = (name) => {
     const words = name.split(" ");
@@ -221,7 +217,7 @@ const navigateWithLoading = async (path, message = "در حال بارگذاری
           <div className="glass-bg p-2 mb-1">
             <ul className="list-unstyled m-0">
               <li
-                className="d-flex align-items-center gap-2 mb-1 text-muted"
+                className="d-flex align-items-center gap-2 mb-1"
                 style={{ cursor: "not-allowed" }}
               >
                 <BsFolder2 />
@@ -280,7 +276,8 @@ const navigateWithLoading = async (path, message = "در حال بارگذاری
 
           <li
             className="d-flex align-items-center gap-2 mb-1 glass-bg"
-            onClick={() => handleNavigate("/tools")}
+            // onClick={() => handleNavigate("/tools")}
+            style={{ cursor: "not-allowed" }}
           >
             <RiRobot2Fill />
             <span
@@ -288,7 +285,7 @@ const navigateWithLoading = async (path, message = "در حال بارگذاری
               role="button"
               style={{ fontSize: "12px", fontWeight: "bold" }}
             >
-              ابزارهای هوش مصنوعی{" "}
+              ابزارهای هوش مصنوعی
               <span className="badge bg-primary ms-1">به‌زودی</span>
             </span>
           </li>

@@ -318,10 +318,11 @@ const MyRoadmaps = () => {
     if (newPage < 1 || newPage > totalPages) return;
     setPage(newPage);
   };
-
+  
 useEffect(() => {
   fetchBoughtTests(true);
 }, [page, filters]);
+
 
   const handleBulkPaste = () => {
     router.push("/sendSmsRoadmap");
