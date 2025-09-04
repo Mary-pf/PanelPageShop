@@ -392,7 +392,7 @@ const availableMethods = paymentMethods.filter(method =>
               <div className="fs-4 fw-bold">
                 {toPersianNumber(paidAmount.toLocaleString())} تومان
               </div>
-              {selectedMethod && (
+              {selectedMethod && selectedMethod.name !== "کیف پول" && (
                 <div
                   className="mt-2"
                   style={{ fontSize: "0.85rem", color: "#555" }}

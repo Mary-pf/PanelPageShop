@@ -50,11 +50,12 @@ const { showLoader, hideLoader } = useLoading();
     const isAdmin = user?.aliases?.some(alias => alias.id === user.id);
   
 
-  const handleNavigate = (path) => {
+  const handleNavigate = async (path) => {
     showLoader("در حال بارگذاری...");
-    router.push(path);
-    hideLoader();
+    await router.push(path); // منتظر بماند تا مسیر تغییر کند
+    hideLoader(); // بعد از تغییر مسیر
   };
+
 
   //  useEffect(() => {
   //   if (loadingUser) {
@@ -119,11 +120,13 @@ const { showLoader, hideLoader } = useLoading();
 };
 
 
-const navigateWithLoading = (path, message = "در حال بارگذاری...") => {
+const navigateWithLoading = async (path, message = "در حال بارگذاری...") => {
   showLoader(message);
-  router.push(path);
+  await router.push(path);
   setDropdownUser(false);
+  hideLoader();
 };
+
 
   const getShortName = (name) => {
     const words = name.split(" ");
