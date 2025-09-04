@@ -27,7 +27,6 @@ function toPersianDigits(str) {
   return str.toString().replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
 }
 
-
 function formatPrice(amount = 0) {
   try {
     return Number(amount).toLocaleString("fa-IR") + " تومان";
@@ -114,28 +113,32 @@ function useDebounce(value, delay) {
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 // normalize API invoice data to shape expected by form
 function normalizeInvoiceData(data) {
-  if (!data) return {
-    is_legal_person: false,
-    city: "",
-    post_code: "",
-    address: "",
-    first_name: "",
-    last_name: "",
-    mobile: "",
-    national_code: "",
-    co_name: "",
-    registration_code: "",
-    national_id: "",
-    phone: "",
-  };
+  if (!data)
+    return {
+      is_legal_person: false,
+      city: "",
+      post_code: "",
+      address: "",
+      first_name: "",
+      last_name: "",
+      mobile: "",
+      national_code: "",
+      co_name: "",
+      registration_code: "",
+      national_id: "",
+      phone: "",
+    };
 
   const toBool = (v) => {
-    if (v === true || v === 1 || v === "1" || v === "true" || v === "True") return true;
+    if (v === true || v === 1 || v === "1" || v === "true" || v === "True")
+      return true;
     return false;
   };
 
   return {
-    is_legal_person: toBool(data.is_legal_person ?? data.isLegalPerson ?? data.legal ?? false),
+    is_legal_person: toBool(
+      data.is_legal_person ?? data.isLegalPerson ?? data.legal ?? false,
+    ),
     city: data.city ?? data.city_name ?? "",
     post_code: data.post_code ?? data.postal_code ?? "",
     address: data.address ?? "",
@@ -151,12 +154,14 @@ function normalizeInvoiceData(data) {
 }
 
 export default function PaymentHistory() {
-const invoiceCache = useRef(null);
-const { showLoader, hideLoader } = useLoading();
+  const invoiceCache = useRef(null);
+  const { showLoader, hideLoader } = useLoading();
   const [payments, setPayments] = useState([]);
   const [loadingPayments, setLoadingPayments] = useState(true);
 
-  const [invoiceFormData, setInvoiceFormData] = useState(() => normalizeInvoiceData(null));
+  const [invoiceFormData, setInvoiceFormData] = useState(() =>
+    normalizeInvoiceData(null),
+  );
   const [loadingInvoice, setLoadingInvoice] = useState(true);
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -164,7 +169,10 @@ const { showLoader, hideLoader } = useLoading();
 
   const [statusFilter, setStatusFilter] = useState("");
   const [methodFilter, setMethodFilter] = useState("");
-  const [sortConfig, setSortConfig] = useState({ key: "date", direction: "desc" });
+  const [sortConfig, setSortConfig] = useState({
+    key: "date",
+    direction: "desc",
+  });
 
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -181,14 +189,25 @@ const { showLoader, hideLoader } = useLoading();
         setLoadingPayments(true);
         const params = {};
         if (debouncedSearchTerm) params.q = debouncedSearchTerm;
-        if (statusFilter && statusFilter !== "همه") params["filter__status"] = statusFilter;
-        if (methodFilter && methodFilter !== "همه") params["filter__method"] = methodFilter;
+        if (statusFilter && statusFilter !== "همه")
+          params["filter__status"] = statusFilter;
+        if (methodFilter && methodFilter !== "همه")
+          params["filter__method"] = methodFilter;
 
         const token = localStorage.getItem("loginToken");
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
-        const res = await axios.get(`${API_BASE}/pay/history/`, { params, headers });
-        const results = Array.isArray(res.data?.results?.transactions) ? res.data.results.transactions : (Array.isArray(res.data?.results) ? res.data.results : (Array.isArray(res.data) ? res.data : []));
+        const res = await axios.get(`${API_BASE}/pay/history/`, {
+          params,
+          headers,
+        });
+        const results = Array.isArray(res.data?.results?.transactions)
+          ? res.data.results.transactions
+          : Array.isArray(res.data?.results)
+            ? res.data.results
+            : Array.isArray(res.data)
+              ? res.data
+              : [];
         setPayments(results);
         setTotalCount(res.data?.count ?? results.length);
       } catch (err) {
@@ -202,70 +221,72 @@ const { showLoader, hideLoader } = useLoading();
 
   // Fetch invoice info on mount
   useEffect(() => {
-  const fetchInvoiceInfo = async () => {
+    const fetchInvoiceInfo = async () => {
+      if (invoiceCache.current) {
+        setInvoiceFormData(invoiceCache.current);
+        setLoadingInvoice(false);
+        return;
+      }
+
+      try {
+        setLoadingInvoice(true);
+        const token = localStorage.getItem("loginToken");
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const res = await axios.get(`${API_BASE}/pay/invoice/`, { headers });
+
+        const raw =
+          res.data?.official_information ??
+          res.data?.data?.official_information ??
+          res.data?.data ??
+          res.data ??
+          null;
+
+        const normalized = normalizeInvoiceData(raw);
+        invoiceCache.current = normalized; // ذخیره در کش
+        setInvoiceFormData(normalized);
+      } catch (err) {
+        console.error("Error fetching invoice info:", err);
+      } finally {
+        setLoadingInvoice(false);
+      }
+    };
+    fetchInvoiceInfo();
+  }, []);
+  // Also fetch when modal opens to ensure freshest values
+  useEffect(() => {
+    if (!showModal) return;
     if (invoiceCache.current) {
       setInvoiceFormData(invoiceCache.current);
       setLoadingInvoice(false);
       return;
     }
+    const fetchInvoiceOnOpen = async () => {
+      try {
+        setLoadingInvoice(true);
+        showLoader("در حال بارگذاری پرداخت‌ها...");
+        const token = localStorage.getItem("loginToken");
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const res = await axios.get(`${API_BASE}/pay/invoice/`, { headers });
 
-    try {
-      setLoadingInvoice(true);
-      const token = localStorage.getItem("loginToken");
-      const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const res = await axios.get(`${API_BASE}/pay/invoice/`, { headers });
+        const raw =
+          res.data?.official_information ??
+          res.data?.data?.official_information ??
+          res.data?.data ??
+          res.data ??
+          null;
 
-      const raw = res.data?.official_information
-                ?? res.data?.data?.official_information
-                ?? res.data?.data
-                ?? res.data
-                ?? null;
-
-      const normalized = normalizeInvoiceData(raw);
-      invoiceCache.current = normalized; // ذخیره در کش
-      setInvoiceFormData(normalized);
-    } catch (err) {
-      console.error("Error fetching invoice info:", err);
-    } finally {
-      setLoadingInvoice(false);
-    }
-  };
-  fetchInvoiceInfo();
-}, []);
-  // Also fetch when modal opens to ensure freshest values
-useEffect(() => {
-  if (!showModal) return;
-  if (invoiceCache.current) {
-    setInvoiceFormData(invoiceCache.current);
-    setLoadingInvoice(false);
-    return;
-  }
-  const fetchInvoiceOnOpen = async () => {
-    try {
-      setLoadingInvoice(true);
-      showLoader("در حال بارگذاری پرداخت‌ها...");
-      const token = localStorage.getItem("loginToken");
-      const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const res = await axios.get(`${API_BASE}/pay/invoice/`, { headers });
-
-      const raw = res.data?.official_information
-                ?? res.data?.data?.official_information
-                ?? res.data?.data
-                ?? res.data
-                ?? null;
-
-      const normalized = normalizeInvoiceData(raw);
-      invoiceCache.current = normalized;
-      setInvoiceFormData(normalized);
-    } catch (err) {
-      console.error("Error fetching invoice info on open:", err);
-    } finally {
-      setLoadingInvoice(false);
-      hideLoader();
-    }
-  };
-  fetchInvoiceOnOpen();
-}, [showModal]);
+        const normalized = normalizeInvoiceData(raw);
+        invoiceCache.current = normalized;
+        setInvoiceFormData(normalized);
+      } catch (err) {
+        console.error("Error fetching invoice info on open:", err);
+      } finally {
+        setLoadingInvoice(false);
+        hideLoader();
+      }
+    };
+    fetchInvoiceOnOpen();
+  }, [showModal]);
 
   const filteredPayments = useMemo(() => payments, [payments]);
   const paginatedPayments = useMemo(() => {
@@ -514,4 +535,3 @@ useEffect(() => {
     </DashboardLayout>
   );
 }
-

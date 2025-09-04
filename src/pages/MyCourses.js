@@ -104,11 +104,10 @@ const MyCourses = () => {
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === "Enter"){
+    if (e.key === "Enter") {
       e.preventDefault();
       fetchBoughtTests();
-    } 
-      
+    }
   };
 
   const fetchBoughtTests = async (background = false) => {
@@ -146,13 +145,14 @@ const MyCourses = () => {
           headers: { Authorization: `Bearer ${token}` },
         },
       );
- const records = response.data?.results?.records || [];
- const allTestsForFilter = response.data?.results?.records_filter || [];
- setTestOptions(allTestsForFilter);
+      const records = response.data?.results?.records || [];
+      const allTestsForFilter = response.data?.results?.records_filter || [];
+      setTestOptions(allTestsForFilter);
 
-setTotalRecords(response.data.count || 0);
-setTotalPages(Math.max(1, Math.ceil((response.data.count || 0) / pageSize)));
-
+      setTotalRecords(response.data.count || 0);
+      setTotalPages(
+        Math.max(1, Math.ceil((response.data.count || 0) / pageSize)),
+      );
 
       const mappedTests = records.map((record) => {
         const statusTextMap = {
@@ -178,7 +178,7 @@ setTotalPages(Math.max(1, Math.ceil((response.data.count || 0) / pageSize)));
           id: record.test?.id || record.id || record.token,
           token: record.token,
           slug: record.test?.id?.toLowerCase() || "",
-          title: record.test?.id ? `آزمون ${record.test.id}` : "آزمون نامشخص",
+          title: record.test?.id ? ` ${record.test.id}` : "آزمون نامشخص",
           description: `وضعیت: ${statusText}`,
           price: 0,
           desc: record.test?.min_age
@@ -215,7 +215,6 @@ setTotalPages(Math.max(1, Math.ceil((response.data.count || 0) / pageSize)));
     }
   };
 
-
   useEffect(() => {
     const fetchTests = async () => {
       try {
@@ -240,46 +239,44 @@ setTotalPages(Math.max(1, Math.ceil((response.data.count || 0) / pageSize)));
     fetchTests();
   }, []);
 
-useEffect(() => {
-  if (!loading && boughtTests.length === 0 && !noTestsAlertShown) {
-    setNoTestsAlertShown(true);
+  useEffect(() => {
+    if (!loading && boughtTests.length === 0 && !noTestsAlertShown) {
+      setNoTestsAlertShown(true);
 
-    const isFilterActive =
-      filters.q ||
-      filters.filter__profile__is_male ||
-      filters.filter__is_finished ||
-      filters.filter__test__id;
+      const isFilterActive =
+        filters.q ||
+        filters.filter__profile__is_male ||
+        filters.filter__is_finished ||
+        filters.filter__test__id;
 
-    if (isFilterActive) {
-      // حالت فیلتر: نتیجه‌ای یافت نشد
-      Swal.fire({
-        icon: "info",
-        title: "هیچ محصولی یافت نشد",
-        text: "محصولی با مشخصات انتخاب شده پیدا نشد.",
-        confirmButtonText: "باشه",
-      });
-    } else {
-      // حالت هیچ آزمونی وجود ندارد
-      Swal.fire({
-        title: "آزمونی یافت نشد",
-        text: "شما در حال حاضر آزمونی ندارید. برای خرید آزمون به صفحه محصولات مراجعه کنید.",
-        icon: "info",
-        showCancelButton: true,
-        confirmButtonText: "بازگشت",
-        cancelButtonText: "خرید محصولات",
-        reverseButtons: true,
-      }).then((result) => {
-        if (result.isConfirmed) {
-          router.back();
-        } else if (result.dismiss === Swal.DismissReason.cancel) {
-          router.push("/shop");
-        }
-      });
+      if (isFilterActive) {
+        // حالت فیلتر: نتیجه‌ای یافت نشد
+        Swal.fire({
+          icon: "info",
+          title: "هیچ محصولی یافت نشد",
+          text: "محصولی با مشخصات انتخاب شده پیدا نشد.",
+          confirmButtonText: "باشه",
+        });
+      } else {
+        // حالت هیچ آزمونی وجود ندارد
+        Swal.fire({
+          title: "آزمونی یافت نشد",
+          text: "شما در حال حاضر آزمونی ندارید. برای خرید آزمون به صفحه محصولات مراجعه کنید.",
+          icon: "info",
+          showCancelButton: true,
+          confirmButtonText: "بازگشت",
+          cancelButtonText: "خرید محصولات",
+          reverseButtons: true,
+        }).then((result) => {
+          if (result.isConfirmed) {
+            router.back();
+          } else if (result.dismiss === Swal.DismissReason.cancel) {
+            router.push("/shop");
+          }
+        });
+      }
     }
-  }
-}, [loading, boughtTests, router, noTestsAlertShown, filters]);
-
-
+  }, [loading, boughtTests, router, noTestsAlertShown, filters]);
 
   useEffect(() => {
     fetchBoughtTests();
@@ -314,7 +311,7 @@ useEffect(() => {
   };
 
   useEffect(() => {
-fetchBoughtTests(true);
+    fetchBoughtTests(true);
   }, [page, filters]);
 
   const getStatusButton = (test) => {
@@ -634,8 +631,8 @@ fetchBoughtTests(true);
     }
   };
 
-  if (loading)
-    return <p className="text-center mt-5">در حال بارگذاری آزمون‌ها ...</p>;
+  // if (loading)
+  //   return <p className="text-center mt-5">در حال بارگذاری آزمون‌ها ...</p>;
 
   return (
     <DashboardLayout>

@@ -588,10 +588,10 @@ const MyRoadmaps = () => {
     }
   };
 
-  if (loading)
-    return (
-      <p className="text-center mt-5">در حال بارگذاری نقشه شناخت‌ها ...</p>
-    );
+  // if (loading)
+  //   return (
+  //     <p className="text-center mt-5">در حال بارگذاری نقشه شناخت‌ها ...</p>
+  //   );
 
   return (
     <DashboardLayout>
