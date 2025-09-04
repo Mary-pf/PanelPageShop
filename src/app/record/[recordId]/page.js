@@ -32,7 +32,12 @@ export default function ProfileForm() {
 
   const validationSchema = Yup.object().shape({
     name: Yup.string().required("نام اجباری است"),
-    mobile: Yup.string().required("شماره موبایل اجباری است"),
+    mobile: Yup.string()
+      .required("شماره موبایل اجباری است")
+      .matches(
+        /^09\d{9}$/, // اعتبارسنجی شماره موبایل ایران
+        "شماره موبایل معتبر نیست",
+      ),
     birth: Yup.date().required("تاریخ تولد اجباری است").nullable(),
     is_male: Yup.string().required("لطفاً جنسیت را انتخاب کنید"),
   });
