@@ -551,7 +551,7 @@ const MyRoadmaps = () => {
                 });
 
                 // بازگشت به صفحه کیف پول بعد از 2 ثانیه
-                setTimeout(() => router.push("/wallet"), 2000);
+                // setTimeout(() => router.push("/wallet"), 2000);
               } catch (error) {
                 console.error(error);
                 Swal.fire({
