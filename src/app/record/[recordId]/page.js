@@ -1,4 +1,4 @@
-"use client";
+ "use client";
 
 import { useEffect, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
@@ -31,7 +31,10 @@ export default function ProfileForm() {
   const [savedForms, setSavedForms] = useState([]);
   const [roadmapData, setRoadmapData] = useState(null);
   const [eligible, setEligible] = useState(null); // null = هنوز بررسی نشده، true/false = وضعیت eligibility
-const [validRoleId, setValidRoleId] = useState(null);
+  const [validRoleId, setValidRoleId] = useState(null);
+  const [userTests, setUserTests] = useState([]);
+  const [currentRoleIndex, setCurrentRoleIndex] = useState(-1); // -1 = فرم پروفایل، 0,1,... = نقش‌ها
+  const [roleFormsData, setRoleFormsData] = useState([]); // آرایه فرم‌های نقش‌ها
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -71,6 +74,21 @@ const [validRoleId, setValidRoleId] = useState(null);
     fetchRoadmap();
   }, []);
 
+  const getTestsForRole = (roleId) => {
+    if (!roadmapData?.test_records) return [];
+    return roadmapData.test_records.filter((tr) => tr.role === roleId);
+  };
+
+  useEffect(() => {
+    if (eligible && validRoleId) {
+      const tests = getTestsForRole(validRoleId);
+      setUserTests(tests);
+    } else {
+      setUserTests([]);
+    }
+  }, [eligible, validRoleId, roadmapData]);
+
+
   const saveToLocalStorage = (newData) => {
     const filtered = savedForms.filter(
       (f) => f.mobile !== newData.mobile || f.name !== newData.name,
@@ -94,7 +112,7 @@ const [validRoleId, setValidRoleId] = useState(null);
     const validRole = roadmapData.roles.find((role) => {
       const minAgeOk = role.min_age != null ? age >= role.min_age : true;
       const maxAgeOk = role.max_age != null ? age <= role.max_age : true;
-      const genderOk = true; // یا بررسی واقعی جنسیت
+      const genderOk = true;
 
       return minAgeOk && maxAgeOk && genderOk;
     });
@@ -105,11 +123,9 @@ const [validRoleId, setValidRoleId] = useState(null);
 
     return !!validRole;
 
-
     console.log("نتیجه eligibility:", !!validRole);
     return !!validRole;
   };
-
 
   // بررسی eligibility هر بار که فرم تغییر کرد
   useEffect(() => {
@@ -133,7 +149,6 @@ const [validRoleId, setValidRoleId] = useState(null);
       is_male: values.is_male === "true",
     };
 
-
     saveToLocalStorage(profileData);
 
     if (!checkRoleEligibility(profileData)) {
@@ -143,17 +158,15 @@ const [validRoleId, setValidRoleId] = useState(null);
 
     if (!recordToken) {
       alert("توکن یافت نشد، ادامه به صورت guest");
-      router.push(`/roadmap?token=guest`);
+      router.push("/roadmap?token=guest");
       return;
     }
 
-    const payload = [
-      {
-        id: validRoleId || 0,
-        profile: profileData,
-      },
-    ];
-
+    const payload = userTests.map((test) => ({
+      id: test.role, // یا test.id اگر سرور نیاز دارد
+      profile: profileData,
+      test_token: test.token,
+    }));
 
     try {
       const res = await fetch(`${API_BASE}/roadmap/${recordToken}/`, {
@@ -175,6 +188,8 @@ const [validRoleId, setValidRoleId] = useState(null);
       alert("خطا در ارتباط با سرور!");
     }
   };
+
+  
 
   return (
     <div
@@ -399,6 +414,7 @@ const [validRoleId, setValidRoleId] = useState(null);
                 شما می‌توانید ادامه دهید.
               </div>
             )}
+
             {eligible === null && (
               <div className="alert alert-warning">در حال بررسی شرایط...</div>
             )}

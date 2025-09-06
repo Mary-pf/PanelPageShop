@@ -635,8 +635,8 @@ const MyCourses = () => {
     }
   };
 
-  // if (loading)
-  //   return <p className="text-center mt-5">در حال بارگذاری آزمون‌ها ...</p>;
+  if (loading)
+    return <p className="text-center mt-5">در حال بارگذاری آزمون‌ها ...</p>;
 
   return (
     <DashboardLayout>

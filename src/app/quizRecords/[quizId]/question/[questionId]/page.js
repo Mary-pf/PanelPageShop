@@ -137,7 +137,7 @@ export default function QuestionPage() {
           timer: 4000,
           showConfirmButton: false,
           willClose: () => {
-            router.push("/records");
+            router.push("/roadmap?token=${recordToken}");
           },
         });
       } catch (error) {
