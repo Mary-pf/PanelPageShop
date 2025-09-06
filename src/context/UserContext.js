@@ -21,14 +21,12 @@ export const UserProvider = ({ children }) => {
       }
 
       try {
-        // ✅ کال اصلی فقط همینجا
         const res = await axios.get(`${API_BASE}/auth/`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
 
-        // داده‌های کاربر + vip + alias همه تو همین ریسپانس هست
         setUser({ ...res.data, token });
       } catch (error) {
         console.error('❌ خطا در دریافت اطلاعات کاربر:', error);

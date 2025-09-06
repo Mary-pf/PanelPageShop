@@ -103,7 +103,7 @@ const Dashboard = () => {
     >
       {/* Sidebar */}
       <div
-        className={`sidebar position-fixed top-0 end-0 h-100 bg-light shadow transition ${
+        className={`sidebar position-fixed top-0 h-100 bg-light shadow transition ${
           sidebarOpen ? "translate-none" : "translate-sidebar"
         }`}
       >

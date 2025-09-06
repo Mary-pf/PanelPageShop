@@ -122,6 +122,7 @@ const navigateWithLoading = (path, message = "در حال بارگذاری...") 
   showLoader(message);
   router.push(path);
   setDropdownUser(false);
+  hideLoader();
 };
 
   const getShortName = (name) => {
@@ -130,10 +131,8 @@ const navigateWithLoading = (path, message = "در حال بارگذاری...") 
   };
 
    useEffect(() => {
-      // ذخیره کلاس قبلی body
       const prevClass = document.body.className;
   
-      // حذف کلاس light و اضافه کردن کلاس مخصوص صفحه سبد خرید
       document.body.classList.remove("light");
       document.body.classList.add("dash-bg");
   
@@ -151,7 +150,7 @@ const navigateWithLoading = (path, message = "در حال بارگذاری...") 
     >
       {/* Sidebar */}
       <div
-        className={`sidebar position-fixed top-0 end-0 h-100 bg-light shadow transition ${
+        className={`sidebar position-fixed top-0 h-100 bg-light shadow transition ${
           sidebarOpen ? "translate-none" : "translate-sidebar"
         }`}
       >
