@@ -30,10 +30,10 @@ export default function ProfileForm() {
 
   const [savedForms, setSavedForms] = useState([]);
   const [roadmapData, setRoadmapData] = useState(null);
-  const [eligible, setEligible] = useState(null); // null = هنوز بررسی نشده، true/false = وضعیت eligibility
+  const [eligible, setEligible] = useState(null);
   const [validRoleId, setValidRoleId] = useState(null);
   const [userTests, setUserTests] = useState([]);
-  const [currentRoleIndex, setCurrentRoleIndex] = useState(-1); // -1 = فرم پروفایل، 0,1,... = نقش‌ها
+  const [currentRoleIndex, setCurrentRoleIndex] = useState(-1);
   const [roleFormsData, setRoleFormsData] = useState([]); // آرایه فرم‌های نقش‌ها
 
   const router = useRouter();
