@@ -57,7 +57,6 @@ export default function ProfileForm() {
     const saved = JSON.parse(localStorage.getItem(LOCAL_KEY)) || [];
     setSavedForms(saved);
 
-    // GET roadmap data
     const fetchRoadmap = async () => {
       try {
         const res = await fetch(
@@ -98,36 +97,53 @@ export default function ProfileForm() {
     setSavedForms(updated);
   };
 
+  const [eligibilityError, setEligibilityError] = useState(""); // پیام خطای واضح
+
   const checkRoleEligibility = (profile) => {
     if (!roadmapData) return false;
 
-    const age = moment().diff(moment(profile.birth), "years");
+    const birthDate =
+      profile.birth instanceof Date
+        ? moment(profile.birth)
+        : moment(profile.birth, "YYYY-MM-DD");
+    const age = moment().diff(birthDate, "years");
     const gender = profile.is_male ? 0 : 1;
 
     console.log("=== بررسی eligibility ===");
     console.log("Profile:", profile);
+    console.log("تاریخ تولد:", birthDate.format("YYYY-MM-DD"));
     console.log("محاسبه سن:", age, "جنسیت:", gender);
-    console.log("Roles در roadmap:", roadmapData.roles);
 
     const validRole = roadmapData.roles.find((role) => {
       const minAgeOk = role.min_age != null ? age >= role.min_age : true;
       const maxAgeOk = role.max_age != null ? age <= role.max_age : true;
-      const genderOk = true;
+      const genderOk = role.gender != null ? role.gender === gender : true;
+
+      if (!minAgeOk)
+        setEligibilityError(
+          `سن شما کمتر از حداقل مورد نیاز (${role.min_age}) است.`,
+        );
+      else if (!maxAgeOk)
+        setEligibilityError(
+          `سن شما بیشتر از حداکثر مجاز (${role.max_age}) است.`,
+        );
+      else if (!genderOk)
+        setEligibilityError(`جنسیت شما با این مسیر مطابقت ندارد.`);
 
       return minAgeOk && maxAgeOk && genderOk;
     });
 
-    if (validRole)
-      setValidRoleId(validRole.id); // ← اینجا ID رول معتبر رو می‌گیریم
-    else setValidRoleId(null);
+    if (validRole) {
+      setValidRoleId(validRole.id);
+      setEligibilityError(""); // خطا پاک شود
+    } else if (!validRole && !eligibilityError) {
+      setEligibilityError("شما شرایط شرکت در این مسیر را ندارید.");
+    }
 
-    return !!validRole;
-
-    console.log("نتیجه eligibility:", !!validRole);
     return !!validRole;
   };
 
-  // بررسی eligibility هر بار که فرم تغییر کرد
+
   useEffect(() => {
     if (initialValues.birth && roadmapData) {
       const profile = {
@@ -137,7 +153,7 @@ export default function ProfileForm() {
       const result = checkRoleEligibility(profile);
       setEligible(result);
     } else {
-      setEligible(null); // هنوز داده کافی برای بررسی نداریم
+      setEligible(null);
     }
   }, [initialValues, roadmapData]);
 
@@ -145,9 +161,11 @@ export default function ProfileForm() {
     const profileData = {
       name: values.name,
       mobile: convertToEnglishNumbers(values.mobile),
-      birth: moment(values.birth).format("YYYY-MM-DD"), // ← مهم
+      birth: moment(values.birth).format("YYYY-MM-DD"),
       is_male: values.is_male === "true",
     };
+
+    
 
     saveToLocalStorage(profileData);
 
@@ -163,7 +181,7 @@ export default function ProfileForm() {
     }
 
     const payload = userTests.map((test) => ({
-      id: test.role, // یا test.id اگر سرور نیاز دارد
+      id: test.role,
       profile: profileData,
       test_token: test.token,
     }));
@@ -404,17 +422,14 @@ export default function ProfileForm() {
             </div>
 
             {/* پیام eligibility */}
-            {eligible === false && (
-              <div className="alert alert-danger">
-                شما شرایط شرکت در این مسیر را ندارید.
-              </div>
+            {eligibilityError && (
+              <div className="alert alert-danger">{eligibilityError}</div>
             )}
-            {eligible === true && (
+            {eligible === true && !eligibilityError && (
               <div className="alert alert-success">
                 شما می‌توانید ادامه دهید.
               </div>
             )}
-
             {eligible === null && (
               <div className="alert alert-warning">در حال بررسی شرایط...</div>
             )}

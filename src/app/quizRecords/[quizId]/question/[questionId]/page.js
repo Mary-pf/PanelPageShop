@@ -141,7 +141,6 @@ export default function QuestionPage() {
           },
         });
       } catch (error) {
-        // ایجاد اطلاعات خطا
         let errors = {};
 
         if (error.response) {
