@@ -155,6 +155,7 @@ const MyRoadmaps = () => {
 
       const { results } = response.data;
       const roadmaps = results.roadmaps || [];
+      
       const allRoadmapsForFilter = results.roadmaps_filter || [];
       setRoadmapOptions(allRoadmapsForFilter);
 
@@ -508,16 +509,21 @@ const MyRoadmaps = () => {
             overflowX: "auto",
           }}
         >
-          <Link
-            href={`/record/${test.id}?token=${test.token}`}
+          <button
             className="btn btn-dark btn-sm text-light"
-            style={{
-              whiteSpace: "nowrap",
-              flexShrink: 0,
+            style={{ whiteSpace: "nowrap", flexShrink: 0 }}
+            onClick={() => {
+              if (test.authRequired) {
+                router.push(`/record/${test.id}?token=${test.token}`);
+              } else {
+                      router.push(`/roadmap?token=${test.token}`);
+                // router.push(`/roadmap?token=${test.token}`);
+              }
             }}
           >
             شروع آزمون
-          </Link>
+          </button>
+
           <button
             className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
             style={{

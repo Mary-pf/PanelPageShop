@@ -504,7 +504,7 @@ export default function InfographicPage() {
                         onClick={() => {
                           if (recordToken && test) {
                             router.push(
-                              `/quiz/${test.test?.id}/question/1?token=${test.token}&role=${test.role}`,
+                              `/quizRecords/${test.test?.id}/question/1?token=${test.token}&role=${test.role}`,
                             );
 
                           } else {
