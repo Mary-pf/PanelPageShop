@@ -514,7 +514,7 @@ const MyRoadmaps = () => {
             style={{ whiteSpace: "nowrap", flexShrink: 0 }}
             onClick={() => {
               if (test.authRequired) {
-                router.push(`/record/${test.id}?token=${test.token}`);
+                router.push(`/record/0?token=${test.token}`);
               } else {
                       router.push(`/roadmap?token=${test.token}`);
                 // router.push(`/roadmap?token=${test.token}`);

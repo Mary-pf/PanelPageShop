@@ -548,7 +548,7 @@ const MyCourses = () => {
           }}
         >
           <Link
-            href={`/quiz/${quizId}?token=${test.token}`}
+            href={`/quiz/0?token=${test.token}`}
             className="btn btn-dark btn-sm text-light"
             style={{
               whiteSpace: "nowrap",
