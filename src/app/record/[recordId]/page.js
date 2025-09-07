@@ -78,19 +78,56 @@ export default function ProfileForm() {
   };
 
 
-  const handleSubmitRole = async (role, values) => {
-    const profileData = {
-      name: values.name,
-      mobile: convertToEnglishNumbers(values.mobile),
-      birth: moment(values.birth).format("YYYY-MM-DD"),
-      is_male: values.is_male === "true",
-      role_id: role.id,
-    };
-
-    console.log("ارسال اطلاعات برای role:", role.title, profileData);
-
-    // اینجا می‌تونی مثل handleSubmit اصلی، API رو صدا بزنی
+const handleSubmitRole = async (role, values) => {
+  const profileData = {
+    name: values.name,
+    mobile: convertToEnglishNumbers(values.mobile),
+    birth: moment(values.birth).format("YYYY-MM-DD"),
+    is_male: values.is_male === "true",
   };
+
+  saveToLocalStorage(profileData);
+
+  if (!checkRoleEligibility(profileData)) {
+    alert("شما شرایط شرکت در این مسیر را ندارید.");
+    return;
+  }
+
+  if (!recordToken) {
+    alert("توکن یافت نشد، ادامه به صورت guest");
+    router.push("/roadmap?token=guest");
+    return;
+  }
+
+  // اینجا فقط تست‌های مربوط به همین role گرفته میشه
+  const tests = getTestsForRole(role.id);
+
+  const payload = tests.map((test) => ({
+    id: role.id,
+    profile: profileData,
+    test_token: test.token,
+  }));
+
+  try {
+    const res = await fetch(`${API_BASE}/roadmap/${recordToken}/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (res.ok) {
+      alert(`اطلاعات برای ${role.title} ثبت شد!`);
+      router.push(`/roadmap?token=${recordToken}`);
+    } else {
+      const errorText = await res.text();
+      console.error("Server error:", errorText);
+      alert("خطا در ارسال اطلاعات: " + errorText);
+    }
+  } catch (err) {
+    console.error(err);
+    alert("خطا در ارتباط با سرور!");
+  }
+};
 
 
   useEffect(() => {
@@ -314,110 +351,154 @@ export default function ProfileForm() {
         فرم اطلاعات پروفایل
       </h3>
 
-      {roadmapData?.roles?.map((role) => (
-        <div key={role.id} className="mb-5">
-          <h4 className="mb-3 text-primary">فرم {role.title}</h4>
-          <Formik
-            initialValues={{
+      {roadmapData?.roles ? (
+        <Formik
+          initialValues={{
+            roles: roadmapData.roles.map((role) => ({
+              role_id: role.id,
               name: "",
               mobile: "",
               birth: "",
               is_male: "true",
-            }}
-            validationSchema={validationSchema}
-            onSubmit={(values) => handleSubmitRole(role, values)}
-          >
-            {({ setFieldValue, values }) => (
-              <Form className="border p-4 rounded shadow-sm">
-                {/* نام */}
-                <div className="mb-3">
-                  <label className="form-label">نام</label>
-                  <Field
-                    name="name"
-                    className="form-control"
-                    placeholder="مثلاً علی"
-                    onChange={(e) => {
-                      const persianOnly = e.target.value.replace(
-                        /[^\u0600-\u06FF\s]/g,
-                        "",
-                      );
-                      setFieldValue("name", persianOnly);
-                    }}
-                  />
-                  <ErrorMessage
-                    name="name"
-                    component="div"
-                    className="text-danger small mt-1"
-                  />
-                </div>
+            })),
+          }}
+          validationSchema={Yup.object().shape({
+            roles: Yup.array().of(
+              Yup.object().shape({
+                name: Yup.string().required("نام اجباری است"),
+                mobile: Yup.string().required("شماره موبایل اجباری است"),
+                birth: Yup.date().required("تاریخ تولد اجباری است").nullable(),
+                is_male: Yup.string().required("جنسیت الزامی است"),
+              }),
+            ),
+          })}
+          onSubmit={async (values) => {
+            const payload = values.roles.map((roleForm) => ({
+              id: roleForm.role_id,
+              profile: {
+                name: roleForm.name,
+                mobile: convertToEnglishNumbers(roleForm.mobile),
+                birth: moment(roleForm.birth).format("YYYY-MM-DD"),
+                is_male: roleForm.is_male === "true",
+              },
+            }));
 
-                {/* موبایل */}
-                <div className="mb-3">
-                  <label className="form-label">موبایل</label>
-                  <Field
-                    name="mobile"
-                    className="form-control"
-                    placeholder="۰۹۱۲..."
-                  />
-                  <ErrorMessage
-                    name="mobile"
-                    component="div"
-                    className="text-danger small mt-1"
-                  />
-                </div>
+            try {
+              const res = await fetch(`${API_BASE}/roadmap/${recordToken}/`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+              });
 
-                {/* تولد */}
-                <div className="mb-3">
-                  <label className="form-label">تاریخ تولد</label>
-                  <DatePicker
-                    calendar={persian}
-                    locale={persian_fa}
-                    value={values.birth}
-                    onChange={(date) => setFieldValue("birth", date?.toDate())}
-                    className="purple"
-                    inputClass="form-control"
-                    placeholder="انتخاب تاریخ"
-                  />
-                  <ErrorMessage
-                    name="birth"
-                    component="div"
-                    className="text-danger small mt-1"
-                  />
-                </div>
+              if (res.ok) {
+                alert("اطلاعات همه نقش‌ها با موفقیت ثبت شد!");
+                router.push(`/roadmap?token=${recordToken}`);
+              } else {
+                const errorText = await res.text();
+                console.error("Server error:", errorText);
+                alert("خطا در ارسال اطلاعات: " + errorText);
+              }
+            } catch (err) {
+              console.error(err);
+              alert("خطا در ارتباط با سرور!");
+            }
+          }}
+        >
+          {({ values, setFieldValue }) => (
+            <Form>
+              {values.roles.map((roleForm, index) => (
+                <div key={roleForm.role_id} className="mb-5 p-3 border rounded">
+                  <h5 className="mb-3 text-primary">
+                    فرم {roadmapData.roles[index].title}
+                  </h5>
 
-                {/* جنسیت */}
-                <div className="mb-3">
-                  <label className="form-label d-block">جنسیت</label>
-                  <div className="form-check form-check-inline">
+                  {/* نام */}
+                  <div className="mb-3">
+                    <label className="form-label">نام</label>
                     <Field
-                      type="radio"
-                      name="is_male"
-                      value="true"
-                      className="form-check-input"
-                      checked={values.is_male === "true"}
+                      name={`roles.${index}.name`}
+                      className="form-control"
                     />
-                    <label className="form-check-label">مرد</label>
+                    <ErrorMessage
+                      name={`roles.${index}.name`}
+                      component="div"
+                      className="text-danger small mt-1"
+                    />
                   </div>
-                  <div className="form-check form-check-inline">
+
+                  {/* موبایل */}
+                  <div className="mb-3">
+                    <label className="form-label">موبایل</label>
                     <Field
-                      type="radio"
-                      name="is_male"
-                      value="false"
-                      className="form-check-input"
-                      checked={values.is_male === "false"}
+                      name={`roles.${index}.mobile`}
+                      className="form-control"
+                      placeholder="۰۹۱۲..."
                     />
-                    <label className="form-check-label">زن</label>
+                    <ErrorMessage
+                      name={`roles.${index}.mobile`}
+                      component="div"
+                      className="text-danger small mt-1"
+                    />
+                  </div>
+
+                  {/* تاریخ تولد */}
+                  <div className="mb-3">
+                    <label className="form-label">تاریخ تولد</label>
+                    <DatePicker
+                      calendar={persian}
+                      locale={persian_fa}
+                      value={roleForm.birth}
+                      onChange={(date) =>
+                        setFieldValue(`roles.${index}.birth`, date?.toDate())
+                      }
+                      className="purple"
+                      inputClass="form-control"
+                      placeholder="انتخاب تاریخ"
+                    />
+                    <ErrorMessage
+                      name={`roles.${index}.birth`}
+                      component="div"
+                      className="text-danger small mt-1"
+                    />
+                  </div>
+
+                  {/* جنسیت */}
+                  <div className="mb-3">
+                    <label className="form-label d-block">جنسیت</label>
+                    <div className="form-check form-check-inline">
+                      <Field
+                        type="radio"
+                        name={`roles.${index}.is_male`}
+                        value="true"
+                        className="form-check-input"
+                        checked={roleForm.is_male === "true"}
+                      />
+                      <label className="form-check-label">مرد</label>
+                    </div>
+                    <div className="form-check form-check-inline">
+                      <Field
+                        type="radio"
+                        name={`roles.${index}.is_male`}
+                        value="false"
+                        className="form-check-input"
+                        checked={roleForm.is_male === "false"}
+                      />
+                      <label className="form-check-label">زن</label>
+                    </div>
                   </div>
                 </div>
+              ))}
 
-                <button type="submit" className="btn btn-primary w-100">
-                  ثبت اطلاعات {role.title}
-                </button>
-              </Form>
-            )}
-          </Formik>
-        </div>
-      ))}
+              {/* دکمه کلی برای همه فرم‌ها */}
+              <button type="submit" className="btn btn-success w-100">
+                ثبت همه اطلاعات
+              </button>
+            </Form>
+          )}
+        </Formik>
+      ) : (
+        <div className="alert alert-info">در حال بارگذاری اطلاعات...</div>
+      )}
     </div>
   );
 }
