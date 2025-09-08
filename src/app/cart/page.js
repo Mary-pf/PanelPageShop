@@ -91,57 +91,57 @@ const CartPage = () => {
     }
   };
 
-  const handleClearProducts = async () => {
-    if (!token)
-      return Swal.fire({
-        icon: "warning",
-        title: "خطا",
-        text: "لطفا ابتدا وارد شوید.",
-      });
+  // const handleClearProducts = async () => {
+  //   if (!token)
+  //     return Swal.fire({
+  //       icon: "warning",
+  //       title: "خطا",
+  //       text: "لطفا ابتدا وارد شوید.",
+  //     });
 
-    if (isClearing) return;
+  //   if (isClearing) return;
 
-    try {
-      setIsClearing(true);
-      showLoader("در حال حذف همه محصولات...");
+  //   try {
+  //     setIsClearing(true);
+  //     showLoader("در حال حذف همه محصولات...");
 
-      const res = await clearCart(token);
+  //     const res = await clearCart(token);
 
-      // بررسی status پاسخ موفق
-      Swal.fire({
-        icon: "success",
-        title: "موفقیت",
-        text: "سبد خرید با موفقیت خالی شد.",
-      });
-      // await fetchCart(); // یکبار fetch بعد از پاکسازی
-    } catch (error) {
-      console.error("خطا در حذف همه محصولات:", error);
+  //     // بررسی status پاسخ موفق
+  //     Swal.fire({
+  //       icon: "success",
+  //       title: "موفقیت",
+  //       text: "سبد خرید با موفقیت خالی شد.",
+  //     });
+  //     // await fetchCart(); // یکبار fetch بعد از پاکسازی
+  //   } catch (error) {
+  //     console.error("خطا در حذف همه محصولات:", error);
 
-      // بررسی اگر status 302 بود
-      if (error.response?.status === 302) {
-        // return Swal.fire({
-        //   icon: "success",
-        //   title: "موفقیت",
-        //   text: "سبد خرید با موفقیت پاک شد. برای اعمال تغییرات لطفا صفحه را رفرش کنید.",
-        // });
-      }
+  //     // بررسی اگر status 302 بود
+  //     if (error.response?.status === 302) {
+  //       // return Swal.fire({
+  //       //   icon: "success",
+  //       //   title: "موفقیت",
+  //       //   text: "سبد خرید با موفقیت پاک شد. برای اعمال تغییرات لطفا صفحه را رفرش کنید.",
+  //       // });
+  //     }
 
-      Swal.fire({
-        icon: "success",
-        title: "موفقیت",
-        text: "سبد خرید با موفقیت پاک شد. برای اعمال تغییرات لطفا صفحه را رفرش کنید.",
-      });
-      // سایر خطاها
-      // Swal.fire({
-      //   icon: "error",
-      //   title: "خطا",
-      //   text: error.response?.data?.message || "پاکسازی سبد خرید ناموفق بود.",
-      // });
-    } finally {
-      hideLoader();
-      setIsClearing(false);
-    }
-  };
+  //     Swal.fire({
+  //       icon: "success",
+  //       title: "موفقیت",
+  //       text: "سبد خرید با موفقیت پاک شد. برای اعمال تغییرات لطفا صفحه را رفرش کنید.",
+  //     });
+  //     // سایر خطاها
+  //     // Swal.fire({
+  //     //   icon: "error",
+  //     //   title: "خطا",
+  //     //   text: error.response?.data?.message || "پاکسازی سبد خرید ناموفق بود.",
+  //     // });
+  //   } finally {
+  //     hideLoader();
+  //     setIsClearing(false);
+  //   }
+  // };
 
   // =================== Checkout ===================
   const handleCheckout = async () => {
@@ -320,7 +320,7 @@ const CartPage = () => {
                     : "پرداخت نهایی"}
                 </button>
 
-                <div className="d-grid gap-2 mb-3">
+                {/* <div className="d-grid gap-2 mb-3">
                   <button
                     className="btn btn-danger rounded-pill"
                     type="button"
@@ -329,7 +329,7 @@ const CartPage = () => {
                   >
                     {isClearing ? "در حال حذف..." : "حذف همه محصولات"}
                   </button>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>
