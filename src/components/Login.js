@@ -13,7 +13,7 @@ import "@/app/css/stylelogin.css";
 const Login = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isAdmin = searchParams.get("as-admin") === "1";
+  const isAdmin = searchParams.get("as_admin") === "1";
 
   const { showLoader, hideLoader } = useLoading();
   const { setUser } = useUser();

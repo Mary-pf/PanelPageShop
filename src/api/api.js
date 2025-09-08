@@ -2,9 +2,11 @@ import axiosInstance from "./axiosInstance";
 // ======================= Login ============================
 
 export const sendCode = (mobile, isAdmin = false) => {
+  console.log(isAdmin);
+  
   return axiosInstance.get("/auth/", {
     params: { mobile,
-      ...(isAdmin ? {"as-admin": 1} : {}),
+      ...(isAdmin ? {"as_admin": "1"} : {}),
      },
     timeout: 30000,
   });
