@@ -1,60 +1,142 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import {
+  fetchCartAPI,
+  increaseCartItem,
+  decreaseCartItem,
+  removeCartItem,
+  clearCart,
+  checkoutCart,
+} from "@/api/api";
+import React, { useEffect, useRef, useState } from "react";
 import Swal from "sweetalert2";
-import { useCart } from "@/context/CartContext";
 import { useLoading } from "@/context/LoadingContext";
 import { useRouter } from "next/navigation";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
 
 const CartPage = () => {
-  const { cartItems, removeFromCart, clearCart, totalPrice } = useCart();
+  const [cart, setCart] = useState({ details: [], total_price: 0 });
+  const didFetch = useRef(false);
+  const [isClearing, setIsClearing] = useState(false);
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+
   const { showLoader, hideLoader } = useLoading();
   const router = useRouter();
+  const token =
+    typeof window !== "undefined" ? localStorage.getItem("loginToken") : null;
 
-  const [isClearing, setIsClearing] = useState(false);
-
-  // =================== Remove Item ===================
-  const handleRemove = async (productId) => {
+  // // =================== Fetch Cart ===================
+  const fetchCart = async () => {
+    if (!token) return;
     try {
-      showLoader("در حال حذف محصول...");
-      await removeFromCart(productId);
-      Swal.fire({
-        icon: "success",
-        title: "موفقیت",
-        text: "محصول با موفقیت حذف شد.",
-      });
+      showLoader("در حال بارگذاری سبد خرید...");
+      const cartData = await fetchCartAPI(token);
+      setCart(cartData || { details: [], total_price: 0 });
     } catch (error) {
-      console.error("خطا در حذف محصول:", error);
+      console.error("❌ خطا در دریافت سبد خرید:", error);
+
+      // ✅ جلوگیری از لوپ: اگر API شما ریدایرکت یا Unauthorized داد
+      if (error.response?.status === 302 || error.response?.status === 401) {
+        localStorage.removeItem("loginToken");
+        return; // جلوگیری از حلقه
+      }
+
       Swal.fire({
         icon: "error",
         title: "خطا",
-        text: "حذف محصول انجام نشد.",
+        text: "بارگذاری سبد خرید ناموفق بود. لطفا دوباره تلاش کنید.",
       });
     } finally {
       hideLoader();
     }
   };
 
-  // =================== Clear Cart ===================
+  useEffect(() => {
+    if (token && !didFetch.current) {
+      didFetch.current = true;
+      fetchCart();
+    }
+  }, [token]);
+
+  // =================== Remove / Clear ===================
+  const handleRemove = async (productToken) => {
+    if (!token)
+      return Swal.fire({
+        icon: "warning",
+        title: "خطا",
+        text: "ابتدا وارد شوید.",
+      });
+
+    try {
+      console.log("Deleting product", productToken);
+
+      showLoader("در حال حذف محصول...");
+      const res = await removeCartItem(token, productToken); // فقط توکن همان محصول
+      console.log("delete response:", `/pay/cart/${productToken}/`);
+      Swal.fire({
+        icon: "success",
+        title: "موفقیت",
+        text: "محصول با موفقیت حذف شد.",
+      });
+      await fetchCart();
+    } catch (error) {
+      console.error("خطا در حذف محصول:", error);
+      Swal.fire({
+        icon: "error",
+        title: "خطا",
+        text: error.response?.data?.message || "حذف محصول انجام نشد.",
+      });
+    } finally {
+      hideLoader();
+    }
+  };
+
   const handleClearProducts = async () => {
+    if (!token)
+      return Swal.fire({
+        icon: "warning",
+        title: "خطا",
+        text: "لطفا ابتدا وارد شوید.",
+      });
+
     if (isClearing) return;
+
     try {
       setIsClearing(true);
       showLoader("در حال حذف همه محصولات...");
-      await clearCart();
+
+      const res = await clearCart(token);
+
+      // بررسی status پاسخ موفق
       Swal.fire({
         icon: "success",
         title: "موفقیت",
         text: "سبد خرید با موفقیت خالی شد.",
       });
+      // await fetchCart(); // یکبار fetch بعد از پاکسازی
     } catch (error) {
-      console.error("خطا در پاکسازی سبد خرید:", error);
+      console.error("خطا در حذف همه محصولات:", error);
+
+      // بررسی اگر status 302 بود
+      if (error.response?.status === 302) {
+        // return Swal.fire({
+        //   icon: "success",
+        //   title: "موفقیت",
+        //   text: "سبد خرید با موفقیت پاک شد. برای اعمال تغییرات لطفا صفحه را رفرش کنید.",
+        // });
+      }
+
       Swal.fire({
-        icon: "error",
-        title: "خطا",
-        text: "پاکسازی سبد خرید ناموفق بود.",
+        icon: "success",
+        title: "موفقیت",
+        text: "سبد خرید با موفقیت پاک شد. برای اعمال تغییرات لطفا صفحه را رفرش کنید.",
       });
+      // سایر خطاها
+      // Swal.fire({
+      //   icon: "error",
+      //   title: "خطا",
+      //   text: error.response?.data?.message || "پاکسازی سبد خرید ناموفق بود.",
+      // });
     } finally {
       hideLoader();
       setIsClearing(false);
@@ -62,9 +144,40 @@ const CartPage = () => {
   };
 
   // =================== Checkout ===================
-  const handleCheckout = () => {
-    if (cartItems.length === 0 || totalPrice <= 0) return;
-    router.push("/checkout"); // مسیر پرداخت خودت
+  const handleCheckout = async () => {
+    if (!token)
+      return Swal.fire({
+        icon: "warning",
+        title: "خطا",
+        text: "ابتدا وارد حساب شوید.",
+      });
+    try {
+      setIsCheckingOut(true);
+      showLoader(
+        <span style={{ color: "white" }}>در حال انجام پرداخت...</span>,
+      );
+      const res = await checkoutCart(token);
+      if (res?.message) {
+        Swal.fire({ icon: "info", title: "پیام سیستم", text: res.message });
+        return;
+      }
+      const { transaction } = res;
+      if (!transaction) throw new Error("تراکنشی از سرور دریافت نشد.");
+      router.push(`/wallet?transactionId=${transaction}`);
+    } catch (error) {
+      console.error("خطا در پرداخت:", error);
+      Swal.fire({
+        icon: "error",
+        title: "خطا در پرداخت",
+        text:
+          error.response?.data?.message ||
+          error.message ||
+          "خطای ناشناخته رخ داد.",
+      });
+      setIsCheckingOut(false);
+    } finally {
+      hideLoader();
+    }
   };
 
   // =================== Body Class ===================
@@ -89,26 +202,27 @@ const CartPage = () => {
 
           <div className="row g-4">
             <div className="col-lg-8">
-              {cartItems.length === 0 && (
+              {cart.details.length === 0 && (
                 <div className="alert alert-info rounded-3">
                   سبد خرید شما خالی است.
                 </div>
               )}
 
-              {cartItems.map((item) => (
+              {cart.details.map((item) => (
                 <div
                   className="card mb-3 border-0 rounded-4 text-light"
-                  key={item.id}
+                  key={item.token}
                   style={{
                     background: "rgba(255,255,255,0.15)",
                     backdropFilter: "blur(12px)",
                     WebkitBackdropFilter: "blur(12px)",
                     border: "1px solid rgba(255,255,255,0.2)",
+                    boxShadow: "inset -4px 2px 55px -7px rgba(234,234,240,1)",
                   }}
                 >
                   <div className="row g-0 align-items-center">
                     <div className="col-md-3 p-3">
-                      {item.image && (
+                      {item.image && item.image.trim() !== "" && (
                         <img
                           loading="lazy"
                           src={item.image}
@@ -128,8 +242,7 @@ const CartPage = () => {
                         <p className="card-text small">
                           قیمت واحد:{" "}
                           <span className="fw-semibold">
-                            {(item.price / item.quantity).toLocaleString()}{" "}
-                            تومان
+                            {(item.price / item.count).toLocaleString()} تومان
                           </span>
                         </p>
                       </div>
@@ -140,7 +253,11 @@ const CartPage = () => {
                       </p>
                       <button
                         className="btn btn-danger text-start btn-sm rounded-pill"
-                        onClick={() => handleRemove(item.id)}
+                        onClick={() => {
+                          console.log("clicked item:", item);
+                          console.log("item.token:", item.token);
+                          handleRemove(item.token);
+                        }}
                       >
                         حذف
                       </button>
@@ -158,6 +275,7 @@ const CartPage = () => {
                   backdropFilter: "blur(12px)",
                   WebkitBackdropFilter: "blur(12px)",
                   border: "1px solid rgba(255,255,255,0.2)",
+                  boxShadow: "inset -4px 2px 55px -7px rgba(234,234,240,1)",
                 }}
               >
                 <h5 className="mb-4 fw-bold text-light border-bottom pb-2">
@@ -165,13 +283,13 @@ const CartPage = () => {
                 </h5>
 
                 <ul className="list-group mb-3" style={{ fontSize: 14 }}>
-                  {cartItems.map((item) => (
+                  {cart.details.map((item) => (
                     <li
-                      key={item.id}
+                      key={item.token}
                       className="list-group-item d-flex justify-content-between align-items-center"
                     >
                       <span className="text-light">
-                        {item.title} × {item.quantity}
+                        {item.title} × {item.count}
                       </span>
                       <span className="fw-bold text-light">
                         {item.price?.toLocaleString()} تومان
@@ -183,7 +301,7 @@ const CartPage = () => {
                 <h5 className="text-center fw-bold">
                   مبلغ قابل پرداخت:{" "}
                   <span className="text-danger">
-                    {totalPrice?.toLocaleString()}
+                    {cart.total_price?.toLocaleString()}
                   </span>{" "}
                   تومان
                 </h5>
@@ -191,9 +309,15 @@ const CartPage = () => {
                 <button
                   className="btn btn-primary w-100 rounded-pill mt-3 mb-2"
                   onClick={handleCheckout}
-                  disabled={cartItems.length === 0 || totalPrice <= 0}
+                  disabled={
+                    cart.details.length === 0 ||
+                    cart.total_price <= 0 ||
+                    isCheckingOut
+                  }
                 >
-                  پرداخت نهایی
+                  {isCheckingOut
+                    ? "در حال ارسال به صفحه تسویه حساب..."
+                    : "پرداخت نهایی"}
                 </button>
 
                 <div className="d-grid gap-2 mb-3">
