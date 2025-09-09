@@ -29,10 +29,12 @@ import { IoClose } from "react-icons/io5";
 import { useLoading } from "@/context/LoadingContext";
 import { useUser } from '@/context/UserContext';
 import 'react-calendar/dist/Calendar.css';
+import useRouteLoader from "@/hooks/useRouteLoader";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 const Dashboard = () => {
+  useRouteLoader();
   const [userName, setUserName] = useState("");
   const { user, loadingUser, logout } = useUser();
   const [mobile, setMobile] = useState("");

@@ -20,8 +20,10 @@ import WhatsAppButton from '@/layout/Support';
 
 import 'react-calendar/dist/Calendar.css';
 import StatusKeys from '@/layout/key/statusKey';
+import useRouteLoader from '@/hooks/useRouteLoader';
 
 const DashboardLayout = ({ children }) => {
+  useRouteLoader();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [dropdownUser, setDropdownUser] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);

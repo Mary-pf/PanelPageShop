@@ -722,7 +722,7 @@ const MyRoadmaps = () => {
           >
             <div className="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3 filters-actions">
               <button
-                className="btn btn-outline-dark d-flex align-items-center gap-1"
+                className="btn btn-outline-dark btn-dark text-white d-flex align-items-center gap-1"
                 onClick={() => setShowFilters(!showFilters)}
                 style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
                 aria-label={showFilters ? "بستن فیلترها" : "نمایش فیلترها"}
@@ -732,7 +732,7 @@ const MyRoadmaps = () => {
               </button>
 
               <button
-                className="btn btn-outline-dark d-flex align-items-center gap-1"
+                className="btn btn-outline-dark btn-dark text-white d-flex align-items-center gap-1"
                 style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
                 onClick={handleBulkPaste}
               >
@@ -829,7 +829,7 @@ const MyRoadmaps = () => {
                         <div className="card-body d-flex flex-column justify-content-between">
                           <div className="d-flex justify-content-between align-items-start">
                             <div>
-                              <h5 className="card-title fs-6 mb-1">
+                              <h5 className="card-title fs-6 mb-1 dark-text">
                                 {test.title}
                               </h5>
                             </div>
@@ -853,7 +853,9 @@ const MyRoadmaps = () => {
 
                           <div className="mb-2">
                             <p className="mb-1 small">
-                              <strong>وضعیت آزمون: </strong>
+                              <strong className="dark-text">
+                                وضعیت آزمون:{" "}
+                              </strong>
                               <span
                                 className={`badge rounded-pill ${
                                   test.status === "انجام‌شده"
@@ -867,20 +869,26 @@ const MyRoadmaps = () => {
                               </span>
                             </p>
                             <p className="mb-2 small">
-                              <strong>وضعیت پیامک: </strong>
+                              <strong className="dark-text">
+                                وضعیت پیامک:{" "}
+                              </strong>
                               <span className="badge sms-badge d-block">
                                 {test.smsStatus || "نامشخص"}
                               </span>
                             </p>
                             {test.doneDate && (
                               <p className="mb-1 small">
-                                <strong>تاریخ انجام: </strong>
+                                <strong className="dark-text">
+                                  تاریخ انجام:{" "}
+                                </strong>
                                 {test.doneDate}
                               </p>
                             )}
                             {test.expireDate && (
                               <p className="mb-1 small">
-                                <strong>تاریخ انقضا: </strong>
+                                <strong className="dark-text">
+                                  تاریخ انقضا:{" "}
+                                </strong>
                                 {test.expireDate}
                               </p>
                             )}

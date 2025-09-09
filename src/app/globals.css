@@ -1741,6 +1741,15 @@ body.cart-bg {
   opacity: 0.9;
 }
 
+body.dark.cart-bg {
+  background-image: url("/images/download (9).jpeg") !important;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-attachment: fixed;
+  opacity: 0.85;
+}
+
 body.page-wrapper {
   /* height: 100vh; */
   background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
@@ -1787,5 +1796,8 @@ body.dash-bg {
   transition: all 0.2s ease;
 }
 
+body.dark .dark-text {
+  color: #fff !important;
+}
 
 

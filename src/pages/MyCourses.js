@@ -114,8 +114,8 @@ const MyCourses = () => {
 
   const fetchBoughtTests = async (background = false) => {
     if (!background) {
-      setLoading(true);
       showLoader();
+      setLoading(true);
       setBoughtTests([]);
     }
 
@@ -874,7 +874,7 @@ const MyCourses = () => {
                         <div className="card-body d-flex flex-column justify-content-between">
                           <div className="d-flex justify-content-between align-items-start">
                             <div>
-                              <h5 className="card-title fs-6 mb-1">
+                              <h5 className="card-title fs-6 mb-1 dark-text">
                                 {test.title}
                               </h5>
                               {/* <p className="card-text small mb-2 text-secondary">
@@ -900,7 +900,9 @@ const MyCourses = () => {
 
                           <div className="mb-2">
                             <p className="mb-1 small">
-                              <strong>وضعیت آزمون: </strong>
+                              <strong className="dark-text">
+                                وضعیت آزمون:{" "}
+                              </strong>
                               <span
                                 className={`badge rounded-pill ${
                                   test.status === "انجام‌شده"
@@ -914,7 +916,9 @@ const MyCourses = () => {
                               </span>
                             </p>
                             <p className="mb-2 small">
-                              <strong>وضعیت پیامک: </strong>
+                              <strong className="dark-text">
+                                وضعیت پیامک:{" "}
+                              </strong>
                               <span className="badge sms-badge">
                                 {test.smsStatus || "نامشخص"}
                               </span>
@@ -922,13 +926,17 @@ const MyCourses = () => {
 
                             {test.doneDate && (
                               <p className="mb-1 small">
-                                <strong>تاریخ انجام: </strong>
+                                <strong className="dark-text">
+                                  تاریخ انجام:{" "}
+                                </strong>
                                 {test.doneDate}
                               </p>
                             )}
                             {test.expireDate && (
                               <p className="mb-1 small">
-                                <strong>تاریخ انقضا: </strong>
+                                <strong className="dark-text">
+                                  تاریخ انقضا:{" "}
+                                </strong>
                                 {test.expireDate}
                               </p>
                             )}

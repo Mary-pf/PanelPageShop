@@ -157,16 +157,22 @@ export default function AuthForm() {
           <label className="form-label fw-semibold">جنسیت</label>
         </div>
 
-        <div className="mb-4 d-flex gap-2 justify-content-center">
+        <div className="mb-4 d-flex gap-2 justify-content-center w-100">
           <button
-            className={`btn rounded-4 ${gender === true ? "btn-primary" : "btn-outline-secondary"}`}
+            className={`btn rounded-4 flex-fill ${
+              gender === true ? "btn-primary" : "btn-outline-secondary"
+            }`}
             onClick={() => setGender(true)}
+            style={{ width: "-webkit-fill-available" }}
           >
             مرد
           </button>
           <button
-            className={`btn rounded-4 ${gender === false ? "btn-primary" : "btn-outline-secondary"}`}
+            className={`btn rounded-4 flex-fill ${
+              gender === false ? "btn-primary" : "btn-outline-secondary"
+            }`}
             onClick={() => setGender(false)}
+            style={{ width: "-webkit-fill-available" }}
           >
             زن
           </button>
