@@ -296,9 +296,16 @@ export default function ProfileForm() {
 
               <button
                 type="submit"
-                className="btn btn-success w-100"
+                className="btn btn-success w-100 d-flex justify-content-center align-items-center"
                 disabled={loading}
               >
+                {loading && (
+                  <span
+                    className="spinner-border spinner-border-sm me-2"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
+                )}
                 {loading ? "در حال ارسال..." : "ثبت همه اطلاعات"}
               </button>
             </Form>

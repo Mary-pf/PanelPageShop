@@ -50,11 +50,57 @@ export default function QuestionsRenderer({ questions, onSave }) {
       dir="rtl"
     >
       <div
-        className="card rounded-4 p-4 w-100 text-end"
+        className="card rounded-4 p-4 w-100 text-end position-relative"
         style={{ maxWidth: "600px", background: "#fff" }}
       >
+        {/* Progress Bar */}
+        <div className="mb-4">
+          <div
+            className="progress rounded-pill"
+            style={{ height: "8px", overflow: "hidden" }}
+          >
+            <div
+              className="progress-bar bg-primary"
+              role="progressbar"
+              style={{
+                width: `${(currentIndex / questions.length) * 100}%`,
+                transition: "width 0.4s ease",
+              }}
+              aria-valuenow={currentIndex}
+              aria-valuemin="0"
+              aria-valuemax={questions.length}
+            />
+          </div>
+        </div>
+
+        {/* شماره سوال */}
+        <div className="d-flex justify-content-center align-items-center mb-3">
+          <div
+            style={{
+              width: "38px",
+              height: "38px",
+              marginLeft: "6px",
+              borderRadius: "50%",
+              background: "linear-gradient(45deg,#4f46e5,#3b82f6)",
+              color: "#fff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontWeight: "bold",
+              fontSize: "1.1rem",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+              transition: "transform 0.3s ease",
+            }}
+          >
+            {currentIndex + 1}
+          </div>
+          <div className="ms-2 align-self-center text-muted fs-6">
+            از {questions.length} سوال
+          </div>
+        </div>
+
         <h2 className="text-center mb-3 fw-bold text-primary">
-          سوال {currentQuestion.num}
+          {currentQuestion.question.title || `سوال ${currentQuestion.num}`}
         </h2>
         <p className="text-center fs-5 mb-4">{currentQuestion.question.text}</p>
 

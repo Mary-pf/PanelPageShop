@@ -83,7 +83,7 @@ export default function Page() {
     })
       .then((res) => {
         if (!res.ok) throw new Error(`Status ${res.status}`);
-        return res.text(); // متن خام
+        return res.html(); // متن خام
       })
       .then((text) => {
         let content = text;
