@@ -145,18 +145,14 @@ export default function InfographicPage() {
         answer: t.answer,
       }));
 
-      const res = await fetch(
-        `${API_BASE}
-/roadmap/${recordToken}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ answers: payload }),
+      const res = await fetch(`${API_BASE}/roadmap/${recordToken}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-      );
+        body: JSON.stringify({ answers: payload }),
+      });
 
       if (!res.ok) throw new Error("❌ PATCH پاسخ‌ها با خطا مواجه شد");
 
@@ -504,9 +500,8 @@ export default function InfographicPage() {
                         onClick={() => {
                           if (recordToken && test) {
                             router.push(
-                              `/quizRecords/${test.test?.id}/question/1?token=${test.token}&role=${test.role}`,
+                              `/quizRecords/${test.test?.id}/question/1?token=${test.token}&roadmap=${recordToken}&role=${test.role}`,
                             );
-
                           } else {
                             alert("توکن یا آزمون یافت نشد!");
                           }

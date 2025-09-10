@@ -155,7 +155,7 @@ const MyRoadmaps = () => {
 
       const { results } = response.data;
       const roadmaps = results.roadmaps || [];
-      
+
       const allRoadmapsForFilter = results.roadmaps_filter || [];
       setRoadmapOptions(allRoadmapsForFilter);
 
@@ -203,11 +203,13 @@ const MyRoadmaps = () => {
           const roleProfile = roadmapItem.roles?.[0]?.profile;
 
           const statusTextMap = {
-            0: "عدم اشتراک",
+            0: "نیاز به اشتراک ویژه",
             1: "تمام شده",
             2: "آماده انجام",
             3: "در حال انجام",
+            4: "در حال پردازش",
           };
+
           const statusNumber = Number(roadmapItem.status);
           const statusText = statusTextMap[statusNumber] || "نامشخص";
 
@@ -513,11 +515,13 @@ const MyRoadmaps = () => {
             className="btn btn-dark btn-sm text-light"
             style={{ whiteSpace: "nowrap", flexShrink: 0 }}
             onClick={() => {
+              // بررسی auth_required برای تصمیم گیری
               if (test.authRequired) {
+                // اگر نیاز به فرم داشت، بره داخل فرم
                 router.push(`/record/0?token=${test.token}`);
               } else {
-                      router.push(`/roadmap?token=${test.token}`);
-                // router.push(`/roadmap?token=${test.token}`);
+                // در غیر اینصورت مستقیم به رودمپ
+                router.push(`/roadmap?token=${test.token}`);
               }
             }}
           >
@@ -580,6 +584,34 @@ const MyRoadmaps = () => {
             بازگشت به کیف پول
           </button>
         </div>
+      );
+    } else if (test.status === "در حال انجام") {
+      return (
+        <button
+          className="btn btn-light btn-sm"
+          onClick={() => {
+            // بررسی auth_required برای تصمیم گیری
+            if (test.authRequired) {
+              // اگر نیاز به فرم داشت، بره داخل فرم
+              router.push(`/record/0?token=${test.token}`);
+            } else {
+              // در غیر اینصورت مستقیم به رودمپ
+              router.push(`/roadmap?token=${test.token}`);
+            }
+          }}
+        >
+          آزمون در حال انجام
+        </button>
+      );
+    } else if (test.status === "نیاز به اشتراک ویژه") {
+      return (
+        <button
+          className="btn btn-danger btn-sm"
+          onClick={() => router.push("/vip")}
+          style={{ minWidth: "110px" }}
+        >
+          خرید اشتراک ویژه
+        </button>
       );
     } else {
       return (

@@ -83,26 +83,56 @@ export default function Page() {
     })
       .then((res) => {
         if (!res.ok) throw new Error(`Status ${res.status}`);
-        return res.text();
+        return res.text(); // متن خام
       })
-      .then((html) => {
-        setHtmlContent(html);
-        localStorage.setItem("examHtmlContent", html); // ذخیره برای استفاده بعدی
+      .then((text) => {
+        let content = text;
+
+        // اگر متن با {"html":" شروع شد، یعنی JSON escape شده
+        if (text.startsWith('{"html":"')) {
+          // حذف ابتدا و انتهای JSON
+          content = text.replace(/^{"html":"|"}$/g, "");
+
+          // جایگزینی escape های \n و \" و ...
+          content = content.replace(/\\"/g, '"').replace(/\\n/g, "\n");
+        }
+
+        setHtmlContent(content);
+        localStorage.setItem("examHtmlContent", content);
       })
-      .catch(() => setError("خطای شبکه یا دریافت HTML."))
+      .catch((err) => {
+        if (err.message.includes("Failed to fetch")) {
+          setError("عدم برقراری ارتباط با سرور. اینترنت خود را بررسی کنید.");
+        } else {
+          setError(err.message);
+        }
+      })
       .finally(() => setLoading(false));
   }, [params]);
 
   // حالت خطا
+  // حالت خطا
   if (error) {
     return (
-      <div className="d-flex flex-column justify-content-center align-items-center vh-100 bg-dark text-white">
+      <div className="d-flex flex-column justify-content-center align-items-center vh-100 bg-light">
         <div
-          className="p-4 rounded text-center"
-          style={{ background: "#1f1f1f" }}
+          className="p-4 rounded text-center shadow"
+          style={{ background: "#ffe5e5", border: "1px solid #ff7b7b" }}
         >
           <h1 className="text-danger mb-3">❌ خطا</h1>
-          <p>{error}</p>
+          <p className="mb-2" style={{ fontSize: "1rem", color: "#611010" }}>
+            {error}
+          </p>
+          <p style={{ fontSize: "0.875rem", color: "#611010" }}>
+            اگر این مشکل ادامه داشت، با پشتیبانی تماس بگیرید یا صفحه را دوباره
+            بارگذاری کنید.
+          </p>
+          <button
+            className="btn btn-danger mt-2"
+            onClick={() => window.location.reload()}
+          >
+            تلاش دوباره
+          </button>
         </div>
       </div>
     );
@@ -170,93 +200,235 @@ export default function Page() {
   // نمایش محتوای اصلی با استایل حرفه‌ای و متن زیر گوی
   if (htmlContent) {
     return (
-      <div className="d-flex flex-column justify-content-center align-items-center my-5 px-3">
-        <div
-          dangerouslySetInnerHTML={{ __html: htmlContent }}
-          style={{ direction: "rtl" }}
-          className="content-wrapper bg-white rounded-4 shadow p-4 w-100"
-        />
-        {/* <p className="mt-3 text-center text-success fw-bold fs-5">
-          ✅ آزمون آماده است
-        </p> */}
-        <style jsx>{`
-          .content-wrapper {
-            max-width: 900px;
-            font-family: "IRANSans", "Tahoma", sans-serif;
-            line-height: 1.8;
-            font-size: 1rem;
-            color: #111827;
-          }
+      <div
+        className="d-flex flex-column justify-content-center align-items-center py-5"
+        style={{
+          background:
+            "linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)",
+          color: "white",
+          paddingRight: "60px",
+          paddingLeft: "50px",
+        }}
+      >
+        <div className="article-wrapper">
+          <div dangerouslySetInnerHTML={{ __html: htmlContent }} />
+          <style jsx>{`
+            /* پس‌زمینه تصویر با لایه شفاف برای خوانایی */
+            .article-wrapper::before {
+              content: "";
+              position: absolute;
+              top: 0;
+              right: 0;
+              bottom: 0;
+              left: 0;
+              background: url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80")
+                center/cover no-repeat;
+              opacity: 0.15;
+              z-index: 0;
+            }
 
-          .content-wrapper h1,
-          .content-wrapper h2,
-          .content-wrapper h3 {
-            font-weight: bold;
-            margin-top: 1.5rem;
-            margin-bottom: 1rem;
-            color: #0f172a;
-          }
+            .article-wrapper > * {
+              position: relative;
+              z-index: 1;
+            }
 
-          .content-wrapper p {
-            margin-bottom: 1rem;
-          }
+            /* تیترها با گرادیانت و افکت نرم */
+            .article-wrapper h1,
+            .article-wrapper h2,
+            .article-wrapper h3 {
+              font-weight: 900;
+              margin-top: 3rem;
+              margin-bottom: 1.5rem;
+              line-height: 1.3;
+              text-align: center;
+              text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.1);
+              transition:
+                transform 0.3s ease,
+                text-shadow 0.3s ease;
+            }
 
-          .content-wrapper a {
-            color: #2563eb;
-            text-decoration: underline;
-          }
-          .content-wrapper a:hover {
-            color: #1d4ed8;
-          }
+            .article-wrapper h1:hover {
+              transform: scale(1.02);
+              text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.15);
+            }
 
-          .content-wrapper ul,
-          .content-wrapper ol {
-            padding-right: 1.5rem;
-            margin-bottom: 1rem;
-          }
+            .article-wrapper h1 {
+              font-size: 2.8rem;
+              background: linear-gradient(90deg, #ff9a9e, #fad0c4);
+              -webkit-background-clip: text;
+              -webkit-text-fill-color: transparent;
+            }
 
-          .content-wrapper li {
-            margin-bottom: 0.5rem;
-          }
+            .article-wrapper h2 {
+              font-size: 2.2rem;
+              background: linear-gradient(90deg, #4f46e5, #3b82f6);
+              -webkit-background-clip: text;
+              -webkit-text-fill-color: transparent;
+            }
 
-          .content-wrapper table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 1.5rem 0;
-          }
-          .content-wrapper table,
-          .content-wrapper th,
-          .content-wrapper td {
-            border: 1px solid #ddd;
-          }
-          .content-wrapper th,
-          .content-wrapper td {
-            padding: 0.75rem;
-            text-align: right;
-          }
-          .content-wrapper th {
-            background: #f9fafb;
-          }
+            .article-wrapper h3 {
+              font-size: 1.8rem;
+              background: linear-gradient(90deg, #06b6d4, #14b8a6);
+              -webkit-background-clip: text;
+              -webkit-text-fill-color: transparent;
+            }
 
-          .content-wrapper img {
-            max-width: 100%;
-            height: auto;
-            display: block;
-            margin: 1rem auto;
-            border-radius: 0.75rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-          }
+            /* پاراگراف‌ها */
+            .article-wrapper p {
+              margin-bottom: 1.8rem;
+              font-size: 1.15rem;
+              color: #1f2937;
+              line-height: 2.2;
+              text-align: justify;
+              transition: color 0.3s ease;
+            }
 
-          .content-wrapper blockquote {
-            border-right: 4px solid #00bbf9;
-            padding-right: 1rem;
-            margin: 1.5rem 0;
-            color: #374151;
-            font-style: italic;
-            background: #f9fafb;
-            border-radius: 0.5rem;
-          }
-        `}</style>
+            .article-wrapper p:hover {
+              color: #111827;
+            }
+
+            /* لینک‌ها */
+            .article-wrapper a {
+              color: #2563eb;
+              font-weight: 600;
+              text-decoration: none;
+              transition: all 0.3s ease;
+            }
+
+            .article-wrapper a:hover {
+              color: #1d4ed8;
+              transform: translateY(-2px);
+            }
+
+            /* لیست‌ها */
+            .article-wrapper ul,
+            .article-wrapper ol {
+              padding-right: 2rem;
+              margin-bottom: 1.5rem;
+            }
+
+            .article-wrapper li {
+              margin-bottom: 0.8rem;
+              padding: 0.4rem 0.8rem;
+              border-radius: 0.5rem;
+              background: #f0f9ff;
+              color: #1e3a8a;
+              transition:
+                all 0.3s ease,
+                transform 0.2s ease;
+            }
+
+            .article-wrapper li:hover {
+              background: #dbeafe;
+              transform: translateX(3px);
+            }
+
+            /* بلوک‌کووت */
+            .article-wrapper blockquote {
+              border-right: 5px solid #22c55e;
+              padding: 1rem 1.5rem;
+              margin: 2rem 0;
+              font-style: italic;
+              background: #f0fdf4;
+              border-radius: 1rem;
+              color: #065f46;
+              box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+              transition: transform 0.3s ease;
+            }
+
+            .article-wrapper blockquote:hover {
+              transform: translateX(-5px);
+            }
+
+            /* جدول‌ها */
+            .article-wrapper table {
+              width: 100%;
+              border-collapse: collapse;
+              margin: 2rem 0;
+              box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+              border-radius: 1rem;
+              overflow: hidden;
+            }
+
+            .article-wrapper th,
+            .article-wrapper td {
+              border: 1px solid #e5e7eb;
+              padding: 1rem;
+              text-align: center;
+            }
+
+            .article-wrapper th {
+              background: #e0f2fe;
+              color: #0c4a6e;
+              font-weight: 700;
+            }
+
+            /* تصاویر */
+            .article-wrapper img {
+              max-width: 100%;
+              height: auto;
+              display: block;
+              margin: 2rem auto;
+              border-radius: 1rem;
+              box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+              transition:
+                transform 0.3s ease,
+                filter 0.3s ease;
+            }
+
+            .article-wrapper img:hover {
+              transform: scale(1.02);
+              filter: brightness(1.05);
+            }
+
+            /* کد و pre */
+            .article-wrapper code {
+              background: #f3f4f6;
+              padding: 0.3rem 0.5rem;
+              border-radius: 0.4rem;
+              font-family: monospace;
+              color: #d946ef;
+            }
+
+            .article-wrapper pre {
+              background: #1e293b;
+              color: #f1f5f9;
+              padding: 1.2rem;
+              border-radius: 0.8rem;
+              overflow-x: auto;
+              font-family: monospace;
+              margin-bottom: 1.5rem;
+              box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .article-wrapper hr {
+              border: 0;
+              height: 2px;
+              background: #cbd5e1;
+              margin: 3rem 0;
+            }
+
+            @media (max-width: 768px) {
+              .article-wrapper {
+                padding: 2rem 1rem;
+              }
+
+              .article-wrapper h1 {
+                font-size: 2.2rem;
+              }
+              .article-wrapper h2 {
+                font-size: 1.8rem;
+              }
+              .article-wrapper h3 {
+                font-size: 1.4rem;
+              }
+              .article-wrapper p {
+                font-size: 1.05rem;
+                line-height: 1.9;
+              }
+            }
+          `}</style>
+        </div>
       </div>
     );
   }

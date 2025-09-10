@@ -11,7 +11,8 @@ export default function QuestionPage() {
   const router = useRouter();
   const { quizId } = useParams();
   const searchParams = useSearchParams();
-  const token = searchParams.get("token");
+  const token = searchParams.get("token"); // توکن آزمون
+  const roadmapToken = searchParams.get("roadmap"); // توکن رودمپ اصلی
 
   const [questions, setQuestions] = useState([]);
   const [htmlContent, setHtmlContent] = useState("");
@@ -137,7 +138,7 @@ export default function QuestionPage() {
           timer: 4000,
           showConfirmButton: false,
           willClose: () => {
-            router.push("/roadmap?token=${recordToken}");
+            router.push(`/roadmap?token=${roadmapToken}`);
           },
         });
       } catch (error) {
