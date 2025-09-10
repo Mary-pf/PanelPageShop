@@ -171,9 +171,12 @@ ${
             type = "error";
             break;
           case 401:
+            // پاک کردن توکن و هر داده حساس مرتبط
+            localStorage.removeItem("loginToken");
+            localStorage.removeItem("userData"); // اگر داده دیگه‌ای ذخیره شده بود
             msg = "دسترسی غیرمجاز، لطفاً وارد شوید.";
             type = "warning";
-            showToast(type, msg, error, status, "/"); // آدرس رو همینجا پاس بده
+            showToast(type, msg, error, status, "/"); // آدرس صفحه ورود
             break;
 
           case 403:
