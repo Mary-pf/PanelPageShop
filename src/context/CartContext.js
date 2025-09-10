@@ -221,7 +221,6 @@ export const CartProvider = ({ children }) => {
     }
   };
 
-
   // پاک کردن کل سبد
   const clearCart = () => {
     setCartItems([]);

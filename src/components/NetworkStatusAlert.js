@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useEffect, useRef } from "react";
 import Swal from "sweetalert2";
@@ -10,14 +10,37 @@ const GlobalNetworkToast = () => {
   const toastQueue = useRef([]);
   const router = useRouter();
 
+  useEffect(() => {
+    const requestInterceptor = axios.interceptors.request.use(
+      (config) => {
+        const token = localStorage.getItem("loginToken");
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`; // 👈 حتماً اینو اضافه کن
+        }
+        return config;
+      },
+      (error) => Promise.reject(error),
+    );
+
+    return () => axios.interceptors.request.eject(requestInterceptor);
+  }, []);
+
   // تابع ارسال به واتساپ پشتیبانی
   const sendToWhatsapp = (statusCode, message) => {
-    const supportNumber = '989123456789';
-    const text = encodeURIComponent(`گزارش خطا: ${message} (کد: ${statusCode})`);
-    window.open(`https://wa.me/${supportNumber}?text=${text}`, '_blank');
+    const supportNumber = "989123456789";
+    const text = encodeURIComponent(
+      `گزارش خطا: ${message} (کد: ${statusCode})`,
+    );
+    window.open(`https://wa.me/${supportNumber}?text=${text}`, "_blank");
   };
 
-  const showToast = (type, userMessage, errorDetails = null, statusCode = null, redirectAfter = null) => {
+  const showToast = (
+    type,
+    userMessage,
+    errorDetails = null,
+    statusCode = null,
+    redirectAfter = null,
+  ) => {
     const icons = {
       success: "success",
       error: "error",
@@ -110,11 +133,10 @@ ${
     });
   };
 
-
   // بررسی وضعیت اینترنت
   useEffect(() => {
-    const handleOffline = () => showToast('error', 'اتصال اینترنت قطع شد!');
-    const handleOnline = () => showToast('success', 'اتصال اینترنت برقرار شد.');
+    const handleOffline = () => showToast("error", "اتصال اینترنت قطع شد!");
+    const handleOnline = () => showToast("success", "اتصال اینترنت برقرار شد.");
 
     window.addEventListener("offline", handleOffline);
     window.addEventListener("online", handleOnline);
@@ -130,51 +152,53 @@ ${
   // هندل تمام خطاهای axios
   useEffect(() => {
     const interceptor = axios.interceptors.response.use(
-      response => response,
-      error => {
+      (response) => response,
+      (error) => {
         if (!navigator.onLine) {
-          showToast('error', 'اتصال اینترنت قطع است.', error);
+          showToast("error", "اتصال اینترنت قطع است.", error);
           return Promise.reject(error);
         }
 
         const status = error.response?.status;
         const serverMessage = error.response?.data?.message;
-        let msg = 'خطای ناشناخته رخ داد!';
-        let type = 'warning';
+        let msg = "خطای ناشناخته رخ داد!";
+        let type = "warning";
         let redirectAfter = null;
 
-        switch(status) {
-          case 400: 
-            msg = `${serverMessage ? `: ${serverMessage}` : ''}`; 
-            type='error'; 
+        switch (status) {
+          case 400:
+            msg = `${serverMessage ? `: ${serverMessage}` : ""}`;
+            type = "error";
             break;
-          case 401: 
-            msg = 'دسترسی غیرمجاز، لطفاً وارد شوید.'; 
-            type='warning'; 
-            redirectAfter = '/'; 
+          case 401:
+            msg = "دسترسی غیرمجاز، لطفاً وارد شوید.";
+            type = "warning";
+            showToast(type, msg, error, status, "/"); // آدرس رو همینجا پاس بده
             break;
-          case 403: 
-            msg = 'شما اجازه دسترسی به این بخش را ندارید. با پشتیبانی تماس بگیرید'; 
-            type='warning'; 
+
+          case 403:
+            msg =
+              "شما اجازه دسترسی به این بخش را ندارید. با پشتیبانی تماس بگیرید";
+            type = "warning";
             break;
-          case 404: 
-            msg = 'موردی یافت نشد!'; 
-            type='info'; 
+          case 404:
+            msg = "موردی یافت نشد!";
+            type = "info";
             break;
-          case 429: 
-            msg = 'درخواست زیاد! لطفاً کمی بعد دوباره امتحان کنید.'; 
-            type='warning'; 
+          case 429:
+            msg = "درخواست زیاد! لطفاً کمی بعد دوباره امتحان کنید.";
+            type = "warning";
             break;
           default:
-            if (status >= 500) { 
-              msg = `خطای سرور رخ داده است${serverMessage ? `: ${serverMessage}` : ''}`; 
-              type='error'; 
+            if (status >= 500) {
+              msg = `خطای سرور رخ داده است${serverMessage ? `: ${serverMessage}` : ""}`;
+              type = "error";
             } else msg = error.message || msg;
         }
 
         showToast(type, msg, error, status, redirectAfter);
         return Promise.reject(error);
-      }
+      },
     );
 
     return () => axios.interceptors.response.eject(interceptor);
@@ -183,19 +207,29 @@ ${
   // هندل خطاهای کلاینت
   useEffect(() => {
     const handleJsError = (message, source, lineno, colno, error) => {
-      showToast('error', `خطای جاوااسکریپت: ${message}`, { message, source, lineno, colno, error });
+      showToast("error", `خطای جاوااسکریپت: ${message}`, {
+        message,
+        source,
+        lineno,
+        colno,
+        error,
+      });
     };
 
     const handlePromiseRejection = (event) => {
-      showToast('error', `${event.reason?.message || event.reason}`, event.reason);
+      showToast(
+        "error",
+        `${event.reason?.message || event.reason}`,
+        event.reason,
+      );
     };
 
-    window.addEventListener('error', handleJsError);
-    window.addEventListener('unhandledrejection', handlePromiseRejection);
+    window.addEventListener("error", handleJsError);
+    window.addEventListener("unhandledrejection", handlePromiseRejection);
 
     return () => {
-      window.removeEventListener('error', handleJsError);
-      window.removeEventListener('unhandledrejection', handlePromiseRejection);
+      window.removeEventListener("error", handleJsError);
+      window.removeEventListener("unhandledrejection", handlePromiseRejection);
     };
   }, []);
 

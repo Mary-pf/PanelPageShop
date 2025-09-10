@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { createContext, useContext, useState, useEffect } from "react";
+import axios from "axios";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 const UserContext = createContext(null);
@@ -14,7 +14,7 @@ export const UserProvider = ({ children }) => {
 
   useEffect(() => {
     const fetchUser = async () => {
-      const token = localStorage.getItem('loginToken');
+      const token = localStorage.getItem("loginToken");
       if (!token) {
         setLoadingUser(false);
         return;
@@ -29,7 +29,7 @@ export const UserProvider = ({ children }) => {
 
         setUser({ ...res.data, token });
       } catch (error) {
-        console.error('❌ خطا در دریافت اطلاعات کاربر:', error);
+        console.error("❌ خطا در دریافت اطلاعات کاربر:", error);
         setUser(null);
       } finally {
         setLoadingUser(false);
@@ -40,7 +40,7 @@ export const UserProvider = ({ children }) => {
   }, []);
 
   const logout = () => {
-    localStorage.removeItem('loginToken');
+    localStorage.removeItem("loginToken");
     setUser(null);
   };
 
