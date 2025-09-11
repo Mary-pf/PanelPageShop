@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { useEffect } from "react";
+import React from "react";
 import { BsCheckCircle, BsXCircle, BsExclamationCircle } from "react-icons/bs";
 
 const PaymentResult = () => {
@@ -12,16 +12,14 @@ const PaymentResult = () => {
   const amount = searchParams.get("amount");
   const t_code = searchParams.get("t_code");
   const t_num = searchParams.get("t_num");
-
-  // // ارجاع به 404 اگر مقادیر ضروری نبود
-  // useEffect(() => {
-  //   if (!orderId || !amount || !t_code || !t_num) {
-  //     router.replace("/404");
-  //   }
-  // }, [orderId, amount, t_code, t_num, router]);
+  const method = searchParams.get("method");
 
   const formattedAmount = Number(amount) || 0;
   const date = searchParams.get("date") || new Date().toLocaleString("fa-IR");
+
+  // مشخصات کارت به کارت
+  const cardCompany = "پیشگان پردازش هوشمند داده";
+  const cardNumber = "6219 8688 0182 6789";
 
   // مقداردهی بر اساس t_code
   let title = "";
@@ -57,7 +55,7 @@ const PaymentResult = () => {
     case "3":
       title = "اعتبار کیف پول کافی نیست";
       message =
-        " کیف پول شما شارژ کافی ندارد، لطفاً کیف پول خود را شارژ کرده و مجدداً اقدام کنید.";
+        " کیف پول شما شارژ کافی ندارد، لطفاً کیف پول خود را شارژ کرده و مجدد اقدام کنید.";
       bgColor = "#fff3cd";
       textColor = "#856404";
       boxColor = "#ffeeba";
@@ -106,6 +104,31 @@ const PaymentResult = () => {
       <h2 style={{ marginTop: "15px", marginBottom: "10px" }}>{title}</h2>
 
       <p style={{ marginBottom: "20px", fontWeight: "600" }}>{message}</p>
+
+      {/* باکس کارت به کارت بالای کد پیگیری */}
+      {method === "card-transfer" && (
+        <div
+          style={{
+            backgroundColor: "#e2e3ff",
+            borderRadius: "8px",
+            padding: "15px",
+            fontSize: "0.95rem",
+            lineHeight: "1.5",
+            textAlign: "right",
+            direction: "rtl",
+            boxShadow: "inset 0 0 10px rgba(0,0,0,0.05)",
+            marginBottom: "15px",
+            fontWeight: "600",
+          }}
+        >
+          <p>
+            <strong>شماره کارت:</strong> {cardNumber}
+          </p>
+          <p>
+            <strong>نام شرکت:</strong> {cardCompany}
+          </p>
+        </div>
+      )}
 
       <div
         style={{

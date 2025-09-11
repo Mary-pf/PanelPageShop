@@ -200,47 +200,56 @@ const availableMethods = paymentMethods.filter(method =>
   const finalAmount = customAmount ? Number(customAmount) : selectedAmount;
 
   const handlePay = async () => {
-  if (!paidAmount || !selectedMethod) {
-    setMessage({
-      type: "error",
-      text: "لطفا روش پرداخت را انتخاب کنید.",
-    });
-    return;
-  }
-
-  try {
-    setIsPaying(true); // شروع لودینگ
-    setMessage({ type: "success", text: "در حال انتقال به درگاه پرداخت..." });
-
-    const token = localStorage.getItem("loginToken");
-    if (!token || !transactionId) {
-      setMessage({ type: "error", text: "شناسه تراکنش یا توکن معتبر نیست." });
-      setIsPaying(false);
+    if (!paidAmount || !selectedMethod) {
+      setMessage({
+        type: "error",
+        text: "لطفا روش پرداخت را انتخاب کنید.",
+      });
       return;
     }
 
-    const res = await axios.post(
-      `${API_BASE}
-/pay/checkout/${transactionId}/`,
-      { method: selectedMethod.id },
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      },
-    );
+    // اگر کارت به کارت است
+    if (selectedMethod.name === "کارت به کارت") {
+      const t_code = 1; // فرض کنیم پرداخت موفقیت‌آمیز است
+      const t_num = Math.floor(Math.random() * 1000000000000000000); // شماره پیگیری نمونه
+      router.push(
+        `/pay/result?t_code=${t_code}&t_num=${t_num}&method=card-transfer&amount=${paidAmount}`,
+      );
+      return;
+    }
 
-    if (res.data.url) {
-      window.location.href = res.data.url;
-    } else {
-      setMessage({ type: "error", text: "لینک پرداخت دریافت نشد." });
+    // برای سایر روش‌ها ادامه همان روند پرداخت
+    try {
+      setIsPaying(true);
+      setMessage({ type: "success", text: "در حال انتقال به درگاه پرداخت..." });
+
+      const token = localStorage.getItem("loginToken");
+      if (!token || !transactionId) {
+        setMessage({ type: "error", text: "شناسه تراکنش یا توکن معتبر نیست." });
+        setIsPaying(false);
+        return;
+      }
+
+      const res = await axios.post(
+        `${API_BASE}/pay/checkout/${transactionId}/`,
+        { method: selectedMethod.id },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+
+      if (res.data.url) {
+        window.location.href = res.data.url;
+      } else {
+        setMessage({ type: "error", text: "لینک پرداخت دریافت نشد." });
+        setIsPaying(false);
+      }
+    } catch (error) {
+      console.error(error);
+      setMessage({ type: "error", text: "پرداخت با خطا مواجه شد." });
       setIsPaying(false);
     }
-  } catch (error) {
-    console.error(error);
-    setMessage({ type: "error", text: "پرداخت با خطا مواجه شد." });
-    setIsPaying(false);
-  }
-};
-
+  };
 
 
   return (
