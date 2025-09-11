@@ -26,7 +26,7 @@ export default function NotFound() {
           <Link href="/dashboard" className="btn btn-light">
             بازگشت به خانه
           </Link>
-          <Link href="/articles" className="btn btn-outline-light">
+          <Link href="/blog" className="btn btn-outline-light">
             مقالات
           </Link>
         </div>
