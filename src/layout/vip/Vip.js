@@ -223,66 +223,69 @@ const VIP = () => {
         <p className="text-center">در حال دریافت بسته‌ها...</p>
       ) : (
         <div className="row justify-content-center">
-          {plans.map((plan) => (
-            <div className="col-12 col-sm-6 col-lg-4 mb-4" key={plan.id}>
-              <div
-                className={`card h-100 rounded-4 border-0 shadow-sm ${plan.highlight ? "vip-highlight" : "vip-normal"}`}
-                style={{ transition: "transform 0.3s", cursor: "pointer" }}
-              >
-                <div className="card-body text-center">
-                  {plan.image && (
-                    <img
-                      src={plan.image}
-                      alt={plan.title}
-                      className="mb-3 rounded-circle border border-secondary"
-                      style={{
-                        width: "90px",
-                        height: "90px",
-                        objectFit: "cover",
-                      }}
-                    />
-                  )}
-                  <h5 className="card-title fw-bold">{plan.title}</h5>
-                  <h6 className="card-subtitle mb-1 text-muted">
-                    {plan.duration}
-                  </h6>
+          {plans
+            .slice()
+            .reverse()
+            .map((plan) => (
+              <div className="col-12 col-sm-6 col-lg-4 mb-4" key={plan.id}>
+                <div
+                  className={`card h-100 rounded-4 border-0 shadow-sm ${plan.highlight ? "vip-highlight" : "vip-normal"}`}
+                  style={{ transition: "transform 0.3s", cursor: "pointer" }}
+                >
+                  <div className="card-body text-center">
+                    {plan.image && (
+                      <img
+                        src={plan.image}
+                        alt={plan.title}
+                        className="mb-3 rounded-circle border border-secondary"
+                        style={{
+                          width: "90px",
+                          height: "90px",
+                          objectFit: "cover",
+                        }}
+                      />
+                    )}
+                    <h5 className="card-title fw-bold">{plan.title}</h5>
+                    <h6 className="card-subtitle mb-1 text-muted">
+                      {plan.duration}
+                    </h6>
 
-                  {plan.features?.length > 0 && (
-                    <ul className="list-group list-group-flush my-3">
-                      {plan.features.map((feature, i) => (
-                        <li
-                          className="list-group-item text-end"
-                          key={i}
-                          style={{
-                            fontSize: "0.9rem",
-                            background: "transparent",
-                          }}
-                        >
-                          {toPersianNumber(feature)}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                    {plan.features?.length > 0 && (
+                      <ul className="list-group list-group-flush my-3">
+                        {plan.features.map((feature, i) => (
+                          <li
+                            className="list-group-item text-end"
+                            key={i}
+                            style={{
+                              fontSize: "0.9rem",
+                              background: "transparent",
+                            }}
+                          >
+                            {toPersianNumber(feature)}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
 
-                  <h6 className="card-subtitle mb-3 text-muted">
-                    {plan.price}
-                  </h6>
+                    <h6 className="card-subtitle mb-3 text-muted">
+                      {plan.price}
+                    </h6>
 
-                  <button
-                    className="btn btn-outline-light rounded-pill px-4"
-                    onClick={() => handleBuyClick(plan)}
-                    disabled={loading || cartLoading}
-                  >
-                    {plan.priceValue === 0
-                      ? "رایگان"
-                      : loading
-                        ? "در حال ارسال..."
-                        : "ارسال به سبد خرید"}
-                  </button>
+                    <button
+                      className="btn btn-outline-light rounded-pill px-4"
+                      onClick={() => handleBuyClick(plan)}
+                      disabled={loading || cartLoading}
+                    >
+                      {plan.priceValue === 0
+                        ? "رایگان"
+                        : loading
+                          ? "در حال ارسال..."
+                          : "ارسال به سبد خرید"}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
         </div>
       )}
     </div>
