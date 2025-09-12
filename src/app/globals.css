@@ -86,7 +86,7 @@ p {
 
 /* ساختار کلی */
 .dashboard-container {
-  display: flex;
+  /* display: flex; */
   min-height: 100vh;
   direction: rtl;
   position: relative;
