@@ -27,7 +27,7 @@
 /* فونت Lalezar */
 @font-face {
   font-family: "Lalezar";
-  src: 
+  src:
     url("/fonts/Lalezar-Regular.ttf") format("truetype"),
     url("/fonts/Lalezar-Regular.woff") format("woff"),
     url("/fonts/Lalezar-Regular.woff2") format("woff2");
@@ -39,7 +39,7 @@
 /* فونت Gandom */
 @font-face {
   font-family: "Gandom";
-  src: 
+  src:
     url("/fonts/Gandom.ttf") format("truetype"),
     url("/fonts/Gandom.woff") format("woff"),
     url("/fonts/Gandom.woff2") format("woff2");
@@ -61,12 +61,20 @@ body {
 }
 
 /* تیترها و متن‌های مهم */
-h1, h2, h3, h4, h5, h6,
-strong, b, .title {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong,
+b,
+.title {
   font-family: var(--ff-title), sans-serif;
 }
 
-h5, p {
+h5,
+p {
   font-family: var(--ff-body), sans-serif;
 }
 
@@ -76,13 +84,12 @@ h5, p {
   font-family: "Lalezar", sans-serif !important;
 }
 
-
 /* ساختار کلی */
 .dashboard-container {
   display: flex;
   min-height: 100vh;
   direction: rtl;
-  position: relative;
+  /* position: relative; */
   width: 100%;
 }
 
@@ -135,7 +142,7 @@ h5, p {
   scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
 }
 .card-header-custom {
-    background: var(--clr-primary-5) !important;
+  background: var(--clr-primary-5) !important;
   color: #fff !important;
   border-top-left-radius: 1rem !important;
   border-top-right-radius: 1rem !important;
@@ -186,11 +193,11 @@ body.dark .text-decoration-none {
   color: var(--clr-white) !important;
 }
 
-body.light .vip-title{
+body.light .vip-title {
   color: #333 !important;
 }
 
-body.dark .vip-title{
+body.dark .vip-title {
   color: var(--clr-white) !important;
 }
 
@@ -223,12 +230,12 @@ body.dark .vip-title{
     transform: none; /* بدون کوچک شدن */
     border-radius: 0;
     box-shadow: none;
-    transition: margin-inline-start 0.3s ease;
+    /* transition: margin-inline-start 0.3s ease; */
   }
 
   .dashboard-container.sidebar-open .main-content .content {
-    margin-inline-start: 278px;
-    transition: margin-inline-start 0.3s ease;
+    /* margin-inline-start: 278px; */
+    /* transition: margin-inline-start 0.3s ease; */
   }
 
   .sidebar .btn-close {
@@ -1410,29 +1417,29 @@ border: 1px solid #495057 !important;
 .active-tab-0 {
   background-color: var(--clr-white) !important;
   box-shadow: 0 10px 12px rgba(110, 27, 34, 0.6);
-   transform: translateY(-6px); /* تب بالاتر می‌آید */
-  transition: all 0.2s ease;  
+  transform: translateY(-6px); /* تب بالاتر می‌آید */
+  transition: all 0.2s ease;
 }
 
 .active-tab-1 {
   background-color: var(--clr-white) !important;
   box-shadow: 0 10px 12px rgba(21, 91, 205, 0.6);
-   transform: translateY(-6px);
-  transition: all 0.2s ease;  
+  transform: translateY(-6px);
+  transition: all 0.2s ease;
 }
 
 .active-tab-2 {
   background-color: var(--clr-white) !important;
   box-shadow: 0 10px 12px rgba(14, 144, 45, 0.6);
-   transform: translateY(-6px);
-  transition: all 0.2s ease;  
+  transform: translateY(-6px);
+  transition: all 0.2s ease;
 }
 
 .active-tab-3 {
   background-color: var(--clr-white) !important;
   box-shadow: 0 10px 12px rgba(218, 137, 8, 0.6);
-   transform: translateY(-6px);
-  transition: all 0.2s ease;  
+  transform: translateY(-6px);
+  transition: all 0.2s ease;
 }
 
 /* card */
@@ -1780,7 +1787,6 @@ body.dash-bg {
   transition: background-color 0.3s ease;
 }
 
-
 /*  */
 /* CSS عمومی تب‌ها */
 .tab-item {
@@ -1799,5 +1805,3 @@ body.dash-bg {
 body.dark .dark-text {
   color: #fff !important;
 }
-
-

@@ -102,16 +102,9 @@ const DashboardLayout = ({ children }) => {
         dir="rtl"
       >
         {/* 📌 سایدبار */}
-        {/* 📌 لایه تاریک */}
-        <div
-          className={`fixed inset-0 z-40 bg-black/50 transition-opacity duration-300 ${
-            sidebarOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
-          onClick={toggleSidebar}
-        />
-
-        {/* 📌 خود سایدبار */}
         <Sidebar sidebarOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
+        {sidebarOpen && <div className="overlay" onClick={toggleSidebar}></div>}
+
         <div className="main-content">
           {/* 📌 نوار بالا */}
           <div className="navbar d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
