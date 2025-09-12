@@ -89,7 +89,7 @@ p {
   display: flex;
   min-height: 100vh;
   direction: rtl;
-  /* position: relative; */
+  position: relative;
   width: 100%;
 }
 
@@ -104,7 +104,7 @@ p {
   box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
   top: 0;
   right: 0;
-  transform: translateX(0);
+  /* transform: translateX(0); */
   z-index: 1050;
 
   /* فاصله دادن محتوا از اسکرول بار */
@@ -230,12 +230,12 @@ body.dark .vip-title {
     transform: none; /* بدون کوچک شدن */
     border-radius: 0;
     box-shadow: none;
-    /* transition: margin-inline-start 0.3s ease; */
+    transition: margin-inline-start 0.3s ease;
   }
 
   .dashboard-container.sidebar-open .main-content .content {
-    /* margin-inline-start: 278px; */
-    /* transition: margin-inline-start 0.3s ease; */
+    margin-inline-start: 278px;
+    transition: margin-inline-start 0.3s ease;
   }
 
   .sidebar .btn-close {
