@@ -1,11 +1,14 @@
 import Mycourses from "@/pages/MyCourses";
 import WhatsAppButton from "@/layout/Support";
+import DashboardLayout from "@/components/layouts/DashboardLayout";
 
 export default function RecordsPage() {
   return (
     <>
-      <WhatsAppButton />
-      <Mycourses />
+      <DashboardLayout>
+        <WhatsAppButton />
+        <Mycourses />
+      </DashboardLayout>
     </>
   );
 }

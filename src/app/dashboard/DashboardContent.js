@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useEffect, useState } from "react";
 import {
@@ -16,18 +16,26 @@ import { Modal, Button } from "react-bootstrap";
 import DonutChartWithLegend from "./ChartPie";
 import { GiTwoCoins } from "react-icons/gi";
 
-
-function InfoCard({ icon, title, value, isProgress = false, percent = 0, isClickable = false, onClick, darkMode,   index = 0, }) {
-const cardBg = darkMode ? "#374151" : "#ffffff";
-const accentColor = darkMode ? "#60a5fa" : "#354f52"; // سبز زیتونی تیره
-const subTextColor = darkMode ? "#a0aec0" : "#6b705c";
-const textColor = darkMode ? "#e0e6f0" : "#222";
-const progressColor = darkMode ? "#22c55e" : "#84a98c"; // رنگ مکمل
-const borderColor = darkMode ? "#334155" : "#a3b18a";
-const pieColors = darkMode
-  ? ["#60a5fa", "#3b82f6", "#2563eb", "#93c5fd"]
-  : ["#84a98c", "#cad2c5", "#a3b18a", "#52796f"]; // رنگ‌های هماهنگ لایت
-
+function InfoCard({
+  icon,
+  title,
+  value,
+  isProgress = false,
+  percent = 0,
+  isClickable = false,
+  onClick,
+  darkMode,
+  index = 0,
+}) {
+  const cardBg = darkMode ? "#374151" : "#ffffff";
+  const accentColor = darkMode ? "#60a5fa" : "#354f52"; // سبز زیتونی تیره
+  const subTextColor = darkMode ? "#a0aec0" : "#6b705c";
+  const textColor = darkMode ? "#e0e6f0" : "#222";
+  const progressColor = darkMode ? "#22c55e" : "#84a98c"; // رنگ مکمل
+  const borderColor = darkMode ? "#334155" : "#a3b18a";
+  const pieColors = darkMode
+    ? ["#60a5fa", "#3b82f6", "#2563eb", "#93c5fd"]
+    : ["#84a98c", "#cad2c5", "#a3b18a", "#52796f"]; // رنگ‌های هماهنگ لایت
 
   return (
     <div
@@ -59,21 +67,37 @@ const pieColors = darkMode
           {icon}
         </div>
         <div className="flex-grow-1">
-          <div className="fw-semibold small" style={{ color: subTextColor, marginBottom: 6 }}>
+          <div
+            className="fw-semibold small"
+            style={{ color: subTextColor, marginBottom: 6 }}
+          >
             {title}
           </div>
           {isProgress ? (
             <>
-              <div className="fw-bold fs-5" style={{ color: textColor }}>{value}</div>
-              <div className="progress mt-2" style={{ height: "6px", backgroundColor: darkMode ? "#1e293b" : "#dbe5d4" }}>
+              <div className="fw-bold fs-5" style={{ color: textColor }}>
+                {value}
+              </div>
+              <div
+                className="progress mt-2"
+                style={{
+                  height: "6px",
+                  backgroundColor: darkMode ? "#1e293b" : "#dbe5d4",
+                }}
+              >
                 <div
                   className="progress-bar"
-                  style={{ backgroundColor: progressColor, width: `${percent}%` }}
+                  style={{
+                    backgroundColor: progressColor,
+                    width: `${percent}%`,
+                  }}
                 />
               </div>
             </>
           ) : (
-            <div className="fw-bold fs-5" style={{ color: accentColor }}>{value}</div>
+            <div className="fw-bold fs-5" style={{ color: accentColor }}>
+              {value}
+            </div>
           )}
         </div>
       </div>
@@ -95,12 +119,12 @@ function InfoCardAdvanced({
   darkMode,
   index = 0,
   animateValue = false,
-    showCurrency = false,
+  showCurrency = false,
 }) {
   // تعریف رنگ پس‌زمینه یکی در میون برای لایت مود
   const lightBgColors = [
     "linear-gradient(135deg,  #7d9e84eb 0%, #dbe2d7ff 100%)",
-    "linear-gradient(135deg, #f3f8f5ff 0%, #ffffff 100%)",    // رنگ دوم متفاوت
+    "linear-gradient(135deg, #f3f8f5ff 0%, #ffffff 100%)", // رنگ دوم متفاوت
   ];
 
   // در حالت تیره همچنان همان گرادیانت قبلی باشد
@@ -119,35 +143,34 @@ function InfoCardAdvanced({
 
   // انیمیشن شمارش عدد ساده
 
-const [displayValue, setDisplayValue] = useState(animateValue ? 0 : value);
+  const [displayValue, setDisplayValue] = useState(animateValue ? 0 : value);
 
-useEffect(() => {
-  if (!animateValue || typeof value !== "number") {
-    setDisplayValue(value);
-    return;
-  }
-
-  const end = value;
-  const duration = 4000;
-  const frameRate = 30;
-  const totalFrames = Math.round(duration / (1000 / frameRate));
-  let currentFrame = 0;
-
-  const counter = setInterval(() => {
-    currentFrame++;
-    const progress = currentFrame / totalFrames;
-    const currentValue = Math.floor(end * progress);
-    setDisplayValue(currentValue.toLocaleString());
-
-    if (currentFrame >= totalFrames) {
-      clearInterval(counter);
-      setDisplayValue(end.toLocaleString());
+  useEffect(() => {
+    if (!animateValue || typeof value !== "number") {
+      setDisplayValue(value);
+      return;
     }
-  }, 1000 / frameRate);
 
-  return () => clearInterval(counter);
-}, [value, animateValue]);
+    const end = value;
+    const duration = 4000;
+    const frameRate = 30;
+    const totalFrames = Math.round(duration / (1000 / frameRate));
+    let currentFrame = 0;
 
+    const counter = setInterval(() => {
+      currentFrame++;
+      const progress = currentFrame / totalFrames;
+      const currentValue = Math.floor(end * progress);
+      setDisplayValue(currentValue.toLocaleString());
+
+      if (currentFrame >= totalFrames) {
+        clearInterval(counter);
+        setDisplayValue(end.toLocaleString());
+      }
+    }, 1000 / frameRate);
+
+    return () => clearInterval(counter);
+  }, [value, animateValue]);
 
   return (
     <div
@@ -189,22 +212,31 @@ useEffect(() => {
           {icon}
         </div>
         <div className="flex-grow-1">
-          <h5 className="fw-bold mb-1" style={{ color: accentColor, fontSize: "1.25rem" }}>
+          <h5
+            className="fw-bold mb-1"
+            style={{ color: accentColor, fontSize: "1.25rem" }}
+          >
             {title}
           </h5>
           {subtitle && (
-            <p className="mb-3" style={{ color: subTextColor, fontSize: "0.9rem" }}>
+            <p
+              className="mb-3"
+              style={{ color: subTextColor, fontSize: "0.9rem" }}
+            >
               {subtitle}
             </p>
           )}
           <div className="d-flex align-items-center gap-2">
-<div className="fw-extrabold" style={{ color: textColor }}>
-  {displayValue} {showCurrency && <span style={{ fontSize: "1rem" }}>تومان</span>}
-</div>
-
+            <div className="fw-extrabold" style={{ color: textColor }}>
+              {displayValue}{" "}
+              {showCurrency && <span style={{ fontSize: "1rem" }}>تومان</span>}
+            </div>
 
             {typeof changePercent === "number" && (
-              <div className="d-flex flex-column align-items-center" style={{ minWidth: 60 }}>
+              <div
+                className="d-flex flex-column align-items-center"
+                style={{ minWidth: 60 }}
+              >
                 <div
                   style={{
                     color: isIncrease ? positiveColor : negativeColor,
@@ -231,7 +263,9 @@ useEffect(() => {
                   <div
                     style={{
                       width: `${Math.min(Math.abs(changePercent), 100)}%`,
-                      backgroundColor: isIncrease ? positiveColor : negativeColor,
+                      backgroundColor: isIncrease
+                        ? positiveColor
+                        : negativeColor,
                       height: "100%",
                       borderRadius: 10,
                       transition: "width 0.6s ease",
@@ -248,7 +282,7 @@ useEffect(() => {
 }
 
 const DashboardContent = ({
-showCalendarModal,
+  showCalendarModal,
   setShowCalendarModal,
   selectedDate,
   setSelectedDate,
@@ -262,311 +296,358 @@ showCalendarModal,
 
   return (
     <>
-      <div className="content p-4" style={{ backgroundColor: bgColor, minHeight: "100vh", color: darkMode ? "#e0e6f0" : "#222" }}>
-         <div
+      <div
+        className="content p-4"
+        style={{
+          backgroundColor: bgColor,
+          minHeight: "100vh",
+          color: darkMode ? "#e0e6f0" : "#222",
+        }}
+      >
+        <div
           style={{
             filter: "blur(5px)",
             pointerEvents: "none",
             userSelect: "none",
           }}
         >
-        <div className="d-flex justify-content-center mb-4">
-       <div
+          <div className="d-flex justify-content-center mb-4">
+            <div
+              className="mb-4 px-4 py-3 rounded-4 text-center mx-auto"
+              style={{
+                background: darkMode ? "#1f2937" : "rgb(240, 244, 239)",
+                // borderLeft: `5px solid ${accentColor}`,
+                // borderRight: `5px solid ${accentColor}`,
+                transition: "all 0.3s ease",
+                display: "inline-block",
+                textAlign: "center",
+              }}
+            >
+              <h4
+                className="fw-bold mb-0"
+                style={{
+                  color: accentColor,
+                  // fontSize: "1.6rem",
+                  // textShadow: `inset 41px 4px 61px 7px rgba(202, 227, 190, 1)`,
+                }}
+              >
+                گزارش کامل و لحظه‌ای عملکرد شما
+              </h4>
+            </div>
+          </div>
 
-    
-  
-  className="mb-4 px-4 py-3 rounded-4 text-center mx-auto"
-  style={{
-    background: darkMode ? "#1f2937" : "rgb(240, 244, 239)",
-    // borderLeft: `5px solid ${accentColor}`,
-    // borderRight: `5px solid ${accentColor}`,
-    transition: "all 0.3s ease",
-    display: "inline-block",
-    textAlign: "center"
-  }}
->
-  <h4
-    className="fw-bold mb-0"
-    style={{
-      color: accentColor,
-      // fontSize: "1.6rem",
-      // textShadow: `inset 41px 4px 61px 7px rgba(202, 227, 190, 1)`,
-    }}
-    >
-    گزارش کامل و لحظه‌ای عملکرد شما
-  </h4>
-</div>
-    </div>
+          <div className="row mb-4 gx-4">
+            <div className="col-lg-8">
+              <div className="row gx-3">
+                <div className="col-md-6">
+                  <InfoCardAdvanced
+                    index={1}
+                    icon={<GiTwoCoins />}
+                    title=" درآمد از تست‌ها"
+                    value={500000}
+                    subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
+                    darkMode={darkMode}
+                    animateValue={true}
+                    showCurrency={true}
+                  />
+                </div>
+                <div className="col-md-6">
+                  <InfoCardAdvanced
+                    index={0}
+                    icon={<FaUsers />}
+                    title="درآمد از مراجعین"
+                    subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
+                    value={1200000}
+                    changePercent={8.5}
+                    isIncrease={true}
+                    darkMode={darkMode}
+                    animateValue={true}
+                    showCurrency={true}
+                  />
+                </div>
 
-
-
-        <div className="row mb-4 gx-4">
-          <div className="col-lg-8">
-            <div className="row gx-3">
-              <div className="col-md-6">
-                <InfoCardAdvanced
-                  index={1}
-                  icon={<GiTwoCoins />}
-                  title=" درآمد از تست‌ها"
-                  value={500000}
-                  subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
-                  darkMode={darkMode}
-                  animateValue={true}
-                  showCurrency={true}
-                />
+                <div className="col-md-6">
+                  <InfoCardAdvanced
+                    index={0}
+                    icon={<FaUser />}
+                    title="تعداد مراجعین در ماه"
+                    value="۱۵ نفر"
+                    subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
+                    isIncrease={true}
+                    darkMode={darkMode}
+                  />
+                </div>
+                <div className="col-md-6">
+                  <InfoCardAdvanced
+                    index={1}
+                    icon={<FaGift />}
+                    title="باقی‌مانده اشتراک"
+                    value="۱۵ روز"
+                    isProgress
+                    percent={60}
+                    subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
+                    //   isIncrease={true}
+                    darkMode={darkMode}
+                  />
+                </div>
+                <div className="col-md-6">
+                  <InfoCardAdvanced
+                    index={1}
+                    icon={<FaRedo />}
+                    title="میزان بازگشت وجه"
+                    value="۲۵٪"
+                    subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
+                    //   isIncrease={true}
+                    darkMode={darkMode}
+                  />
+                </div>
+                <div className="col-md-6">
+                  <InfoCardAdvanced
+                    index={0}
+                    icon={<FaCalendarAlt />}
+                    title="تقویم روزهای کاری"
+                    value="مشاهده"
+                    isClickable
+                    onClick={() => setShowCalendarModal(true)}
+                    subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
+                    //   isIncrease={true}
+                    darkMode={darkMode}
+                  />
+                  {/* <InfoCard icon={<FaCalendarAlt />} title="تقویم کاری" value="مشاهده" isClickable onClick={() => setShowCalendarModal(true)} darkMode={darkMode} /> */}
+                </div>
               </div>
-              <div className="col-md-6">
-                <InfoCardAdvanced
-                  index={0}
-                  icon={<FaUsers />}
-                  title="درآمد از مراجعین"
-                  subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
-                  value={1200000}
-                  changePercent={8.5}
-                  isIncrease={true}
-                  darkMode={darkMode}
-                  animateValue={true}
-                  showCurrency={true}
-                />
-</div>
-
-              <div className="col-md-6">
-                <InfoCardAdvanced
-                index={0}
-icon={<FaUser />} title="تعداد مراجعین در ماه" value="۱۵ نفر"
-  subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
-  isIncrease={true}
-  darkMode={darkMode}
-/>
-              </div>
-              <div className="col-md-6">
-                                <InfoCardAdvanced
-                                index={1}
-icon={<FaGift />} title="باقی‌مانده اشتراک" value="۱۵ روز" isProgress percent={60}
-  subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
-//   isIncrease={true}
-  darkMode={darkMode}
-/>
-              </div>
-              <div className="col-md-6">
-                                              <InfoCardAdvanced
-index={1}
-icon={<FaRedo />} title="میزان بازگشت وجه" value="۲۵٪"
-  subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
-//   isIncrease={true}
-  darkMode={darkMode}
-/>
-              </div>
-              <div className="col-md-6">
-                                                            <InfoCardAdvanced
-index={0}
-icon={<FaCalendarAlt />} title="تقویم روزهای کاری" value="مشاهده" isClickable onClick={() => setShowCalendarModal(true)}
-  subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
-//   isIncrease={true}
-  darkMode={darkMode}
-/>
-                {/* <InfoCard icon={<FaCalendarAlt />} title="تقویم کاری" value="مشاهده" isClickable onClick={() => setShowCalendarModal(true)} darkMode={darkMode} /> */}
+            </div>
+            <div className="col-lg-4 d-flex justify-content-center align-items-start">
+              <div
+                className="card rounded-4 p-3 shadow-sm"
+                style={{
+                  width: "100%",
+                  maxWidth: 350,
+                  backgroundColor: cardBg,
+                }}
+              >
+                <h5 className="text-center mb-3" style={{ color: accentColor }}>
+                  تقسیم‌بندی درآمد
+                </h5>
+                <DonutChartWithLegend darkMode={darkMode} />
               </div>
             </div>
           </div>
-          <div className="col-lg-4 d-flex justify-content-center align-items-start">
-            <div className="card rounded-4 p-3 shadow-sm" style={{ width: "100%", maxWidth: 350, backgroundColor: cardBg }}>
-              <h5 className="text-center mb-3" style={{ color: accentColor }}>
-                تقسیم‌بندی درآمد
-              </h5>
-              <DonutChartWithLegend darkMode={darkMode} />
+
+          <div className="row mb-4 gx-4">
+            {/* ستون اول: دو کارت + نمودار دایره‌ای */}
+            <div className="col-md-6">
+              <div className="row gy-3">
+                {/* 📊 نمودار دایره‌ای کوچیک */}
+                <div className="col-12">
+                  <div
+                    className="card shadow-sm rounded-4 p-4"
+                    style={{
+                      background: darkMode
+                        ? "linear-gradient(145deg, #0f172a, #1e293b)"
+                        : "linear-gradient(145deg, #f8fafc, #e2e8f0)",
+                      boxShadow: darkMode
+                        ? "8px 8px 20px #0b1120, -8px -8px 20px #1c2a3a"
+                        : "8px 8px 20px #cbd5e1, -8px -8px 20px #ffffff",
+                      border: "1px solid",
+                      borderColor: darkMode ? "#1e293b" : "#d1d5db",
+                      transition: "all 0.4s ease",
+                    }}
+                  >
+                    <h5
+                      className="mb-4 fw-bold text-center"
+                      style={{
+                        color: accentColor,
+                        fontSize: "1.3rem",
+                        textShadow: `1px 1px 2px ${accentColor}55`,
+                        borderBottom: `2px dashed ${accentColor}`,
+                        paddingBottom: "0.5rem",
+                      }}
+                    >
+                      📊 نمودار درآمد ماهانه
+                    </h5>
+
+                    <Chart
+                      options={{
+                        chart: {
+                          id: "income-chart",
+                          toolbar: { show: false },
+                          background: "transparent",
+                          zoom: { enabled: false },
+                        },
+                        xaxis: {
+                          categories: ["فروردین", "اردیبهشت", "خرداد", "تیر"],
+                          labels: {
+                            style: {
+                              colors: darkMode ? "#cbd5e1" : "#5e5e5e",
+                              fontWeight: "bold",
+                              fontSize: "13px",
+                            },
+                          },
+                          axisTicks: { show: false },
+                          axisBorder: {
+                            color: darkMode ? "#475569" : "#c3c6c5",
+                          },
+                        },
+                        yaxis: {
+                          labels: {
+                            style: {
+                              colors: darkMode ? "#cbd5e1" : "#5e5e5e",
+                              fontWeight: 500,
+                              fontSize: "13px",
+                            },
+                          },
+                        },
+                        stroke: {
+                          curve: "smooth",
+                          width: 3,
+                        },
+                        fill: {
+                          type: "gradient",
+                          gradient: {
+                            shadeIntensity: 1,
+                            opacityFrom: 0.6,
+                            opacityTo: 0.1,
+                            stops: [0, 90, 100],
+                            colorStops: darkMode
+                              ? [
+                                  { offset: 0, color: "#7c3aed", opacity: 0.6 },
+                                  {
+                                    offset: 100,
+                                    color: "#6366f1",
+                                    opacity: 0.1,
+                                  },
+                                ]
+                              : [
+                                  { offset: 0, color: "#84a98c", opacity: 0.6 },
+                                  {
+                                    offset: 100,
+                                    color: "#cad2c5",
+                                    opacity: 0.1,
+                                  },
+                                ],
+                          },
+                        },
+                        colors: darkMode ? ["#8b5cf6"] : ["#52796f"],
+                        grid: {
+                          borderColor: darkMode ? "#334155" : "#e0e4dc",
+                          strokeDashArray: 5,
+                          xaxis: { lines: { show: false } },
+                          yaxis: { lines: { show: true } },
+                        },
+                        tooltip: {
+                          theme: darkMode ? "dark" : "light",
+                          style: {
+                            fontSize: "13px",
+                            fontWeight: "bold",
+                          },
+                          marker: {
+                            show: true,
+                            fillColors: darkMode ? ["#8b5cf6"] : ["#84a98c"],
+                          },
+                        },
+                        markers: {
+                          size: 4,
+                          colors: ["white"],
+                          strokeColors: darkMode ? "#8b5cf6" : "#52796f",
+                          strokeWidth: 3,
+                        },
+                      }}
+                      series={[
+                        {
+                          name: "درآمد",
+                          data: [400, 700, 1000, 900],
+                        },
+                      ]}
+                      type="area"
+                      height={350}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* ستون دوم: سه کارت زیر هم */}
+            <div className="col-md-6">
+              <div className="row gy-3">
+                <div className="col-12">
+                  <InfoCard
+                    icon={<FaUser />}
+                    title="جلسه بعدی"
+                    value="..."
+                    darkMode={darkMode}
+                  />
+                </div>
+                <div className="col-12">
+                  <InfoCard
+                    icon={<FaRegClock />}
+                    title="مجموع ساعت جلسات"
+                    value="60 ساعت"
+                    darkMode={darkMode}
+                  />
+                </div>
+                <div className="col-12">
+                  <InfoCard
+                    icon={<FaCalendarAlt />}
+                    title="تقویم روزهای کاری"
+                    value="مشاهده"
+                    isClickable
+                    onClick={() => setShowCalendarModal(true)}
+                    darkMode={darkMode}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
-
-        <div className="row mb-4 gx-4">
-  {/* ستون اول: دو کارت + نمودار دایره‌ای */}
-  <div className="col-md-6">
-    <div className="row gy-3">
-      
-
-      {/* 📊 نمودار دایره‌ای کوچیک */}
-      <div className="col-12">
-  <div
-    className="card shadow-sm rounded-4 p-4"
-    style={{
-      background: darkMode
-        ? "linear-gradient(145deg, #0f172a, #1e293b)"
-        : "linear-gradient(145deg, #f8fafc, #e2e8f0)",
-      boxShadow: darkMode
-        ? "8px 8px 20px #0b1120, -8px -8px 20px #1c2a3a"
-        : "8px 8px 20px #cbd5e1, -8px -8px 20px #ffffff",
-      border: "1px solid",
-      borderColor: darkMode ? "#1e293b" : "#d1d5db",
-      transition: "all 0.4s ease",
-    }}
-  >
-    <h5
-      className="mb-4 fw-bold text-center"
-      style={{
-        color: accentColor,
-        fontSize: "1.3rem",
-        textShadow: `1px 1px 2px ${accentColor}55`,
-        borderBottom: `2px dashed ${accentColor}`,
-        paddingBottom: "0.5rem",
-      }}
-    >
-      📊 نمودار درآمد ماهانه
-    </h5>
-
-    <Chart
-      options={{
-        chart: {
-          id: "income-chart",
-          toolbar: { show: false },
-          background: "transparent",
-          zoom: { enabled: false },
-        },
-        xaxis: {
-          categories: ["فروردین", "اردیبهشت", "خرداد", "تیر"],
-          labels: {
-            style: {
-              colors: darkMode ? "#cbd5e1" : "#5e5e5e",
-              fontWeight: "bold",
-              fontSize: "13px",
-            },
-          },
-          axisTicks: { show: false },
-          axisBorder: { color: darkMode ? "#475569" : "#c3c6c5" },
-        },
-        yaxis: {
-          labels: {
-            style: {
-              colors: darkMode ? "#cbd5e1" : "#5e5e5e",
-              fontWeight: 500,
-              fontSize: "13px",
-            },
-          },
-        },
-        stroke: {
-          curve: "smooth",
-          width: 3,
-        },
-        fill: {
-          type: "gradient",
-          gradient: {
-            shadeIntensity: 1,
-            opacityFrom: 0.6,
-            opacityTo: 0.1,
-            stops: [0, 90, 100],
-            colorStops: darkMode
-              ? [
-                  { offset: 0, color: "#7c3aed", opacity: 0.6 },
-                  { offset: 100, color: "#6366f1", opacity: 0.1 },
-                ]
-              : [
-                  { offset: 0, color: "#84a98c", opacity: 0.6 },
-                  { offset: 100, color: "#cad2c5", opacity: 0.1 },
-                ],
-          },
-        },
-        colors: darkMode ? ["#8b5cf6"] : ["#52796f"],
-        grid: {
-          borderColor: darkMode ? "#334155" : "#e0e4dc",
-          strokeDashArray: 5,
-          xaxis: { lines: { show: false } },
-          yaxis: { lines: { show: true } },
-        },
-        tooltip: {
-          theme: darkMode ? "dark" : "light",
-          style: {
-            fontSize: "13px",
-            fontWeight: "bold",
-          },
-          marker: {
-            show: true,
-            fillColors: darkMode ? ["#8b5cf6"] : ["#84a98c"],
-          },
-        },
-        markers: {
-          size: 4,
-          colors: ["white"],
-          strokeColors: darkMode ? "#8b5cf6" : "#52796f",
-          strokeWidth: 3,
-        },
-      }}
-      series={[
-        {
-          name: "درآمد",
-          data: [400, 700, 1000, 900],
-        },
-      ]}
-      type="area"
-      height={350}
-    />
-  </div>
-</div>
-
-    </div>
-  </div>
-
-  {/* ستون دوم: سه کارت زیر هم */}
-  <div className="col-md-6">
-    <div className="row gy-3">
-      <div className="col-12">
-        <InfoCard icon={<FaUser />} title="جلسه بعدی" value="..." darkMode={darkMode} />
-      </div>
-      <div className="col-12">
-        <InfoCard icon={<FaRegClock />} title="مجموع ساعت جلسات" value="60 ساعت"darkMode={darkMode} />
-      </div>
-      <div className="col-12">
-        <InfoCard
-          icon={<FaCalendarAlt />}
-          title="تقویم روزهای کاری"
-          value="مشاهده"
-          isClickable
-          onClick={() => setShowCalendarModal(true)}
-          darkMode={darkMode}
-        />
-      </div>
-    </div>
-  </div>
-</div>
-
-</div>
         <div
-  style={{
-    position: "absolute",
-    top: "20%",
-    left: "50%",
-    transform: "translateX(-50%)",
-    maxWidth: 600,
-    padding: "1.5rem 1rem",
-    background: "rgba(255,255,255,0.15)",
-    backdropFilter: "blur(12px)",
-    WebkitBackdropFilter: "blur(12px)",
-    borderRadius: 15,
-    color: darkMode ? "rgba(219, 234, 254, 0.9)" : "rgba(30, 41, 59, 0.85)",
-    fontSize: "1.7rem",
-    fontWeight: "600",
-    textAlign: "center",
-    zIndex: 10,
-    userSelect: "none",
-    boxShadow: darkMode
-      ? "0 4px 12px rgba(96, 165, 250, 0.4)"
-      : "0 4px 12px rgba(132, 169, 140, 0.3)",
-    fontFamily: "'Vazirmatn', sans-serif",
-    letterSpacing: "0.02em",
-    lineHeight: 1.4,
-  }}
->
-{/* فعلا این صفحه برای شما فعال نیست، به جهت فعال‌سازی این صفحه با پشتیبانی تماس بگیرید! */}
-تبریک!
+          style={{
+            position: "absolute",
+            top: "20%",
+            left: "50%",
+            transform: "translateX(-50%)",
+            maxWidth: 600,
+            padding: "1.5rem 1rem",
+            background: "rgba(255,255,255,0.15)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            borderRadius: 15,
+            color: darkMode
+              ? "rgba(219, 234, 254, 0.9)"
+              : "rgba(30, 41, 59, 0.85)",
+            fontSize: "1.7rem",
+            fontWeight: "600",
+            textAlign: "center",
+            zIndex: 10,
+            userSelect: "none",
+            boxShadow: darkMode
+              ? "0 4px 12px rgba(96, 165, 250, 0.4)"
+              : "0 4px 12px rgba(132, 169, 140, 0.3)",
+            fontFamily: "'Vazirmatn', sans-serif",
+            letterSpacing: "0.02em",
+            lineHeight: 1.4,
+          }}
+        >
+          فعلا این صفحه برای شما فعال نیست، به جهت فعال‌سازی این صفحه با
+          پشتیبانی تماس بگیرید!
+          {/* تبریک!
 <br />
 شما وارد مرحله ارزیابی و امتیازدهی BrainTest شده‌اید.
 <br />
-تا 2 هفته آینده امتیازات شما در پنل قابل مشاهده خواهد بود.
-</div>
-
+تا 2 هفته آینده امتیازات شما در پنل قابل مشاهده خواهد بود. */}
+        </div>
       </div>
 
-      <Modal show={showCalendarModal} onHide={() => setShowCalendarModal(false)} centered size="lg">
-        <Modal.Header closeButton style={{ borderBottom: `1px solid ${accentColor}` }}>
+      <Modal
+        show={showCalendarModal}
+        onHide={() => setShowCalendarModal(false)}
+        centered
+        size="lg"
+      >
+        <Modal.Header
+          closeButton
+          style={{ borderBottom: `1px solid ${accentColor}` }}
+        >
           <Modal.Title style={{ color: accentColor, fontWeight: "700" }}>
             تقویم کاری
           </Modal.Title>
@@ -578,13 +659,28 @@ icon={<FaCalendarAlt />} title="تقویم روزهای کاری" value="مشا�
             locale="fa-IR"
             className="rounded-4 shadow-lg"
           />
-          <div className="mt-4 text-center" style={{ fontWeight: "700", color: accentColor, fontSize: "1.3rem" }}>
-            تاریخ انتخاب‌شده: <span>{selectedDate ? selectedDate.toLocaleDateString('fa-IR') : 'تاریخی انتخاب نشده'}</span>
-
+          <div
+            className="mt-4 text-center"
+            style={{
+              fontWeight: "700",
+              color: accentColor,
+              fontSize: "1.3rem",
+            }}
+          >
+            تاریخ انتخاب‌شده:{" "}
+            <span>
+              {selectedDate
+                ? selectedDate.toLocaleDateString("fa-IR")
+                : "تاریخی انتخاب نشده"}
+            </span>
           </div>
         </Modal.Body>
         <Modal.Footer style={{ borderTop: `1px solid ${accentColor}` }}>
-          <Button variant="outline-primary" onClick={() => setShowCalendarModal(false)} style={{ fontWeight: "600" }}>
+          <Button
+            variant="outline-primary"
+            onClick={() => setShowCalendarModal(false)}
+            style={{ fontWeight: "600" }}
+          >
             بستن
           </Button>
         </Modal.Footer>

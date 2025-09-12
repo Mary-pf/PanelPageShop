@@ -667,7 +667,8 @@ const MyCourses = () => {
     return <p className="text-center mt-5">در حال بارگذاری آزمون‌ها ...</p>;
 
   return (
-    <DashboardLayout>
+    <div>
+      {/* <DashboardLayout> */}
       <div
         className="mb-4 px-4 py-3 rounded-4 text-center d-flex justify-content-center mx-auto w-25"
         style={{
@@ -1112,7 +1113,8 @@ const MyCourses = () => {
           }
         }
       `}</style>
-    </DashboardLayout>
+      {/* </DashboardLayout> */}
+    </div>
   );
 };
 
