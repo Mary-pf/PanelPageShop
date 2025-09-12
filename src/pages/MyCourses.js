@@ -69,6 +69,27 @@ const LazyImage = ({ src, alt, className, style, fallback }) => {
   );
 };
 
+const staticSlugs = {
+  IVA2: "iva2",
+  YEMSQ: "yemsq",
+  NEO: "neo",
+  GARDNER: "gardner",
+  MMPI: "mmpi",
+  SII: "sii",
+  MCMI: "mcmi",
+  HOLLAND: "holland",
+  MBTI: "mbti",
+  BNQ: "bnq",
+  CAQ: "caq",
+  RCPM: "rcpm",
+  APM: "apm",
+  EPT: "ept",
+  BARON: "baron",
+  CDI: "cdi",
+  BDI: "bdi",
+  MOCI: "moci",
+};
+
 const MyCourses = () => {
   const router = useRouter();
   const [records, setRecords] = useState([]);
@@ -230,13 +251,13 @@ const MyCourses = () => {
 /record/`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
-        console.log("fetchTests response:", data);
+        // console.log("fetchTests response:", data);
 
         // استفاده مستقیم از records_filter
         const allTestsForFilter = data.results?.records_filter || [];
         setTestOptions(allTestsForFilter);
       } catch (error) {
-        console.error("خطا در دریافت لیست آزمون‌ها:", error);
+        // console.error("خطا در دریافت لیست آزمون‌ها:", error);
       }
     };
 
@@ -287,7 +308,7 @@ const MyCourses = () => {
   }, [router]);
 
   useEffect(() => {
-    console.log("آزمون‌های خریداری‌شده:", boughtTests);
+    // console.log("آزمون‌های خریداری‌شده:", boughtTests);
   }, [boughtTests]);
 
   const selectStyle = {
@@ -320,8 +341,8 @@ const MyCourses = () => {
 
   const getStatusButton = (test) => {
     const quizId = test.id || test.token;
-    console.log(test.result_url);
-    console.log(test);
+    // console.log(test.result_url);
+    // console.log(test);
 
     const handleShare = async () => {
       try {
@@ -633,6 +654,13 @@ const MyCourses = () => {
         </div>
       );
     }
+  };
+
+  const handleNavigate = (slug) => {
+    showLoader("در حال بارگذاری...");
+    const url = `https://braintest.ir/tests/${slug}`; // مسیر هوم‌پیج و query param برای مشخص کردن آزمون
+    window.location.href = url;
+    hideLoader();
   };
 
   if (loading)
@@ -962,12 +990,12 @@ const MyCourses = () => {
                           <strong>{test.desc ?? "توضیحات وجود ندارد."}</strong>
                         </p>
 
-                        <Link
-                          href={`/tests/${test.slug}`}
+                        <button
+                          onClick={() => handleNavigate(test.slug)}
                           className="btn btn-light btn-sm"
                         >
                           معرفی آزمون
-                        </Link>
+                        </button>
 
                         <button
                           className="btn btn-sm mt-2"

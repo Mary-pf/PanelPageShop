@@ -68,6 +68,21 @@ const LazyImage = ({ src, alt, className, style, fallback }) => {
   );
 };
 
+const staticSlugs = {
+  "نقشه شناخت مسیر طلایی (شخصیت‌شناسی شغلی)": "job-personality",
+  "نقشه شناخت گام‌های مشترک (معلم و دانش آموز - بالای ۱۳ سال)":
+    "teacher-student-13plus",
+  "نقشه شناخت گام‌های مشترک (معلم و دانش آموز - ۷ تا ۱۲ سال)":
+    "teacher-student-under13",
+  "نقشه شناخت نخبگان فردا (گزینش فردا - متوسطه دوم)": "school-entrance-high",
+  "نقشه شناخت نخبگان فردا (گزینش مدارس - متوسطه اول)": "school-entrance-middle",
+  "نقشه شناخت نخبگان فردا (گزینش مدارس - دبستان)": "school-entrance-primary",
+  "نقشه شناخت نخبگان فردا (گزینش مدارس) - پیش دبستانی": "school-entrance-0",
+  "نقشه شناخت راز فرزندان (تعامل والدین و فرزند) - بالای ۱۶ سال":
+    "parent-child-16plus",
+  "نقشه شناخت مسیرشناس (استعدادیابی)": "talent",
+};
+
 const MyRoadmaps = () => {
   const router = useRouter();
   const [noTestsAlertShown, setNoTestsAlertShown] = useState(false);
@@ -287,6 +302,18 @@ const MyRoadmaps = () => {
         }),
       );
 
+      // بعد از اینکه mappedTests آماده شد
+      const mappedTestsWithSlug = mappedTests.map((item) => {
+        const slug = staticSlugs[item.title]; // staticSlugs هم باید import یا تعریف شده باشه
+        if (!slug) console.warn("Missing slug for title:", item.title);
+        return {
+          ...item,
+          slug: slug || "default-slug",
+        };
+      });
+
+      setBoughtTests(mappedTestsWithSlug);
+
       setBoughtTests(mappedTests);
       setNoTestsAlertShown(false);
     } catch (error) {
@@ -314,6 +341,13 @@ const MyRoadmaps = () => {
 
   const toggleFlip = (id) => {
     setFlippedCards((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleNavigate = (slug) => {
+    showLoader("در حال بارگذاری...");
+    const url = `https://braintest.ir/tests/${slug}`; // مسیر هوم‌پیج و query param برای مشخص کردن آزمون
+    window.location.href = url;
+    hideLoader();
   };
 
   const handlePageChange = (newPage) => {
@@ -951,12 +985,12 @@ const MyRoadmaps = () => {
                           <strong>{test.desc ?? "توضیحات وجود ندارد."}</strong>
                         </p>
 
-                        <Link
-                          href={`/tests/${test.slug}`}
+                        <button
+                          onClick={() => handleNavigate(test.slug)}
                           className="btn btn-light btn-sm"
                         >
                           معرفی آزمون
-                        </Link>
+                        </button>
 
                         <button
                           className="btn btn-sm mt-2"
