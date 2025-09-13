@@ -35,18 +35,17 @@ export default function Page() {
     const updateVisualProgress = () => {
       const elapsed = Date.now() - savedStart;
       let pct = Math.min((elapsed / totalTime) * 100, 100);
-      pct = pct + (100 - pct) * 0.05; // حرکت سریع‌تر بصری
+      pct = pct + (100 - pct) * 0.05;
       pct = Math.min(pct, 100);
       setProgress(pct);
     };
 
-    updateVisualProgress(); // اجرا در شروع
-    const interval = setInterval(updateVisualProgress, 100); // هر 0.1 ثانیه
+    updateVisualProgress();
+    const interval = setInterval(updateVisualProgress, 100);
 
     return () => clearInterval(interval);
   }, [loading]);
 
-  // انیمیشن تکان خوردن گوی
   useEffect(() => {
     if (loading) {
       controls.start({
@@ -83,22 +82,12 @@ export default function Page() {
     })
       .then((res) => {
         if (!res.ok) throw new Error(`Status ${res.status}`);
-        return res.html(); // متن خام
+        return res.json();
       })
-      .then((text) => {
-        let content = text;
-
-        // اگر متن با {"html":" شروع شد، یعنی JSON escape شده
-        if (text.startsWith('{"html":"')) {
-          // حذف ابتدا و انتهای JSON
-          content = text.replace(/^{"html":"|"}$/g, "");
-
-          // جایگزینی escape های \n و \" و ...
-          content = content.replace(/\\"/g, '"').replace(/\\n/g, "\n");
-        }
+      .then((data) => {
+        let content = data.html;
 
         setHtmlContent(content);
-        localStorage.setItem("examHtmlContent", content);
       })
       .catch((err) => {
         if (err.message.includes("Failed to fetch")) {
@@ -110,8 +99,6 @@ export default function Page() {
       .finally(() => setLoading(false));
   }, [params]);
 
-  // حالت خطا
-  // حالت خطا
   if (error) {
     return (
       <div className="d-flex flex-column justify-content-center align-items-center vh-100 bg-light">
@@ -138,7 +125,6 @@ export default function Page() {
     );
   }
 
-  // لودینگ با گوی – فقط وقتی که محتوا آماده نشده
   if (!htmlContent && progress < 100) {
     return (
       <div

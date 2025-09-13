@@ -24,7 +24,7 @@ import useRouteLoader from "@/hooks/useRouteLoader";
 
 const DashboardLayout = ({ children }) => {
   useRouteLoader();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dropdownUser, setDropdownUser] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showCalendarModal, setShowCalendarModal] = useState(false);

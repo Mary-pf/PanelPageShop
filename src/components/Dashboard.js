@@ -24,12 +24,12 @@ import Link from "next/link";
 
 const Dashboard = () => {
   const [userName, setUserName] = useState("");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dropdownUser, setDropdownUser] = useState(false);
   const [dropdownCart, setDropdownCart] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [cartItems, setCartItems] = useState([]);
-  const router = useRouter(); // اینجا تغییر دادم اسم متغیر رو
+  const router = useRouter();
 
   const userRef = useRef(null);
   const notifRef = useRef(null);
