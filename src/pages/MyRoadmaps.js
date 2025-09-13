@@ -62,7 +62,7 @@ const LazyImage = ({ src, alt, className, style, fallback }) => {
       style={style}
       onError={(e) => {
         e.currentTarget.onerror = null;
-        e.currentTarget.src = fallback || "/images/default.png";
+        e.currentTarget.src = fallback || "/images/logo (2).png";
       }}
     />
   );
@@ -880,8 +880,8 @@ const MyRoadmaps = () => {
                           border: "1px solid rgba(255, 255, 255, 0.2)",
                         }}
                       >
-                        <LazyImage
-                          src={test.image}
+                        <img
+                          src={test.image || "/images/logo (2).png"}
                           alt={test.title}
                           className="img-fluid rounded-circle me-4 align-self-center"
                           style={{
@@ -889,7 +889,6 @@ const MyRoadmaps = () => {
                             height: "100px",
                             objectFit: "cover",
                           }}
-                          fallback="/images/default.png"
                         />
 
                         <div className="card-body d-flex flex-column justify-content-between">
