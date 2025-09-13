@@ -43,6 +43,7 @@ export default function QuestionsRenderer({ questions, onSave }) {
   const currentQuestion = questions[currentIndex];
   const hasAudio = !!currentQuestion.question.audio;
   const hasVideo = !!currentQuestion.question.video;
+  const hasImage = !!currentQuestion.question.image;
 
   return (
     <div
@@ -104,6 +105,17 @@ export default function QuestionsRenderer({ questions, onSave }) {
         </h2>
         <p className="text-center fs-5 mb-4">{currentQuestion.question.text}</p>
 
+        {hasImage && (
+          <img
+            src={
+              "https://analyst.braintest.ir" + currentQuestion.question.image
+            }
+            alt="question"
+            className="w-100 my-3 rounded"
+            style={{ maxHeight: "200px", objectFit: "contain" }}
+          />
+        )}
+
         {hasAudio && (
           <audio controls className="w-100 my-3">
             <source src={currentQuestion.question.audio} type="audio/mpeg" />
@@ -162,20 +174,34 @@ export default function QuestionsRenderer({ questions, onSave }) {
           <>
             <div className="d-grid gap-3">
               {currentQuestion.answer.options.map((opt) => {
-                const isSelected =
-                  answers[currentQuestion.num] &&
-                  answers[currentQuestion.num] === opt.id;
+                const isSelected = answers[currentQuestion.num] === opt.id;
                 return (
                   <button
                     key={opt.id}
-                    className={`btn text-end fw-semibold rounded-3 custom-option-btn ${
+                    className={`btn rounded-3 py-2 d-flex justify-content-center align-items-center ${
                       isSelected
-                        ? "btn-primary text-white px-3"
+                        ? "btn-primary text-white"
                         : "btn-outline-secondary"
                     }`}
                     onClick={() => handleAnswerChoice(opt.id)}
                   >
-                    {opt.text}
+                    {opt.image ? (
+                      <img
+                        src={"https://analyst.braintest.ir" + opt.image}
+                        alt="option"
+                        style={{
+                          maxHeight: "80px",
+                          maxWidth: "80px",
+                          objectFit: "contain",
+                          marginRight: opt.text ? "10px" : "0",
+                        }}
+                      />
+                    ) : null}
+                    {opt.text && (
+                      <span className="d-flex justify-content-end me-3">
+                        {opt.text}
+                      </span>
+                    )}
                   </button>
                 );
               })}
