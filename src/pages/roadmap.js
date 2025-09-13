@@ -383,7 +383,6 @@ export default function InfographicPage() {
                 opacity: 0.7,
                 cursor: "not-allowed",
               }}
-              disabled
             >
               گزارش در حال آماده‌سازی است...
             </button>
@@ -522,6 +521,39 @@ export default function InfographicPage() {
           );
         })}
       </div>
+
+      {tests.length > 0 && tests.every((t) => t.is_finished) && (
+        <div style={{ textAlign: "center", marginTop: "40px" }}>
+          {roadmapData?.in_generate_ai_waitlist ? (
+            <button
+              className="glass-button btn btn-secondary"
+              style={{
+                width: "220px",
+                fontSize: "18px",
+                padding: "10px 20px",
+                opacity: 0.7,
+                cursor: "not-allowed",
+              }}
+            >
+              گزارش در حال آماده‌سازی است...
+            </button>
+          ) : (
+            <button
+              className="glass-button btn btn-success"
+              style={{
+                width: "220px",
+                fontSize: "18px",
+                padding: "10px 20px",
+              }}
+              onClick={() => {
+                router.push(`/record/result/${recordToken}`);
+              }}
+            >
+              مشاهده گزارش نهایی
+            </button>
+          )}
+        </div>
+      )}
     </>
   );
 }

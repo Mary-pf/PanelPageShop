@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 "use client";
 
+import Head from "next/head";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { motion, useAnimation } from "framer-motion";
@@ -11,13 +12,17 @@ export default function Page() {
   const [htmlContent, setHtmlContent] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [progress, setProgress] = useState(0); // درصد بصری
+  const [progress, setProgress] = useState(0);
   const controls = useAnimation();
-
+  const [names, setNames] = useState([]);
   const totalTime = 5 * 60 * 1000; // 5 دقیقه واقعی
 
   // شروع واقعی تایمر
   const [startTime, setStartTime] = useState(null);
+  const [isClient, setIsClient] = useState(false);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   // مدیریت درصد بصری سریع‌تر و ادامه بعد از رفرش
   useEffect(() => {
@@ -88,6 +93,7 @@ export default function Page() {
         let content = data.html;
 
         setHtmlContent(content);
+        setNames(data.names || []);
       })
       .catch((err) => {
         if (err.message.includes("Failed to fetch")) {
@@ -125,7 +131,7 @@ export default function Page() {
     );
   }
 
-  if (!htmlContent && progress < 100) {
+  if (!isClient || loading || (!htmlContent && !error)) {
     return (
       <div
         className="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center"
@@ -143,7 +149,10 @@ export default function Page() {
             boxShadow: "0 0 60px 15px rgba(0, 191, 255, 0.6)",
             backgroundColor: "#111827",
           }}
-          animate={controls}
+          animate={{
+            rotate: [0, 3, -3, 0],
+            transition: { repeat: Infinity, duration: 2, ease: "easeInOut" },
+          }}
         >
           <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center fw-bold fs-3 text-white">
             {Math.floor(progress)}%
@@ -186,20 +195,81 @@ export default function Page() {
   // نمایش محتوای اصلی با استایل حرفه‌ای و متن زیر گوی
   if (htmlContent) {
     return (
+      <>
+      <Head>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>{`
+    body {
+      font-family: "Vazirmatn", sans-serif;
+    }
+    @media print {
+      body {
+        font-family: "Vazirmatn", sans-serif !important;
+        color: black !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      * {
+        color: black !important;
+      }
+      .print-button {
+        display: none !important;
+      }
+    }
+  `}</style>
+</Head>
       <div
         className="d-flex flex-column justify-content-center align-items-center py-5"
         style={{
           background:
             "linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)",
-          color: "white",
+            color: "white",
           paddingRight: "60px",
           paddingLeft: "50px",
         }}
       >
+        <div
+          className="text-end mb-3"
+          style={{ position: "relative", zIndex: 9999 }}
+        >
+          <button
+            type="button"
+            className="btn btn-secondary print-button"
+            onClick={() => window.print()}
+            style={{ cursor: "pointer" }}
+            >
+            🖨 چاپ صفحه
+          </button>
+        </div>
+
+        {names.length > 0 && (
+          <div className="text-center mb-4">
+            {names.map((name, index) => (
+              <h2 key={index} className="mb-2">
+                {name}
+              </h2>
+            ))}
+          </div>
+        )}
+
         <div className="article-wrapper">
           <div dangerouslySetInnerHTML={{ __html: htmlContent }} />
           <style jsx>{`
-            /* پس‌زمینه تصویر با لایه شفاف برای خوانایی */
+            @media print {
+              body {
+                font-family: "Vazirmatn", sans-serif !important;
+                color: black !important;
+                }
+              * {
+                color: black !important;
+              }
+              .print-button {
+                display: none !important;
+              }
+            }
             .article-wrapper::before {
               content: "";
               position: absolute;
@@ -229,12 +299,12 @@ export default function Page() {
               text-align: center;
               text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.1);
               transition:
-                transform 0.3s ease,
-                text-shadow 0.3s ease;
-            }
-
-            .article-wrapper h1:hover {
-              transform: scale(1.02);
+              transform 0.3s ease,
+              text-shadow 0.3s ease;
+              }
+              
+              .article-wrapper h1:hover {
+                transform: scale(1.02);
               text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.15);
             }
 
@@ -321,7 +391,7 @@ export default function Page() {
               box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
               transition: transform 0.3s ease;
             }
-
+            
             .article-wrapper blockquote:hover {
               transform: translateX(-5px);
             }
@@ -358,8 +428,8 @@ export default function Page() {
               border-radius: 1rem;
               box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
               transition:
-                transform 0.3s ease,
-                filter 0.3s ease;
+              transform 0.3s ease,
+              filter 0.3s ease;
             }
 
             .article-wrapper img:hover {
@@ -374,15 +444,15 @@ export default function Page() {
               border-radius: 0.4rem;
               font-family: monospace;
               color: #d946ef;
-            }
+              }
 
-            .article-wrapper pre {
-              background: #1e293b;
-              color: #f1f5f9;
-              padding: 1.2rem;
-              border-radius: 0.8rem;
-              overflow-x: auto;
-              font-family: monospace;
+              .article-wrapper pre {
+                background: #1e293b;
+                color: #f1f5f9;
+                padding: 1.2rem;
+                border-radius: 0.8rem;
+                overflow-x: auto;
+                font-family: monospace;
               margin-bottom: 1.5rem;
               box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.1);
             }
@@ -392,10 +462,10 @@ export default function Page() {
               height: 2px;
               background: #cbd5e1;
               margin: 3rem 0;
-            }
-
-            @media (max-width: 768px) {
-              .article-wrapper {
+              }
+              
+              @media (max-width: 768px) {
+                .article-wrapper {
                 padding: 2rem 1rem;
               }
 
@@ -416,6 +486,7 @@ export default function Page() {
           `}</style>
         </div>
       </div>
+                </>
     );
   }
 
