@@ -7,6 +7,7 @@ export default function QuestionsRenderer({ questions, onSave }) {
   const [textAnswer, setTextAnswer] = useState("");
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  // پاک کردن متن پاسخ هنگام تغییر سوال
   useEffect(() => {
     if (
       questions.length > 0 &&
@@ -27,6 +28,7 @@ export default function QuestionsRenderer({ questions, onSave }) {
       ...prev,
       [questions[currentIndex].num]: textAnswer,
     }));
+    setTextAnswer("");
     setCurrentIndex((prev) => prev + 1);
   };
 
@@ -36,12 +38,65 @@ export default function QuestionsRenderer({ questions, onSave }) {
     }
   }, [currentIndex, questions.length, answers, onSave]);
 
+  const [loading, setLoading] = useState(true);
+
+  // useEffect(() => {
+  //   if (!questions.length) return;
+
+  //   setLoading(true); // شروع لودینگ
+
+  //   // جمع‌آوری همه src ها: سوال‌ها + گزینه‌ها
+  //   const allImages = [];
+
+  //   questions.forEach((q) => {
+  //     if (q.question.image) {
+  //       allImages.push("https://analyst.braintest.ir" + q.question.image);
+  //     }
+
+  //     if (q.answer?.options) {
+  //       q.answer.options.forEach((opt) => {
+  //         if (opt.image) {
+  //           allImages.push("https://analyst.braintest.ir" + opt.image);
+  //         }
+  //       });
+  //     }
+  //   });
+
+  //   if (allImages.length === 0) {
+  //     setLoading(false);
+  //     return;
+  //   }
+
+  //   let loadedCount = 0;
+
+  //   allImages.forEach((src) => {
+  //     const img = new Image();
+  //     img.src = src;
+  //     img.onload = img.onerror = () => {
+  //       // حتی اگر خطا شد هم شمارش کنیم
+  //       loadedCount++;
+  //       if (loadedCount === allImages.length) {
+  //         setLoading(false); // همه تصاویر preload شدند
+  //       }
+  //     };
+  //   });
+  // }, [questions]);
+
   if (!questions.length) return <div>سوالی یافت نشد.</div>;
   if (currentIndex >= questions.length) return <div>آزمون به پایان رسید.</div>;
 
   const currentQuestion = questions[currentIndex];
   const hasAudio = !!currentQuestion.question.audio;
   const hasVideo = !!currentQuestion.question.video;
+  const hasImage = !!currentQuestion.question.image;
+
+  // if (loading) {
+  //   return (
+  //     <div className="d-flex justify-content-center align-items-center min-vh-100">
+  //       در حال بارگذاری سوالات...
+  //     </div>
+  //   );
+  // }
 
   return (
     <div
@@ -103,16 +158,48 @@ export default function QuestionsRenderer({ questions, onSave }) {
         </h2>
         <p className="text-center fs-5 mb-4">{currentQuestion.question.text}</p>
 
+        {hasImage && (
+          <img
+            src={
+              "https://analyst.braintest.ir" + currentQuestion.question.image
+            }
+            alt="question"
+            className="w-100 my-3 rounded"
+            style={{ maxHeight: "200px", objectFit: "contain" }}
+            key={currentQuestion.question.image}
+            loading="eager"
+          />
+        )}
+
         {hasAudio && (
-          <audio controls className="w-100 my-3">
-            <source src={currentQuestion.question.audio} type="audio/mpeg" />
+          <audio
+            controls
+            className="w-100 my-3"
+            key={currentQuestion.question.audio}
+            preload="auto"
+          >
+            <source
+              src={
+                "https://analyst.braintest.ir" + currentQuestion.question.audio
+              }
+              type={
+                currentQuestion.question.audio?.endsWith(".mp3")
+                  ? "audio/mpeg"
+                  : "audio/wav"
+              }
+            />
             مرورگر شما از پخش صوت پشتیبانی نمی‌کند.
           </audio>
         )}
 
         {hasVideo && (
           <video controls className="w-100 my-3" style={{ maxHeight: "400px" }}>
-            <source src={currentQuestion.question.video} type="video/mp4" />
+            <source
+              src={
+                "https://analyst.braintest.ir" + currentQuestion.question.video
+              }
+              type="video/mp4"
+            />
             مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
           </video>
         )}
@@ -161,20 +248,37 @@ export default function QuestionsRenderer({ questions, onSave }) {
           <>
             <div className="d-grid gap-3">
               {currentQuestion.answer.options.map((opt) => {
-                const isSelected =
-                  answers[currentQuestion.num] &&
-                  answers[currentQuestion.num] === opt.id;
+                const isSelected = answers[currentQuestion.num] === opt.id;
                 return (
                   <button
                     key={opt.id}
-                    className={`btn text-end fw-semibold rounded-3 custom-option-btn ${
+                    className={`btn rounded-3 py-2 d-flex justify-content-center align-items-center ${
                       isSelected
-                        ? "btn-primary text-white px-3"
+                        ? "btn-primary text-white"
                         : "btn-outline-secondary"
                     }`}
                     onClick={() => handleAnswerChoice(opt.id)}
                   >
-                    {opt.text}
+                    {opt.image ? (
+                      <img
+                        src={"https://analyst.braintest.ir" + opt.image}
+                        alt="option"
+                        style={{
+                          maxHeight: "80px",
+                          maxWidth: "80px",
+                          objectFit: "contain",
+                          marginRight: opt.text ? "10px" : "0",
+                        }}
+                        key={opt.image}
+                        loading="eager"
+                      />
+                    ) : null}
+                    {opt.text && (
+                      <span className="d-flex justify-content-end me-3">
+                        {opt.text}
+                      </span>
+                      // console.log();
+                    )}
                   </button>
                 );
               })}

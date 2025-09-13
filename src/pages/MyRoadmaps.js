@@ -946,15 +946,15 @@ const MyRoadmaps = () => {
                                 <strong className="dark-text">
                                   تاریخ انجام:{" "}
                                 </strong>
-                                {test.doneDate}
+                                {test.doneDate || "-"}
                               </p>
                             )}
                             {test.expireDate && (
-                              <p className="mb-1 small">
+                              <p className="mb-1 small text-light">
                                 <strong className="dark-text">
                                   تاریخ انقضا:{" "}
                                 </strong>
-                                {test.expireDate}
+                                {test.expireDate || "-"}
                               </p>
                             )}
 
