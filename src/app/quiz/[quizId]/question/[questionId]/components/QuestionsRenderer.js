@@ -201,6 +201,8 @@ export default function QuestionsRenderer({ questions, onSave }) {
                       <span className="d-flex justify-content-end me-3">
                         {opt.text}
                       </span>
+                      // console.log();
+                      
                     )}
                   </button>
                 );
