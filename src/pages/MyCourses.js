@@ -14,14 +14,14 @@ import {
 } from "react-icons/fi";
 import { useLoading } from "@/context/LoadingContext";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
-// import "@/components/cognitiveMap.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { IoIosArrowRoundForward } from "react-icons/io";
 import { TbArrowBackUpDouble } from "react-icons/tb";
-// import "./sweetAlert.css";
-
+import NameAgeGenderToggle from "@/pages/NameAgeGenderToggle";
 import { useRef } from "react";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
+
 const LazyImage = ({ src, alt, className, style, fallback }) => {
   const [isVisible, setIsVisible] = useState(false);
   const imgRef = useRef(null);
@@ -150,6 +150,32 @@ const MyCourses = () => {
     }
   };
 
+  // تابع جدید برای نمایش مودال اطلاعات آزمون‌دهنده
+  const showProfileDetailsModal = (profile) => {
+    if (!profile) return;
+    const gender = profile.is_male === true ? "مرد" : "زن";
+
+    Swal.fire({
+      title: "اطلاعات آزمون‌دهنده",
+      html: `
+        <div dir="rtl" style="text-align: right; font-size: 16px;">
+          <p><strong>نام:</strong> ${profile.name ?? "نامشخص"}</p>
+          <p><strong>شماره موبایل:</strong> ${profile.mobile ?? "نامشخص"}</p>
+          <p><strong>سن:</strong> ${profile.age ?? "-"}</p>
+          <p><strong>جنسیت:</strong> ${gender}</p>
+        </div>
+      `,
+      confirmButtonText: "بستن",
+      confirmButtonColor: "#3085d6",
+      showClass: {
+        popup: "animate__animated animate__fadeInDown",
+      },
+      hideClass: {
+        popup: "animate__animated animate__fadeOutUp",
+      },
+    });
+  };
+
   const fetchBoughtTests = async (background = false) => {
     if (!background) {
       showLoader();
@@ -186,14 +212,13 @@ const MyCourses = () => {
         },
       );
 
-      // const records = response.data?.results?.records || [];
       const allTestsForFilter = response.data?.results?.records_filter || [];
       setTestOptions(allTestsForFilter);
 
       const records = response.data?.results?.records || [];
       setRecords(records);
 
-      const effectivePageSize = records.length || pageSize; // اگر خالی بود، همون pageSize
+      const effectivePageSize = records.length || pageSize;
       setTotalPages(Math.ceil((response.data.count || 0) / effectivePageSize));
 
       const mappedTests = records.map((record) => {
@@ -204,21 +229,14 @@ const MyCourses = () => {
         };
         const statusText = statusTextMap[record.status] || "نامشخص";
 
-        const profileName = record.profile?.name || "نامشخص";
+        const smsReceiverName = record.sms?.receiver_name || "کارجوی عزیز";
 
-        // ساخت وضعیت پیامک با نام و تاریخ
+        const smsTimeRaw = record.sms?.create || null;
+        const smsTime = formatFaDateTime(smsTimeRaw);
+
         let smsStatus = "پیامک ارسال نشده";
         if (record.sms?.mobile) {
-          const smsTimeRaw =
-            record.sms?.send_date ||
-            record.sms?.sent_on ||
-            record.sms?.sent_at ||
-            record.sms?.created_at ||
-            record.sms?.created ||
-            null;
-
-          const smsTime = formatFaDateTime(smsTimeRaw);
-          smsStatus = `پیامک برای ${profileName} به شماره ${record.sms.mobile}${
+          smsStatus = `پیامک برای ${smsReceiverName} به شماره ${record.sms.mobile}${
             smsTime !== "-" ? ` در تاریخ ${smsTime}` : ""
           } ارسال شد`;
         }
@@ -236,9 +254,9 @@ const MyCourses = () => {
           testUrl: record.result_url || null,
           status: statusText,
           smsStatus,
-          // تاریخ انجام: اگر نبود، خط تیره
           doneDate: formatFaDateTime(record.submit_on),
           expireDate: null,
+          profile: record.profile,
         };
       });
 
@@ -267,19 +285,12 @@ const MyCourses = () => {
         const token = localStorage.getItem("loginToken");
         if (!token) return console.warn("توکنی پیدا نشد.");
 
-        const { data } = await axios.get(
-          `${API_BASE}
-/record/`,
-          { headers: { Authorization: `Bearer ${token}` } },
-        );
-        // console.log("fetchTests response:", data);
-
-        // استفاده مستقیم از records_filter
+        const { data } = await axios.get(`${API_BASE}/record/`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         const allTestsForFilter = data.results?.records_filter || [];
         setTestOptions(allTestsForFilter);
-      } catch (error) {
-        // console.error("خطا در دریافت لیست آزمون‌ها:", error);
-      }
+      } catch (error) {}
     };
 
     fetchTests();
@@ -296,7 +307,6 @@ const MyCourses = () => {
         filters.filter__test__id;
 
       if (isFilterActive) {
-        // حالت فیلتر: نتیجه‌ای یافت نشد
         Swal.fire({
           icon: "info",
           title: "هیچ محصولی یافت نشد",
@@ -304,7 +314,6 @@ const MyCourses = () => {
           confirmButtonText: "باشه",
         });
       } else {
-        // حالت هیچ آزمونی وجود ندارد
         Swal.fire({
           title: "آزمونی یافت نشد",
           text: "شما در حال حاضر آزمونی ندارید. برای خرید آزمون به صفحه محصولات مراجعه کنید.",
@@ -328,25 +337,6 @@ const MyCourses = () => {
     fetchBoughtTests();
   }, [router]);
 
-  useEffect(() => {
-    // console.log("آزمون‌های خریداری‌شده:", boughtTests);
-  }, [boughtTests]);
-
-  const selectStyle = {
-    borderRadius: "0.7rem",
-    padding: "0.55rem 1.2rem",
-    color: "#222",
-    backgroundColor: "#f9f9f9",
-    border: "1.5px solid #ccc",
-    boxShadow: "inset 0 2px 6px rgba(0,0,0,0.05)",
-    fontWeight: "500",
-    cursor: "pointer",
-    transition: "border-color 0.3s ease, box-shadow 0.3s ease",
-    flex: "1 1 120px",
-    minWidth: "120px",
-    textIndent: "1.5rem",
-  };
-
   const toggleFlip = (id) => {
     setFlippedCards((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -362,19 +352,13 @@ const MyCourses = () => {
 
   const getStatusButton = (test) => {
     const quizId = test.id || test.token;
-    // console.log(test.result_url);
-    // console.log(test);
 
     const handleShare = async () => {
       try {
         const token = localStorage.getItem("loginToken");
-        const res = await axios.get(
-          `${API_BASE}
-/record/share/${test.token}/`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
+        const res = await axios.get(`${API_BASE}/record/share/${test.token}/`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
         const shareLink = res.data.link;
 
@@ -525,8 +509,6 @@ const MyCourses = () => {
       }
     };
 
-    let mainButton;
-
     if (test.status === "تمام شده") {
       return (
         <div
@@ -537,18 +519,6 @@ const MyCourses = () => {
             overflowX: "auto",
           }}
         >
-          {/* <Link
-        href={`/quiz/result/${test.token}`}
-        className="btn btn-success btn-sm text-light"
-        style={{
-          whiteSpace: "nowrap",
-          minWidth: "110px",
-          flexShrink: 0,
-        }}
-      >
-        مشاهده گزارش
-      </Link> */}
-
           {test.testUrl && (
             <a
               href={test.testUrl}
@@ -620,18 +590,15 @@ const MyCourses = () => {
                 if (!token) throw new Error("توکن ورود یافت نشد");
 
                 const response = await axios.post(
-                  `${API_BASE}
-/record/rollback/${test.token}/`,
+                  `${API_BASE}/record/rollback/${test.token}/`,
                   {},
                   { headers: { Authorization: `Bearer ${token}` } },
                 );
 
-                // حذف آزمون از state بلافاصله
                 setBoughtTests((prev) =>
                   prev.filter((t) => t.token !== test.token),
                 );
 
-                // نمایش پیام موفقیت
                 Swal.fire({
                   icon: "success",
                   title: "عملیات موفق",
@@ -679,7 +646,7 @@ const MyCourses = () => {
 
   const handleNavigate = (slug) => {
     showLoader("در حال بارگذاری...");
-    const url = `https://braintest.ir/tests/${slug}`; // مسیر هوم‌پیج و query param برای مشخص کردن آزمون
+    const url = `https://braintest.ir/tests/${slug}`;
     window.location.href = url;
     hideLoader();
   };
@@ -689,7 +656,6 @@ const MyCourses = () => {
 
   return (
     <div>
-      {/* <DashboardLayout> */}
       <div
         className="mb-4 px-4 py-3 rounded-4 text-center d-flex justify-content-center mx-auto w-25"
         style={{
@@ -714,7 +680,6 @@ const MyCourses = () => {
         dir="rtl"
         style={{ maxWidth: "1180px" }}
       >
-        {/* سایدبار فیلترها */}
         {showFilters && (
           <div
             className="border rounded-3 p-3 shadow-sm animate__animated"
@@ -725,7 +690,6 @@ const MyCourses = () => {
               borderRadius: "1rem",
               boxShadow: "0 8px 32px rgba(0,0,0,0.1)",
               border: "1px solid rgba(255, 255, 255, 0.25)",
-
               width: "250px",
               position: "sticky",
               top: "1rem",
@@ -798,7 +762,6 @@ const MyCourses = () => {
         )}
 
         <div style={{ flex: 1 }}>
-          {/* بخش اصلی جستجو و لیست */}
           <div
             className="mb-4 px-4 py-3 rounded-4 mx-auto"
             style={{
@@ -812,7 +775,6 @@ const MyCourses = () => {
               border: "1px solid rgba(255, 255, 255, 0.25)",
             }}
           >
-            {/* نوار بالای جستجو و دکمه‌ها */}
             <div className="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
               <button
                 className="btn btn-outline-dark d-flex align-items-center gap-1"
@@ -837,7 +799,7 @@ const MyCourses = () => {
                 >
                   <path
                     fill="#000"
-                    d="M1.724 1.053a.5.5 0 0 0-.714.545ل1.403 4.85a.5.5 0 0 0 .397.354ل5.69.953c.268.053.268.437 0 .49ل-5.69.953a.5.5 0 0 0-.397.354ل-1.403 4.85a.5.5 0 0 0 .714.545ل13-6.5a.5.5 0 0 0 0-.894z"
+                    d="M1.724 1.053a.5.5 0 0 0-.714.545l1.403 4.85a.5.5 0 0 0 .397.354l5.69.953c.268.053.268.437 0 .49l-5.69.953a.5.5 0 0 0-.397.354l-1.403 4.85a.5.5 0 0 0 .714.545l13-6.5a.5.5 0 0 0 0-.894z"
                     strokeWidth="0.5"
                     stroke="#000"
                   />
@@ -882,7 +844,6 @@ const MyCourses = () => {
             </div>
           </div>
 
-          {/* لیست آزمون‌ها */}
           <div
             className={`row g-3 ${
               showFilters
@@ -893,12 +854,12 @@ const MyCourses = () => {
             {boughtTests.map((test, index) => {
               const key = test.token || `${test.id}-${index}`;
               const isFlipped = flippedCards[test.id] || false;
+              const profile = test.profile;
 
               return (
                 <div key={key} className="col">
                   <div className="flip-card-container">
                     <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
-                      {/* جلو کارت */}
                       <div
                         className="card h-100 rounded-3 d-flex flex-row flip-card-front"
                         style={{
@@ -927,9 +888,6 @@ const MyCourses = () => {
                               <h5 className="card-title fs-6 mb-1 dark-text">
                                 {test.title}
                               </h5>
-                              {/* <p className="card-text small mb-2 text-secondary">
-                                {test.description}
-                              </p> */}
                             </div>
                             <button
                               className="btn btn-sm btn-light ms-1 mt-1"
@@ -950,14 +908,14 @@ const MyCourses = () => {
 
                           <div className="mb-2">
                             <p className="mb-1 small">
-                              <strong className="dark-text">
+                              <strong className="text-white">
                                 وضعیت آزمون:{" "}
                               </strong>
                               <span
                                 className={`badge rounded-pill ${
-                                  test.status === "انجام‌شده"
+                                  test.status === "تمام شده"
                                     ? "bg-success"
-                                    : test.status === "در انتظار"
+                                    : test.status === "در حال انجام"
                                       ? "bg-warning text-dark"
                                       : "bg-secondary"
                                 }`}
@@ -966,7 +924,7 @@ const MyCourses = () => {
                               </span>
                             </p>
                             <p className="mb-2 small">
-                              <strong className="dark-text">
+                              <strong className="text-white">
                                 وضعیت پیامک:{" "}
                               </strong>
                               <span className="badge sms-badge">
@@ -974,20 +932,45 @@ const MyCourses = () => {
                               </span>
                             </p>
 
-                            {/* همیشه تاریخ انجام نمایش داده شود، اگر نبود "-" */}
-                            <p className="mb-1 small">
-                              <strong className="dark-text">
-                                تاریخ انجام:{" "}
-                              </strong>
-                              {test.doneDate ?? "-"}
+                            {/* NEW LOGIC for Test Taker information */}
+                            <div className="d-flex align-items-center justify-content-between mb-1">
+                              <p className="mb-0 small text-white">
+                                <strong className="me-1">آزمون دهنده:</strong>
+                                <span className="fw-bold">
+                                  {profile?.name ?? "—"}
+                                </span>
+                              </p>
+                              {profile && (
+                                <button
+                                  className="btn btn-link btn-sm text-decoration-none"
+                                  onClick={() =>
+                                    showProfileDetailsModal(profile)
+                                  }
+                                  style={{
+                                    color: "white",
+                                    fontWeight: "bold",
+                                    whiteSpace: "nowrap",
+                                    padding: 0,
+                                  }}
+                                >
+                                  مشاهده جزئیات
+                                </button>
+                              )}
+                            </div>
+
+                            {/* {profile && (
+                              <NameAgeGenderToggle profile={profile} />
+                            )} */}
+
+                            <p className="mb-1 small text-white">
+                              <strong>تاریخ انجام: </strong>
+                              {test.doneDate ?? "—"}
                             </p>
 
                             {test.expireDate && (
-                              <p className="mb-1 small">
-                                <strong className="dark-text">
-                                  تاریخ انقضا:{" "}
-                                </strong>
-                                {test.expireDate}
+                              <p className="mb-1 small text-white">
+                                <strong>تاریخ انقضا: </strong>
+                                {test.expireDate ?? "—"}
                               </p>
                             )}
                           </div>
@@ -998,7 +981,6 @@ const MyCourses = () => {
                         </div>
                       </div>
 
-                      {/* پشت کارت */}
                       <div
                         className="flip-card-back p-4 rounded text-white"
                         style={{
@@ -1040,7 +1022,6 @@ const MyCourses = () => {
       </div>
 
       <div className="d-flex justify-content-center align-items-center mt-4 gap-2 flex-wrap">
-        {/* دکمه قبلی */}
         <button
           className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
           disabled={page <= 1 || loading}
@@ -1050,7 +1031,6 @@ const MyCourses = () => {
           <i className="bi bi-chevron-right"></i> قبلی
         </button>
 
-        {/* صفحات دایره‌ای */}
         <div className="d-flex align-items-center gap-1">
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
             if (
@@ -1088,12 +1068,10 @@ const MyCourses = () => {
           })}
         </div>
 
-        {/* صفحه فعلی */}
         <span className="mx-2 fw-bold d-none d-md-block text-light">
           صفحه {page} از {totalPages}
         </span>
 
-        {/* دکمه بعدی */}
         <button
           className="btn btn-outline-light btn-sm d-flex align-items-center gap-1"
           disabled={page >= totalPages || loading}
@@ -1104,15 +1082,42 @@ const MyCourses = () => {
         </button>
       </div>
 
-      {/* استایل ریسپانسیو داخلی */}
       <style jsx>{`
         .sms-badge {
-          background-color: #e0f7fa; /* رنگ زمینه روشن */
-          color: #006064; /* رنگ متن */
+          background-color: #e0f7fa;
+          color: #006064;
           font-weight: 500;
           padding: 0.25rem 0.5rem;
           border-radius: 0.5rem;
           margin-top: 6px;
+        }
+
+        .custom-swal-z-index {
+          z-index: 10000 !important;
+        }
+
+        /* استایل‌های زیر برای تضمین دیده شدن متن در پس‌زمینه نیمه‌شفاف اضافه شده‌اند */
+        .flip-card-front .card-body p,
+        .flip-card-front .card-body strong,
+        .flip-card-front .card-body span {
+          color: #2c3e50 !important;
+        }
+
+        .flip-card-front .card-body .text-white,
+        .flip-card-front .card-body .text-white strong,
+        .flip-card-front .card-body .text-white span,
+        .flip-card-front .card-body .btn-link {
+          color: white !important;
+        }
+
+        .flip-card-front .card-body .dark-text {
+          color: #2c3e50 !important;
+        }
+
+        /* برای کامپوننت NameAgeGenderToggle که پس‌زمینه سفید دارد */
+        .card-text.text-dark,
+        .card-body .text-dark {
+          color: #212529 !important;
         }
 
         @media (max-width: 767.98px) {
@@ -1134,7 +1139,6 @@ const MyCourses = () => {
           }
         }
       `}</style>
-      {/* </DashboardLayout> */}
     </div>
   );
 };

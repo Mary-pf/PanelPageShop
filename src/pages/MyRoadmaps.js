@@ -113,7 +113,7 @@ const MyRoadmaps = () => {
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
-    setPage(1); // ریست کردن صفحه به 1 بعد از تغییر فیلتر
+    setPage(1);
   };
 
   const handleSearch = () => {
@@ -121,7 +121,7 @@ const MyRoadmaps = () => {
       ...prev,
       q: searchValue,
     }));
-    setPage(1); // ریست کردن صفحه به 1 بعد از جستجو
+    setPage(1);
   };
 
   const handleKeyDown = (e) => {
@@ -129,6 +129,35 @@ const MyRoadmaps = () => {
       e.preventDefault();
       handleSearch();
     }
+  };
+
+  // تابع جدید برای نمایش مودال اطلاعات آزمون‌دهنده
+  const showProfileDetailsModal = (profile) => {
+    if (!profile) return;
+    const gender = profile.is_male === true ? "مرد" : "زن";
+
+    Swal.fire({
+      title: "اطلاعات آزمون‌دهنده",
+      html: `
+        <div dir="rtl" style="text-align: right; font-size: 16px;">
+          <p><strong>نام:</strong> ${profile.name ?? "نامشخص"}</p>
+          <p><strong>شماره موبایل:</strong> ${profile.mobile ?? "نامشخص"}</p>
+          <p><strong>سن:</strong> ${profile.age ?? "-"}</p>
+          <p><strong>جنسیت:</strong> ${gender}</p>
+        </div>
+      `,
+      confirmButtonText: "بستن",
+      confirmButtonColor: "#3085d6",
+      showClass: {
+        popup: "animate__animated animate__fadeInDown",
+      },
+      hideClass: {
+        popup: "animate__animated animate__fadeOutUp",
+      },
+      customClass: {
+        popup: "custom-swal-z-index",
+      },
+    });
   };
 
   const fetchBoughtTests = async (background = false) => {
@@ -302,9 +331,8 @@ const MyRoadmaps = () => {
         }),
       );
 
-      // بعد از اینکه mappedTests آماده شد
       const mappedTestsWithSlug = mappedTests.map((item) => {
-        const slug = staticSlugs[item.title]; // staticSlugs هم باید import یا تعریف شده باشه
+        const slug = staticSlugs[item.title];
         if (!slug) console.warn("Missing slug for title:", item.title);
         return {
           ...item,
@@ -313,8 +341,6 @@ const MyRoadmaps = () => {
       });
 
       setBoughtTests(mappedTestsWithSlug);
-
-      setBoughtTests(mappedTests);
       setNoTestsAlertShown(false);
     } catch (error) {
       console.error("خطا در دریافت نقشه شناخت‌ها:", error);
@@ -345,7 +371,7 @@ const MyRoadmaps = () => {
 
   const handleNavigate = (slug) => {
     showLoader("در حال بارگذاری...");
-    const url = `https://braintest.ir/tests/${slug}`; // مسیر هوم‌پیج و query param برای مشخص کردن آزمون
+    const url = `https://braintest.ir/tests/${slug}`;
     window.location.href = url;
     hideLoader();
   };
@@ -406,42 +432,40 @@ const MyRoadmaps = () => {
               ]
                 .map(
                   ({ app, color, label, icon }) => `
-                <button class="share-btn" data-app="${app}" style="
-                  all: unset;
-                  display: flex;
-                  flex-direction: column;
-                  align-items: center;
-                  cursor: pointer;
-                  width: 70px;
-                ">
-                  <div style="
-                    background-color: ${color}20;
-                    color: ${color};
-                    width: 50px;
-                    height: 50px;
-                    border-radius: 16px;
+                  <button class="share-btn" data-app="${app}" style="
+                    all: unset;
                     display: flex;
+                    flex-direction: column;
                     align-items: center;
-                    justify-content: center;
-                    font-size: 24px;
-                    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-                    transition: transform 0.2s;
+                    cursor: pointer;
+                    width: 70px;
                   ">
-                    <i class="${icon}" style="font-size: 30px;"></i>
-                  </div>
-                  <div style="margin-top: 6px; font-size: 12px;">${label}</div>
-                </button>
-              `,
+                    <div style="
+                      background-color: ${color}20;
+                      color: ${color};
+                      width: 50px;
+                      height: 50px;
+                      border-radius: 16px;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      font-size: 24px;
+                      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+                      transition: transform 0.2s;
+                    ">
+                      <i class="${icon}" style="font-size: 30px;"></i>
+                    </div>
+                    <div style="margin-top: 6px; font-size: 12px;">${label}</div>
+                  </button>
+                `,
                 )
                 .join("")}
             </div>
-
             <div style="font-size: 13px; color: #888;">یا لینک زیر را کپی کنید:</div>
             <div style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; direction: ltr;">
               <input id="copyInput" type="text" value="${shareLink}" readonly style="width: 250px; padding: 6px; border-radius: 6px; border: 1px solid #ccc; font-size: 13px;" />
               <button id="copyBtn" style="padding: 6px 10px; background-color: #3085d6; color: white; border: none; border-radius: 6px; font-size: 13px;">کپی</button>
             </div>
-
             <button id="closeModalBtn" style="margin-top: 25px; padding: 8px 20px; font-size: 14px; background-color: #ccc; color: #333; border: none; border-radius: 6px; cursor: pointer;">
               بستن
             </button>
@@ -549,12 +573,9 @@ const MyRoadmaps = () => {
             className="btn btn-dark btn-sm text-light"
             style={{ whiteSpace: "nowrap", flexShrink: 0 }}
             onClick={() => {
-              // بررسی auth_required برای تصمیم گیری
               if (test.authRequired) {
-                // اگر نیاز به فرم داشت، بره داخل فرم
                 router.push(`/record/0?token=${test.token}`);
               } else {
-                // در غیر اینصورت مستقیم به رودمپ
                 router.push(`/roadmap?token=${test.token}`);
               }
             }}
@@ -624,12 +645,9 @@ const MyRoadmaps = () => {
         <button
           className="btn btn-light btn-sm"
           onClick={() => {
-            // بررسی auth_required برای تصمیم گیری
             if (test.authRequired) {
-              // اگر نیاز به فرم داشت، بره داخل فرم
               router.push(`/record/0?token=${test.token}`);
             } else {
-              // در غیر اینصورت مستقیم به رودمپ
               router.push(`/roadmap?token=${test.token}`);
             }
           }}
@@ -865,6 +883,7 @@ const MyRoadmaps = () => {
             {boughtTests.map((test, index) => {
               const key = test.token || `${test.id}-${index}`;
               const isFlipped = flippedCards[test.id] || false;
+              const profile = test.roles?.[0]?.profile;
 
               return (
                 <div key={key} className="col">
@@ -918,14 +937,14 @@ const MyRoadmaps = () => {
 
                           <div className="mb-2">
                             <p className="mb-1 small">
-                              <strong className="dark-text">
+                              <strong className="text-white">
                                 وضعیت آزمون:{" "}
                               </strong>
                               <span
                                 className={`badge rounded-pill ${
-                                  test.status === "انجام‌شده"
+                                  test.status === "تمام شده"
                                     ? "bg-success"
-                                    : test.status === "در انتظار"
+                                    : test.status === "در حال انجام"
                                       ? "bg-warning text-dark"
                                       : "bg-secondary"
                                 }`}
@@ -934,7 +953,7 @@ const MyRoadmaps = () => {
                               </span>
                             </p>
                             <p className="mb-2 small">
-                              <strong className="dark-text">
+                              <strong className="text-white">
                                 وضعیت پیامک:{" "}
                               </strong>
                               <span className="badge sms-badge d-block">
@@ -942,26 +961,60 @@ const MyRoadmaps = () => {
                               </span>
                             </p>
                             {test.doneDate && (
-                              <p className="mb-1 small">
-                                <strong className="dark-text">
+                              <p
+                                className="mb-1 small"
+                                style={{ color: "white" }}
+                              >
+                                <strong className="text-white">
                                   تاریخ انجام:{" "}
                                 </strong>
-                                {test.doneDate || "-"}
+                                {test.doneDate || "***"}
                               </p>
                             )}
+
+                            {/* تغییرات جدید: نمایش نام آزمون‌دهنده و دکمه مودال */}
+                            {profile && (
+                              <div className="d-flex align-items-center justify-content-between">
+                                <p className="mb-0 small text-white">
+                                  <strong>آزمون دهنده:</strong>
+                                  <span className="me-1 fw-bold ">
+                                    {profile.name ?? "نامشخص"}
+                                  </span>
+                                </p>
+                                <button
+                                  className="btn btn-link btn-sm text-decoration-none"
+                                  onClick={() =>
+                                    showProfileDetailsModal(profile)
+                                  }
+                                  style={{
+                                    color: "white",
+                                    fontWeight: "bold",
+                                    whiteSpace: "nowrap",
+                                    padding: 0,
+                                  }}
+                                >
+                                  مشاهده جزئیات
+                                </button>
+                              </div>
+                            )}
+
+                            {/* {test.roles && test.roles.length > 0 && (
+                              <p className="mb-0 small text-white">
+                                  <strong>آزمون دهنده:</strong>
+                                  <span className="ms-1 fw-bold">
+                                    {profile.name ?? "نامشخص"}
+                                  </span>
+                                </p>
+                              
+                            )} */}
+
                             {test.expireDate && (
-                              <p className="mb-1 small text-light">
-                                <strong className="dark-text">
+                              <p className="mb-1 small">
+                                <strong className="text-white">
                                   تاریخ انقضا:{" "}
                                 </strong>
                                 {test.expireDate || "-"}
                               </p>
-                            )}
-
-                            {test.roles && test.roles.length > 0 && (
-                              <NameAgeGenderToggle
-                                profile={test.roles[0].profile}
-                              />
                             )}
                           </div>
 
@@ -1092,6 +1145,34 @@ const MyRoadmaps = () => {
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
+        }
+
+        .custom-swal-z-index {
+          z-index: 10000 !important;
+        }
+
+        /* این استایل برای تضمین دیده شدن متن در پس‌زمینه نیمه‌شفاف اضافه شده است */
+        .flip-card-front .card-body p,
+        .flip-card-front .card-body strong,
+        .flip-card-front .card-body span,
+        .flip-card-front .card-body button {
+          color: #2c3e50 !important;
+        }
+
+        .flip-card-front .card-body .text-white,
+        .flip-card-front .card-body .text-white strong,
+        .flip-card-front .card-body .text-white span,
+        .flip-card-front .card-body .btn-link {
+          color: white !important;
+        }
+
+        .flip-card-front .card-body .dark-text {
+          color: #2c3e50 !important; /* فقط برای عنوان اصلی */
+        }
+
+        /* برای کامپوننت NameAgeGenderToggle که پس‌زمینه سفید دارد */
+        .card-text.text-dark {
+          color: #212529 !important;
         }
 
         @media (max-width: 767.98px) {
