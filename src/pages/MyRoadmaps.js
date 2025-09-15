@@ -68,6 +68,22 @@ const LazyImage = ({ src, alt, className, style, fallback }) => {
   );
 };
 
+const formatFaDateTime = (value) => {
+  if (!value) return "-";
+  try {
+    return new Date(value).toLocaleString("fa-IR", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Asia/Tehran",
+    });
+  } catch {
+    return "-";
+  }
+};
+
 const staticSlugs = {
   "نقشه شناخت مسیر طلایی (شخصیت‌شناسی شغلی)": "job-personality",
   "نقشه شناخت گام‌های مشترک (معلم و دانش آموز - بالای ۱۳ سال)":
@@ -271,13 +287,13 @@ const MyRoadmaps = () => {
 
           let smsStatus = "پیامک ارسال نشده";
           if (roadmapItem.sms?.mobile) {
-            smsStatus = `پیامک به شماره ${roadmapItem.sms.mobile} ارسال شد`;
-            if (roadmapItem.sms.send_date) {
-              const sendDate = new Date(
-                roadmapItem.sms.send_date,
-              ).toLocaleString("fa-IR", { timeZone: "Asia/Tehran" });
-              smsStatus += ` در تاریخ ${sendDate}`;
-            }
+            const smsReceiverName =
+              roadmapItem.sms?.receiver_name || "کارجوی عزیز";
+            const smsTimeRaw = roadmapItem.sms?.create || null;
+            const smsTime = formatFaDateTime(smsTimeRaw);
+            smsStatus = `پیامک برای ${smsReceiverName} به شماره ${roadmapItem.sms.mobile}${
+              smsTime !== "-" ? ` در تاریخ ${smsTime}` : ""
+            } ارسال شد`;
           }
 
           return {
@@ -892,7 +908,7 @@ const MyRoadmaps = () => {
                       <div
                         className="card h-100 rounded-3 d-flex flex-row flip-card-front"
                         style={{
-                          minHeight: "244px",
+                          minHeight: "320px",
                           background: "rgba(255, 255, 255, 0.25)",
                           backdropFilter: "blur(12px)",
                           WebkitBackdropFilter: "blur(12px)",
@@ -1138,13 +1154,13 @@ const MyRoadmaps = () => {
         .sms-badge {
           background-color: #e0f7fa;
           color: #006064;
-          margin-top: 6px;
           font-weight: 500;
           padding: 0.25rem 0.5rem;
           border-radius: 0.5rem;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          margin-top: 6px;
+          white-space: normal; /* اجازه می‌دهد متن بشکند */
+          line-height: 1.5; /* فاصله بین خطوط */
+          word-break: break-word; /* شکست متن طولانی بدون مشکل */
         }
 
         .custom-swal-z-index {
