@@ -1,70 +1,51 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BsBell } from "react-icons/bs";
 
 const Notifications = () => {
-  const [dropdownNotif, setDropdownNotif] = useState(false);
   const [notifications, setNotifications] = useState([]);
-  const [cartItems, setCartItems] = useState([]);
-
-  const notifRef = useRef(null);
-
-  const toggleDropdownNotif = () => {
-    setDropdownNotif(!dropdownNotif);
-    //   setDropdownUser(false);
-    //   setDropdownCart(false);
-  };
-
-  const totalQuantity = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (notifRef.current && !notifRef.current.contains(event.target)) {
-        setDropdownNotif(false);
+    const fetchNotifications = async () => {
+      try {
+        const res = await fetch(
+          "https://api.braintest.ir/v1/auth/notification/count/",
+        );
+        const data = await res.json();
+       if (Array.isArray(data)) {
+         setNotifications(data);
+       } else if (data?.notifs && Array.isArray(data.notifs)) {
+         setNotifications(data.notifs);
+       } else {
+         // اگر آرایه نیست، مقدار خالی قرار بده
+         setNotifications([]);
+       }
+      } catch (error) {
+        console.error("خطا در دریافت اعلان‌ها:", error);
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
+    fetchNotifications();
   }, []);
 
-  return (
-    <div
-      className="notif-icon position-relative"
-      style={{ cursor: "pointer" }}
-      ref={notifRef}
-    >
-      <BsBell size={20} onClick={toggleDropdownNotif} />
-      {totalQuantity > 0 && (
-        <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-          {totalQuantity}
-        </span>
-      )}
-      {notifications.length > 0 && (
-        <span className="notif-badge">{notifications.length}</span>
-      )}
+  const hasUnread = notifications.some((n) => !n.read);
 
-      {dropdownNotif && (
-        <div
-          className="dropdown-box bg-white shadow rounded p-2 position-absolute"
+  const goToNotificationsPage = () => {
+    window.location.href = "/notification";
+  };
+
+  return (
+    <div className="position-relative" style={{ cursor: "pointer" }}>
+      <BsBell size={22} onClick={goToNotificationsPage} />
+
+      {hasUnread && (
+        <span
+          className="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"
           style={{
-            top: "50px",
-            left: 0,
-            minWidth: "200px",
-            zIndex: 1000,
+            animation: "pulse 1.5s infinite",
+            width: "10px",
+            height: "10px",
           }}
-        >
-          {notifications.length > 0 ? (
-            notifications.map((notif, index) => (
-              <div key={index} className="dropdown-item">
-                {notif.message}
-              </div>
-            ))
-          ) : (
-            <div className="dropdown-item text-muted">اعلان جدیدی نیست</div>
-          )}
-        </div>
+        ></span>
       )}
     </div>
   );

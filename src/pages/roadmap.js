@@ -4,6 +4,7 @@ import Head from "next/head";
 import "./roadmap.css";
 import { useEffect, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { AiFillHome } from "react-icons/ai";
 
 const items = [
   {
@@ -323,6 +324,23 @@ export default function InfographicPage() {
 
   return (
     <>
+      <button
+        onClick={() => router.push("/")}
+        style={{
+          position: "fixed",
+          top: 30,
+          right: 30,
+          width: 55,
+          height: 55,
+          borderRadius: "50%",
+          border: "2px solid #666",
+          backgroundColor: "#2c3e50",
+          color: "white",
+          zIndex: 1050,
+        }}
+      >
+        <AiFillHome size={24} />
+      </button>
       <Head>
         <title>
           {roadmapData?.roadmap?.title
@@ -533,7 +551,13 @@ export default function InfographicPage() {
       </div>
 
       {tests.length > 0 && tests.every((t) => t.is_finished) && (
-        <div style={{ textAlign: "center", marginTop: "20px", marginBottom:"30px" }}>
+        <div
+          style={{
+            textAlign: "center",
+            marginTop: "20px",
+            marginBottom: "30px",
+          }}
+        >
           <button
             className="glass-button btn btn-success"
             style={{

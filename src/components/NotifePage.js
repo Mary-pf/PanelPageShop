@@ -2,14 +2,17 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { useRouter } from "next/navigation"; // Import the useRouter hook
-import { FiBell } from "react-icons/fi"; // Importing an icon for demonstration purposes
+import { useRouter } from "next/navigation";
+import Swal from "sweetalert2";
+import { AiFillHome } from "react-icons/ai";
+
+const iconPathMap = (icon) => `/images/${icon}.png`;
+const defaultIconPath = "/images/info.png";
 
 export default function Notification() {
-  const router = useRouter(); // Initialize the router
+  const router = useRouter();
   const [notifications, setNotifications] = useState([]);
   const [filter, setFilter] = useState("all");
-  const [theme, setTheme] = useState("dark"); // This state is not currently used
 
   useEffect(() => {
     const fetchNotifications = async () => {
@@ -44,13 +47,11 @@ export default function Notification() {
         return;
       }
 
-      // First, make the API call to get the destination URL and mark as read
       const res = await axios.get(
         `https://api.braintest.ir/v1/auth/notification/click/?id=${notif.id}`,
         { headers: { Authorization: `Bearer ${token}` } },
       );
 
-      // Update the state to mark the notification as seen
       const updated = notifications.map((n) =>
         n.id === notif.id ? { ...n, seen: true } : n,
       );
@@ -120,8 +121,7 @@ export default function Notification() {
         }
         body {
           font: var(--fw-normal) var(--base-font) var(--ff-sans);
-          background: var(--clr-page-bg) var(--img-bg) no-repeat 0% 0% / 100vw
-            30rem;
+          background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
           padding-top: 8rem;
           width: min(85%, 54rem);
           margin: auto;
@@ -150,12 +150,13 @@ export default function Notification() {
 
         .card {
           display: flex;
-          justify-content: space-between;
+          justify-content: flex-start; // Align items to the start
           align-items: center;
           padding: 1.9rem 2rem;
           gap: 2rem;
           border-radius: 0.5rem;
           transition: background 0.3s;
+          flex-direction: row;
         }
 
         .card.unread {
@@ -164,14 +165,15 @@ export default function Notification() {
           cursor: pointer;
         }
         .card.read {
-          background-color: var(--clr-card-bg);
-          color: #fff;
+          background-color: white;
+          color: #333 !important;
           cursor: pointer;
         }
 
         .item {
           flex: 1;
-          color: #fff;
+          color: #333;
+          font-weight: bold;
         }
         .item:hover {
           color: var(--clr-blue);
@@ -180,7 +182,8 @@ export default function Notification() {
         header.card {
           background: transparent;
           padding: 0;
-          align-items: flex-start;
+          // align-items: flex-start;
+          border: none;
         }
         header.card h1 {
           color: var(--clr-white);
@@ -219,8 +222,37 @@ export default function Notification() {
           text-align: center;
           color: var(--clr-gb-2);
         }
-      `}</style>
 
+        .icon-box {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 30px;
+          height: 30px;
+        }
+        .notification-icon {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+        }
+      `}</style>
+      <button
+        onClick={() => router.push("/")}
+        style={{
+          position: "fixed",
+          top: 30,
+          right: 30,
+          width: 55,
+          height: 55,
+          borderRadius: "50%",
+          border: "2px solid #666",
+          backgroundColor: "#2c3e50",
+          color: "white",
+          zIndex: 1050,
+        }}
+      >
+        <AiFillHome size={24} style={{marginRight:"13px", marginTop:"13px"}} />
+      </button>
       <header className="card">
         <h1 className="mb-5">اعلان‌ها</h1>
       </header>
@@ -232,15 +264,25 @@ export default function Notification() {
               <p className="item">نوتیفی در این دسته نیست</p>
             </li>
           ) : (
-            filteredNotifications.map((n) => (
-              <li
-                key={n.id}
-                className={`card ${n.seen ? "read" : "unread"}`}
-                onClick={() => handleNotificationClick(n)}
-              >
-                <p className="item">{n.title || "بدون متن"}</p>
-              </li>
-            ))
+            filteredNotifications.map((n) => {
+              const iconPath = iconPathMap[n.icon] || defaultIconPath;
+              return (
+                <li
+                  key={n.id}
+                  className={`card ${n.seen ? "read" : "unread"}`}
+                  onClick={() => handleNotificationClick(n)}
+                >
+                  <div className="icon-box">
+                    <img
+                      src={iconPath}
+                      alt={n.icon}
+                      className="notification-icon"
+                    />
+                  </div>
+                  <p className="item">{n.title || "بدون متن"}</p>
+                </li>
+              );
+            })
           )}
         </ul>
       </main>
@@ -266,6 +308,7 @@ export default function Notification() {
             خوانده شده
           </button>
         </div>
+        <hr />
         <p className="text-light">
           برای مشاهده جزئیات بیشتر می‌توانید روی اعلان‌ها کلیک کنید
         </p>
