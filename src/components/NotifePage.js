@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { useRouter } from "next/navigation"; // Import the useRouter hook
+import { FiBell } from "react-icons/fi"; // Importing an icon for demonstration purposes
 
 export default function Notification() {
+  const router = useRouter(); // Initialize the router
   const [notifications, setNotifications] = useState([]);
   const [filter, setFilter] = useState("all");
-  const [theme, setTheme] = useState("dark");
+  const [theme, setTheme] = useState("dark"); // This state is not currently used
 
   useEffect(() => {
     const fetchNotifications = async () => {
@@ -33,27 +36,42 @@ export default function Notification() {
     fetchNotifications();
   }, []);
 
-  const markAsRead = async (index) => {
-    const updated = [...notifications];
-    const notif = updated[index];
-    if (!notif.seen) {
-      notif.seen = true;
+  const handleNotificationClick = async (notif) => {
+    try {
+      const token = localStorage.getItem("loginToken");
+      if (!token) {
+        console.warn("هیچ توکنی یافت نشد. لطفاً ابتدا وارد شوید.");
+        return;
+      }
+
+      // First, make the API call to get the destination URL and mark as read
+      const res = await axios.get(
+        `https://api.braintest.ir/v1/auth/notification/click/?id=${notif.id}`,
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+
+      // Update the state to mark the notification as seen
+      const updated = notifications.map((n) =>
+        n.id === notif.id ? { ...n, seen: true } : n,
+      );
       setNotifications(updated);
 
-      try {
-        const token = localStorage.getItem("loginToken");
-        if (!token) return;
-
-        await axios.get(
-          `https://api.braintest.ir/v1/auth/notification/click/${notif.id}`,
-          { headers: { Authorization: `Bearer ${token}` } },
+      const destinationUrl = res.data?.url;
+      if (destinationUrl) {
+        // Navigate to the URL provided by the backend
+        router.push(destinationUrl);
+      } else {
+        console.warn(
+          "URL در پاسخ سرور یافت نشد. به صفحه پیش‌فرض هدایت می‌شود.",
         );
-      } catch (err) {
-        console.error("خطا در ثبت کلیک نوتیف:", err);
+        // Optional: Handle the case where the server does not provide a URL
+        // router.push('/dashboard');
       }
+    } catch (err) {
+      console.error("خطا در ثبت کلیک نوتیف یا دریافت URL:", err);
+      // Optional: Handle the error gracefully, maybe show a toast message
     }
   };
-
 
   const filteredNotifications = notifications.filter((notif) => {
     if (filter === "unread") return !notif.seen;
@@ -154,7 +172,7 @@ export default function Notification() {
         .item {
           flex: 1;
           color: #fff;
-        } /* متن سفید برای همه */
+        }
         .item:hover {
           color: var(--clr-blue);
         }
@@ -214,11 +232,11 @@ export default function Notification() {
               <p className="item">نوتیفی در این دسته نیست</p>
             </li>
           ) : (
-            filteredNotifications.map((n, index) => (
+            filteredNotifications.map((n) => (
               <li
-                key={index}
+                key={n.id}
                 className={`card ${n.seen ? "read" : "unread"}`}
-                onClick={() => markAsRead(index)}
+                onClick={() => handleNotificationClick(n)}
               >
                 <p className="item">{n.title || "بدون متن"}</p>
               </li>
