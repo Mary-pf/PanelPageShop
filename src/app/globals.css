@@ -600,6 +600,12 @@ body.dark .text-muted {
   font-size: 0.95rem;
 }
 
+
+
+.card-title{
+  color: white !important;
+}
+
 .card .btn {
   /* min-width: 36px; */
   text-align: center;

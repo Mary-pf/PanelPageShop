@@ -17,7 +17,7 @@ import DashboardLayout from "@/components/layouts/DashboardLayout";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { IoIosArrowRoundForward } from "react-icons/io";
 import { TbArrowBackUpDouble } from "react-icons/tb";
-import NameAgeGenderToggle from "@/pages/NameAgeGenderToggle";
+import NameAgeGenderToggle from "@/pages/NameAgeGenderToggle"; // Import NameAgeGenderToggle component
 import { useRef } from "react";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
@@ -256,7 +256,7 @@ const MyCourses = () => {
           smsStatus,
           doneDate: formatFaDateTime(record.submit_on),
           expireDate: null,
-          profile: record.profile,
+          profile: record.profile, // اضافه کردن اطلاعات پروفایل
         };
       });
 
@@ -885,7 +885,7 @@ const MyCourses = () => {
                         <div className="card-body d-flex flex-column justify-content-between">
                           <div className="d-flex justify-content-between align-items-start">
                             <div>
-                              <h5 className="card-title fs-6 mb-1 dark-text">
+                              <h5 className="card-title fs-6 mb-1">
                                 {test.title}
                               </h5>
                             </div>
@@ -917,7 +917,7 @@ const MyCourses = () => {
                                     ? "bg-success"
                                     : test.status === "در حال انجام"
                                       ? "bg-warning text-dark"
-                                      : "bg-secondary"
+                                      : "bg-secondary text-light"
                                 }`}
                               >
                                 {test.status}
@@ -932,15 +932,18 @@ const MyCourses = () => {
                               </span>
                             </p>
 
-                            {/* NEW LOGIC for Test Taker information */}
-                            <div className="d-flex align-items-center justify-content-between mb-1">
-                              <p className="mb-0 small text-white">
-                                <strong className="me-1">آزمون دهنده:</strong>
-                                <span className="fw-bold">
-                                  {profile?.name ?? "—"}
-                                </span>
-                              </p>
-                              {profile && (
+                            {/* نمایش نام آزمون‌دهنده و دکمه مودال */}
+                            {profile && (
+                              <div className="d-flex align-items-center justify-content-between mb-1">
+                                <p className="mb-0 small text-white">
+                                  <strong>آزمون دهنده:</strong>
+                                  <span
+                                    className="me-1"
+                                    style={{ fontWeight: "bold" }}
+                                  >
+                                    {profile.name ?? "نامشخص"}
+                                  </span>
+                                </p>
                                 <button
                                   className="btn btn-link btn-sm text-decoration-none"
                                   onClick={() =>
@@ -955,22 +958,18 @@ const MyCourses = () => {
                                 >
                                   مشاهده جزئیات
                                 </button>
-                              )}
-                            </div>
-
-                            {/* {profile && (
-                              <NameAgeGenderToggle profile={profile} />
-                            )} */}
+                              </div>
+                            )}
 
                             <p className="mb-1 small text-white">
                               <strong>تاریخ انجام: </strong>
-                              {test.doneDate ?? "—"}
+                              {test.doneDate ?? "***"}
                             </p>
 
                             {test.expireDate && (
                               <p className="mb-1 small text-white">
                                 <strong>تاریخ انقضا: </strong>
-                                {test.expireDate ?? "—"}
+                                {test.expireDate}
                               </p>
                             )}
                           </div>
@@ -1090,6 +1089,9 @@ const MyCourses = () => {
           padding: 0.25rem 0.5rem;
           border-radius: 0.5rem;
           margin-top: 6px;
+          white-space: normal; /* اجازه می‌دهد متن بشکند */
+          line-height: 1.5; /* فاصله بین خطوط */
+          word-break: break-word; /* شکست متن طولانی بدون مشکل */
         }
 
         .custom-swal-z-index {
@@ -1098,8 +1100,7 @@ const MyCourses = () => {
 
         /* استایل‌های زیر برای تضمین دیده شدن متن در پس‌زمینه نیمه‌شفاف اضافه شده‌اند */
         .flip-card-front .card-body p,
-        .flip-card-front .card-body strong,
-        .flip-card-front .card-body span {
+        .flip-card-front .card-body strong {
           color: #2c3e50 !important;
         }
 
@@ -1111,7 +1112,7 @@ const MyCourses = () => {
         }
 
         .flip-card-front .card-body .dark-text {
-          color: #2c3e50 !important;
+          // color: #2c3e50 !important;
         }
 
         /* برای کامپوننت NameAgeGenderToggle که پس‌زمینه سفید دارد */
