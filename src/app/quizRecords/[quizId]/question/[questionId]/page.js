@@ -98,8 +98,11 @@ export default function QuestionPage() {
       try {
         const record = questions.map((q) => {
           const ans = answers[q.num];
-          return typeof ans === "number" ? ans : null;
+          return ans !== undefined && ans !== null && ans !== "" ? ans : null;
         });
+
+        console.log("answers:", answers);
+        console.log("record:", record);
 
         if (!record.some((r) => r !== null)) {
           Swal.fire({

@@ -90,6 +90,23 @@ const staticSlugs = {
   MOCI: "moci",
 };
 
+// فرمت‌کننده تاریخ با بازگشت "-" در نبود تاریخ
+const formatFaDateTime = (value) => {
+  if (!value) return "-";
+  try {
+    return new Date(value).toLocaleString("fa-IR", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Asia/Tehran",
+    });
+  } catch {
+    return "-";
+  }
+};
+
 const MyCourses = () => {
   const router = useRouter();
   const [records, setRecords] = useState([]);
@@ -187,16 +204,23 @@ const MyCourses = () => {
         };
         const statusText = statusTextMap[record.status] || "نامشخص";
 
+        const profileName = record.profile?.name || "نامشخص";
+
+        // ساخت وضعیت پیامک با نام و تاریخ
         let smsStatus = "پیامک ارسال نشده";
         if (record.sms?.mobile) {
-          smsStatus = `پیامک به شماره ${record.sms.mobile} ارسال شد`;
-          if (record.sms.send_date) {
-            const sendDate = new Date(record.sms.send_date).toLocaleString(
-              "fa-IR",
-              { timeZone: "Asia/Tehran" },
-            );
-            smsStatus += ` در تاریخ ${sendDate}`;
-          }
+          const smsTimeRaw =
+            record.sms?.send_date ||
+            record.sms?.sent_on ||
+            record.sms?.sent_at ||
+            record.sms?.created_at ||
+            record.sms?.created ||
+            null;
+
+          const smsTime = formatFaDateTime(smsTimeRaw);
+          smsStatus = `پیامک برای ${profileName} به شماره ${record.sms.mobile}${
+            smsTime !== "-" ? ` در تاریخ ${smsTime}` : ""
+          } ارسال شد`;
         }
 
         return {
@@ -212,11 +236,8 @@ const MyCourses = () => {
           testUrl: record.result_url || null,
           status: statusText,
           smsStatus,
-          doneDate: record.submit_on
-            ? new Date(record.submit_on).toLocaleString("fa-IR", {
-                timeZone: "Asia/Tehran",
-              })
-            : null,
+          // تاریخ انجام: اگر نبود، خط تیره
+          doneDate: formatFaDateTime(record.submit_on),
           expireDate: null,
         };
       });
@@ -816,7 +837,7 @@ const MyCourses = () => {
                 >
                   <path
                     fill="#000"
-                    d="M1.724 1.053a.5.5 0 0 0-.714.545l1.403 4.85a.5.5 0 0 0 .397.354l5.69.953c.268.053.268.437 0 .49l-5.69.953a.5.5 0 0 0-.397.354l-1.403 4.85a.5.5 0 0 0 .714.545l13-6.5a.5.5 0 0 0 0-.894z"
+                    d="M1.724 1.053a.5.5 0 0 0-.714.545ل1.403 4.85a.5.5 0 0 0 .397.354ل5.69.953c.268.053.268.437 0 .49ل-5.69.953a.5.5 0 0 0-.397.354ل-1.403 4.85a.5.5 0 0 0 .714.545ل13-6.5a.5.5 0 0 0 0-.894z"
                     strokeWidth="0.5"
                     stroke="#000"
                   />
@@ -953,14 +974,14 @@ const MyCourses = () => {
                               </span>
                             </p>
 
-                            {test.doneDate && (
-                              <p className="mb-1 small">
-                                <strong className="dark-text">
-                                  تاریخ انجام:{" "}
-                                </strong>
-                                {test.doneDate}
-                              </p>
-                            )}
+                            {/* همیشه تاریخ انجام نمایش داده شود، اگر نبود "-" */}
+                            <p className="mb-1 small">
+                              <strong className="dark-text">
+                                تاریخ انجام:{" "}
+                              </strong>
+                              {test.doneDate ?? "-"}
+                            </p>
+
                             {test.expireDate && (
                               <p className="mb-1 small">
                                 <strong className="dark-text">

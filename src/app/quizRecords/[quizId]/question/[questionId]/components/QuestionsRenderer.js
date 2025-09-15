@@ -32,11 +32,16 @@ export default function QuestionsRenderer({ questions, onSave }) {
     setCurrentIndex((prev) => prev + 1);
   };
 
+  // useEffect(() => {
+  //   if (currentIndex >= questions.length && questions.length > 0) {
+  //     onSave(answers);
+  //   }
+  // }, [currentIndex, questions.length, answers, onSave]);
   useEffect(() => {
     if (currentIndex >= questions.length && questions.length > 0) {
       onSave(answers);
     }
-  }, [currentIndex, questions.length, answers, onSave]);
+  }, [currentIndex, questions.length]);
 
   const [loading, setLoading] = useState(true);
 

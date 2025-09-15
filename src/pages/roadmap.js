@@ -95,6 +95,8 @@ export default function InfographicPage() {
   const [roadmapData, setRoadmapData] = useState(null);
   const [tests, setTests] = useState([]);
   const [isWideScreen, setIsWideScreen] = useState(false);
+  const [reportStatus, setReportStatus] = useState("ساخت");
+
   const footprintRef = useRef(null);
   const containerRef = useRef(null);
 
@@ -373,34 +375,42 @@ export default function InfographicPage() {
 
       {tests.length > 0 && tests.every((t) => t.is_finished) && (
         <div style={{ textAlign: "center", marginTop: "40px" }}>
-          {roadmapData?.in_generate_ai_waitlist ? (
-            <button
-              className="glass-button btn btn-secondary"
-              style={{
-                width: "220px",
-                fontSize: "18px",
-                padding: "10px 20px",
-                opacity: 0.7,
-                cursor: "not-allowed",
-              }}
-            >
-              گزارش در حال آماده‌سازی است...
-            </button>
-          ) : (
-            <button
-              className="glass-button btn btn-success"
-              style={{
-                width: "220px",
-                fontSize: "18px",
-                padding: "10px 20px",
-              }}
-              onClick={() => {
+          <button
+            className="glass-button btn btn-success"
+            style={{
+              width: "220px",
+              fontSize: "18px",
+              padding: "10px 20px",
+              cursor: roadmapData?.in_generate_ai_waitlist
+                ? "not-allowed"
+                : "pointer",
+              opacity: roadmapData?.in_generate_ai_waitlist ? 0.6 : 1,
+            }}
+            disabled={
+              reportStatus === "درحال‌ساخت" ||
+              roadmapData?.in_generate_ai_waitlist
+            }
+            onClick={async () => {
+              if (reportStatus === "ساخت") {
+                setReportStatus("درحال‌ساخت");
+                await patchAnswers(); // درخواست ساخت گزارش
+                setReportStatus("آماده");
+              } else if (
+                reportStatus === "آماده" &&
+                !roadmapData?.in_generate_ai_waitlist
+              ) {
                 router.push(`/record/result/${recordToken}`);
-              }}
-            >
-              مشاهده گزارش نهایی
-            </button>
-          )}
+              }
+            }}
+          >
+            {roadmapData?.in_generate_ai_waitlist
+              ? "گزارش در حال آماده‌سازی است"
+              : reportStatus === "ساخت"
+                ? "ساخت گزارش آزمون"
+                : reportStatus === "درحال‌ساخت"
+                  ? "در حال ساخت..."
+                  : "مشاهده گزارش نهایی"}
+          </button>
         </div>
       )}
 
@@ -523,35 +533,43 @@ export default function InfographicPage() {
       </div>
 
       {tests.length > 0 && tests.every((t) => t.is_finished) && (
-        <div style={{ textAlign: "center", marginTop: "40px" }}>
-          {roadmapData?.in_generate_ai_waitlist ? (
-            <button
-              className="glass-button btn btn-secondary"
-              style={{
-                width: "220px",
-                fontSize: "18px",
-                padding: "10px 20px",
-                opacity: 0.7,
-                cursor: "not-allowed",
-              }}
-            >
-              گزارش در حال آماده‌سازی است...
-            </button>
-          ) : (
-            <button
-              className="glass-button btn btn-success"
-              style={{
-                width: "220px",
-                fontSize: "18px",
-                padding: "10px 20px",
-              }}
-              onClick={() => {
+        <div style={{ textAlign: "center", marginTop: "20px", marginBottom:"30px" }}>
+          <button
+            className="glass-button btn btn-success"
+            style={{
+              width: "220px",
+              fontSize: "18px",
+              padding: "10px 20px",
+              cursor: roadmapData?.in_generate_ai_waitlist
+                ? "not-allowed"
+                : "pointer",
+              opacity: roadmapData?.in_generate_ai_waitlist ? 0.6 : 1,
+            }}
+            disabled={
+              reportStatus === "درحال‌ساخت" ||
+              roadmapData?.in_generate_ai_waitlist
+            }
+            onClick={async () => {
+              if (reportStatus === "ساخت") {
+                setReportStatus("درحال‌ساخت");
+                await patchAnswers(); // درخواست ساخت گزارش
+                setReportStatus("آماده");
+              } else if (
+                reportStatus === "آماده" &&
+                !roadmapData?.in_generate_ai_waitlist
+              ) {
                 router.push(`/record/result/${recordToken}`);
-              }}
-            >
-              مشاهده گزارش نهایی
-            </button>
-          )}
+              }
+            }}
+          >
+            {roadmapData?.in_generate_ai_waitlist
+              ? "گزارش در حال آماده‌سازی است"
+              : reportStatus === "ساخت"
+                ? "ساخت گزارش آزمون"
+                : reportStatus === "درحال‌ساخت"
+                  ? "در حال ساخت..."
+                  : "مشاهده گزارش نهایی"}
+          </button>
         </div>
       )}
     </>

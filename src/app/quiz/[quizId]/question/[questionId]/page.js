@@ -97,8 +97,11 @@ export default function QuestionPage() {
       try {
         const record = questions.map((q) => {
           const ans = answers[q.num];
-          return typeof ans === "number" ? ans : null;
+          // قبول کردن هم عدد و هم متن
+          return ans !== undefined && ans !== null && ans !== "" ? ans : null;
         });
+
+
 
         if (!record.some((r) => r !== null)) {
           Swal.fire({
