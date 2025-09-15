@@ -160,7 +160,7 @@ export default function Notification() {
         }
 
         .card.unread {
-          background-color: hsl(235, 30%, 25%);
+          background-color: #abaecd;
           color: #fff;
           cursor: pointer;
         }
@@ -251,7 +251,10 @@ export default function Notification() {
           zIndex: 1050,
         }}
       >
-        <AiFillHome size={24} style={{marginRight:"13px", marginTop:"13px"}} />
+        <AiFillHome
+          size={24}
+          style={{ marginRight: "13px", marginTop: "13px" }}
+        />
       </button>
       <header className="card">
         <h1 className="mb-5">اعلان‌ها</h1>

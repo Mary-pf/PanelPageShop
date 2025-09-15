@@ -8,45 +8,71 @@ const Notifications = () => {
     const fetchNotifications = async () => {
       try {
         const res = await fetch(
-          "https://api.braintest.ir/v1/auth/notification/count/",
+          "https://api.braintest.ir/v1/auth/notification/count/"
         );
         const data = await res.json();
-       if (Array.isArray(data)) {
-         setNotifications(data);
-       } else if (data?.notifs && Array.isArray(data.notifs)) {
-         setNotifications(data.notifs);
-       } else {
-         // اگر آرایه نیست، مقدار خالی قرار بده
-         setNotifications([]);
-       }
+        // مطمئن شو که notifications آرایه است
+        if (Array.isArray(data)) {
+          setNotifications(data);
+        } else if (data?.notifs && Array.isArray(data.notifs)) {
+          setNotifications(data.notifs);
+        } else {
+          setNotifications([]);
+        }
       } catch (error) {
         console.error("خطا در دریافت اعلان‌ها:", error);
+        setNotifications([]);
       }
     };
 
     fetchNotifications();
   }, []);
 
-  const hasUnread = notifications.some((n) => !n.read);
+  const unreadCount = Array.isArray(notifications)
+    ? notifications.filter((n) => !n.read).length
+    : 0;
 
   const goToNotificationsPage = () => {
     window.location.href = "/notification";
   };
 
   return (
-    <div className="position-relative" style={{ cursor: "pointer" }}>
+    <div style={{ position: "relative", cursor: "pointer", display: "inline-block" }}>
       <BsBell size={22} onClick={goToNotificationsPage} />
 
-      {hasUnread && (
+      {unreadCount > 0 && (
         <span
-          className="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"
           style={{
-            animation: "pulse 1.5s infinite",
+            position: "absolute",
+            top: "-3px",
+            right: "-3px",
             width: "10px",
             height: "10px",
+            backgroundColor: "#ff4d4f", // رنگ دایره نوتیف
+            borderRadius: "50%",
+            border: "1px solid white",
+            animation: "pulse 1.5s infinite",
           }}
         ></span>
       )}
+
+      {/* انیمیشن pulse */}
+      <style jsx>{`
+        @keyframes pulse {
+          0% {
+            transform: scale(1);
+            opacity: 1;
+          }
+          50% {
+            transform: scale(1.3);
+            opacity: 0.7;
+          }
+          100% {
+            transform: scale(1);
+            opacity: 1;
+          }
+        }
+      `}</style>
     </div>
   );
 };
