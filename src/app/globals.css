@@ -614,6 +614,7 @@ body.dark .text-muted {
 .card img {
   object-fit: cover;
   max-height: 100px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
 }
 
 /*  */
@@ -1548,7 +1549,6 @@ border: 1px solid #495057 !important;
 }
 
 .icon-box {
-  background: #fff3cd;
   border-radius: 50%;
   width: 64px;
   height: 64px;
@@ -1814,16 +1814,17 @@ body.dark .dark-text {
 
 @keyframes pulse {
   0% {
-    transform: scale(0.8);
-    opacity: 0.7;
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(var(--pulse-color), 0.7);
   }
-  50% {
-    transform: scale(1.2);
-    opacity: 1;
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 15px rgba(var(--pulse-color), 0);
   }
+
   100% {
-    transform: scale(0.8);
-    opacity: 0.7;
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(var(--pulse-color), 0);
   }
-}
+}  
 

@@ -152,15 +152,16 @@ export default function Notification() {
           display: flex;
           justify-content: flex-start; // Align items to the start
           align-items: center;
-          padding: 1.9rem 2rem;
+          // padding: 1.9rem 2rem;
           gap: 2rem;
-          border-radius: 0.5rem;
+          border-radius: 1.2rem;
           transition: background 0.3s;
           flex-direction: row;
+          margin-block: 1.5rem;
         }
 
         .card.unread {
-          background-color: #abaecd;
+          background-color: #dde9c9;
           color: #fff;
           cursor: pointer;
         }
@@ -173,7 +174,7 @@ export default function Notification() {
         .item {
           flex: 1;
           color: #333;
-          font-weight: bold;
+          margin-block: 2.2rem;
         }
         .item:hover {
           color: var(--clr-blue);
@@ -227,8 +228,10 @@ export default function Notification() {
           display: flex;
           align-items: center;
           justify-content: center;
-          width: 30px;
-          height: 30px;
+          width: 45px;
+          height: 45px;
+          margin-block: 0;
+          margin-inline: 2rem;
         }
         .notification-icon {
           width: 100%;
@@ -268,7 +271,7 @@ export default function Notification() {
             </li>
           ) : (
             filteredNotifications.map((n) => {
-              const iconPath = iconPathMap[n.icon] || defaultIconPath;
+              const iconPath = iconPathMap(n.icon) //|| defaultIconPath;
               return (
                 <li
                   key={n.id}

@@ -24,9 +24,9 @@ export const verifyCode = (mobile, code, isAdmin = false) => {
 
 //  ========================= alias ============================
 // گرفتن لیست aliasها (اگر لازم باشه)
-// export const getAliases = () => {
-//   return axiosInstance.get("/auth/alias/"); // بستگی به API داره
-// };
+export const getAliases = () => {
+  return axiosInstance.get("/auth/alias/"); // بستگی به API داره
+};
 
 // افزودن alias جدید
 export const addAlias = (mobile, token) => {

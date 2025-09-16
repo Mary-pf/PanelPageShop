@@ -2,7 +2,7 @@
 
 import { useUser } from "@/context/UserContext";
 import { useState, useEffect } from "react";
-import { addAlias, deleteAlias } from "@/api/api";
+import { addAlias, deleteAlias, getAliases } from "@/api/api";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { Trash, PlusLg } from "react-bootstrap-icons";
@@ -28,6 +28,23 @@ export default function AliasesPage() {
   const { hideLoader } = useLoading();
   const [showWelcome, setShowWelcome] = useState(true);
 
+   useEffect(() => {
+     const fetchAliases = async () => {
+       try {
+         const res = await getAliases(user.token);
+         setAliases(res.data.aliases); // فرض می‌کنیم API یک فیلد aliases برمی‌گرداند
+       } catch (err) {
+         console.error(err);
+         alert("خطا در دریافت لیست شماره‌ها");
+       }
+     };
+
+     if (user?.token) {
+       fetchAliases();
+     }
+   }, [user?.token]);
+
+   
   useEffect(() => {
     if (user?.aliases) {
       setAliases(user.aliases);
