@@ -99,6 +99,7 @@ const staticSlugs = {
   "نقشه شناخت مسیرشناس (استعدادیابی)": "talent",
 };
 
+const paginateSize = Number(process.env.NEXT_PUBLIC_PAGINATION_PAGE_SIZE);
 const MyRoadmaps = () => {
   const router = useRouter();
   const [noTestsAlertShown, setNoTestsAlertShown] = useState(false);
@@ -110,7 +111,7 @@ const MyRoadmaps = () => {
   const [searchValue, setSearchValue] = useState("");
   const [roadmapOptions, setRoadmapOptions] = useState([]);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const pageSize = paginateSize;
   const [totalPages, setTotalPages] = useState(1);
   const pageRadius = 2;
   const [totalRecords, setTotalRecords] = useState(0);
@@ -203,7 +204,6 @@ const MyRoadmaps = () => {
       const query = new URLSearchParams({
         ...filters,
         page: page,
-        page_size: pageSize,
       });
 
       const response = await axios.get(
@@ -221,11 +221,8 @@ const MyRoadmaps = () => {
 
       const totalRecords = roadmaps.length || 0;
       setTotalRecords(totalRecords);
-      const calculatedTotalPages = Math.max(
-        1,
-        Math.ceil(totalRecords / pageSize),
-      );
-      setTotalPages(calculatedTotalPages);
+      setTotalPages(Math.ceil(response.data.count / pageSize));
+
 
       if (roadmaps.length === 0 && !background) {
         const isFilterActive =
@@ -1095,11 +1092,10 @@ const MyRoadmaps = () => {
 
         <div className="d-flex align-items-center gap-1">
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
-            if (
+            if (              
               p === 1 ||
               p === totalPages ||
-              (p >= Math.max(1, page - pageRadius) &&
-                p <= Math.min(totalPages, page + pageRadius))
+              Math.abs(p - page) <= pageRadius
             ) {
               return (
                 <button
@@ -1117,25 +1113,18 @@ const MyRoadmaps = () => {
                 </button>
               );
             } else if (
-              p === Math.max(1, page - pageRadius - 1) &&
-              page > pageRadius + 1
+              (p === page - (pageRadius + 1) && page > pageRadius + 2) ||
+              (p === page + (pageRadius + 1) &&
+                page < totalPages - (pageRadius + 1))
             ) {
               return (
                 <span key={p} className="mx-1 text-light">
                   ...
                 </span>
               );
-            } else if (
-              p === Math.min(totalPages, page + pageRadius + 1) &&
-              page < totalPages - pageRadius
-            ) {
-              return (
-                <span key={p} className="mx-1 text-light">
-                  ...
-                </span>
-              );
+            } else {
+              return null;
             }
-            return null;
           })}
         </div>
 

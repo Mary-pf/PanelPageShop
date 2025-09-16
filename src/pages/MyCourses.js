@@ -106,7 +106,7 @@ const formatFaDateTime = (value) => {
     return "-";
   }
 };
-
+const PaginateSize = Number(process.env.NEXT_PUBLIC_PAGINATION_PAGE_SIZE);
 const MyCourses = () => {
   const router = useRouter();
   const [records, setRecords] = useState([]);
@@ -120,7 +120,7 @@ const MyCourses = () => {
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [testOptions, setTestOptions] = useState([]);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const pageSize = PaginateSize;
   const [totalPages, setTotalPages] = useState(1);
   const pageRadius = 2;
   const [totalRecords, setTotalRecords] = useState(0);
@@ -202,7 +202,6 @@ const MyCourses = () => {
       const query = new URLSearchParams({
         ...filters,
         page: page,
-        page_size: pageSize,
       });
 
       const response = await axios.get(
@@ -218,8 +217,7 @@ const MyCourses = () => {
       const records = response.data?.results?.records || [];
       setRecords(records);
 
-      const effectivePageSize = records.length || pageSize;
-      setTotalPages(Math.ceil((response.data.count || 0) / effectivePageSize));
+      setTotalPages(Math.ceil((response.data.count) / pageSize));
 
       const mappedTests = records.map((record) => {
         const statusTextMap = {
@@ -1038,6 +1036,7 @@ const MyCourses = () => {
                   }`}
                   style={{ width: "38px", height: "38px", padding: 0 }}
                   onClick={() => handlePageChange(p)}
+                  disabled={loading}
                 >
                   {p}
                 </button>
