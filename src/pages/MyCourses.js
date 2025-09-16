@@ -846,24 +846,18 @@ const MyCourses = () => {
             </div>
           </div>
 
-          <div
-            className={`row g-3 ${
-              showFilters
-                ? "row-cols-1 row-cols-md-2"
-                : "row-cols-1 row-cols-md-3"
-            }`}
-          >
+          <div className="row g-3">
             {boughtTests.map((test, index) => {
               const key = test.token || `${test.id}-${index}`;
               const isFlipped = flippedCards[test.id] || false;
               const profile = test.profile;
 
               return (
-                <div key={key} className="col">
+                <div key={key} className="col-12 col-md-6 col-lg-4">
                   <div className="flip-card-container">
                     <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
                       <div
-                        className="card h-100 rounded-3 d-flex flex-row flip-card-front"
+                        className="card h-100 rounded-3 d-flex flex-column flex-md-row flip-card-front"
                         style={{
                           minHeight: "240px",
                           background: "rgba(255, 255, 255, 0.25)",
@@ -878,7 +872,7 @@ const MyCourses = () => {
                             "/images/logo (2).png"
                           }
                           alt={test.title}
-                          className="img-fluid rounded-circle me-4 align-self-center"
+                          className="img-fluid rounded-circle my-4 mt-md-0 me-md-4 align-self-center"
                           style={{
                             width: "100px",
                             height: "100px",
@@ -1116,25 +1110,6 @@ const MyCourses = () => {
         .card-text.text-dark,
         .card-body .text-dark {
           color: #212529 !important;
-        }
-
-        @media (max-width: 767.98px) {
-          .container.d-flex {
-            flex-direction: column !important;
-          }
-
-          .container.d-flex > div:first-child {
-            width: 100% !important;
-            margin-left: 0 !important;
-            position: relative !important;
-            top: auto !important;
-            margin-bottom: 1rem;
-          }
-
-          .row.row-cols-1.row-cols-md-2,
-          .row.row-cols-1.row-cols-md-3 {
-            --bs-columns: 1 !important;
-          }
         }
       `}</style>
     </div>
