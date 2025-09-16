@@ -779,7 +779,7 @@ const MyCourses = () => {
           >
             <div className="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
               <button
-                className="btn btn-outline-dark d-flex align-items-center gap-1"
+                className="btn btn-outline-dark btn-dark text-white d-flex align-items-center gap-1"
                 onClick={() => setShowFilters(!showFilters)}
                 style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
                 aria-label={showFilters ? "بستن فیلترها" : "نمایش فیلترها"}
@@ -789,7 +789,7 @@ const MyCourses = () => {
               </button>
 
               <button
-                className="btn btn-outline-dark d-flex align-items-center gap-1"
+                className="btn btn-outline-dark btn-dark text-white d-flex align-items-center gap-1"
                 style={{ borderRadius: "0.75rem", padding: "0.5rem 1.5rem" }}
                 onClick={handleBulkPaste}
               >
@@ -913,9 +913,7 @@ const MyCourses = () => {
 
                           <div className="mb-2">
                             <p className="mb-1 small">
-                              <strong className="text-white">
-                                وضعیت آزمون:{" "}
-                              </strong>
+                              <strong className="">وضعیت آزمون: </strong>
                               <span
                                 className={`badge rounded-pill ${
                                   test.status === "تمام شده"
@@ -933,9 +931,7 @@ const MyCourses = () => {
                             {profile && (
                               <div className="d-flex align-items-center justify-content-between mb-1">
                                 <p className="mb-0 small">
-                                  <strong className="text-white">
-                                    آزمون دهنده:
-                                  </strong>
+                                  <strong className="">آزمون دهنده:</strong>
                                   <span
                                     className="me-1"
                                     style={{
@@ -953,13 +949,13 @@ const MyCourses = () => {
                               </div>
                             )}
 
-                            <p className="mb-1 small text-white">
+                            <p className="mb-1 small ">
                               <strong>تاریخ انجام: </strong>
                               {test.doneDate ?? "***"}
                             </p>
 
                             {test.expireDate && (
-                              <p className="mb-1 small text-white">
+                              <p className="mb-1 small ">
                                 <strong>تاریخ انقضا: </strong>
                                 {test.expireDate}
                               </p>
@@ -967,7 +963,7 @@ const MyCourses = () => {
                           </div>
 
                           <p className="mb-2 small">
-                            {/* <strong className="text-white">
+                            {/* <strong className="">
                                 وضعیت پیامک:{" "}
                               </strong> */}
                             <span className="badge sms-badge">

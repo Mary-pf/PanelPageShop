@@ -842,6 +842,7 @@ const MyRoadmaps = () => {
                   width="16"
                   height="16"
                   viewBox="0 0 16 16"
+                  className="text-white"
                 >
                   <path
                     fill="#000"
@@ -900,7 +901,7 @@ const MyRoadmaps = () => {
             {boughtTests.map((test, index) => {
               const key = test.token || `${test.id}-${index}`;
               const isFlipped = flippedCards[test.id] || false;
-              const profile = test.roles?.[0]?.profile;
+              const roles = test.roles || [];
 
               return (
                 <div key={key} className="col">
@@ -909,7 +910,7 @@ const MyRoadmaps = () => {
                       <div
                         className="card h-100 rounded-3 d-flex flex-row flip-card-front"
                         style={{
-                          minHeight: "240px",
+                          minHeight: "290px",
                           background: "rgba(255, 255, 255, 0.25)",
                           backdropFilter: "blur(12px)",
                           WebkitBackdropFilter: "blur(12px)",
@@ -958,9 +959,7 @@ const MyRoadmaps = () => {
 
                           <div className="mb-2">
                             <p className="mb-1 small">
-                              <strong className="text-white">
-                                وضعیت آزمون:{" "}
-                              </strong>
+                              <strong className="">وضعیت آزمون: </strong>
                               <span
                                 className={`badge rounded-pill ${
                                   test.status === "تمام شده"
@@ -979,38 +978,48 @@ const MyRoadmaps = () => {
                                 className="mb-1 small"
                                 style={{ color: "white" }}
                               >
-                                <strong className="text-white">
-                                  تاریخ انجام:{" "}
-                                </strong>
+                                <strong className="">تاریخ انجام: </strong>
                                 {test.doneDate || "***"}
                               </p>
                             )}
 
                             {/* تغییرات جدید: نمایش نام آزمون‌دهنده و دکمه مودال */}
-                            {profile && (
+                            {roles && (
                               <div className="d-flex align-items-center justify-content-between">
                                 <p className="mb-0 small">
-                                  <strong className="text-white">
+                                  {/* <strong className="">
                                     آزمون دهندگان:
                                   </strong>
-                                  <span
-                                    className="me-1 fw-bold "
-                                    style={{
-                                      color: "#2c3e50",
-                                      cursor: "pointer",
-                                    }}
-                                    onClick={() =>
-                                      showProfileDetailsModal(profile)
-                                    }
-                                  >
-                                    {profile.name ?? "نامشخص"}
-                                  </span>
+                                  <br /> */}
+
+                                  {roles.map((role) => {
+                                    const profile = role.profile;
+                                    const roleTitle = role.title;
+
+                                    return (
+                                      <>
+                                        <span
+                                          className="me-1 fw-bold"
+                                          style={{
+                                            color: "#2c3e50",
+                                            cursor: "pointer",
+                                          }}
+                                          onClick={() =>
+                                            showProfileDetailsModal(profile)
+                                          }
+                                        >
+                                          {`${roleTitle}: ${profile.name ?? "نامشخص"}`}
+                                        </span>
+                                        <br />
+                                      </>
+                                    );
+                                  })}
                                 </p>
                               </div>
                             )}
 
                             {/* {test.roles && test.roles.length > 0 && (
-                              <p className="mb-0 small text-white">
+                              <p className="mb-0 small ">
                                   <strong>آزمون دهنده:</strong>
                                   <span className="ms-1 fw-bold">
                                     {profile.name ?? "نامشخص"}
@@ -1021,15 +1030,13 @@ const MyRoadmaps = () => {
 
                             {test.expireDate && (
                               <p className="mb-1 small">
-                                <strong className="text-white">
-                                  تاریخ انقضا:{" "}
-                                </strong>
+                                <strong className="">تاریخ انقضا: </strong>
                                 {test.expireDate || "-"}
                               </p>
                             )}
                           </div>
                           <p className="mb-2 small">
-                            {/* <strong className="text-white">
+                            {/* <strong className="">
                                 وضعیت پیامک:{" "}
                               </strong> */}
                             <span className="badge sms-badge d-block">
