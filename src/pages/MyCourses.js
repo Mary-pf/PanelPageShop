@@ -106,7 +106,7 @@ const formatFaDateTime = (value) => {
     return "-";
   }
 };
-const PaginateSize = Number(process.env.NEXT_PUBLIC_PAGINATION_PAGE_SIZE);
+const paginateSize = Number(process.env.NEXT_PUBLIC_PAGINATION_PAGE_SIZE);
 const MyCourses = () => {
   const router = useRouter();
   const [records, setRecords] = useState([]);
@@ -120,7 +120,7 @@ const MyCourses = () => {
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const [testOptions, setTestOptions] = useState([]);
   const [page, setPage] = useState(1);
-  const pageSize = PaginateSize;
+  const pageSize = paginateSize;
   const [totalPages, setTotalPages] = useState(1);
   const pageRadius = 2;
   const [totalRecords, setTotalRecords] = useState(0);
