@@ -64,6 +64,8 @@ export default function Page() {
       .finally(() => setLoading(false));
   }, [params]);
 
+  
+
   if (error) {
     return (
       <div className="d-flex flex-column justify-content-center align-items-center vh-100 bg-light">
@@ -102,27 +104,13 @@ export default function Page() {
   // نمایش محتوای گزارش
   return (
     <>
-      <Head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap"
-          rel="stylesheet"
-        />
-        <style>{`
-          body { font-family: "Vazirmatn", sans-serif; }
-          @media print {
-            body { font-family: "Vazirmatn", sans-serif !important; color: black !important; }
-            * { color: black !important; }
-            .print-button { display: none !important; }
-          }
-        `}</style>
-      </Head>
-
       <div
         className="d-flex flex-column justify-content-center align-items-center py-5"
         style={{
           background:
-            "linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)",
-          color: "white",
+            // "linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c)",
+            "#fff",
+          color: "black",
           paddingRight: "60px",
           paddingLeft: "50px",
         }}
@@ -141,14 +129,60 @@ export default function Page() {
         {names.length > 0 && (
           <div className="text-center mb-4">
             {names.map((name, index) => (
-              <h2 key={index} className="mb-2">{name}</h2>
+              <h2 key={index} className="mb-2">
+                {name}
+              </h2>
             ))}
           </div>
         )}
 
-        <div className="article-wrapper">
-          <div dangerouslySetInnerHTML={{ __html: htmlContent }} />
+        <div
+          className="report-content container"
+          dangerouslySetInnerHTML={{ __html: htmlContent }}
+        />
+
+        <div className="text-center mt-5">
+          <img
+            src="/images/more/sign-rotated.png"
+            alt="لوگو"
+            style={{ width: "200px", opacity: 0.7 }}
+          />
         </div>
+
+        <style>{`
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
+
+    body {
+      font-family: "Vazirmatn", sans-serif;
+      line-height: 1.8;
+    }
+
+    @media print {
+      body {
+        font-family: "Vazirmatn", sans-serif !important;
+        color: black !important;
+      }
+      * { color: black !important; }
+      .print-button { display: none !important; }
+    }
+
+    /* استایل مخصوص محتوای گزارش */
+    // .report-content h2,
+    .report-content h3,
+    .report-content h4,
+    .report-content h5,
+    .report-content h6 {
+      margin-top: 4rem !important; /* فاصله از بالا */
+      font-weight: 700;
+    }
+
+    .report-content p {
+    margin-right: 2rem;
+      // text-indent: 2rem;          /* تورفتگی پاراگراف */
+      margin-top: 1rem;
+      margin-bottom: 1.6rem;
+    }
+  `}</style>
       </div>
     </>
   );
