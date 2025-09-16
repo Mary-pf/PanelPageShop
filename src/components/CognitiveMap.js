@@ -170,10 +170,13 @@ const RoadmapPage = () => {
                       className="card card-e h-100 shadow-sm d-flex flex-row"
                       style={{ minHeight: "190px" }}
                     >
-                      {(item.image || staticImages[item.title]) && (
+                      {
                         <img
                           loading="lazy"
-                          src={item.image || staticImages[item.title]}
+                          src={
+                            `/images/products/${item.id}.png` ||
+                            "/images/logo (2).png"
+                          }
                           alt={item.title}
                           className="img-fluid rounded-circle me-3 align-self-center"
                           style={{
@@ -182,7 +185,7 @@ const RoadmapPage = () => {
                             objectFit: "cover",
                           }}
                         />
-                      )}
+                      }
                       <div
                         className="card-body card-w d-flex flex-column justify-content-between"
                         style={{ flex: 1 }}

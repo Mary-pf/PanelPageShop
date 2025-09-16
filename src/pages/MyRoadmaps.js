@@ -304,6 +304,7 @@ const MyRoadmaps = () => {
               roadmapItem.roadmap?.title ||
               roadmapItem.title ||
               `نقشه شناخت ${roadmapItem.id}`,
+            rmId: roadmapItem.roadmap.id,
             description: `وضعیت: ${statusText}`,
             price: 0,
             image: `/images/${roadmapItem.roadmap?.id || roadmapItem.id}.png`,
@@ -600,7 +601,7 @@ const MyRoadmaps = () => {
           </button>
 
           <button
-            className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
+            className="btn btn-danger text-white btn-sm text-center align-items-center gap-1"
             style={{
               whiteSpace: "nowrap",
               minWidth: "110px",
@@ -610,7 +611,7 @@ const MyRoadmaps = () => {
               try {
                 const { isConfirmed } = await Swal.fire({
                   title: "بازگشت به کیف پول",
-                  text: "با بازگشت به کیف پول، مبلغ کسری بین 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده مسترد خواهد شد.",
+                  text: "با بازگشت به کیف پول، مبلغ کسری بین 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده هزینه به کیف پول شما مسترد خواهد شد.",
                   icon: "warning",
                   showCancelButton: true,
                   confirmButtonText: "تأیید",
@@ -652,7 +653,7 @@ const MyRoadmaps = () => {
               }
             }}
           >
-            بازگشت به کیف پول
+            استرداد وجه
           </button>
         </div>
       );
@@ -908,7 +909,7 @@ const MyRoadmaps = () => {
                       <div
                         className="card h-100 rounded-3 d-flex flex-row flip-card-front"
                         style={{
-                          minHeight: "320px",
+                          minHeight: "240px",
                           background: "rgba(255, 255, 255, 0.25)",
                           backdropFilter: "blur(12px)",
                           WebkitBackdropFilter: "blur(12px)",
@@ -916,7 +917,10 @@ const MyRoadmaps = () => {
                         }}
                       >
                         <img
-                          src={test.image || "/images/logo (2).png"}
+                          src={
+                            `/images/products/roadmap/${test.rmId}.png` ||
+                            "/images/logo (2).png"
+                          }
                           alt={test.title}
                           className="img-fluid rounded-circle me-4 align-self-center"
                           style={{
@@ -924,6 +928,7 @@ const MyRoadmaps = () => {
                             height: "100px",
                             objectFit: "cover",
                           }}
+                          loading="lazy"
                         />
 
                         <div className="card-body d-flex flex-column justify-content-between">
@@ -959,23 +964,16 @@ const MyRoadmaps = () => {
                               <span
                                 className={`badge rounded-pill ${
                                   test.status === "تمام شده"
-                                    ? "bg-success"
+                                    ? "bg-success text-white"
                                     : test.status === "در حال انجام"
                                       ? "bg-warning text-dark"
-                                      : "bg-secondary"
+                                      : "bg-secondary text-white"
                                 }`}
                               >
                                 {test.status}
                               </span>
                             </p>
-                            <p className="mb-2 small">
-                              <strong className="text-white">
-                                وضعیت پیامک:{" "}
-                              </strong>
-                              <span className="badge sms-badge d-block">
-                                {test.smsStatus || "نامشخص"}
-                              </span>
-                            </p>
+
                             {test.doneDate && (
                               <p
                                 className="mb-1 small"
@@ -991,26 +989,23 @@ const MyRoadmaps = () => {
                             {/* تغییرات جدید: نمایش نام آزمون‌دهنده و دکمه مودال */}
                             {profile && (
                               <div className="d-flex align-items-center justify-content-between">
-                                <p className="mb-0 small text-white">
-                                  <strong>آزمون دهنده:</strong>
-                                  <span className="me-1 fw-bold ">
+                                <p className="mb-0 small">
+                                  <strong className="text-white">
+                                    آزمون دهندگان:
+                                  </strong>
+                                  <span
+                                    className="me-1 fw-bold "
+                                    style={{
+                                      color: "#2c3e50",
+                                      cursor: "pointer",
+                                    }}
+                                    onClick={() =>
+                                      showProfileDetailsModal(profile)
+                                    }
+                                  >
                                     {profile.name ?? "نامشخص"}
                                   </span>
                                 </p>
-                                <button
-                                  className="btn btn-link btn-sm text-decoration-none"
-                                  onClick={() =>
-                                    showProfileDetailsModal(profile)
-                                  }
-                                  style={{
-                                    color: "white",
-                                    fontWeight: "bold",
-                                    whiteSpace: "nowrap",
-                                    padding: 0,
-                                  }}
-                                >
-                                  مشاهده جزئیات
-                                </button>
                               </div>
                             )}
 
@@ -1033,6 +1028,14 @@ const MyRoadmaps = () => {
                               </p>
                             )}
                           </div>
+                          <p className="mb-2 small">
+                            {/* <strong className="text-white">
+                                وضعیت پیامک:{" "}
+                              </strong> */}
+                            <span className="badge sms-badge d-block">
+                              {test.smsStatus || "نامشخص"}
+                            </span>
+                          </p>
 
                           <div className="d-flex align-items-center gap-2 mt-2 justify-content-end">
                             {getStatusButton(test)}

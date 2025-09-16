@@ -412,7 +412,7 @@ const Courses = () => {
                       >
                         <img
                           loading="lazy"
-                          src={staticImages[exam.title] || "/images/IVA2.png"}
+                          src={`/images/products/${exam.id}.png` || "/images/logo (2).png"}
                           alt={exam.title}
                           className="img-fluid rounded-circle me-3 align-self-center"
                           style={{

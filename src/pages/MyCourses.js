@@ -245,6 +245,7 @@ const MyCourses = () => {
           id: record.test?.id || record.id || record.token,
           token: record.token,
           slug: record.test?.id?.toLowerCase() || "",
+          testId: record.test.id,
           title: record.test?.id ? ` ${record.test.id}` : "آزمون نامشخص",
           description: `وضعیت: ${statusText}`,
           price: 0,
@@ -572,12 +573,12 @@ const MyCourses = () => {
           </Link>
 
           <button
-            className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
+            className="btn btn-danger text-white btn-sm align-items-center gap-1"
             onClick={async () => {
               try {
                 const { isConfirmed } = await Swal.fire({
                   title: "بازگشت به کیف پول",
-                  text: "با بازگشت به کیف پول، مبلغ کسری 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده مسترد خواهد شد.",
+                  text: "با بازگشت به کیف پول، مبلغ کسری 2 تا 5 هزار تومان اعمال می‌شود و باقی‌مانده هزینه به کیف پول شما مسترد خواهد شد.",
                   icon: "warning",
                   showCancelButton: true,
                   confirmButtonText: "تأیید",
@@ -623,9 +624,10 @@ const MyCourses = () => {
               whiteSpace: "nowrap",
               minWidth: "110px",
               flexShrink: 0,
+              textAlign: "center",
             }}
           >
-            بازگشت به کیف پول
+            استرداد وجه
           </button>
         </div>
       );
@@ -863,15 +865,18 @@ const MyCourses = () => {
                       <div
                         className="card h-100 rounded-3 d-flex flex-row flip-card-front"
                         style={{
-                          minHeight: "320px",
+                          minHeight: "240px",
                           background: "rgba(255, 255, 255, 0.25)",
                           backdropFilter: "blur(12px)",
                           WebkitBackdropFilter: "blur(12px)",
                           border: "1px solid rgba(255, 255, 255, 0.2)",
                         }}
                       >
-                        <LazyImage
-                          src={test.image}
+                        <img
+                          src={
+                            `/images/products/records/${test.testId}.png` ||
+                            "/images/logo (2).png"
+                          }
                           alt={test.title}
                           className="img-fluid rounded-circle me-4 align-self-center"
                           style={{
@@ -879,7 +884,7 @@ const MyCourses = () => {
                             height: "100px",
                             objectFit: "cover",
                           }}
-                          fallback="/images/default.png"
+                          loading="lazy"
                         />
 
                         <div className="card-body d-flex flex-column justify-content-between">
@@ -923,41 +928,28 @@ const MyCourses = () => {
                                 {test.status}
                               </span>
                             </p>
-                            <p className="mb-2 small">
-                              <strong className="text-white">
-                                وضعیت پیامک:{" "}
-                              </strong>
-                              <span className="badge sms-badge">
-                                {test.smsStatus || "نامشخص"}
-                              </span>
-                            </p>
 
                             {/* نمایش نام آزمون‌دهنده و دکمه مودال */}
                             {profile && (
                               <div className="d-flex align-items-center justify-content-between mb-1">
-                                <p className="mb-0 small text-white">
-                                  <strong>آزمون دهنده:</strong>
+                                <p className="mb-0 small">
+                                  <strong className="text-white">
+                                    آزمون دهنده:
+                                  </strong>
                                   <span
                                     className="me-1"
-                                    style={{ fontWeight: "bold" }}
+                                    style={{
+                                      fontWeight: "bold",
+                                      cursor: "pointer",
+                                      color: "#2c3e50",
+                                    }}
+                                    onClick={() =>
+                                      showProfileDetailsModal(profile)
+                                    }
                                   >
                                     {profile.name ?? "نامشخص"}
                                   </span>
                                 </p>
-                                <button
-                                  className="btn btn-link btn-sm text-decoration-none"
-                                  onClick={() =>
-                                    showProfileDetailsModal(profile)
-                                  }
-                                  style={{
-                                    color: "white",
-                                    fontWeight: "bold",
-                                    whiteSpace: "nowrap",
-                                    padding: 0,
-                                  }}
-                                >
-                                  مشاهده جزئیات
-                                </button>
                               </div>
                             )}
 
@@ -973,6 +965,15 @@ const MyCourses = () => {
                               </p>
                             )}
                           </div>
+
+                          <p className="mb-2 small">
+                            {/* <strong className="text-white">
+                                وضعیت پیامک:{" "}
+                              </strong> */}
+                            <span className="badge sms-badge">
+                              {test.smsStatus || "نامشخص"}
+                            </span>
+                          </p>
 
                           <div className="d-flex align-items-center gap-2 mt-2 justify-content-end">
                             {getStatusButton(test)}
