@@ -99,7 +99,7 @@ const staticSlugs = {
   "نقشه شناخت مسیرشناس (استعدادیابی)": "talent",
 };
 
-const paginateSize = Number(process.env.NEXT_PUBLIC_PAGINATION_PAGE_SIZE);
+const paginateSize = Number(process.env.NEXT_PUBLIC_PAGINATION_PAGE_SIZE) || 30;
 const MyRoadmaps = () => {
   const router = useRouter();
   const [noTestsAlertShown, setNoTestsAlertShown] = useState(false);
@@ -1182,6 +1182,7 @@ const MyRoadmaps = () => {
         .card-text.text-dark {
           color: #212529 !important;
         }
+          
       `}</style>
     </DashboardLayout>
   );

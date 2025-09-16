@@ -106,7 +106,7 @@ const formatFaDateTime = (value) => {
     return "-";
   }
 };
-const paginateSize = Number(process.env.NEXT_PUBLIC_PAGINATION_PAGE_SIZE);
+const paginateSize = Number(process.env.NEXT_PUBLIC_PAGINATION_PAGE_SIZE) || 30;
 const MyCourses = () => {
   const router = useRouter();
   const [records, setRecords] = useState([]);
