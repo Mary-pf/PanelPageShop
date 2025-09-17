@@ -902,7 +902,10 @@ const MyRoadmaps = () => {
               const roles = test.roles || [];
 
               return (
-                <div key={key} className="col-12 col-md-6 col-lg-4">
+                <div
+                  key={key}
+                  className={`col-12 col-md-6 ${showFilters ? "col-lg-6" : "col-lg-4"}`}
+                >
                   <div className="flip-card-container">
                     <div className={`flip-card ${isFlipped ? "flipped" : ""}`}>
                       <div

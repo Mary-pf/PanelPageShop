@@ -239,6 +239,7 @@ const Login = () => {
                                     setFieldValue,
                                   )
                                 }
+                                inputMode="numeric"
                                 onKeyDown={(e) => handleKeyDown(e, idx, values)}
                                 className="form-control text-center mx-1"
                                 style={{
