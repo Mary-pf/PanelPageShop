@@ -255,7 +255,7 @@ const MyCourses = () => {
           smsStatus,
           doneDate: formatFaDateTime(record.submit_on),
           expireDate: null,
-          profile: record.profile, // اضافه کردن اطلاعات پروفایل
+          profile: record.profile,
         };
       });
 
@@ -396,7 +396,7 @@ const MyCourses = () => {
               ]
                 .map(
                   ({ app, color, label, icon }) => `
-                  <button class="share-btn" data-app="${app}" style="
+                  <button className="share-btn" data-app="${app}" style="
                     all: unset;
                     display: flex;
                     flex-direction: column;
@@ -417,7 +417,7 @@ const MyCourses = () => {
                       box-shadow: 0 1px 4px rgba(0,0,0,0.1);
                       transition: transform 0.2s;
                     ">
-                      <i class="${icon}" style="font-size: 30px;"></i>
+                      <i className="${icon}" style="font-size: 30px;"></i>
                     </div>
                     <div style="margin-top: 6px; font-size: 12px;">${label}</div>
                   </button>

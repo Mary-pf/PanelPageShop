@@ -488,7 +488,7 @@ const BulkSMSPage = () => {
 
               <div style={{ marginBottom: '1rem', display: 'flex', gap: '8px' }}>
                 <input type="text" placeholder="جستجو عنوان نقشه" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} style={inputS} />
-                <select value={genderFilter} onChange={e => setGenderFilter(e.target.value)} style={inputS}>
+                {/* <select value={genderFilter} onChange={e => setGenderFilter(e.target.value)} style={inputS}>
                   <option value="">جنسیت</option>
                   <option value="true">مرد</option>
                   <option value="false">زن</option>
@@ -497,7 +497,7 @@ const BulkSMSPage = () => {
                   <option value="">همه</option>
                   <option value="false">انجام نشده</option>
                   <option value="true">انجام شده</option>
-                </select>
+                </select> */}
               </div>
 
               <div style={{ maxHeight: '240px', overflowY: 'auto' }}>

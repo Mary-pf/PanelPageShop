@@ -447,7 +447,7 @@ const MyRoadmaps = () => {
               ]
                 .map(
                   ({ app, color, label, icon }) => `
-                  <button class="share-btn" data-app="${app}" style="
+                  <button className="share-btn" data-app="${app}" style="
                     all: unset;
                     display: flex;
                     flex-direction: column;
@@ -468,7 +468,7 @@ const MyRoadmaps = () => {
                       box-shadow: 0 1px 4px rgba(0,0,0,0.1);
                       transition: transform 0.2s;
                     ">
-                      <i class="${icon}" style="font-size: 30px;"></i>
+                      <i className="${icon}" style="font-size: 30px;"></i>
                     </div>
                     <div style="margin-top: 6px; font-size: 12px;">${label}</div>
                   </button>
@@ -783,9 +783,8 @@ const MyRoadmaps = () => {
               style={{ borderRadius: "0.7rem" }}
             >
               <option value="">وضعیت</option>
-              <option value="1">تمام شده</option>
-              <option value="2">آماده انجام</option>
-              <option value="3">در حال انجام</option>
+              <option value="true">تمام شده</option>
+              <option value="false">در حال انجام</option>
             </select>
 
             <select
@@ -1103,7 +1102,7 @@ const MyRoadmaps = () => {
 
         <div className="d-flex align-items-center gap-1">
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
-            if (              
+            if (
               p === 1 ||
               p === totalPages ||
               Math.abs(p - page) <= pageRadius
@@ -1193,7 +1192,6 @@ const MyRoadmaps = () => {
         .card-text.text-dark {
           color: #212529 !important;
         }
-          
       `}</style>
     </DashboardLayout>
   );

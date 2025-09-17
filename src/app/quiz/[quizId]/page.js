@@ -2,8 +2,15 @@
 
 import { useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import DatePickerJalali from "./DatePickerJalali";
 import moment from "moment-jalaali";
+
+// --- تغییرات مربوط به DatePicker جدید ---
+import DatePicker from "react-multi-date-picker";
+import persian from "react-date-object/calendars/persian";
+import persian_fa from "react-date-object/locales/persian_fa";
+import "react-multi-date-picker/styles/colors/purple.css"; // استایل بنفش
+// ----------------------------------------
+
 import { useQuiz } from "@/context/QuizContext";
 import axios from "axios";
 import { useLoading } from "@/context/LoadingContext"; // کانتکست لودینگ
@@ -24,21 +31,34 @@ export default function AuthForm() {
 
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
-  const [birthDate, setBirthDate] = useState("");
+  const [birthDate, setBirthDate] = useState(null); // تغییر مقدار اولیه به null
   const [gender, setGender] = useState(null);
   const [error, setError] = useState("");
   const [btnLoading, setBtnLoading] = useState(false); // لودینگ دکمه
 
-  const calculateAge = (birthDateStr) => {
-    const birthMoment = moment(birthDateStr, "jYYYY/jMM/jDD").format(
-      "YYYY-MM-DD",
-    );
-    const birth = new Date(birthMoment);
+  /**
+   * محاسبه سن و استخراج تاریخ تولد به فرمت ISO از آبجکت DatePicker
+   * @param {import('react-date-object').DateObject | null} dateObject
+   */
+  const calculateAge = (dateObject) => {
+    if (!dateObject) return { age: null, birthISO: null };
+
+    // تبدیل آبجکت تاریخ به Date استاندارد جاوااسکریپت
+    const birth = dateObject.toDate();
     const today = new Date();
+
     let age = today.getFullYear() - birth.getFullYear();
     const m = today.getMonth() - birth.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-    return { age, birthISO: birthMoment };
+
+    // اگر ماه تولد هنوز نرسیده یا در ماه تولد هستیم ولی روزش نرسیده
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+
+    // فرمت مناسب برای ارسال به API (YYYY-MM-DD)
+    const birthISO = moment(birth).format("YYYY-MM-DD");
+
+    return { age, birthISO };
   };
 
   const handleSubmit = async () => {
@@ -46,6 +66,8 @@ export default function AuthForm() {
       setError("توکن آزمون یا شناسه آزمون یافت نشد.");
       return;
     }
+
+    // بررسی فیلدهای الزامی
     if (!name.trim() || !mobile.trim() || !birthDate || gender === null) {
       setError("لطفاً تمام فیلدها را پر کنید");
       return;
@@ -61,9 +83,11 @@ export default function AuthForm() {
 
     setError("");
     setBtnLoading(true);
-    showLoader("در حال ارسال اطلاعات..."); // لودینگ سراسری
+    showLoader("در حال ارسال اطلاعات...");
 
+    // محاسبه سن و دریافت تاریخ میلادی از طریق تابع جدید
     const { age, birthISO } = calculateAge(birthDate);
+
     const userProfile = {
       name: name.trim(),
       mobile: mobileEnglish,
@@ -81,7 +105,7 @@ export default function AuthForm() {
         `/quiz/${quizId}/question/1?token=${recordToken}${role ? `&role=${role}` : ""}`,
       );
     } catch (err) {
-      console.error(err);
+      console.error("Error submitting profile:", err);
       setError(
         err.response?.data?.message || err.message || "خطا در ارسال اطلاعات.",
       );
@@ -121,6 +145,7 @@ export default function AuthForm() {
             className="form-control text-end"
             value={name}
             onChange={handleNameChange}
+            placeholder="مثال: علی احمدی"
           />
         </div>
 
@@ -132,26 +157,26 @@ export default function AuthForm() {
             maxLength={11}
             value={mobile}
             onChange={handleMobileChange}
+            placeholder="۰۹۱۲..."
           />
         </div>
 
+        {/* --- DatePicker جدید --- */}
         <div className="mb-3">
           <label className="form-label fw-semibold">تاریخ تولد</label>
-          <div
-            style={{
-              height: "44px",
-              borderRadius: "8px",
-              border: "2px solid #dee2e6",
-              padding: 0,
-            }}
-          >
-            <DatePickerJalali
-              onChange={setBirthDate}
-              inputClassName="form-control text-end border-0 px-3 py-2"
-              style={{ border: "none", height: "100%" }}
-            />
-          </div>
+          <DatePicker
+            calendar={persian}
+            locale={persian_fa}
+            value={birthDate}
+            onChange={setBirthDate}
+            maxDate={new Date()} // جلوگیری از انتخاب تاریخ آینده
+            className="purple" // استایل بنفش
+            inputClass="form-control text-end py-2"
+            placeholder="انتخاب تاریخ"
+            containerStyle={{ width: "100%" }}
+          />
         </div>
+        {/* ----------------------- */}
 
         <div className="mt-4 mb-2">
           <label className="form-label fw-semibold">جنسیت</label>
@@ -164,6 +189,7 @@ export default function AuthForm() {
             }`}
             onClick={() => setGender(true)}
             style={{ width: "-webkit-fill-available" }}
+            type="button"
           >
             مرد
           </button>
@@ -173,6 +199,7 @@ export default function AuthForm() {
             }`}
             onClick={() => setGender(false)}
             style={{ width: "-webkit-fill-available" }}
+            type="button"
           >
             زن
           </button>

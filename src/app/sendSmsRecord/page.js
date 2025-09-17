@@ -527,7 +527,7 @@ const BulkSMSPage = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   style={inputS}
                 />
-                <select
+                {/* <select
                   value={genderFilter}
                   onChange={(e) => setGenderFilter(e.target.value)}
                   style={inputS}
@@ -544,7 +544,7 @@ const BulkSMSPage = () => {
                   <option value="">همه</option>
                   <option value="false">انجام نشده</option>
                   <option value="true">انجام شده</option>
-                </select>
+                </select> */}
               </div>
 
               <div style={{ maxHeight: "240px", overflowY: "auto" }}>

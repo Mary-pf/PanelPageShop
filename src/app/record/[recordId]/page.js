@@ -12,7 +12,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import * as Yup from "yup";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
-const LOCAL_KEY = "latest_forms";
 
 const convertToEnglishNumbers = (str) =>
   str
@@ -25,14 +24,10 @@ export default function ProfileForm() {
   const recordToken = searchParams.get("token");
 
   const [roadmapData, setRoadmapData] = useState(null);
-  const [savedForms, setSavedForms] = useState([]);
   const [messageBox, setMessageBox] = useState({ text: "", type: "" });
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem(LOCAL_KEY)) || [];
-    setSavedForms(saved);
-
     const fetchRoadmap = async () => {
       try {
         const res = await fetch(
@@ -56,15 +51,6 @@ export default function ProfileForm() {
     fetchRoadmap();
   }, [recordToken]);
 
-  const saveToLocalStorage = (newData) => {
-    const filtered = savedForms.filter(
-      (f) => f.mobile !== newData.mobile || f.name !== newData.name,
-    );
-    const updated = [newData, ...filtered].slice(0, 3);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(updated));
-    setSavedForms(updated);
-  };
-
   const validationSchema = Yup.object().shape({
     roles: Yup.array().of(
       Yup.object().shape({
@@ -86,16 +72,6 @@ export default function ProfileForm() {
   const handleSubmit = async (values) => {
     setMessageBox({ text: "", type: "" });
     setLoading(true);
-
-    // ذخیره در localStorage
-    values.roles.forEach((roleForm) => {
-      saveToLocalStorage({
-        name: roleForm.name,
-        mobile: convertToEnglishNumbers(roleForm.mobile),
-        birth: roleForm.birth,
-        is_male: roleForm.is_male === "true",
-      });
-    });
 
     const payload = values.roles.map((roleForm, index) => ({
       id: roadmapData.roles[index].id,
@@ -158,40 +134,6 @@ export default function ProfileForm() {
           } text-center mb-4`}
         >
           {messageBox.text}
-        </div>
-      )}
-
-      {savedForms.length > 0 && (
-        <div className="mb-4">
-          <h5 className="text-primary mb-2">پروفایل‌های ذخیره شده</h5>
-          <div className="d-flex gap-3 flex-wrap">
-            {savedForms.map((item, idx) => (
-              <div
-                key={idx}
-                role="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                className="shadow-sm"
-                style={{
-                  minWidth: "180px",
-                  background: "linear-gradient(135deg, #d9e8ff, #b3c7ff)",
-                  borderRadius: "10px",
-                  padding: "15px 20px",
-                  cursor: "pointer",
-                  userSelect: "none",
-                }}
-              >
-                <h6 style={{ marginBottom: "4px", fontWeight: "700" }}>
-                  {item.name}
-                </h6>
-                <p
-                  className="text-muted"
-                  style={{ margin: 0, fontSize: "0.9rem", direction: "ltr" }}
-                >
-                  {item.mobile}
-                </p>
-              </div>
-            ))}
-          </div>
         </div>
       )}
 
