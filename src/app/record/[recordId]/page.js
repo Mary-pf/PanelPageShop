@@ -40,6 +40,10 @@ export default function ProfileForm() {
         );
         if (!res.ok) throw new Error("خطا در دریافت اطلاعات مسیر");
         const data = await res.json();
+        if (!data.roadmap.auth_required) {
+          router.push(`/roadmap?token=${recordToken}`);
+          return;
+        }
         setRoadmapData(data.roadmap);
       } catch (err) {
         setMessageBox({

@@ -297,16 +297,15 @@ const formatTime = (seconds) => {
         });
 
         setItems(dynamicItems);
-        // const updatedItems = dynamicItems.map((item) => {
-        //   if (item.title?.startsWith("گام")) {
-        //     return {
-        //       ...item,
-        //       description: `${item.description}\n\nتوجه: نتایج این بخش فقط برای شماست و در اختیار والدین یا مربیان قرار نمی‌گیرد.`,
-        //     };
-        //   }
-        //   return item;
-        // });
-        setItems(updatedItems);
+        const updatedItems = dynamicItems.map((item) => {
+          if (item.title?.startsWith("گام")) {
+            return {
+              ...item,
+              description: item.description,
+            };
+          }
+          return item;
+        });
 
         setItems(updatedItems);
       } catch (error) {
