@@ -6,6 +6,9 @@ import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import { AiFillHome } from "react-icons/ai";
 
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
+
+
 const iconPathMap = (icon) => `/images/${icon}.png`;
 const defaultIconPath = "/images/info.png";
 
@@ -24,7 +27,7 @@ export default function Notification() {
         }
 
         const res = await axios.get(
-          "https://api.braintest.ir/v1/auth/notification/",
+          `${API_BASE}/auth/notification/`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
 
@@ -48,7 +51,7 @@ export default function Notification() {
       }
 
       const res = await axios.get(
-        `https://api.braintest.ir/v1/auth/notification/click/?id=${notif.id}`,
+        `${API_BASE}/auth/notification/click/?id=${notif.id}`,
         { headers: { Authorization: `Bearer ${token}` } },
       );
 

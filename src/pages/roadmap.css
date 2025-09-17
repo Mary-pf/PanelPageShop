@@ -1,3 +1,72 @@
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+
+:root {
+  --clr-primary: #2c3e50;
+  --clr-primary-1: #2f3e46;
+  --clr-primary-2: #354f52;
+  --clr-primary-3: #52796f;
+  --clr-primary-4: #84a98c;
+  --clr-primary-6: #698a70eb;
+  --clr-primary-5: #cad2c5;
+  --clr-grey: #222831;
+  --clr-grey-1: #102a42;
+  --clr-grey-2: #617d98;
+  --clr-grey-3: rgb(241, 245, 248);
+  --clr-white: #fff;
+  --ff-title: "Lalezar";
+  --ff-body: "Gandom";
+  --bs-body-font-family: var(--ff-body), sans-serif !important;
+  --transition: all 0.3s linear;
+  --radius: 0.5rem;
+  --light-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  --dark-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  --max-width: 1170px;
+  --bs-list-group-bg: transparent;
+}
+
+/* فونت Lalezar */
+@font-face {
+  font-family: "Lalezar";
+  src:
+    url("/fonts/Lalezar-Regular.ttf") format("truetype"),
+    url("/fonts/Lalezar-Regular.woff") format("woff"),
+    url("/fonts/Lalezar-Regular.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* فونت Gandom */
+@font-face {
+  font-family: "Gandom";
+  src:
+    url("/fonts/Gandom.ttf") format("truetype"),
+    url("/fonts/Gandom.woff") format("woff"),
+    url("/fonts/Gandom.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* تیترها و متن‌های مهم */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+.title {
+  font-family: var(--ff-title), sans-serif;
+}
+
+h5,
+p {
+  font-family: var(--ff-body), sans-serif;
+}
+
+
 * {
   box-sizing: border-box;
   scroll-behavior: smooth;
@@ -5,7 +74,7 @@
 
 body {
   background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-family: var(--ff-body), sans-serif; /* متن‌ها گندم */
   margin: 0;
   padding: 0;
   min-height: 100vh;
@@ -46,7 +115,7 @@ body {
   letter-spacing: 2px;
   text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
   user-select: none;
-  font-family: 'Poppins', sans-serif;
+  /* font-family: 'Poppins', sans-serif; */
 }
 
 .infographic-container {

@@ -7,6 +7,9 @@ import HTMLRenderer from "./components/HTMLRenderer";
 import QuestionsRenderer from "./components/QuestionsRenderer";
 import "@/app/quiz/[quizId]/question/[questionId]/question.css";
 
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
+
 export default function QuestionPage() {
   const router = useRouter();
   const { quizId } = useParams();
@@ -45,7 +48,7 @@ export default function QuestionPage() {
       }
 
       try {
-        const target = `https://api.braintest.ir/v1/record/${token}/`;
+        const target = `${API_BASE}/record/${token}/`;
         const res = await fetch(target);
         const contentType = res.headers.get("content-type") || "";
         const text = await res.text();
@@ -116,7 +119,7 @@ export default function QuestionPage() {
 
         const requestData = { record };
         const res = await fetch(
-          `https://api.braintest.ir/v1/record/${token}/`,
+          `${API_BASE}/record/${token}/`,
           {
             method: "POST",
             headers: {

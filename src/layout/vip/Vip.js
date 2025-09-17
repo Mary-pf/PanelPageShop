@@ -82,6 +82,9 @@ const plansStatic = {
   },
 };
 
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
+
 const VIP = () => {
   const [plans, setPlans] = useState([]);
   const { showLoader, hideLoader, showToast } = useGlobalUI();
@@ -99,7 +102,7 @@ const VIP = () => {
         showLoader?.("در حال دریافت بسته‌های VIP...");
         const token = localStorage.getItem("loginToken");
         const res = await axios.get(
-          "https://api.braintest.ir/v1/public/products/",
+          `${API_BASE}/public/products/`,
           {
             headers: {
               "Content-Type": "application/json",
@@ -169,7 +172,7 @@ const VIP = () => {
     showLoader?.("در حال ارسال درخواست خرید...");
 
     try {
-      const res = await fetch("https://api.braintest.ir/v1/pay/cart/", {
+      const res = await fetch(`${API_BASE}/pay/cart/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

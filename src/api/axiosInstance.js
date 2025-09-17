@@ -2,8 +2,10 @@
 "use client";
 import axios from "axios";
 
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
+
 const axiosInstance = axios.create({
-  baseURL: "https://api.braintest.ir/v1",
+  baseURL: API_BASE,
   headers: { "Content-Type": "application/json" },
 });
 

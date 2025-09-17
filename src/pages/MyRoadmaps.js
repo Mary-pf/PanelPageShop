@@ -306,6 +306,7 @@ const MyRoadmaps = () => {
             price: 0,
             image: `/images/${roadmapItem.roadmap?.id || roadmapItem.id}.png`,
             desc: `مناسب برای سنین ${roleProfile?.age ?? "-"} سال`,
+            testUrl: roadmapItem.result_url || null,
             status: statusText,
             smsStatus,
             doneDate,
@@ -556,13 +557,21 @@ const MyRoadmaps = () => {
           className="d-flex align-items-center justify-content-end"
           style={{ gap: "0.5rem", flexWrap: "nowrap", overflowX: "auto" }}
         >
-          <Link
-            href={`/record/result/${test.token}`}
-            className="btn btn-success btn-sm text-light"
-            style={{ whiteSpace: "nowrap", minWidth: "110px", flexShrink: 0 }}
-          >
-            مشاهده گزارش
-          </Link>
+          {test.testUrl && (
+            <a
+              href={test.testUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-success btn-sm text-light"
+              style={{
+                whiteSpace: "nowrap",
+                minWidth: "110px",
+                flexShrink: 0,
+              }}
+            >
+              مشاهده گزارش
+            </a>
+          )}
 
           <button
             className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
@@ -982,12 +991,14 @@ const MyRoadmaps = () => {
                                   </strong>
                                   <br /> */}
 
-                                  {roles.map((role) => {
+                                  {roles.map((role, index) => {
                                     const profile = role.profile;
                                     const roleTitle = role.title;
 
                                     return (
-                                      <>
+                                      <React.Fragment
+                                        key={`${roleTitle}-${profile.name}-${index}`}
+                                      >
                                         <span
                                           className="me-1 fw-bold"
                                           style={{
@@ -1001,7 +1012,7 @@ const MyRoadmaps = () => {
                                           {`${roleTitle}: ${profile.name ?? "نامشخص"}`}
                                         </span>
                                         <br />
-                                      </>
+                                      </React.Fragment>
                                     );
                                   })}
                                 </p>

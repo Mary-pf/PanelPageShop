@@ -2,6 +2,9 @@
 import React, { useEffect, useState } from "react";
 import { BsBell } from "react-icons/bs";
 
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
+
+
 const Notifications = () => {
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -11,7 +14,7 @@ const Notifications = () => {
         const token = localStorage.getItem("loginToken");
 
         const res = await fetch(
-          "https://api.braintest.ir/v1/auth/notification/count/",
+          `${API_BASE}/auth/notification/count/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

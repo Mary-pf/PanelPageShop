@@ -92,7 +92,8 @@ export default function InfographicPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const recordToken = searchParams.get("token");
-
+const [timeLeft, setTimeLeft] = useState(null); // ثانیه‌ها
+const intervalRef = useRef(null);
   const [roadmapData, setRoadmapData] = useState(null);
   const [tests, setTests] = useState([]);
   const [isWideScreen, setIsWideScreen] = useState(false);
@@ -100,6 +101,36 @@ export default function InfographicPage() {
 
   const footprintRef = useRef(null);
   const containerRef = useRef(null);
+  const waitingminutes = 10;
+
+const startCountdown = () => {
+  // اگر تایمر قبلی فعال است، آن را متوقف کن
+  if (intervalRef.current) clearInterval(intervalRef.current);
+
+  setTimeLeft(waitingminutes * 60); // 10 دقیقه = 600 ثانیه
+};
+
+useEffect(() => {
+  if (timeLeft === null) return;
+
+  if (timeLeft <= 0) {
+    // وقتی تایمر تمام شد
+    window.location.reload();
+    return;
+  }
+
+  intervalRef.current = setInterval(() => {
+    setTimeLeft((prev) => prev - 1);
+  }, 1000);
+
+  return () => clearInterval(intervalRef.current);
+}, [timeLeft]);
+
+const formatTime = (seconds) => {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+};
 
   useEffect(() => {
     const handleResize = () => setIsWideScreen(window.innerWidth >= 1024);
@@ -165,43 +196,43 @@ export default function InfographicPage() {
     }
   };
 
-  const fetchResult = async () => {
-    try {
-      const token = localStorage.getItem("loginToken");
+//   const fetchResult = async () => {
+//     try {
+//       const token = localStorage.getItem("loginToken");
 
-      // const res = await fetch(`https://api.braintest.ir/v1/roadmap/result/${recordToken}/`, {
-      const res = await fetch(
-        `${API_BASE}
-/roadmap/${recordToken}/`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
+//       // const res = await fetch(`https://api.braintest.ir/v1/roadmap/result/${recordToken}/`, {
+//       const res = await fetch(
+//         `${API_BASE}
+// /roadmap/${recordToken}/`,
+//         {
+//           headers: {
+//             Authorization: `Bearer ${token}`,
+//           },
+//         },
+//       );
 
-      if (!res.ok) throw new Error("❌ خطا در دریافت گزارش نهایی");
+//       if (!res.ok) throw new Error("❌ خطا در دریافت گزارش نهایی");
 
-      const data = await res.json();
-      console.log("✅ گزارش نهایی:", data);
-      // اینجا می‌تونی data رو توی state ذخیره کنی یا به صفحه report هدایت بشی
-    } catch (err) {
-      console.error(err);
-    }
-  };
+//       const data = await res.json();
+//       console.log("✅ گزارش نهایی:", data);
+//       // اینجا می‌تونی data رو توی state ذخیره کنی یا به صفحه report هدایت بشی
+//     } catch (err) {
+//       console.error(err);
+//     }
+//   };
 
-  useEffect(() => {
-    const allFinished = tests.length > 0 && tests.every((t) => t.is_finished);
+  // useEffect(() => {
+  //   const allFinished = tests.length > 0 && tests.every((t) => t.is_finished);
 
-    if (allFinished) {
-      const runAfterFinish = async () => {
-        await patchAnswers();
-        await fetchResult();
-      };
+  //   if (allFinished) {
+  //     const runAfterFinish = async () => {
+  //       await patchAnswers();
+  //       await fetchResult();
+  //     };
 
-      runAfterFinish();
-    }
-  }, [tests]);
+  //     runAfterFinish();
+  //   }
+  // }, [tests]);
 
   const [items, setItems] = useState([]);
   useEffect(() => {
@@ -266,15 +297,15 @@ export default function InfographicPage() {
         });
 
         setItems(dynamicItems);
-        const updatedItems = dynamicItems.map((item) => {
-          if (item.title?.startsWith("گام")) {
-            return {
-              ...item,
-              description: `${item.description}\n\nتوجه: نتایج این بخش فقط برای شماست و در اختیار والدین یا مربیان قرار نمی‌گیرد.`,
-            };
-          }
-          return item;
-        });
+        // const updatedItems = dynamicItems.map((item) => {
+        //   if (item.title?.startsWith("گام")) {
+        //     return {
+        //       ...item,
+        //       description: `${item.description}\n\nتوجه: نتایج این بخش فقط برای شماست و در اختیار والدین یا مربیان قرار نمی‌گیرد.`,
+        //     };
+        //   }
+        //   return item;
+        // });
         setItems(updatedItems);
 
         setItems(updatedItems);
@@ -393,42 +424,34 @@ export default function InfographicPage() {
 
       {tests.length > 0 && tests.every((t) => t.is_finished) && (
         <div style={{ textAlign: "center", marginTop: "40px" }}>
-          <button
-            className="glass-button btn btn-success"
-            style={{
-              width: "220px",
-              fontSize: "18px",
-              padding: "10px 20px",
-              cursor: roadmapData?.in_generate_ai_waitlist
-                ? "not-allowed"
-                : "pointer",
-              opacity: roadmapData?.in_generate_ai_waitlist ? 0.6 : 1,
-            }}
-            disabled={
-              reportStatus === "درحال‌ساخت" ||
-              roadmapData?.in_generate_ai_waitlist
-            }
-            onClick={async () => {
-              if (reportStatus === "ساخت") {
-                setReportStatus("درحال‌ساخت");
-                await patchAnswers(); // درخواست ساخت گزارش
-                setReportStatus("آماده");
-              } else if (
-                reportStatus === "آماده" &&
-                !roadmapData?.in_generate_ai_waitlist
-              ) {
-                router.push(`/record/result/${recordToken}`);
-              }
-            }}
-          >
-            {roadmapData?.in_generate_ai_waitlist
-              ? "گزارش در حال آماده‌سازی است"
-              : reportStatus === "ساخت"
-                ? "ساخت گزارش آزمون"
-                : reportStatus === "درحال‌ساخت"
-                  ? "در حال ساخت..."
-                  : "مشاهده گزارش نهایی"}
-          </button>
+          {roadmapData?.is_finished ? (
+            // گزارش آماده است
+            <button
+              className="glass-button btn btn-primary"
+              style={{
+                width: "220px",
+                fontSize: "18px",
+                padding: "10px 20px",
+                cursor: "pointer",
+              }}
+              onClick={() => router.push(roadmapData.result_url)}
+            >
+              مشاهده گزارش
+            </button>
+          ) : (
+            <button
+              className="glass-button btn btn-success"
+              style={{
+                width: "220px",
+                fontSize: "18px",
+                padding: "10px 20px",
+                cursor: "pointer",
+              }}
+              onClick={() => router.push(`/result-generator/${recordToken}`)}
+            >
+              تولید گزارش هوش مصنوعی
+            </button>
+          )}
         </div>
       )}
 
@@ -551,48 +574,20 @@ export default function InfographicPage() {
       </div>
 
       {tests.length > 0 && tests.every((t) => t.is_finished) && (
-        <div
-          style={{
-            textAlign: "center",
-            marginTop: "20px",
-            marginBottom: "30px",
-          }}
-        >
+        <div style={{ textAlign: "center", marginTop: "40px" }}>
           <button
             className="glass-button btn btn-success"
             style={{
               width: "220px",
               fontSize: "18px",
               padding: "10px 20px",
-              cursor: roadmapData?.in_generate_ai_waitlist
-                ? "not-allowed"
-                : "pointer",
-              opacity: roadmapData?.in_generate_ai_waitlist ? 0.6 : 1,
+              cursor: "pointer",
             }}
-            disabled={
-              reportStatus === "درحال‌ساخت" ||
-              roadmapData?.in_generate_ai_waitlist
-            }
-            onClick={async () => {
-              if (reportStatus === "ساخت") {
-                setReportStatus("درحال‌ساخت");
-                await patchAnswers(); // درخواست ساخت گزارش
-                setReportStatus("آماده");
-              } else if (
-                reportStatus === "آماده" &&
-                !roadmapData?.in_generate_ai_waitlist
-              ) {
-                router.push(`/record/result/${recordToken}`);
-              }
+            onClick={() => {
+              router.push(`pages/result-generator/${recordToken}/`);
             }}
           >
-            {roadmapData?.in_generate_ai_waitlist
-              ? "گزارش در حال آماده‌سازی است"
-              : reportStatus === "ساخت"
-                ? "ساخت گزارش آزمون"
-                : reportStatus === "درحال‌ساخت"
-                  ? "در حال ساخت..."
-                  : "مشاهده گزارش نهایی"}
+            تولید گزارش هوش مصنوعی
           </button>
         </div>
       )}
