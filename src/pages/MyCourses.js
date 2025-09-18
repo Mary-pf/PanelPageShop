@@ -217,7 +217,7 @@ const MyCourses = () => {
       const records = response.data?.results?.records || [];
       setRecords(records);
 
-      setTotalPages(Math.ceil((response.data.count) / pageSize));
+      setTotalPages(Math.ceil(response.data.count / pageSize));
 
       const mappedTests = records.map((record) => {
         const statusTextMap = {
@@ -860,7 +860,7 @@ const MyCourses = () => {
                       <div
                         className="card h-100 rounded-3 d-flex flex-column flex-md-row flip-card-front"
                         style={{
-                          minHeight: "240px",
+                          minHeight: "260px",
                           background: "rgba(255, 255, 255, 0.25)",
                           backdropFilter: "blur(12px)",
                           WebkitBackdropFilter: "blur(12px)",
@@ -885,7 +885,7 @@ const MyCourses = () => {
                         <div className="card-body d-flex flex-column justify-content-between">
                           <div className="d-flex justify-content-between align-items-start">
                             <div>
-                              <h5 className="card-title fs-6 mb-1">
+                              <h5 className="card-title card-clr fs-6 mb-1">
                                 {test.title}
                               </h5>
                             </div>
@@ -908,7 +908,9 @@ const MyCourses = () => {
 
                           <div className="mb-2">
                             <p className="mb-1 small">
-                              <strong className="">وضعیت آزمون: </strong>
+                              <strong className="card-clr">
+                                وضعیت آزمون:{" "}
+                              </strong>
                               <span
                                 className={`badge rounded-pill ${
                                   test.status === "تمام شده"
@@ -926,9 +928,11 @@ const MyCourses = () => {
                             {profile && (
                               <div className="d-flex align-items-center justify-content-between mb-1">
                                 <p className="mb-0 small">
-                                  <strong className="">آزمون دهنده:</strong>
+                                  <strong className="card-clr">
+                                    آزمون دهنده:
+                                  </strong>
                                   <span
-                                    className="me-1"
+                                    className="me-1 card-clr"
                                     style={{
                                       fontWeight: "bold",
                                       cursor: "pointer",
@@ -945,7 +949,9 @@ const MyCourses = () => {
                             )}
 
                             <p className="mb-1 small ">
-                              <strong>تاریخ انجام: </strong>
+                              <strong className="card-clr">
+                                تاریخ انجام:{" "}
+                              </strong>
                               {test.doneDate ?? "***"}
                             </p>
 
@@ -1092,10 +1098,6 @@ const MyCourses = () => {
         }
 
         /* استایل‌های زیر برای تضمین دیده شدن متن در پس‌زمینه نیمه‌شفاف اضافه شده‌اند */
-        .flip-card-front .card-body p,
-        .flip-card-front .card-body strong {
-          color: #2c3e50 !important;
-        }
 
         .flip-card-front .card-body .text-white,
         .flip-card-front .card-body .text-white strong,

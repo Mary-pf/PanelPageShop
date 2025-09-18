@@ -7,15 +7,18 @@ export default function QuestionsRenderer({ questions, onSave }) {
   const [textAnswer, setTextAnswer] = useState("");
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // پاک کردن متن پاسخ هنگام تغییر سوال
+  // پاک کردن یا پر کردن متن پاسخ هنگام تغییر سوال
   useEffect(() => {
-    if (
-      questions.length > 0 &&
-      questions[currentIndex]?.answer?.text !== true
-    ) {
+    const q = questions[currentIndex];
+    if (!q) return;
+
+    if (q.answer?.text === true) {
+      // اگر سوال تشریحی است، پاسخ قبلی را برگردان داخل textAnswer
+      setTextAnswer(answers[q.num] || "");
+    } else {
       setTextAnswer("");
     }
-  }, [currentIndex, questions]);
+  }, [currentIndex, questions, answers]);
 
   const handleAnswerChoice = (id) => {
     setAnswers((prev) => ({ ...prev, [questions[currentIndex].num]: id }));
@@ -246,8 +249,19 @@ export default function QuestionsRenderer({ questions, onSave }) {
           </>
         ) : (
           <>
-            <div className="d-grid gap-3">
-              {currentQuestion.answer.options.map((opt) => {
+            <div
+              className={`gap-3`}
+              style={{
+                display: "grid",
+                gridTemplateColumns: currentQuestion.answer?.options?.some(
+                  (opt) => opt.image,
+                )
+                  ? "repeat(2, 1fr)" // تصویری → دو ستونه
+                  : "1fr", // متنی → تک ستونه
+                width: "100%",
+              }}
+            >
+              {currentQuestion.answer?.options?.map((opt) => {
                 const isSelected = answers[currentQuestion.num] === opt.id;
                 return (
                   <button
@@ -258,8 +272,11 @@ export default function QuestionsRenderer({ questions, onSave }) {
                         : "btn-outline-secondary"
                     }`}
                     onClick={() => handleAnswerChoice(opt.id)}
+                    style={{
+                      width: "100%",
+                    }}
                   >
-                    {opt.image ? (
+                    {opt.image && (
                       <img
                         src={"https://analyst.braintest.ir" + opt.image}
                         alt="option"
@@ -269,20 +286,19 @@ export default function QuestionsRenderer({ questions, onSave }) {
                           objectFit: "contain",
                           marginRight: opt.text ? "10px" : "0",
                         }}
-                        key={opt.image}
                         loading="eager"
                       />
-                    ) : null}
+                    )}
                     {opt.text && (
                       <span className="d-flex justify-content-end me-3">
                         {opt.text}
                       </span>
-                      // console.log();
                     )}
                   </button>
                 );
               })}
             </div>
+
             <div className="mt-3 d-flex justify-content-start">
               {currentIndex > 0 && (
                 <button

@@ -57,12 +57,17 @@ const GlobalNetworkToast = () => {
     if (errorDetails) console.error("Error Details:", errorDetails);
 
     if (isAlertVisible.current) {
-      toastQueue.current.push({
-        type,
-        title: userMessage,
-        statusCode,
-        redirectAfter,
-      });
+      // فقط اگر پیام مشابه قبلی نیست push کن
+      const lastToast = toastQueue.current[toastQueue.current.length - 1];
+      if (!lastToast || lastToast.title !== userMessage) {
+        toastQueue.current.push({
+          type,
+          title: userMessage,
+          statusCode,
+          redirectAfter,
+          errorDetails,
+        });
+      }
       return;
     }
 
@@ -125,7 +130,7 @@ ${
         showToast(
           nextToast.type,
           nextToast.title,
-          errorDetails,
+          nextToast.errorDetails,
           nextToast.statusCode,
           nextToast.redirectAfter,
         );

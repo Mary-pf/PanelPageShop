@@ -7,18 +7,20 @@ import { AiFillHome } from "react-icons/ai";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLoading } from "@/context/LoadingContext";
 
-
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 const amounts = [50000, 100000, 200000, 500000];
 
-
 const paymentMethods = [
   { id: 1, name: "درگاه بانک", logo: "/images/bank.svg", color: "#1E90FF" },
   { id: 2, name: "کیف پول", logo: "/images/wallet.svg", color: "#27AE60" },
-  { id: 3, name: "کارت به کارت", logo: "/images/zarinpal.svg", color: "#E74C3C" },
+  {
+    id: 3,
+    name: "کارت به کارت",
+    logo: "/images/zarinpal.svg",
+    color: "#E74C3C",
+  },
 ];
-
 
 const toPersianNumber = (num) => {
   const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
@@ -39,15 +41,14 @@ const WalletRecharge = () => {
   const [discountAmount, setDiscountAmount] = useState(0);
   const [isDiscountApplied, setIsDiscountApplied] = useState(false);
   const [loading, setLoading] = useState(false);
-const totalAmount = paidAmount + discountAmount;
-const [validPaymentMethods, setValidPaymentMethods] = useState([]);
+  const totalAmount = paidAmount + discountAmount;
+  const [validPaymentMethods, setValidPaymentMethods] = useState([]);
   const [discountCode, setDiscountCode] = useState("");
   const [discountMessage, setDiscountMessage] = useState("");
-const [discountStatus, setDiscountStatus] = useState("");
-const [isPaying, setIsPaying] = useState(false);
+  const [discountStatus, setDiscountStatus] = useState("");
+  const [isPaying, setIsPaying] = useState(false);
 
-
-const topupAmountFromQuery = searchParams.get("topupAmount");
+  const topupAmountFromQuery = searchParams.get("topupAmount");
 
   const fetchWallet = async () => {
     const token = localStorage.getItem("loginToken");
@@ -59,14 +60,21 @@ const topupAmountFromQuery = searchParams.get("topupAmount");
           Authorization: `Bearer ${token}`,
         },
       });
+      console.log("💰 پاسخ کیف پول:", res.data);
       setWalletBalance(res.data.wallet || 0);
+
+      if (res.data.vip) {
+        setWalletBalance(res.data.vip.wallet || 0); // موجودی VIP
+      } else {
+        setWalletBalance(res.data.wallet || 0); // موجودی عادی
+      }
     } catch (error) {
-      console.error("❌ خطا در دریافت موجودی:", error.response?.data || error.message);
+      console.error(
+        "❌ خطا در دریافت موجودی:",
+        error.response?.data || error.message,
+      );
     }
   };
-
-  
-
 
   useEffect(() => {
     if (topupAmountFromQuery) {
@@ -82,7 +90,7 @@ const topupAmountFromQuery = searchParams.get("topupAmount");
     fetchWallet();
   }, []);
 
- const fetchCheckoutInfo = async () => {
+  const fetchCheckoutInfo = async () => {
     try {
       const token = localStorage.getItem("loginToken");
       if (!token || !transactionId) return;
@@ -149,42 +157,39 @@ const topupAmountFromQuery = searchParams.get("topupAmount");
     }
   };
 
-
-const handleRemoveDiscount = async () => {
-  try {
-    const token = localStorage.getItem("loginToken");
-    const response = await axios.delete(
-      `${API_BASE}/pay/discount/${transactionId}/`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
+  const handleRemoveDiscount = async () => {
+    try {
+      const token = localStorage.getItem("loginToken");
+      const response = await axios.delete(
+        `${API_BASE}/pay/discount/${transactionId}/`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      },
-    );
+      );
 
-    console.log("کد تخفیف حذف شد:", response.data);
+      console.log("کد تخفیف حذف شد:", response.data);
 
-    // ریست کردن state
-    setDiscountMessage("");
-    setDiscountStatus("");
-    setDiscountCode("");
-    setIsDiscountApplied(false);
+      // ریست کردن state
+      setDiscountMessage("");
+      setDiscountStatus("");
+      setDiscountCode("");
+      setIsDiscountApplied(false);
 
-    // 🔹 دوباره گرفتن اطلاعات پرداخت
-    await fetchCheckoutInfo();
-  } catch (error) {
-    console.error(
-      "خطا در حذف کد تخفیف:",
-      error.response?.data || error.message,
-    );
-  }
-};
+      // 🔹 دوباره گرفتن اطلاعات پرداخت
+      await fetchCheckoutInfo();
+    } catch (error) {
+      console.error(
+        "خطا در حذف کد تخفیف:",
+        error.response?.data || error.message,
+      );
+    }
+  };
 
-
-const availableMethods = paymentMethods.filter(method =>
-  validPaymentMethods.includes(method.id)
-);
-
+  const availableMethods = paymentMethods.filter((method) =>
+    validPaymentMethods.includes(method.id),
+  );
 
   const handleAmountClick = (amount) => {
     setSelectedAmount(amount);
@@ -200,6 +205,14 @@ const availableMethods = paymentMethods.filter(method =>
   const finalAmount = customAmount ? Number(customAmount) : selectedAmount;
 
   const handlePay = async () => {
+    if (selectedMethod?.name === "کیف پول" && walletBalance < paidAmount) {
+      setMessage({
+        type: "error",
+        text: "موجودی کیف پول شما کافی نیست.",
+      });
+      return;
+    }
+
     if (!paidAmount || !selectedMethod) {
       setMessage({
         type: "error",
@@ -211,9 +224,9 @@ const availableMethods = paymentMethods.filter(method =>
     // اگر کارت به کارت است
     if (selectedMethod.name === "کارت به کارت") {
       const t_code = 1; // فرض کنیم پرداخت موفقیت‌آمیز است
-      const t_num = Math.floor(Math.random() * 1000000000000000000); // شماره پیگیری نمونه
+      const t_num = Math.floor(Math.random() * 1000000000000000000);
       router.push(
-        `/pay/result?t_code=${t_code}&t_num=${t_num}&method=card-transfer&amount=${paidAmount}`,
+        `/payCart?t_code=${t_code}&t_num=${t_num}&method=card-transfer&amount=${paidAmount}`,
       );
       return;
     }
@@ -250,7 +263,6 @@ const availableMethods = paymentMethods.filter(method =>
       setIsPaying(false);
     }
   };
-
 
   return (
     <>
@@ -401,6 +413,7 @@ const availableMethods = paymentMethods.filter(method =>
               <div className="fs-4 fw-bold">
                 {toPersianNumber(paidAmount.toLocaleString())} تومان
               </div>
+
               {selectedMethod && selectedMethod.name !== "کیف پول" && (
                 <div
                   className="mt-2"
@@ -413,6 +426,15 @@ const availableMethods = paymentMethods.filter(method =>
               <div>
                 روش پرداخت: {selectedMethod ? selectedMethod.name : "-"}
               </div>
+
+              {selectedMethod?.name === "کیف پول" && (
+                <div className="wallet-balance-box mb-3 bg-light rounded shadow-sm">
+                  <div>موجودی کیف پول:</div>
+                  <div className="txt-size fw-bold">
+                    {toPersianNumber(walletBalance.toLocaleString())} تومان
+                  </div>
+                </div>
+              )}
             </div>
             <button onClick={handlePay} disabled={isPaying}>
               {isPaying ? "در حال انتقال به درگاه..." : "پرداخت"}

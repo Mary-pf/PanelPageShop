@@ -61,7 +61,6 @@ export const CartProvider = ({ children }) => {
         }));
 
         setCartItems(formatted);
-        console.log("سبد خرید بارگذاری شد:", formatted);
       } catch (error) {
         console.error("خطا در دریافت سبد خرید از سرور:", error);
         setCartItems([]);

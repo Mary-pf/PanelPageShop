@@ -87,13 +87,15 @@ const formatFaDateTime = (value) => {
 const staticSlugs = {
   "نقشه شناخت مسیر طلایی (شخصیت‌شناسی شغلی)": "job-personality",
   "نقشه شناخت گام‌های مشترک (معلم و دانش آموز - بالای ۱۳ سال)":
-    "teacher-student-13plus",
+    "teacher_student_t",
   "نقشه شناخت گام‌های مشترک (معلم و دانش آموز - ۷ تا ۱۲ سال)":
     "teacher-student-under13",
-  "نقشه شناخت نخبگان فردا (گزینش فردا - متوسطه دوم)": "school-entrance-high",
+  "نقشه شناخت نخبگان فردا (گزینش فردا - متوسطه دوم)":
+    "school_entrance_exam_9_to_10",
   "نقشه شناخت نخبگان فردا (گزینش مدارس - متوسطه اول)": "school-entrance-middle",
   "نقشه شناخت نخبگان فردا (گزینش مدارس - دبستان)": "school-entrance-primary",
-  "نقشه شناخت نخبگان فردا (گزینش مدارس) - پیش دبستانی": "school-entrance-0",
+  "نقشه شناخت نخبگان فردا (گزینش مدارس) - پیش دبستانی":
+    "school_entrance_exam_0",
   "نقشه شناخت راز فرزندان (تعامل والدین و فرزند) - بالای ۱۶ سال":
     "parent-child-16plus",
   "نقشه شناخت مسیرشناس (استعدادیابی)": "talent",
@@ -223,7 +225,6 @@ const MyRoadmaps = () => {
       setTotalRecords(totalRecords);
       setTotalPages(Math.ceil(response.data.count / pageSize));
 
-
       if (roadmaps.length === 0 && !background) {
         const isFilterActive =
           filters.q ||
@@ -347,11 +348,9 @@ const MyRoadmaps = () => {
       );
 
       const mappedTestsWithSlug = mappedTests.map((item) => {
-        const slug = staticSlugs[item.title];
-        if (!slug) console.warn("Missing slug for title:", item.title);
         return {
           ...item,
-          slug: slug || "default-slug",
+          slug: item.slug || `default-slug`, // اگر داده slug ندارد، fallback
         };
       });
 
@@ -936,7 +935,7 @@ const MyRoadmaps = () => {
                         <div className="card-body d-flex flex-column justify-content-between">
                           <div className="d-flex justify-content-between align-items-start">
                             <div>
-                              <h5 className="card-title fs-6 mb-1 dark-text">
+                              <h5 className="card-title card-clr fs-6 mb-1">
                                 {test.title}
                               </h5>
                             </div>
@@ -960,7 +959,9 @@ const MyRoadmaps = () => {
 
                           <div className="mb-2">
                             <p className="mb-1 small">
-                              <strong className="">وضعیت آزمون: </strong>
+                              <strong className="card-clr">
+                                وضعیت آزمون:{" "}
+                              </strong>
                               <span
                                 className={`badge rounded-pill ${
                                   test.status === "تمام شده"
@@ -979,7 +980,9 @@ const MyRoadmaps = () => {
                                 className="mb-1 small"
                                 style={{ color: "white" }}
                               >
-                                <strong className="">تاریخ انجام: </strong>
+                                <strong className="card-clr">
+                                  تاریخ انجام:{" "}
+                                </strong>
                                 {test.doneDate || "***"}
                               </p>
                             )}
@@ -1002,7 +1005,7 @@ const MyRoadmaps = () => {
                                         key={`${roleTitle}-${profile.name}-${index}`}
                                       >
                                         <span
-                                          className="me-1 fw-bold"
+                                          className="me-1 fw-bold card-clr"
                                           style={{
                                             color: "#2c3e50",
                                             cursor: "pointer",
@@ -1170,14 +1173,6 @@ const MyRoadmaps = () => {
 
         .custom-swal-z-index {
           z-index: 10000 !important;
-        }
-
-        /* این استایل برای تضمین دیده شدن متن در پس‌زمینه نیمه‌شفاف اضافه شده است */
-        .flip-card-front .card-body p,
-        .flip-card-front .card-body strong,
-        .flip-card-front .card-body span,
-        .flip-card-front .card-body button {
-          color: #2c3e50 !important;
         }
 
         .flip-card-front .card-body .text-white,
