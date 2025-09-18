@@ -23,65 +23,134 @@ const plansStatic = {
   1: {
     image: "/images/gold-logo.png",
     duration: "365 روز",
-    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    features: [
+      "تخفیف‌های 90 درصدی قیمت آزمون: بله",
+      "ساختار سازمانی: بله",
+      "گزارشات جامع: بله",
+      "سیستم ارجاع: بله",
+      "ابزارهای AI: بله",
+      "پرونده‌های من: بله",
+    ],
     highlight: false,
   },
   2: {
     image: "/images/silver-logo.png",
     duration: "365 روز",
-    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    features: [
+      "تخفیف‌های 90 درصدی قیمت آزمون: بله",
+      "ساختار سازمانی: بله",
+      "گزارشات جامع: بله",
+      "سیستم ارجاع: بله",
+      "ابزارهای AI: بله",
+      "پرونده‌های من: بله",
+    ],
     highlight: true,
   },
   3: {
     image: "/images/bronze-logo.png",
     duration: "365 روز",
-    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    features: [
+      "تخفیف‌های 90 درصدی قیمت آزمون: بله",
+      "ساختار سازمانی: بله",
+      "گزارشات جامع: بله",
+      "سیستم ارجاع: بله",
+      "ابزارهای AI: بله",
+      "پرونده‌های من: بله",
+    ],
     highlight: false,
   },
   4: {
     image: "/images/leather-logo.png",
     duration: "365 روز",
-    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    features: [
+      "تخفیف‌های 90 درصدی قیمت آزمون: بله",
+      "ساختار سازمانی: -",
+      "گزارشات جامع: -",
+      "سیستم ارجاع: بله",
+      "ابزارهای AI: بله",
+      "پرونده‌های من: بله",
+    ],
     highlight: true,
   },
   5: {
     image: "/images/carbon-logo.png",
     duration: "365 روز",
-    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    features: [
+      "تخفیف‌های 90 درصدی قیمت آزمون: بله",
+      "ساختار سازمانی: -",
+      "گزارشات جامع: -",
+      "سیستم ارجاع: بله",
+      "ابزارهای AI: بله",
+      "پرونده‌های من: بله",
+    ],
     highlight: false,
   },
   6: {
     image: "/images/ruby-logo.png",
     duration: "180 روز",
-    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    features: [
+      "تخفیف‌های 90 درصدی قیمت آزمون: بله",
+      "ساختار سازمانی: -",
+      "گزارشات جامع: -",
+      "سیستم ارجاع: بله",
+      "ابزارهای AI: بله",
+      "پرونده‌های من: بله",
+    ],
     highlight: true,
   },
   7: {
     image: "/images/jade-logo.png",
     duration: "180 روز",
-    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    features: [
+      "تخفیف‌های 90 درصدی قیمت آزمون: بله",
+      "ساختار سازمانی: -",
+      "گزارشات جامع: -",
+      "سیستم ارجاع: بله",
+      "ابزارهای AI: بله",
+      "پرونده‌های من: بله",
+    ],
     highlight: false,
   },
   8: {
     image: "/images/turquoise-logo.png",
     duration: "180 روز",
-    features: ["مدل زئوس: بله", "مدل افلاطون: بله", "حالت‌های خاص: بله"],
+    features: [
+      "تخفیف‌های 90 درصدی قیمت آزمون: بله",
+      "ساختار سازمانی: -",
+      "گزارشات جامع: -",
+      "سیستم ارجاع: بله",
+      "ابزارهای AI: بله",
+      "پرونده‌های من: بله",
+    ],
     highlight: true,
   },
   9: {
     image: "/images/water-logo.png",
     duration: "90 روز",
-    features: ["مدل زئوس: -", "مدل افلاطون: بله", "حالت‌های خاص: -"],
+    features: [
+      "تخفیف‌های 90 درصدی قیمت آزمون: بله",
+      "ساختار سازمانی: -",
+      "گزارشات جامع: -",
+      "سیستم ارجاع: -",
+      "ابزارهای AI: -",
+      "پرونده‌های من: -",
+    ],
     highlight: false,
   },
   10: {
     image: "/images/soil-logo.png",
     duration: "90 روز",
-    features: ["مدل زئوس: بله", "مدل افلاطون: -", "حالت‌های خاص: -"],
+    features: [
+      "تخفیف‌های 90 درصدی قیمت آزمون: بله",
+      "ساختار سازمانی: -",
+      "گزارشات جامع: -",
+      "سیستم ارجاع: -",
+      "ابزارهای AI: -",
+      "پرونده‌های من: -",
+    ],
     highlight: true,
   },
 };
-
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
@@ -101,15 +170,12 @@ const VIP = () => {
       try {
         showLoader?.("در حال دریافت بسته‌های VIP...");
         const token = localStorage.getItem("loginToken");
-        const res = await axios.get(
-          `${API_BASE}/public/products/`,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              ...(token && { Authorization: `Bearer ${token}` }),
-            },
+        const res = await axios.get(`${API_BASE}/public/products/`, {
+          headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
           },
-        );
+        });
 
         const vips = Array.isArray(res.data?.products?.vips)
           ? res.data.products.vips
