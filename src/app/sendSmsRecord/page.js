@@ -52,6 +52,8 @@ const BulkSMSPage = () => {
   const regenerateRowIds = (rowsWithoutId) =>
     rowsWithoutId.map((r, i) => ({ ...r, id: i + 1 }));
 
+  const onlyPersian = (text) => text.replace(/[^ \u0600-\u06FF]/g, "");
+
   // پیست کردن اکسل
   const handlePaste = (e) => {
     e.preventDefault();
@@ -61,7 +63,7 @@ const BulkSMSPage = () => {
       .map((line) => {
         const [name, phone] = line.split("\t");
         return {
-          name: name?.trim() || "",
+          name: onlyPersian(name?.trim() || ""),
           phone: phone?.trim() || "",
           exams: [],
         };
@@ -392,7 +394,7 @@ const BulkSMSPage = () => {
                     }
                     onChange={(e) => {
                       const updated = [...rows];
-                      updated[index].name = e.target.value;
+                      updated[index].name = onlyPersian(e.target.value); // ✅ فقط حروف فارسی
                       setRows(updated);
                     }}
                   />
@@ -461,26 +463,31 @@ const BulkSMSPage = () => {
                     </em>
                   )}
                 </td>
-                <td style={{ padding: "10px", whiteSpace: "nowrap" }}>
-                  <button
-                    onClick={() => openModal(index)}
-                    style={primaryButtonStyle}
+                <td style={{ padding: "10px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: "8px",
+                      justifyContent: "center",
+                    }}
                   >
-                    انتخاب آزمون
-                  </button>
-                  {(row.id || row.name || row.phone) && (
                     <button
-                      onClick={() => handleDeleteRow(index)}
-                      style={{
-                        ...secondaryButtonStyle,
-                        marginLeft: "8px",
-                        marginRight: "10px",
-                      }}
-                      title="حذف ردیف"
+                      onClick={() => openModal(index)}
+                      style={primaryButtonStyle}
                     >
-                      <FiTrash2 />
+                      انتخاب آزمون
                     </button>
-                  )}
+                    {(row.id || row.name || row.phone) && (
+                      <button
+                        onClick={() => handleDeleteRow(index)}
+                        style={secondaryButtonStyle}
+                        title="حذف ردیف"
+                      >
+                        <FiTrash2 />
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}

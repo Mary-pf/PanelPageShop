@@ -7,16 +7,15 @@ export default function QuestionsRenderer({ questions, onSave }) {
   const [textAnswer, setTextAnswer] = useState("");
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // پاک کردن یا پر کردن متن پاسخ هنگام تغییر سوال
   useEffect(() => {
     const q = questions[currentIndex];
     if (!q) return;
 
-    if (q.answer?.text === true) {
-      // اگر سوال تشریحی است، پاسخ قبلی را برگردان داخل textAnswer
+    if (q.answer?.text) {
+      // فقط برای سوال تشریحی مقدار textAnswer را ست کن
       setTextAnswer(answers[q.num] || "");
     } else {
-      setTextAnswer("");
+      setTextAnswer(""); // برای سوال گزینه‌ای حتما پاک کن
     }
   }, [currentIndex, questions, answers]);
 
@@ -31,7 +30,7 @@ export default function QuestionsRenderer({ questions, onSave }) {
       ...prev,
       [questions[currentIndex].num]: textAnswer,
     }));
-    setTextAnswer("");
+    setTextAnswer(""); // پاک کردن textarea
     setCurrentIndex((prev) => prev + 1);
   };
 
@@ -211,7 +210,7 @@ export default function QuestionsRenderer({ questions, onSave }) {
           <>
             <textarea
               rows={1}
-              value={answers[currentQuestion.num] || textAnswer}
+              value={textAnswer}
               onChange={(e) => setTextAnswer(e.target.value)}
               onInput={(e) => {
                 e.target.style.height = "auto";

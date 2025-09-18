@@ -98,7 +98,6 @@ const Login = () => {
     }
   };
 
-
   const handleVerifyCode = async (values, actions) => {
     const englishCode = values.code.map(toEnglishDigits).reverse().join("");
 
@@ -151,15 +150,26 @@ const Login = () => {
     if (step === 1) document.querySelector('input[name="phone"]')?.focus();
   }, [step]);
 
-  // مدیریت تغییر در OTP
-  const handleCodeInputChange = (e, index, values, setFieldValue) => {
+  const handleCodeInputChange = (
+    e,
+    index,
+    values,
+    setFieldValue,
+    submitForm,
+  ) => {
     const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
     setFieldValue(`code[${index}]`, val);
     setCodeError("");
 
     if (val && index > 0) codeInputsRef.current[index - 1]?.focus();
-  };
 
+    // ✅ وقتی همه ۵ رقم پر شدند → خودکار submit
+    const filledCode = [...values.code];
+    filledCode[index] = val;
+    if (filledCode.every((digit) => digit && digit.length === 1)) {
+      setTimeout(() => submitForm(), 150);
+    }
+  };
 
   const handleKeyDown = (e, index, values) => {
     if (
@@ -237,6 +247,7 @@ const Login = () => {
                                     idx,
                                     values,
                                     setFieldValue,
+                                    submitForm,
                                   )
                                 }
                                 inputMode="numeric"
@@ -252,6 +263,9 @@ const Login = () => {
                                   textAlign: "center",
                                   direction: "rtl",
                                 }}
+                                autoComplete={
+                                  idx === 0 ? "one-time-code" : "off"
+                                } // ✅ فقط روی اولین فیلد
                               />
                             ))}
                           </div>

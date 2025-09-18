@@ -26,14 +26,27 @@ export default function QuestionsRenderer({ questions, onSave }) {
   };
 
   const handleAnswerText = () => {
-    if (!textAnswer.trim()) return;
+    const value = textAnswer.trim();
+    if (!value) return;
     setAnswers((prev) => ({
       ...prev,
-      [questions[currentIndex].num]: textAnswer,
+      [questions[currentIndex].num]: value,
     }));
     setTextAnswer("");
     setCurrentIndex((prev) => prev + 1);
   };
+
+  useEffect(() => {
+    const q = questions[currentIndex];
+    if (!q) return;
+
+    // فقط برای تشریحی مقدار textAnswer رو ست کن
+    if (q.answer?.text) {
+      setTextAnswer(answers[q.num] || "");
+    } else {
+      setTextAnswer(""); // برای سوال گزینه‌ای حتما پاک کن
+    }
+  }, [currentIndex, questions, answers]);
 
   // useEffect(() => {
   //   if (currentIndex >= questions.length && questions.length > 0) {
@@ -216,7 +229,7 @@ export default function QuestionsRenderer({ questions, onSave }) {
           <>
             <textarea
               rows={1}
-              value={answers[currentQuestion.num] || textAnswer}
+              value={textAnswer}
               onChange={(e) => setTextAnswer(e.target.value)}
               onInput={(e) => {
                 e.target.style.height = "auto";

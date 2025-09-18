@@ -157,7 +157,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 const VIP = () => {
   const [plans, setPlans] = useState([]);
   const { showLoader, hideLoader, showToast } = useGlobalUI();
-  const { addToCartServer, loading: cartLoading } = useCart();
+  const { addToCart, loading: cartLoading } = useCart();
   const [loading, setLoading] = useState(false);
 
   const didFetchVIP = useRef(false);
@@ -227,12 +227,9 @@ const VIP = () => {
       data: {
         id: String(plan.id),
         count: 1,
+        amount: plan.priceValue ?? undefined,
       },
     };
-
-    if (typeof plan.priceValue !== "undefined" && plan.priceValue !== null) {
-      payload.data.amount = plan.priceValue;
-    }
 
     setLoading(true);
     showLoader?.("در حال ارسال درخواست خرید...");
@@ -247,24 +244,25 @@ const VIP = () => {
         body: JSON.stringify(payload),
       });
 
-      const text = await res.text();
-      let json = null;
-      try {
-        json = JSON.parse(text);
-      } catch {}
+      const result = await res.json();
 
       if (!res.ok) {
-        const devMsgs = json?.devMessages;
         showToast(
-          devMsgs?.join("\n") ||
-            json?.message ||
-            `خطا در ارسال (HTTP ${res.status})`,
+          result?.message || `خطا در ارسال (HTTP ${res.status})`,
           "danger",
         );
         return;
       }
 
-      showToast("درخواست خرید با موفقیت ارسال شد.", "success");
+      // ✅ اینجا cart رو توی context آپدیت کن
+      await addToCart({
+        id: String(plan.id),
+        quantity: 1,
+        amount: plan.priceValue,
+        handlerId: plan.handlerId,
+      });
+
+      showToast("بسته به سبد خرید اضافه شد.", "success");
     } catch (err) {
       console.error("Buy error:", err);
       showToast("خطا در ارتباط با سرور. دوباره تلاش کنید.", "danger");

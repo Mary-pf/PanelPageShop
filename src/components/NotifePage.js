@@ -8,7 +8,6 @@ import { AiFillHome } from "react-icons/ai";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
-
 const iconPathMap = (icon) => `/images/${icon}.png`;
 const defaultIconPath = "/images/info.png";
 
@@ -26,10 +25,9 @@ export default function Notification() {
           return;
         }
 
-        const res = await axios.get(
-          `${API_BASE}/auth/notification/`,
-          { headers: { Authorization: `Bearer ${token}` } },
-        );
+        const res = await axios.get(`${API_BASE}/auth/notification/`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
         const data = Array.isArray(res.data?.notifs) ? res.data.notifs : [];
         setNotifications(data);
@@ -87,7 +85,6 @@ export default function Notification() {
     <div>
       <style jsx global>{`
         :root {
-          --ff-sans: "Josefin Sans", sans-serif;
           --base-font: 1.6rem;
           --fw-normal: 400;
           --fw-bold: 700;
@@ -96,7 +93,7 @@ export default function Notification() {
           --clr-white: hsl(0, 0%, 100%);
           --clr-page-bg: hsl(235, 21%, 11%);
           --clr-card-bg: hsl(235, 24%, 19%);
-          --clr-blue: hsl(220, 98%, 61%);
+          --clr-blue: hsla(220, 64%, 6%, 1);
           --clr-gb-2: hsl(234, 39%, 75%);
         }
 
@@ -112,10 +109,9 @@ export default function Notification() {
           padding: 0;
           box-sizing: border-box;
           direction: rtl;
-          font-family: "Markazi Text", serif;
         }
         html {
-          font-size: 62.5%;
+          font-size: 80.5%;
           position: relative;
         }
         html,
@@ -123,11 +119,11 @@ export default function Notification() {
           min-height: 100%;
         }
         body {
-          font: var(--fw-normal) var(--base-font) var(--ff-sans);
           background: linear-gradient(90deg, #2c3e50 0%, #425a72 48%, #84a98c);
           padding-top: 8rem;
           width: min(85%, 54rem);
           margin: auto;
+          font-size: 1.2rem;
         }
 
         ul {
@@ -192,7 +188,7 @@ export default function Notification() {
         header.card h1 {
           color: var(--clr-white);
           font-weight: 700;
-          font-size: calc(var(--base-font) * 2);
+          font-size: calc(var(--base-font) * 3);
         }
 
         .filter-row {
@@ -270,11 +266,11 @@ export default function Notification() {
         <ul className="todos">
           {filteredNotifications.length === 0 ? (
             <li className="card read">
-              <p className="item">نوتیفی در این دسته نیست</p>
+              <p className="item pe-5">نوتیفی در این دسته نیست</p>
             </li>
           ) : (
             filteredNotifications.map((n) => {
-              const iconPath = iconPathMap(n.icon) //|| defaultIconPath;
+              const iconPath = iconPathMap(n.icon); //|| defaultIconPath;
               return (
                 <li
                   key={n.id}

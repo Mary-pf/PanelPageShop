@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useEffect, useState } from "react";
 import { Form, Card, Button } from "react-bootstrap";
@@ -6,7 +6,7 @@ import { PencilSquare, CheckCircle, XCircle } from "react-bootstrap-icons";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { AiFillHome } from "react-icons/ai";
-import { useAuth } from "@/context/AuthContext";
+import { useUser } from "@/context/UserContext";
 import { useLoading } from "@/context/LoadingContext";
 import Swal from "sweetalert2";
 
@@ -14,7 +14,8 @@ const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
 const UserSettings = () => {
   const router = useRouter();
-  const { user, setUser } = useAuth();
+  const { user, setUser } = useUser();
+  // const { user, setUser } = useAuth();
   const [clinicId, setClinicId] = useState("");
   const [userName, setUserName] = useState("");
   const [address, setAddress] = useState("");
@@ -64,11 +65,12 @@ const UserSettings = () => {
         });
 
         // آپدیت context
-        setUser({
-          name: data.name || "",
-          category: Number(data.category || 0),
-          address: data.address || null,
-        });
+        setUser((prev) => ({
+          ...prev,
+          name: userName,
+          category: Number(clinicId),
+          address,
+        }));
       } catch (error) {
         console.error("خطا در دریافت اطلاعات کاربر:", error);
       }
@@ -92,13 +94,10 @@ const UserSettings = () => {
         address: address || null,
       };
 
-      const response = await axios.put(
-        `${API_BASE}/auth`,
-        payload,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const response = await axios.put(`${API_BASE}/auth`, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-    
       if (response.status === 200 || response.status === 201) {
         setInitialData({ clinicId, userName, address });
         setUser({ name: userName, category: Number(clinicId), address });
@@ -108,7 +107,7 @@ const UserSettings = () => {
           title: "موفقیت",
           text: "تغییرات با موفقیت ذخیره شد.",
           confirmButtonText: "تأیید",
-          confirmButtonColor: "#28a745"
+          confirmButtonColor: "#28a745",
         });
       } else {
         Swal.fire({
@@ -116,20 +115,23 @@ const UserSettings = () => {
           title: "خطا",
           text: "خطا در ذخیره اطلاعات، لطفاً دوباره تلاش کنید.",
           confirmButtonText: "تأیید",
-          confirmButtonColor: "#dc3545"
+          confirmButtonColor: "#dc3545",
         });
       }
     } catch (error) {
-      console.error("خطا در ذخیره اطلاعات:", error.response?.data || error.message);
+      console.error(
+        "خطا در ذخیره اطلاعات:",
+        error.response?.data || error.message,
+      );
       Swal.fire({
         icon: "error",
         title: "خطا",
         text: error.response?.data?.detail || "خطا در ذخیره اطلاعات",
         confirmButtonText: "تأیید",
-        confirmButtonColor: "#dc3545"
+        confirmButtonColor: "#dc3545",
       });
     }
-    }
+  };
 
   const handleCancel = () => {
     setClinicId(initialData.clinicId);
@@ -140,11 +142,14 @@ const UserSettings = () => {
 
   const handleGoHome = () => {
     // قبل از رفتن به داشبورد، context user آپدیت شود
-    setUser((prev) => prev || {
-      name: userName,
-      category: Number(clinicId),
-      address: address || null,
-    });
+    setUser(
+      (prev) =>
+        prev || {
+          name: userName,
+          category: Number(clinicId),
+          address: address || null,
+        },
+    );
     router.replace("/"); // replace به جای push برای جلوگیری از history اضافه
   };
 
