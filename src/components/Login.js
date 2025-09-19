@@ -150,25 +150,13 @@ const Login = () => {
     if (step === 1) document.querySelector('input[name="phone"]')?.focus();
   }, [step]);
 
-  const handleCodeInputChange = (
-    e,
-    index,
-    values,
-    setFieldValue,
-    submitForm,
-  ) => {
+  // مدیریت تغییر در OTP
+  const handleCodeInputChange = (e, index, values, setFieldValue) => {
     const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
     setFieldValue(`code[${index}]`, val);
     setCodeError("");
 
     if (val && index > 0) codeInputsRef.current[index - 1]?.focus();
-
-    // ✅ وقتی همه ۵ رقم پر شدند → خودکار submit
-    const filledCode = [...values.code];
-    filledCode[index] = val;
-    if (filledCode.every((digit) => digit && digit.length === 1)) {
-      setTimeout(() => submitForm(), 150);
-    }
   };
 
   const handleKeyDown = (e, index, values) => {
@@ -247,7 +235,6 @@ const Login = () => {
                                     idx,
                                     values,
                                     setFieldValue,
-                                    submitForm,
                                   )
                                 }
                                 inputMode="numeric"
@@ -263,9 +250,6 @@ const Login = () => {
                                   textAlign: "center",
                                   direction: "rtl",
                                 }}
-                                autoComplete={
-                                  idx === 0 ? "one-time-code" : "off"
-                                } // ✅ فقط روی اولین فیلد
                               />
                             ))}
                           </div>
