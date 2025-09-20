@@ -110,7 +110,7 @@ const paginateSize = Number(process.env.NEXT_PUBLIC_PAGINATION_PAGE_SIZE) || 30;
 const MyCourses = () => {
   const router = useRouter();
   const [records, setRecords] = useState([]);
-
+  const [searchInput, setSearchInput] = useState("");
   const [noTestsAlertShown, setNoTestsAlertShown] = useState(false);
   const [boughtTests, setBoughtTests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -150,6 +150,25 @@ const MyCourses = () => {
     }
   };
 
+  // هندل تغییر مقدار اینپوت
+  const handleSearchInputChange = (e) => {
+    setSearchInput(e.target.value);
+  };
+
+  // هندل سرچ روی دکمه یا Enter
+  const handleSearch = () => {
+    setFilters((prev) => ({ ...prev, q: searchInput }));
+    fetchBoughtTests();
+  };
+
+  // هندل فشردن Enter
+  const handleSearchKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSearch();
+    }
+  };
+  
   // تابع جدید برای نمایش مودال اطلاعات آزمون‌دهنده
   const showProfileDetailsModal = (profile) => {
     if (!profile) return;
@@ -811,9 +830,9 @@ const MyCourses = () => {
                 <input
                   type="text"
                   name="q"
-                  value={filters.q}
-                  onChange={handleFilterChange}
-                  onKeyDown={handleKeyDown}
+                  value={searchInput}
+                  onChange={handleSearchInputChange}
+                  onKeyDown={handleSearchKeyDown}
                   placeholder="جستجو بر اساس عنوان آزمون"
                   className="form-control pe-5"
                   style={{

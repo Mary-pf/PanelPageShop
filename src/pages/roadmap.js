@@ -104,10 +104,9 @@ const intervalRef = useRef(null);
   const waitingminutes = 5;
 
 const startCountdown = () => {
-  // اگر تایمر قبلی فعال است، آن را متوقف کن
   if (intervalRef.current) clearInterval(intervalRef.current);
 
-  setTimeLeft(waitingminutes * 60); // 10 دقیقه = 600 ثانیه
+  setTimeLeft(waitingminutes * 60);
 };
 
 useEffect(() => {
