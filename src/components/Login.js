@@ -24,8 +24,12 @@ const Login = () => {
   const [codeError, setCodeError] = useState("");
 
   const codeInputsRef = useRef([]);
+  const setFieldValueRef = useRef(null);
+  const submitFormRef = useRef(null);
+  const otpAbortControllerRef = useRef(null);
 
-  // تبدیل اعداد فارسی به انگلیسی
+ const LOG = (...args) => console.log("[OTP]", ...args);
+ 
   const toEnglishDigits = (input) => {
     if (!input) return input;
     return input
@@ -149,6 +153,101 @@ const Login = () => {
   useEffect(() => {
     if (step === 1) document.querySelector('input[name="phone"]')?.focus();
   }, [step]);
+
+  const attemptAutoFillOTP = async () => {
+    LOG("attemptAutoFillOTP called");
+    if (otpAbortControllerRef.current) {
+      try {
+          LOG("aborting previous otp controller");
+        otpAbortControllerRef.current.abort();
+        LOG("abort error:", e);
+      } catch {}
+    }
+    const controller = new AbortController();
+    otpAbortControllerRef.current = controller;
+
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.credentials &&
+      typeof navigator.credentials.get === "function"
+    ) {
+      try {
+         LOG("calling navigator.credentials.get for otp ...");
+        const promise = navigator.credentials.get({
+          otp: { transport: ["sms"] },
+          signal: controller.signal,
+        });
+
+        const timeout = new Promise((_, rej) =>
+          setTimeout(() => rej(new Error("otp-timeout")), 60000),
+        );
+
+        const credential = await Promise.race([promise, timeout]);
+         LOG("navigator.credentials.get resolved:", credential);
+        const content = credential?.code || credential?.otp || "";
+
+        const match = (content || "").match(/(\d{5})/);
+        if (match) {
+          const code = match[1];
+          const digits = code.split("");
+          if (setFieldValueRef.current) {
+            for (let i = 0; i < 5; i++) {
+              setFieldValueRef.current(`code[${i}]`, digits[i] || "");
+            }
+            // فوکوس روی آخرین و سپس سابمیت
+            codeInputsRef.current[4]?.focus();
+            setTimeout(() => {
+              submitFormRef.current?.();
+            }, 300);
+            return;
+          }
+        }
+      } catch (err) {
+        // ignore
+      }
+    }
+  };
+
+
+  useEffect(() => {
+      if (step === 2) {
+        attemptAutoFillOTP();
+      } else {
+        if (otpAbortControllerRef.current) {
+          try {
+            otpAbortControllerRef.current.abort();
+          } catch {}
+          otpAbortControllerRef.current = null;
+        }
+      }
+      return () => {
+        if (otpAbortControllerRef.current) {
+          try {
+            otpAbortControllerRef.current.abort();
+          } catch {}
+        }
+      };
+    }, [step]);
+  
+    // ---------- PASTE HANDLER ----------
+    useEffect(() => {
+      const onPaste = (e) => {
+        const text = e.clipboardData?.getData("text") || "";
+        const match = text.match(/(\d{5})/);
+        if (match && setFieldValueRef.current) {
+          const digits = match[1].split("");
+          for (let i = 0; i < 5; i++) {
+            setFieldValueRef.current(`code[${i}]`, digits[i] || "");
+          }
+          setTimeout(() => {
+            submitFormRef.current?.();
+          }, 200);
+        }
+      };
+  
+      document.addEventListener("paste", onPaste);
+      return () => document.removeEventListener("paste", onPaste);
+    }, []);
 
   // مدیریت تغییر در OTP
   const handleCodeInputChange = (e, index, values, setFieldValue) => {
