@@ -92,7 +92,7 @@ export default function InfographicPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const recordToken = searchParams.get("token");
-const [timeLeft, setTimeLeft] = useState(null); // ثانیه‌ها
+const [timeLeft, setTimeLeft] = useState(null);
 const intervalRef = useRef(null);
   const [roadmapData, setRoadmapData] = useState(null);
   const [tests, setTests] = useState([]);
@@ -101,7 +101,7 @@ const intervalRef = useRef(null);
 
   const footprintRef = useRef(null);
   const containerRef = useRef(null);
-  const waitingminutes = 10;
+  const waitingminutes = 5;
 
 const startCountdown = () => {
   // اگر تایمر قبلی فعال است، آن را متوقف کن
@@ -574,20 +574,34 @@ const formatTime = (seconds) => {
 
       {tests.length > 0 && tests.every((t) => t.is_finished) && (
         <div style={{ textAlign: "center", marginTop: "40px" }}>
-          <button
-            className="glass-button btn btn-success"
-            style={{
-              width: "220px",
-              fontSize: "18px",
-              padding: "10px 20px",
-              cursor: "pointer",
-            }}
-            onClick={() => {
-              router.push(`pages/result-generator/${recordToken}/`);
-            }}
-          >
-            تولید گزارش هوش مصنوعی
-          </button>
+          {roadmapData?.is_finished ? (
+            // گزارش آماده است
+            <button
+              className="glass-button btn btn-primary"
+              style={{
+                width: "220px",
+                fontSize: "18px",
+                padding: "10px 20px",
+                cursor: "pointer",
+              }}
+              onClick={() => router.push(roadmapData.result_url)}
+            >
+              مشاهده گزارش
+            </button>
+          ) : (
+            <button
+              className="glass-button btn btn-success"
+              style={{
+                width: "220px",
+                fontSize: "18px",
+                padding: "10px 20px",
+                cursor: "pointer",
+              }}
+              onClick={() => router.push(`/result-generator/${recordToken}`)}
+            >
+              تولید گزارش هوش مصنوعی
+            </button>
+          )}
         </div>
       )}
     </>
