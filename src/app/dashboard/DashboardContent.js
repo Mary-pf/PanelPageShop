@@ -313,7 +313,7 @@ const DashboardContent = ({
         >
           <div className="d-flex justify-content-center mb-4">
             <div
-              className="mb-4 px-4 py-3 rounded-4 text-center mx-auto"
+              className="mb-4 px-4 py-2 rounded-4 text-center mx-auto"
               style={{
                 background: darkMode ? "#1f2937" : "rgb(240, 244, 239)",
                 // borderLeft: `5px solid ${accentColor}`,
@@ -332,9 +332,21 @@ const DashboardContent = ({
                 }}
               >
                 گزارش کامل و لحظه‌ای عملکرد شما
-              </h4>
+              </h4>      
+<hr />
             </div>
           </div>
+          <h6
+            className="my-3"
+            style={{
+              fontWeight: "bolder",
+              color: accentColor,
+              textAlign: "center",
+              fontSize: "1.4rem",
+            }}
+          >
+            امتیازهای موثر بر ارجاع
+          </h6>
 
           <div className="row mb-4 gx-4">
             <div className="col-lg-12">
@@ -343,37 +355,37 @@ const DashboardContent = ({
                   <InfoCardAdvanced
                     index={1}
                     icon={<GiTwoCoins />}
-                    title=" درآمد از تست‌ها"
-                    value={500000}
-                    subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
+                    title="امتیاز رضایت مراجعان"
+                    value="۶ از ۱۰"
+                    subtitle="میانگین امتیازدهی مراجعان  در ۳۰ روز"
                     darkMode={darkMode}
                     animateValue={true}
-                    showCurrency={true}
+                    // showCurrency={true}
                   />
                 </div>
                 <div className="col-md-4">
                   <InfoCardAdvanced
                     index={0}
                     icon={<FaUsers />}
-                    title="درآمد از مراجعین"
-                    subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
-                    value={1200000}
+                    title="امتیاز دعوت همکاران"
+                    subtitle="براساس تعداد همکاران دعوت شده توسط شما"
+                    value="۱۸ از ۲۰"
                     // changePercent={8.5}
                     isIncrease={true}
                     darkMode={darkMode}
-                    animateValue={true}
-                    showCurrency={true}
+                    // animateValue={true}
+                    // showCurrency={true}
                   />
                 </div>
                 <div className="col-md-4">
                   <InfoCardAdvanced
                     index={1}
                     icon={<FaGift />}
-                    title="باقی‌مانده اشتراک"
-                    value="۱۵ روز"
-                    isProgress
+                    title="امتیاز رشد"
+                    value="۶۸٪"
+                    // isProgress
                     percent={60}
-                    subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
+                    subtitle="میزان رشد فعالیت شما در پنل"
                     //   isIncrease={true}
                     darkMode={darkMode}
                   />
@@ -414,7 +426,7 @@ const DashboardContent = ({
                     //   isIncrease={true}
                     darkMode={darkMode}
                   /> */}
-                  {/* <InfoCard icon={<FaCalendarAlt />} title="تقویم کاری" value="مشاهده" isClickable onClick={() => setShowCalendarModal(true)} darkMode={darkMode} /> */}
+                {/* <InfoCard icon={<FaCalendarAlt />} title="تقویم کاری" value="مشاهده" isClickable onClick={() => setShowCalendarModal(true)} darkMode={darkMode} /> */}
                 {/* </div> */}
               </div>
             </div>
@@ -435,6 +447,17 @@ const DashboardContent = ({
             </div> */}
           </div>
 
+          <h6
+            className="my-3"
+            style={{
+              fontWeight: "bolder",
+              color: accentColor,
+              textAlign: "center",
+              fontSize: "1.4rem",
+            }}
+          >
+            نمودارهای خلاصه عملکرد
+          </h6>
           <div className="row mb-4 gx-4">
             {/* ستون اول: دو کارت + نمودار دایره‌ای */}
             <div className="col-md-6">
@@ -465,7 +488,7 @@ const DashboardContent = ({
                         paddingBottom: "0.5rem",
                       }}
                     >
-                      📊 نمودار درآمد ماهانه
+                      📊 آزمون‌های تکمیل شده در 3 ماه اخیر
                     </h5>
 
                     <Chart
@@ -595,7 +618,7 @@ const DashboardContent = ({
                         paddingBottom: "0.5rem",
                       }}
                     >
-                      📊 نمودار درآمد ماهانه
+                      📊 نقشه شناخت‌های تکمیل شده در 3 ماه اخیر
                     </h5>
 
                     <Chart
@@ -731,7 +754,7 @@ const DashboardContent = ({
             </div> */}
           </div>
         </div>
-        {/* <div
+        <div
           style={{
             position: "absolute",
             top: "20%",
@@ -778,7 +801,7 @@ const DashboardContent = ({
             ></path>
           </svg>
           در نوار بالا کلیک کنید تا سایر قابلیت‌های پنل را مشاهده بکنید.
-        </div> */}
+        </div>
       </div>
 
       {/* <Modal
