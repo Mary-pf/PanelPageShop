@@ -687,17 +687,25 @@ const MyRoadmaps = () => {
           خرید اشتراک ویژه
         </button>
       );
-    } else {
+    } else if (test.status === "در حال پردازش") {
       return (
         <button
-          className="btn btn-danger btn-sm"
+          className="btn btn-info btn-sm d-flex align-items-center justify-content-center gap-2"
           disabled
-          style={{ width: "100px" }}
+          style={{ minWidth: "130px" }}
         >
-          پایان اشتراک
+          <div
+            className="spinner-border spinner-border-sm text-light"
+            role="status"
+          >
+            <span className="visually-hidden">Loading...</span>
+          </div>
+          در حال پردازش
         </button>
       );
     }
+
+
   };
 
   if (loading)
