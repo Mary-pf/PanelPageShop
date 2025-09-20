@@ -230,28 +230,32 @@ const Login = () => {
     }, [step]);
   
     // ---------- PASTE HANDLER ----------
-    useEffect(() => {
-      const onPaste = (e) => {
-        const text = e.clipboardData?.getData("text") || "";
-        const match = text.match(/(\d{5})/);
-        if (match && setFieldValueRef.current) {
-          const digits = code.split("").reverse(); // ← برعکس کن
-          if (setFieldValueRef.current) {
-            for (let i = 0; i < 5; i++) {
-              setFieldValueRef.current(`code[${i}]`, digits[i] || "");
-            }
-            codeInputsRef.current[0]?.focus(); // چون جهت راست‌به‌چپه، فوکوس بذار روی اولین
-            setTimeout(() => {
-              submitFormRef.current?.();
-            }, 300);
-          }
+useEffect(() => {
+  const onPaste = (e) => {
+    const text = e.clipboardData?.getData("text") || "";
+    const match = text.match(/(\d{5})/);
+    if (match && setFieldValueRef.current) {
+     const digits = code.split(""); // کدی که از SMS اومده
+     if (setFieldValueRef.current) {
+       for (let i = 0; i < 5; i++) {
+         const targetIndex = 4 - i; // ← پر کردن از راست به چپ
+         setFieldValueRef.current(`code[${targetIndex}]`, digits[i] || "");
+       }
 
-        }
-      };
-  
-      document.addEventListener("paste", onPaste);
-      return () => document.removeEventListener("paste", onPaste);
-    }, []);
+       // فوکوس بذار روی اولین خونه سمت چپ
+       codeInputsRef.current[0]?.focus();
+
+       setTimeout(() => {
+         submitFormRef.current?.();
+       }, 300);
+     }
+
+    }
+  };
+
+  document.addEventListener("paste", onPaste);
+  return () => document.removeEventListener("paste", onPaste);
+}, []);
 
   // مدیریت تغییر در OTP
   const handleCodeInputChange = (e, index, values, setFieldValue) => {
