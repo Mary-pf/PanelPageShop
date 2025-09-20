@@ -337,9 +337,9 @@ const DashboardContent = ({
           </div>
 
           <div className="row mb-4 gx-4">
-            <div className="col-lg-8">
+            <div className="col-lg-12">
               <div className="row gx-3">
-                <div className="col-md-6">
+                <div className="col-md-4">
                   <InfoCardAdvanced
                     index={1}
                     icon={<GiTwoCoins />}
@@ -351,33 +351,21 @@ const DashboardContent = ({
                     showCurrency={true}
                   />
                 </div>
-                <div className="col-md-6">
+                <div className="col-md-4">
                   <InfoCardAdvanced
                     index={0}
                     icon={<FaUsers />}
                     title="درآمد از مراجعین"
                     subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
                     value={1200000}
-                    changePercent={8.5}
+                    // changePercent={8.5}
                     isIncrease={true}
                     darkMode={darkMode}
                     animateValue={true}
                     showCurrency={true}
                   />
                 </div>
-
-                <div className="col-md-6">
-                  <InfoCardAdvanced
-                    index={0}
-                    icon={<FaUser />}
-                    title="تعداد مراجعین در ماه"
-                    value="۱۵ نفر"
-                    subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
-                    isIncrease={true}
-                    darkMode={darkMode}
-                  />
-                </div>
-                <div className="col-md-6">
+                <div className="col-md-4">
                   <InfoCardAdvanced
                     index={1}
                     icon={<FaGift />}
@@ -390,7 +378,20 @@ const DashboardContent = ({
                     darkMode={darkMode}
                   />
                 </div>
-                <div className="col-md-6">
+                {/* <div className="col-md-4">
+                  <InfoCardAdvanced
+                    index={1}
+                    icon={<FaGift />}
+                    title="باقی‌مانده اشتراک"
+                    value="۱۵ روز"
+                    isProgress
+                    percent={60}
+                    subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
+                    //   isIncrease={true}
+                    darkMode={darkMode}
+                  />
+                </div>
+                <div className="col-md-4">
                   <InfoCardAdvanced
                     index={1}
                     icon={<FaRedo />}
@@ -401,7 +402,7 @@ const DashboardContent = ({
                     darkMode={darkMode}
                   />
                 </div>
-                <div className="col-md-6">
+                <div className="col-md-4">
                   <InfoCardAdvanced
                     index={0}
                     icon={<FaCalendarAlt />}
@@ -412,12 +413,12 @@ const DashboardContent = ({
                     subtitle="افزایش ۸.۵٪ نسبت به ماه گذشته"
                     //   isIncrease={true}
                     darkMode={darkMode}
-                  />
+                  /> */}
                   {/* <InfoCard icon={<FaCalendarAlt />} title="تقویم کاری" value="مشاهده" isClickable onClick={() => setShowCalendarModal(true)} darkMode={darkMode} /> */}
-                </div>
+                {/* </div> */}
               </div>
             </div>
-            <div className="col-lg-4 d-flex justify-content-center align-items-start">
+            {/* <div className="col-lg-4 d-flex justify-content-center align-items-start">
               <div
                 className="card rounded-4 p-3 shadow-sm"
                 style={{
@@ -431,7 +432,7 @@ const DashboardContent = ({
                 </h5>
                 <DonutChartWithLegend darkMode={darkMode} />
               </div>
-            </div>
+            </div> */}
           </div>
 
           <div className="row mb-4 gx-4">
@@ -566,9 +567,139 @@ const DashboardContent = ({
                 </div>
               </div>
             </div>
+            <div className="col-md-6">
+              <div className="row gy-3">
+                {/* 📊 نمودار دایره‌ای کوچیک */}
+                <div className="col-12">
+                  <div
+                    className="card shadow-sm rounded-4 p-4"
+                    style={{
+                      background: darkMode
+                        ? "linear-gradient(145deg, #0f172a, #1e293b)"
+                        : "linear-gradient(145deg, #f8fafc, #e2e8f0)",
+                      boxShadow: darkMode
+                        ? "8px 8px 20px #0b1120, -8px -8px 20px #1c2a3a"
+                        : "8px 8px 20px #cbd5e1, -8px -8px 20px #ffffff",
+                      border: "1px solid",
+                      borderColor: darkMode ? "#1e293b" : "#d1d5db",
+                      transition: "all 0.4s ease",
+                    }}
+                  >
+                    <h5
+                      className="mb-4 fw-bold text-center"
+                      style={{
+                        color: accentColor,
+                        fontSize: "1.3rem",
+                        textShadow: `1px 1px 2px ${accentColor}55`,
+                        borderBottom: `2px dashed ${accentColor}`,
+                        paddingBottom: "0.5rem",
+                      }}
+                    >
+                      📊 نمودار درآمد ماهانه
+                    </h5>
+
+                    <Chart
+                      options={{
+                        chart: {
+                          id: "income-chart",
+                          toolbar: { show: false },
+                          background: "transparent",
+                          zoom: { enabled: false },
+                        },
+                        xaxis: {
+                          categories: ["فروردین", "اردیبهشت", "خرداد", "تیر"],
+                          labels: {
+                            style: {
+                              colors: darkMode ? "#cbd5e1" : "#5e5e5e",
+                              fontWeight: "bold",
+                              fontSize: "13px",
+                            },
+                          },
+                          axisTicks: { show: false },
+                          axisBorder: {
+                            color: darkMode ? "#475569" : "#c3c6c5",
+                          },
+                        },
+                        yaxis: {
+                          labels: {
+                            style: {
+                              colors: darkMode ? "#cbd5e1" : "#5e5e5e",
+                              fontWeight: 500,
+                              fontSize: "13px",
+                            },
+                          },
+                        },
+                        stroke: {
+                          curve: "smooth",
+                          width: 3,
+                        },
+                        fill: {
+                          type: "gradient",
+                          gradient: {
+                            shadeIntensity: 1,
+                            opacityFrom: 0.6,
+                            opacityTo: 0.1,
+                            stops: [0, 90, 100],
+                            colorStops: darkMode
+                              ? [
+                                  { offset: 0, color: "#7c3aed", opacity: 0.6 },
+                                  {
+                                    offset: 100,
+                                    color: "#6366f1",
+                                    opacity: 0.1,
+                                  },
+                                ]
+                              : [
+                                  { offset: 0, color: "#84a98c", opacity: 0.6 },
+                                  {
+                                    offset: 100,
+                                    color: "#cad2c5",
+                                    opacity: 0.1,
+                                  },
+                                ],
+                          },
+                        },
+                        colors: darkMode ? ["#8b5cf6"] : ["#52796f"],
+                        grid: {
+                          borderColor: darkMode ? "#334155" : "#e0e4dc",
+                          strokeDashArray: 5,
+                          xaxis: { lines: { show: false } },
+                          yaxis: { lines: { show: true } },
+                        },
+                        tooltip: {
+                          theme: darkMode ? "dark" : "light",
+                          style: {
+                            fontSize: "13px",
+                            fontWeight: "bold",
+                          },
+                          marker: {
+                            show: true,
+                            fillColors: darkMode ? ["#8b5cf6"] : ["#84a98c"],
+                          },
+                        },
+                        markers: {
+                          size: 4,
+                          colors: ["white"],
+                          strokeColors: darkMode ? "#8b5cf6" : "#52796f",
+                          strokeWidth: 3,
+                        },
+                      }}
+                      series={[
+                        {
+                          name: "درآمد",
+                          data: [400, 700, 1000, 900],
+                        },
+                      ]}
+                      type="area"
+                      height={350}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
 
             {/* ستون دوم: سه کارت زیر هم */}
-            <div className="col-md-6">
+            {/* <div className="col-md-6">
               <div className="row gy-3">
                 <div className="col-12">
                   <InfoCard
@@ -597,10 +728,10 @@ const DashboardContent = ({
                   />
                 </div>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
-        <div
+        {/* <div
           style={{
             position: "absolute",
             top: "20%",
@@ -647,10 +778,10 @@ const DashboardContent = ({
             ></path>
           </svg>
           در نوار بالا کلیک کنید تا سایر قابلیت‌های پنل را مشاهده بکنید.
-        </div>
+        </div> */}
       </div>
 
-      <Modal
+      {/* <Modal
         show={showCalendarModal}
         onHide={() => setShowCalendarModal(false)}
         centered
@@ -696,7 +827,7 @@ const DashboardContent = ({
             بستن
           </Button>
         </Modal.Footer>
-      </Modal>
+      </Modal> */}
     </>
   );
 };

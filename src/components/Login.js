@@ -66,7 +66,7 @@ const Login = () => {
   });
 
   const handleSendCode = async (values, actions) => {
-    setCodeError(""); // ← پاک کردن ارور قبل از ارسال مجدد
+    setCodeError("");
     showLoader("در حال ارسال کد...");
     try {
       const englishPhone = toEnglishDigits(values.phone);
@@ -235,13 +235,17 @@ const Login = () => {
         const text = e.clipboardData?.getData("text") || "";
         const match = text.match(/(\d{5})/);
         if (match && setFieldValueRef.current) {
-          const digits = match[1].split("");
-          for (let i = 0; i < 5; i++) {
-            setFieldValueRef.current(`code[${i}]`, digits[i] || "");
+          const digits = code.split("").reverse(); // ← برعکس کن
+          if (setFieldValueRef.current) {
+            for (let i = 0; i < 5; i++) {
+              setFieldValueRef.current(`code[${i}]`, digits[i] || "");
+            }
+            codeInputsRef.current[0]?.focus(); // چون جهت راست‌به‌چپه، فوکوس بذار روی اولین
+            setTimeout(() => {
+              submitFormRef.current?.();
+            }, 300);
           }
-          setTimeout(() => {
-            submitFormRef.current?.();
-          }, 200);
+
         }
       };
   
