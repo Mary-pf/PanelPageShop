@@ -225,7 +225,7 @@ function InfoCardAdvanced({
             </p>
           )}
           <div className="d-flex align-items-center gap-2">
-            <div className="fw-extrabold" style={{ color: textColor }}>
+            <div dir="ltr" className="fw-extrabold" style={{ color: textColor }}>
               {displayValue}{" "}
               {showCurrency && <span style={{ fontSize: "1rem" }}>تومان</span>}
             </div>
@@ -301,7 +301,7 @@ const DashboardContent = ({
   
     const renderPoints = (points, isPercent = false) => {
 if (points === null) return "امتیازی ثبت نشده است";
-const value = isPercent ? `${points}% از 100`: points;
+const value = isPercent ? `${points}% `: points;
 
 return(
   <span style={{color:points <0 ? "red" : "inherit"}}>{value}</span>
@@ -383,7 +383,7 @@ return (
               icon={<FaChartLine />}
               title="امتیاز رشد فعالیت"
               subtitle="میزان رشد فعالیت شما در پنل"
-              value={renderPoints(data.activityGrowthPoints)}
+              value={renderPoints(data.activityGrowthPoints, true)}
             />
           </div>
           <div className="col-md-4">

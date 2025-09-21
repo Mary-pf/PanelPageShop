@@ -9,7 +9,7 @@ export default function TimerPage() {
   const router = useRouter();
   const { recordToken } = useParams();
   const token = recordToken;
-  const [timeLeft, setTimeLeft] = useState(5 * 60);
+  const [timeLeft, setTimeLeft] = useState(10 * 60);
 
   useEffect(() => {
     if (timeLeft <= 0) {
