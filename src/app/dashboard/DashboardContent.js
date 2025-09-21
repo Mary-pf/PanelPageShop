@@ -321,7 +321,6 @@ return(
       value: data.lastRoadmapsChart.data[i],
     }));
 
-  
 
 return (
   <>

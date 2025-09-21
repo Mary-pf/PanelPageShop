@@ -121,7 +121,7 @@ const MyRoadmaps = () => {
   const [filters, setFilters] = useState({
     q: "",
     filter__profile__is_male: "",
-    filter__status: "",
+    filter__is_finished: "",
     filter__roadmap__id: "",
   });
 
@@ -229,7 +229,7 @@ const MyRoadmaps = () => {
         const isFilterActive =
           filters.q ||
           filters.filter__profile__is_male ||
-          filters.filter__status ||
+          filters.is_finished ||
           filters.filter__roadmap__id;
 
         if (isFilterActive) {
@@ -269,15 +269,26 @@ const MyRoadmaps = () => {
           };
 
           const statusNumber = Number(roadmapItem.status);
-          const statusText = statusTextMap[statusNumber] || "نامشخص";
 
+          // آخرین رکورد تست (در صورتی که وجود داشته باشد)
           const lastTestRecord =
             roadmapItem.test_records?.[roadmapItem.test_records.length - 1];
-          const testStatus = lastTestRecord?.is_finished
-            ? "انجام‌شده"
-            : lastTestRecord
-              ? "در حال انجام"
-              : "در انتظار";
+
+          // تشخیص isFinished: اول از آخرین رکورد، بعد از مقدار roadmapItem (در صورت وجود)
+          const isFinishedFlag =
+            lastTestRecord?.is_finished ?? roadmapItem.is_finished ?? false;
+
+          // اگر آخرین رکورد وجود دارد و is_finished === true، وضعیت را "تمام شده" قرار می‌دهیم
+          // در غیر این صورت به mapping پایه از سرور (statusNumber) برمی‌گردیم
+          const statusText = isFinishedFlag
+            ? "تمام شده"
+            : statusTextMap[statusNumber] || "نامشخص";
+
+          const testStatus = lastTestRecord
+            ? lastTestRecord.is_finished
+              ? "انجام‌شده"
+              : "در حال انجام"
+            : "در انتظار";
 
           const doneDate = lastTestRecord?.submit_on
             ? new Date(lastTestRecord.submit_on).toLocaleDateString("fa-IR")
@@ -308,12 +319,12 @@ const MyRoadmaps = () => {
             image: `/images/${roadmapItem.roadmap?.id || roadmapItem.id}.png`,
             desc: `مناسب برای سنین ${roleProfile?.age ?? "-"} سال`,
             testUrl: roadmapItem.result_url || null,
-            status: statusText,
+            status: statusText, // <-- اینجا وضعیت نهایی قرار می‌گیرد
             smsStatus,
             doneDate,
             expireDate: null,
             authRequired: roadmapItem.auth_required ?? false,
-            isFinished: roadmapItem.is_finished ?? false,
+            isFinished: isFinishedFlag, // <-- مقدار درست isFinished
             inSmsSendingWaitlist: roadmapItem.in_sms_sending_waitlist ?? false,
             roles:
               roadmapItem.roles?.map((r) => ({
@@ -346,6 +357,7 @@ const MyRoadmaps = () => {
           };
         }),
       );
+
 
       const mappedTestsWithSlug = mappedTests.map((item) => {
         return {
@@ -761,7 +773,7 @@ const MyRoadmaps = () => {
                 setFilters({
                   q: "",
                   filter__profile__is_male: "",
-                  filter__status: "",
+                  is_finished: "",
                   filter__roadmap__id: "",
                 });
                 setPage(1);
@@ -783,8 +795,8 @@ const MyRoadmaps = () => {
             </select>
 
             <select
-              name="filter__status"
-              value={filters.filter__status}
+               name="filter__is_finished"
+              value={filters.filter__is_finished}
               onChange={handleFilterChange}
               className="form-select mb-3"
               style={{ borderRadius: "0.7rem" }}
