@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { FaChartLine, FaGift, FaRegHandshake, FaSmile, FaUserFriends } from "react-icons/fa";
+import { FaChartLine, FaGift, FaQuestionCircle, FaRegHandshake, FaSmile, FaUserFriends } from "react-icons/fa";
 import {
   LineChart,
   Line,
@@ -12,6 +12,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import Swal from "sweetalert2";
 import { RiStarLine } from "react-icons/ri";
 
 function InfoCard({
@@ -171,9 +172,18 @@ function InfoCardAdvanced({
     return () => clearInterval(counter);
   }, [value, animateValue]);
 
+    const handleInfoClick = () => {
+      Swal.fire({
+        title: title,
+        html: infoText || "توضیحی موجود نیست",
+        icon: "info",
+        confirmButtonText: "متوجه شدم",
+      });
+    };
+
   return (
     <div
-      className="card p-4 shadow-lg rounded-4 mb-4"
+      className="card p-4 shadow-lg rounded-4 mb-4 position-relative"
       style={{
         background: cardBg,
         color: textColor,
@@ -181,18 +191,20 @@ function InfoCardAdvanced({
         minHeight: 160,
         height: 180,
         transition: "transform 0.3s ease, box-shadow 0.3s ease",
-        cursor: isClickable ? "pointer" : "default",
-      }}
-      onClick={isClickable ? onClick : undefined}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = "translateY(-8px)";
-        e.currentTarget.style.boxShadow = `0 15px 30px ${accentColor}88`;
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = "translateY(0)";
-        e.currentTarget.style.boxShadow = "none";
       }}
     >
+      {/* آیکون راهنما */}
+      <FaQuestionCircle
+        onClick={handleInfoClick}
+        style={{
+          position: "absolute",
+          top: 10,
+          right: 10,
+          cursor: "pointer",
+          color: accentColor,
+          fontSize: "1.3rem",
+        }}
+      />
       <div className="d-flex align-items-center gap-4">
         <div
           className="rounded-circle d-flex justify-content-center align-items-center"
@@ -326,6 +338,16 @@ return(
       value: data.lastRoadmapsChart.data[i],
     }));
 
+    const handleChartInfo = (title, text) => {
+      Swal.fire({
+        title,
+        text,
+        icon: "info",
+        confirmButtonText: "متوجه شدم",
+      });
+    };
+
+
 
 return (
   <>
@@ -338,11 +360,13 @@ return (
       }}
     >
       <div
-        style={{
-          // filter: "blur(5px)",
-          // pointerEvents: "none",
-          // userSelect: "none",
-        }}
+        style={
+          {
+            // filter: "blur(5px)",
+            // pointerEvents: "none",
+            // userSelect: "none",
+          }
+        }
       >
         <div className="d-flex justify-content-center mb-4">
           <div
@@ -389,6 +413,7 @@ return (
               title="امتیاز رشد فعالیت"
               subtitle="میزان رشد فعالیت شما در پنل"
               value={renderPoints(data.activityGrowthPoints, true)}
+              infoText="این امتیاز براساس رشد میزان فعالیت‌های شما در سایت مانند انجام آزمون، استفاده از ابزارها و ... در 7 روز اخیر محاسبه می‌شود."
             />
           </div>
           <div className="col-md-4">
@@ -398,6 +423,7 @@ return (
               title="امتیاز رضایت مراجعان"
               subtitle="میانگین امتیازدهی مراجعان  در ۳۰ روز"
               value={renderPoints(data.patientSatisfactionPoints)}
+              infoText="این امتیاز براساس میانگین امتیازات مراجعان شما در پنل BrainTest به واسطه‌ پیامی که برای آنها ارسال می‌شود (در ۳۰ روز) محاسبه می‌شود."
             />
           </div>
           <div className="col-md-4">
@@ -407,6 +433,7 @@ return (
               title="امتیاز دعوت همکاران"
               subtitle="براساس تعداد همکاران دعوت شده توسط شما"
               value={renderPoints(data.partnerInvitationPoints)}
+              infoText="این امتیاز براساس میزان دعوت شما از همکارانتان به پنل BrainTest محاسبه می‌شود <br/> جهت دریافت راهنمایی برای دعوت همکاری با پشتیبانی ارتباط برقرار کنید."
             />
           </div>
 
@@ -425,12 +452,27 @@ return (
           {/* نمودارها */}
           <div className="col-md-6 mt-4">
             <div className="card p-3">
-              <h5 className="mb-3">آزمون‌های تکمیل شده در 3 ماه اخیر</h5>
+              <FaQuestionCircle
+                onClick={() =>
+                  handleChartInfo("عنوان نمودار", "متن توضیح مخصوص این نمودار")
+                }
+                style={{
+                  position: "absolute",
+                  top: 10,
+                  right: 10,
+                  cursor: "pointer",
+                  color: darkMode ? "#60a5fa" : "#52796f",
+                  fontSize: "1.3rem",
+                }}
+                className="mt-1"
+              />
+
+              <h5 className="mb-3 me-4">آزمون‌های تکمیل شده در 3 ماه اخیر</h5>
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={recordsChartData}>
                   <CartesianGrid stroke="#eee" />
                   <XAxis dataKey="name" />
-                  <YAxis />
+                  <YAxis tick={{ dx: -30 }} />
                   <Tooltip />
                   <Line type="monotone" dataKey="value" stroke="#8884d8" />
                 </LineChart>
@@ -440,12 +482,31 @@ return (
 
           <div className="col-md-6 mt-4">
             <div className="card p-3">
-              <h5 className="mb-3">نقشه شناخت‌های تکمیل شده در 3 ماه اخیر</h5>
+              <FaQuestionCircle
+                onClick={() =>
+                  handleChartInfo(
+                    "نمودار نقشه شناخت",
+                    "این نمودار تعداد نقشه شناخت‌های تکمیل شده توسط شما در ۳ ماه اخیر را نشان می‌دهد.",
+                  )
+                }
+                style={{
+                  position: "absolute",
+                  top: 10,
+                  right: 10,
+                  cursor: "pointer",
+                  color: darkMode ? "#60a5fa" : "#52796f",
+                  fontSize: "1.3rem",
+                }}
+                className="ms-2 mt-1"
+              />
+              <h5 className="mb-3 me-4">
+                نقشه شناخت‌های تکمیل شده در 3 ماه اخیر
+              </h5>
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={roadmapsChartData}>
                   <CartesianGrid stroke="#eee" />
                   <XAxis dataKey="name" />
-                  <YAxis />
+                  <YAxis tick={{ dx: -30 }} />
                   <Tooltip />
                   <Line type="monotone" dataKey="value" stroke="#82ca9d" />
                 </LineChart>
