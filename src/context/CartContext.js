@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useState, useContext, useEffect } from "react";
+import React, { createContext, useState, useContext, useEffect, useRef } from "react";
 import axios from "axios";
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE;
 
@@ -16,50 +16,62 @@ export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // بارگذاری اولیه سبد خرید
+  // نگهداری توکن در یک state تا بتونیم وابستگی‌ها رو درست مدیریت کنیم
+  const [token, setToken] = useState(() =>
+    typeof window !== "undefined" ? localStorage.getItem("loginToken") : null,
+  );
+
+  // ref برای دسترسی به مقدار آخر cart داخل async callbacks
+  const cartRef = useRef(cartItems);
+  useEffect(() => {
+    cartRef.current = cartItems;
+  }, [cartItems]);
+
+  // utility: دیسپچ کردن event برای اطلاع‌رسانی بقیه (یا برای کدهایی که هنوز localStorage میخونن)
+  const emitCartEvent = (items) => {
+    try {
+      window.dispatchEvent(new CustomEvent("cart:updated", { detail: { items } }));
+    } catch (e) {
+      // fallback ساده: ست کردن localStorage
+      try {
+        localStorage.setItem("cart", JSON.stringify(items));
+      } catch (err) {}
+    }
+  };
+
+  // --- بارگذاری اولیه سبد خرید (بسته به وجود توکن)
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const token = localStorage.getItem("loginToken");
+    const fetchCartFromServer = async (currentToken) => {
+      if (!currentToken) {
 
-    if (!token) {
-      // بدون توکن: از localStorage بخون
-      try {
-        const stored = localStorage.getItem("cart");
-        if (stored) setCartItems(JSON.parse(stored));
-        else setCartItems([]);
-      } catch (e) {
-        console.error("خطا در بارگذاری cart از localStorage:", e);
-        setCartItems([]);
+        try {
+          const stored = localStorage.getItem("cart");
+          setCartItems(stored ? JSON.parse(stored) : []);
+        } catch (e) {
+          console.error("خطا در بارگذاری cart از localStorage:", e);
+          setCartItems([]);
+        }
+        return;
       }
-      return;
-    }
 
-    // با توکن: از سرور بگیر و همه دسته‌ها رو ترکیب کن
-    const fetchCartFromServer = async () => {
       setLoading(true);
       try {
         const res = await axios.get(`${API_BASE}/pay/cart/`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: { Authorization: `Bearer ${currentToken}` },
         });
-
-        // *** تغییر اصلی این خط: به جای res.data.products از res.data.cart.details استفاده کردم ***
         const details = res.data.cart?.details || [];
-
-        // *** تغییر در اینجا: به جای چند دسته‌بندی مختلف، مستقیم روی details مپ کردم ***
         const formatted = details.map((item) => ({
           id: String(item.id),
           title: item.title,
           price: item.price,
           quantity: item.count || 1,
-          // *** اینجا productToken را از item.token می‌گیریم ***
           productToken: item.token || null,
           image: item.image || "",
-          // اگر توکن handler_id یا handler_data نداری، مقدار پیشفرض می‌ذاری
           handler_id: item.handler_id || "record",
           handler_data: item.handler_data || {},
         }));
-
         setCartItems(formatted);
       } catch (error) {
         console.error("خطا در دریافت سبد خرید از سرور:", error);
@@ -69,13 +81,12 @@ export const CartProvider = ({ children }) => {
       }
     };
 
-    fetchCartFromServer();
-  }, [typeof window !== "undefined" && localStorage.getItem("loginToken")]);
+    fetchCartFromServer(token);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]); // وقتی token تغییر کنه دوباره لود کن
 
-  // ذخیره localStorage اگر لاگین نیست
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const token = localStorage.getItem("loginToken");
     if (!token) {
       try {
         localStorage.setItem("cart", JSON.stringify(cartItems));
@@ -83,36 +94,39 @@ export const CartProvider = ({ children }) => {
         console.error("خطا در ذخیره‌سازی cart به localStorage:", e);
       }
     }
+    emitCartEvent(cartItems);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartItems]);
 
-  // sync چند تب
+  // listen به storage برای sync بین تب‌ها (برای توکن و cart)
   useEffect(() => {
     const onStorageChange = (e) => {
       if (e.key === "cart") {
         if (e.newValue) setCartItems(JSON.parse(e.newValue));
         else setCartItems([]);
+      } else if (e.key === "loginToken") {
+        setToken(e.newValue);
       }
     };
     window.addEventListener("storage", onStorageChange);
     return () => window.removeEventListener("storage", onStorageChange);
   }, []);
 
-  // افزودن به سبد خرید
+  // helper برای قرار دادن/merge کردن آیتم جدید
   const addToCart = (exam) => {
     setCartItems((prev) => {
       const idStr = String(exam.id);
       const existing = prev.find((item) => item.id === idStr);
 
       if (existing) {
-        // اگر محصول موجود بود، دقیقاً مقدار quantity جدید رو ست کن
         return prev.map((item) =>
-          item.id === idStr ? { ...item, quantity: exam.quantity } : item,
+          item.id === idStr ? { ...item, quantity: exam.quantity ?? item.quantity } : item,
         );
       } else {
         const newExam = {
           ...exam,
           id: idStr,
-          quantity: exam.quantity || 1, // ← اینجا مهمه
+          quantity: exam.quantity || 1,
           handler_id: exam.handler_id || exam.handler || "record",
           handler_data: exam.handler_data || {},
           productToken: exam.token || null,
@@ -122,22 +136,24 @@ export const CartProvider = ({ children }) => {
     });
   };
 
+  // removeFromCart: از روش optimistic update استفاده شده، و در صورت خطای سرور revert می‌کنیم
   const removeFromCart = async (id) => {
-    const product = cartItems.find((item) => item.id === id);
+    const idStr = String(id);
+    const prevSnapshot = cartRef.current;
+    const product = prevSnapshot.find((item) => item.id === idStr);
     if (!product) {
       console.warn("محصول برای حذف یافت نشد");
       return;
     }
 
-    setCartItems((prev) =>
-      prev
-        .map((item) =>
-          item.id === id ? { ...item, quantity: item.quantity - 1 } : item,
-        )
-        .filter((item) => item.quantity > 0),
-    );
 
-    const token = localStorage.getItem("loginToken");
+    const newItems = prevSnapshot
+      .map((item) => (item.id === idStr ? { ...item, quantity: item.quantity - 1 } : item))
+      .filter((item) => item.quantity > 0);
+
+    setCartItems(newItems);
+
+    // اگر لاگین نباشه فقط همون local update کافی بود
     if (!token) {
       console.warn("توکن ورود موجود نیست، فقط محلی آپدیت شد.");
       return;
@@ -152,26 +168,30 @@ export const CartProvider = ({ children }) => {
       await axios.delete(`${API_BASE}/pay/cart/${product.productToken}/`, {
         headers: { Authorization: `Bearer ${token}` },
       });
+      // موفقیت -> کاری نیاز نیست (قبلاً state را آپدیت کردیم)
     } catch (error) {
       console.error("خطا در حذف محصول از سرور:", error);
+      // revert state به snapshot قبلی (یا می‌تونیم از سرور دوباره fetch کنیم)
+      setCartItems(prevSnapshot);
+      // همچنین می‌تونیم کاربر رو اطلاع بدیم
     }
   };
 
-  // آپدیت تعداد محصول همراه با ارسال به سرور
+  // updateQuantity: اگر quantity<=0 حذف کن، در غیر این صورت PUT به سرور (با optimistic update و revert در صورت خطا)
   const updateQuantity = async (id, quantity) => {
-    const product = cartItems.find((item) => item.id === id);
+    const idStr = String(id);
+    const prevSnapshot = cartRef.current;
+    const product = prevSnapshot.find((item) => item.id === idStr);
     if (!product) {
       console.warn("محصول یافت نشد در سبد خرید");
       return;
     }
 
-    const token = localStorage.getItem("loginToken");
-
     if (quantity <= 0) {
-      // از استیت حذف کن
-      setCartItems((prev) => prev.filter((item) => item.id !== id));
+      // حذف از state
+      const filtered = prevSnapshot.filter((i) => i.id !== idStr);
+      setCartItems(filtered);
 
-      // اگر توکن بود از سرور هم حذف کن
       if (token && product.productToken) {
         try {
           await axios.delete(`${API_BASE}/pay/cart/${product.productToken}/`, {
@@ -179,15 +199,15 @@ export const CartProvider = ({ children }) => {
           });
         } catch (error) {
           console.error("خطا در حذف محصول از سرور:", error);
+          setCartItems(prevSnapshot); // revert
         }
       }
-      return; // چون صفر شده، دیگه نیازی به PUT نیست
+      return;
     }
 
-    // اگر بزرگ‌تر از صفر بود:
-    setCartItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, quantity } : item)),
-    );
+    // optimistic update
+    const updated = prevSnapshot.map((item) => (item.id === idStr ? { ...item, quantity } : item));
+    setCartItems(updated);
 
     if (!token) {
       console.warn("توکن ورود موجود نیست، فقط محلی آپدیت شد.");
@@ -200,11 +220,6 @@ export const CartProvider = ({ children }) => {
     }
 
     try {
-      console.log("در حال ارسال به سرور:", {
-        handler_id: product.handler_id,
-        data: { id: product.handler_data?.id || product.id, count: quantity },
-      });
-
       await axios.put(
         `${API_BASE}/pay/cart/${product.productToken}/`,
         {
@@ -217,19 +232,17 @@ export const CartProvider = ({ children }) => {
       );
     } catch (error) {
       console.error("خطا در آپدیت تعداد محصول:", error);
+      setCartItems(prevSnapshot); // revert در صورت خطا
     }
   };
 
-  // پاک کردن کل سبد
   const clearCart = () => {
     setCartItems([]);
+    // اگر توکن هست میشه endpoint پاکسازی سرور رو هم صدا زد (در صورت وجود API)
   };
 
-  // جمع کل قیمت
-  const totalPrice = cartItems.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
-  );
+  const totalPrice = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const count = cartItems.reduce((s, i) => s + (i.quantity || 0), 0);
 
   return (
     <CartContext.Provider
@@ -241,6 +254,8 @@ export const CartProvider = ({ children }) => {
         clearCart,
         totalPrice,
         loading,
+        count,
+        setToken, // در صورت نیاز (مثلاً بعد از لاگین/لاگ‌اوت) می‌توانید توکن را ست کنید
       }}
     >
       {children}
