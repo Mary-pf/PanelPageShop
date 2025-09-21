@@ -118,11 +118,12 @@ function InfoCardAdvanced({
   index = 0,
   animateValue = false,
   showCurrency = false,
+  infoText,
 }) {
-  // تعریف رنگ پس‌زمینه یکی در میون برای لایت مود
+
   const lightBgColors = [
     "linear-gradient(135deg,  #7d9e84eb 0%, #dbe2d7ff 100%)",
-    "linear-gradient(135deg, #f3f8f5ff 0%, #ffffff 100%)", // رنگ دوم متفاوت
+    "linear-gradient(135deg, #f3f8f5ff 0%, #ffffff 100%)",
   ];
 
   // در حالت تیره همچنان همان گرادیانت قبلی باشد
@@ -225,7 +226,11 @@ function InfoCardAdvanced({
             </p>
           )}
           <div className="d-flex align-items-center gap-2">
-            <div dir="ltr" className="fw-extrabold" style={{ color: textColor }}>
+            <div
+              dir="ltr"
+              className="fw-extrabold"
+              style={{ color: textColor }}
+            >
               {displayValue}{" "}
               {showCurrency && <span style={{ fontSize: "1rem" }}>تومان</span>}
             </div>
