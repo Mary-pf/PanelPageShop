@@ -235,11 +235,11 @@ useEffect(() => {
     const text = e.clipboardData?.getData("text") || "";
     const match = text.match(/(\d{5})/); // گرفتن کد ۵ رقمی
     if (match && setFieldValueRef.current) {
-      const code = match[1]; // این خط رو اضافه کن
+      const code = match[4];
       const digits = code.split("");
 
       for (let i = 0; i < 5; i++) {
-        const targetIndex = 4 - i; // پر کردن از راست به چپ
+        const targetIndex = 4 - i;
         setFieldValueRef.current(`code[${targetIndex}]`, digits[i] || "");
       }
 
