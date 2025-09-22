@@ -233,29 +233,29 @@ const Login = () => {
 useEffect(() => {
   const onPaste = (e) => {
     const text = e.clipboardData?.getData("text") || "";
-    const match = text.match(/(\d{5})/);
+    const match = text.match(/(\d{5})/); // گرفتن کد ۵ رقمی
     if (match && setFieldValueRef.current) {
-     const digits = code.split(""); // کدی که از SMS اومده
-     if (setFieldValueRef.current) {
-       for (let i = 0; i < 5; i++) {
-         const targetIndex = 4 - i; // ← پر کردن از راست به چپ
-         setFieldValueRef.current(`code[${targetIndex}]`, digits[i] || "");
-       }
+      const code = match[1]; // این خط رو اضافه کن
+      const digits = code.split("");
 
-       // فوکوس بذار روی اولین خونه سمت چپ
-       codeInputsRef.current[0]?.focus();
+      for (let i = 0; i < 5; i++) {
+const targetIndex = i;
 
-       setTimeout(() => {
-         submitFormRef.current?.();
-       }, 300);
-     }
+        setFieldValueRef.current(`code[${targetIndex}]`, digits[i] || "");
+      }
 
+      codeInputsRef.current[0]?.focus();
+
+      setTimeout(() => {
+        submitFormRef.current?.();
+      }, 300);
     }
   };
 
   document.addEventListener("paste", onPaste);
   return () => document.removeEventListener("paste", onPaste);
 }, []);
+
 
   // مدیریت تغییر در OTP
   const handleCodeInputChange = (e, index, values, setFieldValue) => {
