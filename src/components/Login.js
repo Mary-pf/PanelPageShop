@@ -351,7 +351,7 @@ const onPaste = (e) => {
                                     ? "1px solid #dc2626"
                                     : "1px solid #ccc",
                                   textAlign: "center",
-                                  direction: "rtl",
+                                  direction: "ltr",
                                 }}
                               />
                             ))}
