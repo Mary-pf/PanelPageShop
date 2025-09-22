@@ -28,8 +28,8 @@ const Login = () => {
   const submitFormRef = useRef(null);
   const otpAbortControllerRef = useRef(null);
 
- const LOG = (...args) => console.log("[OTP]", ...args);
- 
+  const LOG = (...args) => console.log("[OTP]", ...args);
+
   const toEnglishDigits = (input) => {
     if (!input) return input;
     return input
@@ -158,7 +158,7 @@ const Login = () => {
     LOG("attemptAutoFillOTP called");
     if (otpAbortControllerRef.current) {
       try {
-          LOG("aborting previous otp controller");
+        LOG("aborting previous otp controller");
         otpAbortControllerRef.current.abort();
         LOG("abort error:", e);
       } catch {}
@@ -172,7 +172,7 @@ const Login = () => {
       typeof navigator.credentials.get === "function"
     ) {
       try {
-         LOG("calling navigator.credentials.get for otp ...");
+        LOG("calling navigator.credentials.get for otp ...");
         const promise = navigator.credentials.get({
           otp: { transport: ["sms"] },
           signal: controller.signal,
@@ -183,7 +183,7 @@ const Login = () => {
         );
 
         const credential = await Promise.race([promise, timeout]);
-         LOG("navigator.credentials.get resolved:", credential);
+        LOG("navigator.credentials.get resolved:", credential);
         const content = credential?.code || credential?.otp || "";
 
         const match = (content || "").match(/(\d{5})/);
@@ -192,7 +192,6 @@ const Login = () => {
           const digits = code.split("");
           if (setFieldValueRef.current) {
             for (let i = 4; i >= 0; i--) {
-              // 0
               setFieldValueRef.current(`code[${i}]`, digits[i] || "");
             }
             // فوکوس روی آخرین و سپس سابمیت
@@ -209,48 +208,47 @@ const Login = () => {
     }
   };
 
-
   useEffect(() => {
-      if (step === 2) {
-        attemptAutoFillOTP();
-      } else {
-        if (otpAbortControllerRef.current) {
-          try {
-            otpAbortControllerRef.current.abort();
-          } catch {}
-          otpAbortControllerRef.current = null;
-        }
+    if (step === 2) {
+      attemptAutoFillOTP();
+    } else {
+      if (otpAbortControllerRef.current) {
+        try {
+          otpAbortControllerRef.current.abort();
+        } catch {}
+        otpAbortControllerRef.current = null;
       }
-      return () => {
-        if (otpAbortControllerRef.current) {
-          try {
-            otpAbortControllerRef.current.abort();
-          } catch {}
-        }
-      };
-    }, [step]);
-  
-const onPaste = (e) => {
-  const text = e.clipboardData?.getData("text") || "";
-  const match = text.match(/(\d{5})/);
-  if (match && setFieldValueRef.current) {
-    const code = match[1];
-    const digits = code.split("");
-
-    for (let i = 0; i < 5; i++) {
-      setFieldValueRef.current(`code[${i}]`, digits[i] || "");
     }
+    return () => {
+      if (otpAbortControllerRef.current) {
+        try {
+          otpAbortControllerRef.current.abort();
+        } catch {}
+      }
+    };
+  }, [step]);
 
-    codeInputsRef.current[4]?.focus(); // فوکوس آخر
-    setTimeout(() => {
-      submitFormRef.current?.();
-    }, 300);
-  }
-};
+  // ---------- PASTE HANDLER ----------
+  const onPaste = (e) => {
+    const text = e.clipboardData?.getData("text") || "";
+    const match = text.match(/(\d{5})/); // گرفتن کد ۵ رقمی
+    if (match && setFieldValueRef.current) {
+      const code = match[1];
+      const digits = code.reverse().split("");
 
+      for (let i = 0; i < 5; i++) {
+        setFieldValueRef.current(`code[${i}]`, digits[i] || "");
+      }
 
+      codeInputsRef.current[4]?.focus(); // فوکوس آخر
+      setTimeout(() => {
+        submitFormRef.current?.();
+      }, 300);
+    }
+  };
 
-const handleCodeInputChange = (e, index, values, setFieldValue) => {
+  // مدیریت تغییر در OTP
+  const handleCodeInputChange = (e, index, values, setFieldValue) => {
     const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
     setFieldValue(`code[${index}]`, val);
     setCodeError("");
@@ -294,103 +292,117 @@ const handleCodeInputChange = (e, index, values, setFieldValue) => {
                     touched,
                     errors,
                   }) => {
-                        setFieldValueRef.current = setFieldValue;
+                    setFieldValueRef.current = setFieldValue;
 
-    return (
-      <Form className="text-center">
-        {step === 1 && (
-          <div className="mb-3">
-            <Field
-              name="phone"
-              className={`form-control rounded-1 mx-auto ${
-                touched.phone && errors.phone ? "is-invalid" : ""
-              }`}
-              style={{ maxWidth: "300px" }}
-              placeholder="شماره موبایل"
-              onChange={(e) => {
-                e.target.value = toEnglishDigits(e.target.value);
-                setFieldValue("phone", e.target.value);
-              }}
-              inputMode="numeric"
-            />
-            <ErrorMessage
-              name="phone"
-              component="div"
-              className="invalid-feedback text-start mx-auto"
-              style={{ maxWidth: "300px" }}
-            />
-          </div>
-        )}
+                    return (
+                      <Form className="text-center">
+                        {step === 1 && (
+                          <div className="mb-3">
+                            <Field
+                              name="phone"
+                              className={`form-control rounded-1 mx-auto ${
+                                touched.phone && errors.phone
+                                  ? "is-invalid"
+                                  : ""
+                              }`}
+                              style={{ maxWidth: "300px" }}
+                              placeholder="شماره موبایل"
+                              onChange={(e) => {
+                                e.target.value = toEnglishDigits(
+                                  e.target.value,
+                                );
+                                setFieldValue("phone", e.target.value);
+                              }}
+                              inputMode="numeric"
+                            />
+                            <ErrorMessage
+                              name="phone"
+                              component="div"
+                              className="invalid-feedback text-start mx-auto"
+                              style={{ maxWidth: "300px" }}
+                            />
+                          </div>
+                        )}
 
-        {step === 2 && (
-          <div className="mb-3 d-flex flex-column align-items-center">
-            <div className="d-flex justify-content-center mb-2">
-              {values.code.map((c, idx) => (
-                <input
-                  key={idx}
-                  type="text"
-                  maxLength={1}
-                  ref={(el) => (codeInputsRef.current[idx] = el)}
-                  value={c}
-                  onChange={(e) =>
-                    handleCodeInputChange(e, idx, values, setFieldValue)
-                  }
-                  inputMode="numeric"
-                  onKeyDown={(e) => handleKeyDown(e, idx, values)}
-                  className="form-control text-center mx-1"
-                  style={{
-                    width: "50px",
-                    fontSize: "1.2rem",
-                    borderRadius: "6px",
-                    border: codeError ? "1px solid #dc2626" : "1px solid #ccc",
-                    textAlign: "center",
-                    direction: "rtl",
+                        {step === 2 && (
+                          <div className="mb-3 d-flex flex-column align-items-center">
+                            <div className="d-flex justify-content-center mb-2">
+                              {values.code.map((c, idx) => (
+                                <input
+                                  key={idx}
+                                  type="text"
+                                  maxLength={1}
+                                  ref={(el) =>
+                                    (codeInputsRef.current[idx] = el)
+                                  }
+                                  value={c}
+                                  onChange={(e) =>
+                                    handleCodeInputChange(
+                                      e,
+                                      idx,
+                                      values,
+                                      setFieldValue,
+                                    )
+                                  }
+                                  inputMode="numeric"
+                                  onKeyDown={(e) =>
+                                    handleKeyDown(e, idx, values)
+                                  }
+                                  className="form-control text-center mx-1"
+                                  style={{
+                                    width: "50px",
+                                    fontSize: "1.2rem",
+                                    borderRadius: "6px",
+                                    border: codeError
+                                      ? "1px solid #dc2626"
+                                      : "1px solid #ccc",
+                                    textAlign: "center",
+                                    direction: "rtl",
+                                  }}
+                                />
+                              ))}
+                            </div>
+
+                            {codeError && (
+                              <div
+                                className="invalid-feedback d-block mb-2"
+                                style={{ textAlign: "center" }}
+                              >
+                                {codeError}
+                              </div>
+                            )}
+
+                            <button
+                              type="button"
+                              className="btn btn-link text-decoration-none"
+                              onClick={() => {
+                                setStep(1);
+                                setCodeError(""); // ← این خط اضافه شود
+                              }}
+                              style={{ fontSize: "0.9rem" }}
+                            >
+                              ویرایش شماره موبایل
+                            </button>
+                          </div>
+                        )}
+
+                        <button
+                          type="submit"
+                          className="btn btn-primary w-75 mx-auto"
+                          disabled={isSubmitting}
+                          style={{ maxWidth: "300px", width: "100%" }}
+                        >
+                          {isSubmitting
+                            ? step === 1
+                              ? "در حال ارسال کد..."
+                              : "در حال انتقال..."
+                            : step === 1
+                              ? "ارسال کد"
+                              : "تأیید کد"}
+                        </button>
+                      </Form>
+                    );
                   }}
-                />
-              ))}
-            </div>
-
-            {codeError && (
-              <div
-                className="invalid-feedback d-block mb-2"
-                style={{ textAlign: "center" }}
-              >
-                {codeError}
-              </div>
-            )}
-
-            <button
-              type="button"
-              className="btn btn-link text-decoration-none"
-              onClick={() => {
-                setStep(1);
-                setCodeError(""); // ← این خط اضافه شود
-              }}
-              style={{ fontSize: "0.9rem" }}
-            >
-              ویرایش شماره موبایل
-            </button>
-          </div>
-        )}
-
-        <button
-          type="submit"
-          className="btn btn-primary w-75 mx-auto"
-          disabled={isSubmitting}
-          style={{ maxWidth: "300px", width: "100%" }}
-        >
-          {isSubmitting
-            ? step === 1
-              ? "در حال ارسال کد..."
-              : "در حال انتقال..."
-            : step === 1
-              ? "ارسال کد"
-              : "تأیید کد"}
-        </button>
-      </Form>
-    );
-                  }}
-                  
                 </Formik>
               </div>
             </div>
