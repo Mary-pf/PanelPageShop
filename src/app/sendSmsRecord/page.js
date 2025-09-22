@@ -350,7 +350,7 @@ const BulkSMSPage = () => {
         >
           <thead>
             <tr style={{ textAlign: "center" }}>
-              <th style={{ padding: "12px 10px" }}>شناسه</th>
+              <th style={{ padding: "12px 10px" }}>ردیف</th>
               <th style={{ padding: "12px 10px" }}>نام</th>
               <th style={{ padding: "12px 10px" }}>شماره همراه</th>
               <th style={{ padding: "12px 10px" }}>آزمون</th>
@@ -382,8 +382,8 @@ const BulkSMSPage = () => {
                   borderRadius: "20px",
                 }}
               >
-                <td data-label="شناسه" style={{ padding: "10px" }}>
-                  <input style={inputStyle} value={row.id} disabled />
+                <td data-label="ردیف" style={{ padding: "10px" }}>
+                  <input style={idInput} value={row.id} disabled />
                 </td>
 
                 <td data-label="نام" style={{ padding: "10px" }}>
@@ -624,6 +624,25 @@ const BulkSMSPage = () => {
       `}</style>
     </div>
   );
+};
+
+const idInput = {
+  // width: "100%",
+  // padding: "10px 8px",
+  borderRadius: "14px",
+  border: "transparent",
+  // outline: "none",
+  background: "rgba(229, 114, 26, 0.9)",
+  background: "none",
+
+  transition: "all 0.3s ease",
+  fontSize: "0.95rem",
+  fontWeight: "500",
+  color: "#fdfafaff",
+  boxShadow: "inset 0 1px 3px rgba(0,0,0,0.05)",
+  backdropFilter: "blur(3px)",
+  fontFamily: "inherit",
+  textAlign: "center",
 };
 
 const inputStyle = {
