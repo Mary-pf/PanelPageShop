@@ -230,31 +230,23 @@ const Login = () => {
     }, [step]);
   
     // ---------- PASTE HANDLER ----------
-useEffect(() => {
-  const onPaste = (e) => {
-    const text = e.clipboardData?.getData("text") || "";
-    const match = text.match(/(\d{5})/); // گرفتن کد ۵ رقمی
-    if (match && setFieldValueRef.current) {
-      const code = match[1]; // این خط رو اضافه کن
-      const digits = code.split("");
+const onPaste = (e) => {
+  const text = e.clipboardData?.getData("text") || "";
+  const match = text.match(/(\d{5})/); // گرفتن کد ۵ رقمی
+  if (match && setFieldValueRef.current) {
+    const code = match[1]; // ← این هم از 4 به 1 تغییر کنه
+    const digits = code.split("");
 
-      for (let i = 0; i < 5; i++) {
-        const targetIndex = 4 - i; // پر کردن از راست به چپ
-setFieldValueRef.current(`code[${i}]`, digits[i] || "");
-
-      }
-
-      codeInputsRef.current[0]?.focus();
-
-      setTimeout(() => {
-        submitFormRef.current?.();
-      }, 300);
+    for (let i = 0; i < 5; i++) {
+      setFieldValueRef.current(`code[${i}]`, digits[i] || "");
     }
-  };
 
-  document.addEventListener("paste", onPaste);
-  return () => document.removeEventListener("paste", onPaste);
-}, []);
+    codeInputsRef.current[4]?.focus(); // فوکوس آخر
+    setTimeout(() => {
+      submitFormRef.current?.();
+    }, 300);
+  }
+};
 
 
   // مدیریت تغییر در OTP
