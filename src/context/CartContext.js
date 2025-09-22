@@ -16,30 +16,26 @@ export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // نگهداری توکن در یک state تا بتونیم وابستگی‌ها رو درست مدیریت کنیم
   const [token, setToken] = useState(() =>
     typeof window !== "undefined" ? localStorage.getItem("loginToken") : null,
   );
 
-  // ref برای دسترسی به مقدار آخر cart داخل async callbacks
   const cartRef = useRef(cartItems);
   useEffect(() => {
     cartRef.current = cartItems;
   }, [cartItems]);
 
-  // utility: دیسپچ کردن event برای اطلاع‌رسانی بقیه (یا برای کدهایی که هنوز localStorage میخونن)
   const emitCartEvent = (items) => {
     try {
       window.dispatchEvent(new CustomEvent("cart:updated", { detail: { items } }));
     } catch (e) {
-      // fallback ساده: ست کردن localStorage
       try {
         localStorage.setItem("cart", JSON.stringify(items));
       } catch (err) {}
     }
   };
 
-  // --- بارگذاری اولیه سبد خرید (بسته به وجود توکن)
+
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -171,13 +167,10 @@ export const CartProvider = ({ children }) => {
       // موفقیت -> کاری نیاز نیست (قبلاً state را آپدیت کردیم)
     } catch (error) {
       console.error("خطا در حذف محصول از سرور:", error);
-      // revert state به snapshot قبلی (یا می‌تونیم از سرور دوباره fetch کنیم)
       setCartItems(prevSnapshot);
-      // همچنین می‌تونیم کاربر رو اطلاع بدیم
     }
   };
 
-  // updateQuantity: اگر quantity<=0 حذف کن، در غیر این صورت PUT به سرور (با optimistic update و revert در صورت خطا)
   const updateQuantity = async (id, quantity) => {
     const idStr = String(id);
     const prevSnapshot = cartRef.current;
@@ -238,7 +231,6 @@ export const CartProvider = ({ children }) => {
 
   const clearCart = () => {
     setCartItems([]);
-    // اگر توکن هست میشه endpoint پاکسازی سرور رو هم صدا زد (در صورت وجود API)
   };
 
   const totalPrice = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -255,7 +247,7 @@ export const CartProvider = ({ children }) => {
         totalPrice,
         loading,
         count,
-        setToken, // در صورت نیاز (مثلاً بعد از لاگین/لاگ‌اوت) می‌توانید توکن را ست کنید
+        setToken,
       }}
     >
       {children}

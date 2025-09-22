@@ -13,13 +13,21 @@ import Swal from "sweetalert2";
 import { useLoading } from "@/context/LoadingContext";
 import { useRouter } from "next/navigation";
 import DashboardLayout from "@/components/layouts/DashboardLayout";
+import { useCart } from "@/context/CartContext";
 
 const CartPage = () => {
   const [cart, setCart] = useState({ details: [], total_price: 0 });
   const didFetch = useRef(false);
   const [isClearing, setIsClearing] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
-
+ const {
+   cartItems,
+   removeFromCart,
+   totalPrice,
+   loading,
+   count,
+   updateQuantity,
+ } = useCart();
   const { showLoader, hideLoader } = useLoading();
   const router = useRouter();
   const token =
@@ -59,37 +67,41 @@ const CartPage = () => {
   }, [token]);
 
   // =================== Remove / Clear ===================
-  const handleRemove = async (productToken) => {
-    if (!token)
-      return Swal.fire({
-        icon: "warning",
-        title: "خطا",
-        text: "ابتدا وارد شوید.",
-      });
-
-    try {
-      console.log("Deleting product", productToken);
-
-      showLoader("در حال حذف محصول...");
-      const res = await removeCartItem(token, productToken); // فقط توکن همان محصول
-      console.log("delete response:", `/pay/cart/${productToken}/`);
-      Swal.fire({
-        icon: "success",
-        title: "موفقیت",
-        text: "محصول با موفقیت حذف شد.",
-      });
-      await fetchCart();
-    } catch (error) {
-      console.error("خطا در حذف محصول:", error);
-      Swal.fire({
-        icon: "error",
-        title: "خطا",
-        text: error.response?.data?.message || "حذف محصول انجام نشد.",
-      });
-    } finally {
-      hideLoader();
-    }
+  const handleRemove = (id) => {
+updateQuantity(id, 0);
   };
+
+  // const handleRemove = async (productToken) => {
+  //   if (!token)
+  //     return Swal.fire({
+  //       icon: "warning",
+  //       title: "خطا",
+  //       text: "ابتدا وارد شوید.",
+  //     });
+
+  //   try {
+  //     console.log("Deleting product", productToken);
+
+  //     showLoader("در حال حذف محصول...");
+  //     const res = await removeCartItem(token, productToken); // فقط توکن همان محصول
+  //     console.log("delete response:", `/pay/cart/${productToken}/`);
+  //     Swal.fire({
+  //       icon: "success",
+  //       title: "موفقیت",
+  //       text: "محصول با موفقیت حذف شد.",
+  //     });
+  //     await fetchCart();
+  //   } catch (error) {
+  //     console.error("خطا در حذف محصول:", error);
+  //     Swal.fire({
+  //       icon: "error",
+  //       title: "خطا",
+  //       text: error.response?.data?.message || "حذف محصول انجام نشد.",
+  //     });
+  //   } finally {
+  //     hideLoader();
+  //   }
+  // };
 
   // const handleClearProducts = async () => {
   //   if (!token)
@@ -202,16 +214,16 @@ const CartPage = () => {
 
           <div className="row g-4">
             <div className="col-lg-8">
-              {cart.details.length === 0 && (
+              {cartItems.length === 0 && (
                 <div className="alert alert-info rounded-3">
                   سبد خرید شما خالی است.
                 </div>
               )}
 
-              {cart.details.map((item) => (
+              {cartItems.map((item) => (
                 <div
                   className="card mb-3 border-0 rounded-4 text-light"
-                  key={item.token}
+                  key={item.id}
                   style={{
                     background: "rgba(255,255,255,0.15)",
                     backdropFilter: "blur(12px)",
@@ -242,7 +254,8 @@ const CartPage = () => {
                         <p className="card-text small">
                           قیمت واحد:{" "}
                           <span className="fw-semibold">
-                            {(item.price / item.count).toLocaleString()} تومان
+                            {(item.price / item.quantity).toLocaleString()}{" "}
+                            تومان
                           </span>
                         </p>
                       </div>
@@ -253,11 +266,7 @@ const CartPage = () => {
                       </p>
                       <button
                         className="btn btn-danger text-start btn-sm rounded-pill"
-                        onClick={() => {
-                          console.log("clicked item:", item);
-                          console.log("item.token:", item.token);
-                          handleRemove(item.token);
-                        }}
+                        onClick={() => handleRemove(item.id)}
                       >
                         حذف
                       </button>
@@ -283,16 +292,16 @@ const CartPage = () => {
                 </h5>
 
                 <ul className="list-group mb-3" style={{ fontSize: 14 }}>
-                  {cart.details.map((item) => (
+                  {cartItems.map((item) => (
                     <li
-                      key={item.token}
+                      key={item.id}
                       className="list-group-item d-flex justify-content-between align-items-center"
                     >
                       <span className="text-light">
-                        {item.title} × {item.count}
+                        {item.title} × {item.quantity}
                       </span>
                       <span className="fw-bold text-light">
-                        {item.price?.toLocaleString()} تومان
+                        {(item.price * item.quantity).toLocaleString()} تومان
                       </span>
                     </li>
                   ))}
@@ -301,7 +310,7 @@ const CartPage = () => {
                 <h5 className="text-center fw-bold">
                   مبلغ قابل پرداخت:{" "}
                   <span className="text-danger">
-                    {cart.total_price?.toLocaleString()}
+                    {totalPrice.toLocaleString()}
                   </span>{" "}
                   تومان
                 </h5>
