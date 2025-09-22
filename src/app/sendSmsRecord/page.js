@@ -383,7 +383,12 @@ const BulkSMSPage = () => {
                 }}
               >
                 <td data-label="ردیف" style={{ padding: "10px" }}>
-                  <input style={idInput} value={row.id} disabled />
+                  <input
+                    className="id-input"
+                    style={idInput}
+                    value={row.id}
+                    disabled
+                  />
                 </td>
 
                 <td data-label="نام" style={{ padding: "10px" }}>
@@ -619,7 +624,11 @@ const BulkSMSPage = () => {
             margin-bottom: 6px;
             font-size: 0.85rem;
           }
-            
+          .id-input {
+            width: 100% !important;
+            font-size: 1rem !important;
+            padding: 10px !important;
+          }
         }
       `}</style>
     </div>
@@ -628,12 +637,13 @@ const BulkSMSPage = () => {
 
 const idInput = {
   // width: "100%",
-  // padding: "10px 8px",
+  width: "50px",
+  padding: "10px 8px",
   borderRadius: "14px",
   border: "transparent",
-  // outline: "none",
+  outline: "none",
   background: "rgba(229, 114, 26, 0.9)",
-  background: "none",
+  // background: "none",
 
   transition: "all 0.3s ease",
   fontSize: "0.95rem",

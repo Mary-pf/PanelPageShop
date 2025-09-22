@@ -229,10 +229,9 @@ const Login = () => {
       };
     }, [step]);
   
-    // ---------- PASTE HANDLER ----------
 const onPaste = (e) => {
   const text = e.clipboardData?.getData("text") || "";
-  const match = text.match(/(\d{5})/); // گرفتن کد ۵ رقمی
+  const match = text.match(/(\d{5})/);
   if (match && setFieldValueRef.current) {
     const code = match[1];
     const digits = code.split("");
@@ -249,8 +248,8 @@ const onPaste = (e) => {
 };
 
 
-  // مدیریت تغییر در OTP
-  const handleCodeInputChange = (e, index, values, setFieldValue) => {
+
+const handleCodeInputChange = (e, index, values, setFieldValue) => {
     const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
     setFieldValue(`code[${index}]`, val);
     setCodeError("");
