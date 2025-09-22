@@ -191,8 +191,11 @@ const Login = () => {
           const code = match[1];
           const digits = code.split("");
           if (setFieldValueRef.current) {
-            for (let i = 4; i >= 0; i--) {
-              setFieldValueRef.current(`code[${i}]`, digits[i] || "");
+            for (let i = 0; i <= 4; i++) {
+              setFieldValueRef.current(
+                `code[${i}]`,
+                digits[Math.abs(4 - i)] || "",
+              );
             }
             // فوکوس روی آخرین و سپس سابمیت
             codeInputsRef.current[4]?.focus();
@@ -240,10 +243,10 @@ const Login = () => {
         setFieldValueRef.current(`code[${i}]`, digits[i] || "");
       }
 
-      codeInputsRef.current[4]?.focus(); // فوکوس آخر
+      codeInputsRef.current[0]?.focus(); // فوکوس آخر
       setTimeout(() => {
-        submitFormRef.current?.();
-      }, 300);
+        submitFormRef.current?.submitForm();
+      }, 500);
     }
   };
 
@@ -279,6 +282,7 @@ const Login = () => {
                 <h2 className="txt-4 mb-4 text-center">ورود / ثبت‌نام</h2>
                 <Formik
                   initialValues={{ phone: "", code: ["", "", "", "", ""] }}
+                  innerRef={submitFormRef}
                   validationSchema={step === 1 ? Step1Schema : null}
                   onSubmit={(values, actions) => {
                     if (step === 1) handleSendCode(values, actions);
