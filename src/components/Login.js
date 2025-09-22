@@ -239,8 +239,7 @@ useEffect(() => {
       const digits = code.split("");
 
       for (let i = 0; i < 5; i++) {
-const targetIndex = i;
-
+        const targetIndex = 4 - i; // پر کردن از راست به چپ
         setFieldValueRef.current(`code[${targetIndex}]`, digits[i] || "");
       }
 
