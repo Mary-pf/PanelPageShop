@@ -232,10 +232,10 @@ const Login = () => {
     // ---------- PASTE HANDLER ----------
 const onPaste = (e) => {
   const text = e.clipboardData?.getData("text") || "";
-  const match = text.match(/(\d{5})/); // گرفتن کد ۵ رقمی
+  const match = text.match(/(\d{5})/);
   if (match && setFieldValueRef.current) {
     const code = match[1];
-    const digits = code.split("").reverse(); // ← این خط اضافه شده
+    const digits = code.split("");
 
     for (let i = 0; i < 5; i++) {
       setFieldValueRef.current(`code[${i}]`, digits[i] || "");
@@ -252,7 +252,7 @@ const onPaste = (e) => {
 
   // مدیریت تغییر در OTP
   const handleCodeInputChange = (e, index, values, setFieldValue) => {
-    const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
+    const val = toEnglishDigits(e.target.value).replace(/\D/g, "").reverse();
     setFieldValue(`code[${index}]`, val);
     setCodeError("");
 
