@@ -235,7 +235,7 @@ const onPaste = (e) => {
   const match = text.match(/(\d{5})/); // گرفتن کد ۵ رقمی
   if (match && setFieldValueRef.current) {
     const code = match[1];
-    const digits = code.split("");
+    const digits = code.split("").reverse(); // ← این خط اضافه شده
 
     for (let i = 0; i < 5; i++) {
       setFieldValueRef.current(`code[${i}]`, digits[i] || "");
@@ -247,6 +247,7 @@ const onPaste = (e) => {
     }, 300);
   }
 };
+
 
 
   // مدیریت تغییر در OTP
@@ -351,7 +352,7 @@ const onPaste = (e) => {
                                     ? "1px solid #dc2626"
                                     : "1px solid #ccc",
                                   textAlign: "center",
-                                  direction: "ltr",
+                                  direction: "rtl",
                                 }}
                               />
                             ))}
