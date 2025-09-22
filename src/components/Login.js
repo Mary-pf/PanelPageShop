@@ -235,7 +235,7 @@ const onPaste = (e) => {
   const match = text.match(/(\d{5})/); // گرفتن کد ۵ رقمی
   if (match && setFieldValueRef.current) {
     const code = match[1];
-    const digits = code.reverse().split("");
+    const digits = code.split("");
 
     for (let i = 0; i < 5; i++) {
       setFieldValueRef.current(`code[${i}]`, digits[i] || "");
