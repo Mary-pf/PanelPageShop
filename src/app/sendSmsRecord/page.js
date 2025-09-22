@@ -371,6 +371,7 @@ const BulkSMSPage = () => {
                 ></div>
               </td>
             </tr>
+
             {rows.map((row, index) => (
               <tr
                 key={index}
@@ -381,10 +382,11 @@ const BulkSMSPage = () => {
                   borderRadius: "20px",
                 }}
               >
-                <td style={{ padding: "10px" }}>
+                <td data-label="شناسه" style={{ padding: "10px" }}>
                   <input style={inputStyle} value={row.id} disabled />
                 </td>
-                <td style={{ padding: "10px" }}>
+
+                <td data-label="نام" style={{ padding: "10px" }}>
                   <input
                     style={inputStyle}
                     value={row.name}
@@ -394,12 +396,13 @@ const BulkSMSPage = () => {
                     }
                     onChange={(e) => {
                       const updated = [...rows];
-                      updated[index].name = onlyPersian(e.target.value); // ✅ فقط حروف فارسی
+                      updated[index].name = onlyPersian(e.target.value);
                       setRows(updated);
                     }}
                   />
                 </td>
-                <td style={{ padding: "10px" }}>
+
+                <td data-label="شماره همراه" style={{ padding: "10px" }}>
                   <input
                     style={inputStyle}
                     value={row.phone}
@@ -414,7 +417,11 @@ const BulkSMSPage = () => {
                     }}
                   />
                 </td>
-                <td style={{ padding: "10px", maxWidth: "220px" }}>
+
+                <td
+                  data-label="آزمون"
+                  style={{ padding: "10px", maxWidth: "220px" }}
+                >
                   {row.exams && row.exams.length > 0 ? (
                     row.exams.map((exam, idx) => (
                       <div
@@ -463,7 +470,8 @@ const BulkSMSPage = () => {
                     </em>
                   )}
                 </td>
-                <td style={{ padding: "10px" }}>
+
+                <td data-label="عملیات" style={{ padding: "10px" }}>
                   <div
                     style={{
                       display: "flex",
@@ -478,6 +486,7 @@ const BulkSMSPage = () => {
                     >
                       انتخاب آزمون
                     </button>
+
                     {(row.id || row.name || row.phone) && (
                       <button
                         onClick={() => handleDeleteRow(index)}
@@ -575,6 +584,44 @@ const BulkSMSPage = () => {
           </div>
         )}
       </div>
+      <style jsx>{`
+        @media (max-width: 768px) {
+          table,
+          thead,
+          tbody,
+          th,
+          td,
+          tr {
+            display: block !important;
+          }
+
+          thead {
+            display: none !important;
+          }
+
+          tr {
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-radius: 12px;
+          }
+
+          td {
+            padding: 10px 0 !important;
+            text-align: right;
+          }
+
+          td:before {
+            content: attr(data-label);
+            font-weight: bold;
+            display: block;
+            color: #ccc;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+          }
+            
+        }
+      `}</style>
     </div>
   );
 };
@@ -718,5 +765,6 @@ const closeButtonStyle = {
   color: "#333",
   transition: "color 0.2s",
 };
+
 
 export default BulkSMSPage;

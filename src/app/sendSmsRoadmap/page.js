@@ -493,10 +493,10 @@ const BulkSMSPage = () => {
                   borderRadius: "20px",
                 }}
               >
-                <td style={{ padding: "10px" }}>
+                <td data-label="شناسه" style={{ padding: "10px" }}>
                   <input style={inputStyle} value={row.id} disabled />
                 </td>
-                <td style={{ padding: "10px" }}>
+                <td data-label="نام" style={{ padding: "10px" }}>
                   <input
                     style={inputStyle}
                     value={row.name}
@@ -511,7 +511,7 @@ const BulkSMSPage = () => {
                     }}
                   />
                 </td>
-                <td style={{ padding: "10px" }}>
+                <td data-label="شماره همراه" style={{ padding: "10px" }}>
                   <input
                     style={inputStyle}
                     value={row.phone}
@@ -526,7 +526,10 @@ const BulkSMSPage = () => {
                     }}
                   />
                 </td>
-                <td style={{ padding: "10px", maxWidth: "220px" }}>
+                <td
+                  data-label="نقشه شناخت"
+                  style={{ padding: "10px", maxWidth: "220px" }}
+                >
                   {row.exams && row.exams.length > 0 ? (
                     row.exams.map((exam) => (
                       <div
@@ -682,6 +685,43 @@ const BulkSMSPage = () => {
           </div>
         )}
       </div>
+      <style jsx>{`
+        @media (max-width: 768px) {
+          table,
+          thead,
+          tbody,
+          th,
+          td,
+          tr {
+            display: block !important;
+          }
+
+          thead {
+            display: none !important;
+          }
+
+          tr {
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-radius: 12px;
+          }
+
+          td {
+            padding: 10px 0 !important;
+            text-align: right;
+          }
+
+          td:before {
+            content: attr(data-label);
+            font-weight: bold;
+            display: block;
+            color: #ccc;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+          }
+        }
+      `}</style>
     </div>
   );
 };
