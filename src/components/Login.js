@@ -199,8 +199,11 @@ const Login = () => {
             }
             // فوکوس روی آخرین و سپس سابمیت
             codeInputsRef.current[4]?.focus();
+            
             setTimeout(() => {
-              submitFormRef.current?.();
+              // submitFormRef.current?.submitForm();
+              submitFormRef.current?.submitForm?.();
+
             }, 300);
             return;
           }
@@ -243,15 +246,17 @@ const Login = () => {
         setFieldValueRef.current(`code[${i}]`, digits[i] || "");
       }
 
-      codeInputsRef.current[0]?.focus(); // فوکوس آخر
+      codeInputsRef.current[0]?.focus();
       setTimeout(() => {
-        submitFormRef.current?.submitForm();
+submitFormRef.current?.submitForm?.();
       }, 500);
     }
   };
 
   // مدیریت تغییر در OTP
   const handleCodeInputChange = (e, index, values, setFieldValue) => {
+    console.log(submitFormRef);
+    
     const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
     setFieldValue(`code[${index}]`, val);
     setCodeError("");
@@ -295,8 +300,10 @@ const Login = () => {
                     setFieldValue,
                     touched,
                     errors,
+                    submitForm
                   }) => {
                     setFieldValueRef.current = setFieldValue;
+                    submitFormRef.current = { submitForm };
 
                     return (
                       <Form className="text-center">
@@ -381,7 +388,7 @@ const Login = () => {
                               className="btn btn-link text-decoration-none"
                               onClick={() => {
                                 setStep(1);
-                                setCodeError(""); // ← این خط اضافه شود
+                                setCodeError("");
                               }}
                               style={{ fontSize: "0.9rem" }}
                             >
