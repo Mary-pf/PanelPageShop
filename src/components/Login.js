@@ -155,12 +155,9 @@ const Login = () => {
   }, [step]);
 
   const attemptAutoFillOTP = async () => {
-    LOG("attemptAutoFillOTP called");
     if (otpAbortControllerRef.current) {
       try {
-        LOG("aborting previous otp controller");
         otpAbortControllerRef.current.abort();
-        LOG("abort error:", e);
       } catch {}
     }
     const controller = new AbortController();
@@ -172,7 +169,6 @@ const Login = () => {
       typeof navigator.credentials.get === "function"
     ) {
       try {
-        LOG("calling navigator.credentials.get for otp ...");
         const promise = navigator.credentials.get({
           otp: { transport: ["sms"] },
           signal: controller.signal,
@@ -183,7 +179,7 @@ const Login = () => {
         );
 
         const credential = await Promise.race([promise, timeout]);
-        LOG("navigator.credentials.get resolved:", credential);
+
         const content = credential?.code || credential?.otp || "";
 
         const match = (content || "").match(/(\d{5})/);
@@ -253,9 +249,8 @@ submitFormRef.current?.submitForm?.();
     }
   };
 
-  // مدیریت تغییر در OTP
   const handleCodeInputChange = (e, index, values, setFieldValue) => {
-    console.log(submitFormRef);
+    // console.log(submitFormRef);
     
     const val = toEnglishDigits(e.target.value).replace(/\D/g, "");
     setFieldValue(`code[${index}]`, val);
