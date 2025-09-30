@@ -168,7 +168,7 @@ const MyCourses = () => {
       handleSearch();
     }
   };
-  
+
   // تابع جدید برای نمایش مودال اطلاعات آزمون‌دهنده
   const showProfileDetailsModal = (profile) => {
     if (!profile) return;
@@ -527,6 +527,80 @@ const MyCourses = () => {
       }
     };
 
+    const handleSendShare = (test) => {
+      const shareLink = `${window.location.origin}/quiz/0?token=${test.token}`;
+      const encoded = encodeURIComponent(shareLink);
+
+      if (navigator.share) {
+        navigator
+          .share({
+            title: "دعوت به آزمون",
+            text: "این آزمون رو از دست نده 👇",
+            url: shareLink,
+          })
+          .then(() => console.log("اشتراک‌گذاری موفق"))
+          .catch((err) => console.log("خطا در اشتراک‌گذاری:", err));
+        return;
+      }
+
+      Swal.fire({
+        title: "اشتراک‌گذاری",
+        html: `
+      <div style="direction: rtl; font-family: inherit; text-align: center; padding: 12px;">
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="sw-share-btn" data-app="whatsapp">واتساپ</button>
+          <button class="sw-share-btn" data-app="telegram">تلگرام</button>
+          <button class="sw-share-btn" data-app="email">ایمیل</button>
+          <button class="sw-share-btn" data-app="sms">پیامک</button>
+        </div>
+        <div style="margin-top:10px">
+          <input id="swCopyInput" type="text" value="${shareLink}" readonly style="width:230px;padding:6px;border-radius:6px;border:1px solid #ddd;font-size:13px" />
+          <button id="swCopyBtn" style="padding:6px 10px;border-radius:6px;border:none;background:#3085d6;color:#fff;cursor:pointer">کپی</button>
+        </div>
+      </div>
+    `,
+        showConfirmButton: false,
+        didOpen: () => {
+          const openUrl = (url) => window.open(url, "_blank");
+
+          document.querySelectorAll(".sw-share-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const app = btn.getAttribute("data-app");
+              let url = "";
+              switch (app) {
+                case "whatsapp":
+                  url = `https://wa.me/?text=${encoded}`;
+                  break;
+                case "telegram":
+                  url = `https://t.me/share/url?url=${encoded}&text=${encodeURIComponent("دعوت به آزمون:")}`;
+                  break;
+                case "email":
+                  url = `mailto:?subject=${encodeURIComponent("دعوت به آزمون")}&body=${encoded}`;
+                  break;
+                case "sms":
+                  // این فرمت روی اکثر موبایل‌ها کار می‌کند
+                  url = `sms:?body=${encoded}`;
+                  break;
+              }
+              if (url) openUrl(url);
+            });
+          });
+
+          const copyBtn = document.getElementById("swCopyBtn");
+          const copyInput = document.getElementById("swCopyInput");
+          copyBtn?.addEventListener("click", async () => {
+            await navigator.clipboard.writeText(copyInput.value);
+            Swal.fire({
+              icon: "success",
+              title: "کپی شد!",
+              timer: 1200,
+              showConfirmButton: false,
+            });
+          });
+        },
+      });
+    };
+
     if (test.status === "تمام شده") {
       return (
         <div
@@ -570,27 +644,34 @@ const MyCourses = () => {
     } else if (test.status === "آماده انجام") {
       return (
         <div
-          className="d-flex align-items-center justify-content-end"
-          style={{
-            gap: "0.5rem",
-            flexWrap: "nowrap",
-            overflowX: "auto",
-          }}
+          className="d-flex flex-column align-items-end w-100"
+          style={{ gap: "0.5rem" }}
         >
-          <Link
-            href={`/quiz/0?token=${test.token}`}
-            className="btn btn-dark btn-sm text-light"
-            style={{
-              whiteSpace: "nowrap",
-              minWidth: "110px",
-              flexShrink: 0,
-            }}
+          {/* ردیف بالا: اشتراک‌گذاری و شروع آزمون */}
+          <div
+            className="d-flex justify-content-end w-100"
+            style={{ gap: "0.5rem" }}
           >
-            شروع آزمون
-          </Link>
+            <button
+              className="btn btn-secondary btn-sm"
+              onClick={() => handleSendShare(test)}
+            >
+              اشتراک‌گذاری
+            </button>
 
+            <Link
+              href={`/quiz/0?token=${test.token}`}
+              className="btn btn-dark btn-sm text-light"
+              style={{ minWidth: "110px", whiteSpace: "nowrap" }}
+            >
+              شروع آزمون
+            </Link>
+          </div>
+
+          {/* ردیف پایین: استرداد وجه (عرض کامل) */}
           <button
-            className="btn btn-danger text-white btn-sm align-items-center gap-1"
+            className="btn btn-danger btn-sm text-white w-100"
+            style={{ whiteSpace: "nowrap" }}
             onClick={async () => {
               try {
                 const { isConfirmed } = await Swal.fire({
@@ -607,7 +688,7 @@ const MyCourses = () => {
                 const token = localStorage.getItem("loginToken");
                 if (!token) throw new Error("توکن ورود یافت نشد");
 
-                const response = await axios.post(
+                await axios.post(
                   `${API_BASE}/record/rollback/${test.token}/`,
                   {},
                   { headers: { Authorization: `Bearer ${token}` } },
@@ -620,9 +701,7 @@ const MyCourses = () => {
                 Swal.fire({
                   icon: "success",
                   title: "عملیات موفق",
-                  html: `
-          <p>مبلغ آزمون به کیف پول شما مسترد گردید.</p>
-        `,
+                  html: `<p>مبلغ آزمون به کیف پول شما مسترد گردید.</p>`,
                   confirmButtonText: "تأیید",
                 });
               } catch (error) {
@@ -636,12 +715,6 @@ const MyCourses = () => {
                     "عملیات با مشکل مواجه شد.",
                 });
               }
-            }}
-            style={{
-              whiteSpace: "nowrap",
-              minWidth: "110px",
-              flexShrink: 0,
-              textAlign: "center",
             }}
           >
             استرداد وجه

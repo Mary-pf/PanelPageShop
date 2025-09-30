@@ -550,6 +550,30 @@ const MyRoadmaps = () => {
       }
     };
 
+    const handleSendShare = () => {
+      let shareLink = "";
+
+      if (test.authRequired) {
+        shareLink = `${window.location.origin}/record/0?token=${test.token}`;
+      } else {
+        shareLink = `${window.location.origin}/roadmap?token=${test.token}`;
+      }
+
+      if (navigator.share) {
+        navigator
+          .share({
+            title: "دعوت به آزمون",
+            text: "این آزمون رو از دست نده 👇",
+            url: shareLink,
+          })
+          .then(() => console.log("اشتراک‌گذاری موفق"))
+          .catch((error) => console.log("خطا در اشتراک‌گذاری:", error));
+      } else {
+        navigator.clipboard.writeText(shareLink);
+        alert("لینک کپی شد ✅");
+      }
+    };
+
     if (test.status === "تمام شده") {
       return (
         <div
@@ -575,7 +599,7 @@ const MyRoadmaps = () => {
           <button
             className="btn btn-secondary text-white btn-sm d-flex align-items-center gap-1"
             onClick={handleShare}
-            style={{ whiteSpace: "nowrap", minWidth: "110px", flexShrink: 0 }}
+            style={{ whiteSpace: "nowrap", flexShrink: 0 }}
           >
             <FiShare2 /> اشتراک‌گذاری
           </button>
@@ -584,34 +608,39 @@ const MyRoadmaps = () => {
     } else if (test.status === "آماده انجام") {
       return (
         <div
-          className="d-flex align-items-center justify-content-end"
-          style={{
-            gap: "0.5rem",
-            flexWrap: "nowrap",
-            overflowX: "auto",
-          }}
+          className="d-flex flex-column align-items-end w-100"
+          style={{ gap: "0.5rem" }}
         >
-          <button
-            className="btn btn-dark btn-sm text-light"
-            style={{ whiteSpace: "nowrap", flexShrink: 0 }}
-            onClick={() => {
-              if (test.authRequired) {
-                router.push(`/record/0?token=${test.token}`);
-              } else {
-                router.push(`/roadmap?token=${test.token}`);
-              }
-            }}
+          {/* ردیف بالا: اشتراک‌گذاری و شروع آزمون */}
+          <div
+            className="d-flex justify-content-end w-100"
+            style={{ gap: "0.5rem" }}
           >
-            شروع آزمون
-          </button>
+            <button
+              className="btn btn-secondary btn-sm"
+              onClick={handleSendShare}
+            >
+              اشتراک‌گذاری
+            </button>
+
+            <button
+              className="btn btn-dark btn-sm text-light"
+              style={{ whiteSpace: "nowrap", flexShrink: 0 }}
+              onClick={() => {
+                if (test.authRequired) {
+                  router.push(`/record/0?token=${test.token}`);
+                } else {
+                  router.push(`/roadmap?token=${test.token}`);
+                }
+              }}
+            >
+              شروع آزمون
+            </button>
+          </div>
 
           <button
-            className="btn btn-danger text-white btn-sm text-center align-items-center gap-1"
-            style={{
-              whiteSpace: "nowrap",
-              minWidth: "110px",
-              flexShrink: 0,
-            }}
+            className="btn btn-danger btn-sm text-white w-100"
+            style={{ whiteSpace: "nowrap" }}
             onClick={async () => {
               try {
                 const { isConfirmed } = await Swal.fire({
