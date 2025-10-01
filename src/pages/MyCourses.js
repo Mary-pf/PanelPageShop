@@ -247,17 +247,25 @@ const MyCourses = () => {
         const statusText = statusTextMap[record.status] || "نامشخص";
 
         const smsReceiverName = record.sms?.receiver_name || "کارجوی عزیز";
-
         const smsTimeRaw = record.sms?.create || null;
         const smsTime = formatFaDateTime(smsTimeRaw);
 
         let smsStatus = "پیامک ارسال نشده";
         if (record.sms?.mobile) {
-          smsStatus = `پیامک برای ${smsReceiverName} به شماره ${record.sms.mobile}${
-            smsTime !== "-" ? ` در تاریخ ${smsTime}` : ""
-          } ارسال شد`;
+          smsStatus = `
+      پیامک برای ${smsReceiverName} به شماره ${record.sms.mobile}
+      ${smsTime !== "-" ? ` در تاریخ ${smsTime}` : ""}
+      ارسال شد
+    `;
         }
+        let deliveryStatus = "⏳در صف ارسال "; // حالت پیش‌فرض
 
+        if (record.sms) {
+          if (record.sms.is_delivered === true) deliveryStatus = "✅ارسال شده";
+          else if (record.sms.is_delivered === false)
+            deliveryStatus = "ناموفق ❌";
+          else deliveryStatus = "در صف ارسال ⏳"; // دقیقا اینجا حالت null
+        }
         return {
           id: record.test?.id || record.id || record.token,
           token: record.token,
@@ -272,6 +280,7 @@ const MyCourses = () => {
           testUrl: record.result_url || null,
           status: statusText,
           smsStatus,
+          deliveryStatus, // 👈 این رو به آبجکت اضافه کن
           doneDate: formatFaDateTime(record.submit_on),
           expireDate: null,
           profile: record.profile,
@@ -952,7 +961,7 @@ const MyCourses = () => {
                       <div
                         className="card h-100 rounded-3 d-flex flex-column flex-md-row flip-card-front"
                         style={{
-                          minHeight: "260px",
+                          minHeight: "390px",
                           background: "rgba(255, 255, 255, 0.25)",
                           backdropFilter: "blur(12px)",
                           WebkitBackdropFilter: "blur(12px)",
@@ -1063,6 +1072,24 @@ const MyCourses = () => {
                               {test.smsStatus || "نامشخص"}
                             </span>
                           </p>
+
+                          {/* باکس وضعیت پیامک و دلیوری */}
+                          <div className="sms-box mt-2">
+                            <div
+                              className={`delivery${
+                                test.deliveryStatus?.includes("تحویل داده شد")
+                                  ? "delivered"
+                                  : test.deliveryStatus?.includes("ناموفق")
+                                    ? "failed"
+                                    : "pending"
+                              }`}
+                            >
+                              {/* <span className="sms-label">🚚 دلیوری:</span> */}
+                              <span className="sms-text">
+                                {test.deliveryStatus}
+                              </span>
+                            </div>
+                          </div>
 
                           <div className="d-flex align-items-center gap-2 mt-2 justify-content-end">
                             {getStatusButton(test)}
@@ -1198,6 +1225,62 @@ const MyCourses = () => {
           color: white !important;
         }
 
+        .sms-box {
+          background: rgba(255, 255, 255, 0.6);
+          border-radius: 12px;
+          width: fit-content;
+          padding: 10px 14px;
+          margin-top: 8px;
+          font-size: 0.85rem;
+          box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.08);
+          text-align: right;
+          direction: rtl;
+        }
+
+        .sms-row {
+          display: flex;
+          align-items: center;
+
+          justify-content: space-between;
+          margin-bottom: 6px;
+        }
+
+        .sms-label {
+          font-weight: bold;
+          color: #34495e;
+          margin-left: 8px;
+        }
+
+        .sms-text {
+          font-size: 0.65rem;
+          font-weight: bold;
+          // font-weight: 400;
+        }
+
+        /* رنگ‌بندی Delivery */
+        .delivery.delivered {
+          // background: #eafaf1;
+          border-radius: 8px;
+          padding: 4px 8px;
+          color: #1e7d32;
+          // font-weight: bold;
+        }
+
+        .delivery.failed {
+          // background: #fdecea;
+          border-radius: 8px;
+          padding: 4px 8px;
+          color: #c62828;
+          font-weight: bold;
+        }
+
+        .delivery.pending {
+          background: #fff8e1;
+          border-radius: 8px;
+          padding: 4px 8px;
+          color: #f57c00;
+          font-weight: bold;
+        }
         .flip-card-front .card-body .dark-text {
           // color: #2c3e50 !important;
         }
