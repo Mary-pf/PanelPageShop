@@ -294,6 +294,16 @@ const MyRoadmaps = () => {
             } ارسال شد`;
           }
 
+          let deliveryStatus = "⏳در صف ارسال "; // حالت پیش‌فرض
+
+          if (roadmapItem.sms) {
+            if (roadmapItem.sms.is_delivered === true)
+              deliveryStatus = "✅پیامک ارسال شده";
+            else if (roadmapItem.sms.is_delivered === false)
+              deliveryStatus = "ناموفق ❌";
+            else deliveryStatus = "در صف ارسال ⏳"; // دقیقا اینجا حالت null
+          }
+
           return {
             id: roadmapItem.id,
             token: roadmapItem.token,
@@ -310,6 +320,7 @@ const MyRoadmaps = () => {
             testUrl: roadmapItem.result_url || null,
             status: statusText,
             smsStatus,
+            deliveryStatus, // 👈 این رو به آبجکت اضافه کن
             doneDate,
             expireDate: null,
             authRequired: roadmapItem.auth_required ?? false,
@@ -1085,6 +1096,24 @@ const MyRoadmaps = () => {
                             </span>
                           </p>
 
+                          {/* باکس وضعیت پیامک و دلیوری */}
+                          <div className="sms-box mt-2">
+                            <div
+                              className={`delivery${
+                                test.deliveryStatus?.includes("تحویل داده شد")
+                                  ? "delivered"
+                                  : test.deliveryStatus?.includes("ناموفق")
+                                    ? "failed"
+                                    : "pending"
+                              }`}
+                            >
+                              {/* <span className="sms-label">🚚 دلیوری:</span> */}
+                              <span className="sms-text">
+                                {test.deliveryStatus}
+                              </span>
+                            </div>
+                          </div>
+
                           <div className="d-flex align-items-center gap-2 mt-2 justify-content-end">
                             {getStatusButton(test)}
                           </div>
@@ -1219,6 +1248,63 @@ const MyRoadmaps = () => {
 
         .flip-card-front .card-body .dark-text {
           color: #2c3e50 !important; /* فقط برای عنوان اصلی */
+        }
+
+        .sms-box {
+          background: rgba(255, 255, 255, 0.6);
+          border-radius: 12px;
+          // width: fit-content;
+          padding: 10px 14px;
+          margin-top: 8px;
+          font-size: 0.85rem;
+          box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.08);
+          text-align: center;
+          direction: rtl;
+        }
+
+        .sms-row {
+          display: flex;
+          align-items: center;
+
+          justify-content: space-between;
+          margin-bottom: 6px;
+        }
+
+        .sms-label {
+          font-weight: bold;
+          color: #34495e;
+          margin-left: 8px;
+        }
+
+        .sms-text {
+          font-size: 0.65rem;
+          font-weight: bold;
+          // font-weight: 400;
+        }
+
+        /* رنگ‌بندی Delivery */
+        .delivery.delivered {
+          // background: #eafaf1;
+          border-radius: 8px;
+          padding: 4px 8px;
+          color: #1e7d32;
+          // font-weight: bold;
+        }
+
+        .delivery.failed {
+          // background: #fdecea;
+          border-radius: 8px;
+          padding: 4px 8px;
+          color: #c62828;
+          font-weight: bold;
+        }
+
+        .delivery.pending {
+          background: #fff8e1;
+          border-radius: 8px;
+          padding: 4px 8px;
+          color: #f57c00;
+          font-weight: bold;
         }
 
         /* برای کامپوننت NameAgeGenderToggle که پس‌زمینه سفید دارد */
