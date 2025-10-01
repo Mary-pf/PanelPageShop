@@ -200,9 +200,15 @@ export default function ProfileForm() {
                       locale={persian_fa}
                       value={roleForm.birth}
                       maxDate={new Date()}
-                      onChange={(date) =>
-                        setFieldValue(`roles.${index}.birth`, date?.toDate())
-                      }
+                      onChange={(dateObj) => {
+                        const formatted = dateObj
+                          ? dateObj.format("YYYY-MM-DD") // خروجی میلادی استاندارد
+                          : "";
+                        setFieldValue(
+                          `roles.${index}.birth`,
+                          dateObj?.toDate(),
+                        );
+                      }}
                       className="purple"
                       inputClass="form-control"
                       placeholder="انتخاب تاریخ"
