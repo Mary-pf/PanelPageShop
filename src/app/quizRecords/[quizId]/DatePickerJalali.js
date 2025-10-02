@@ -218,7 +218,6 @@ export default function DatePickerJalali({
         ))}
       </select>
 
-      {/* انتخاب روز */}
       <select
         className={`form-select border-0 bg-transparent text-center ${inputClassName}`}
         style={{ width: "65px", fontWeight: "500", color: "#212529" }}
