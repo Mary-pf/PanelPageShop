@@ -1,9 +1,9 @@
 {
-    "build": {
-        "location": "germany"
-    },
-    "next": {
-        "mirror": true
-    },
-    "port": 3000
+  "build": {
+    "location": "iran"
+  },
+  "next": {
+    "mirror": true
+  },
+  "port": 3000
 }
