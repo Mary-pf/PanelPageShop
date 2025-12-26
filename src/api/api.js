@@ -1,25 +1,26 @@
 import axiosInstance from "./axiosInstance";
 // ======================= Login ============================
-
+// =
 export const sendCode = (mobile, isAdmin = false) => {
   console.log(isAdmin);
-  
+
   return axiosInstance.get("/auth/", {
-    params: { mobile,
-      ...(isAdmin ? {"as_admin": "1"} : {}),
-     },
+    params: { mobile, ...(isAdmin ? { as_admin: "1" } : {}) },
     timeout: 30000,
   });
 };
 
 export const verifyCode = (mobile, code, isAdmin = false) => {
-  return axiosInstance.post("/auth/", {
-    mobile,
-    verification_code: code,
-  },
-{
-  params:isAdmin ? {"as-admin": 1} : {},
-});
+  return axiosInstance.post(
+    "/auth/",
+    {
+      mobile,
+      verification_code: code,
+    },
+    {
+      params: isAdmin ? { "as-admin": 1 } : {},
+    },
+  );
 };
 
 //  ========================= alias ============================
@@ -91,7 +92,7 @@ export const removeCartItem = async (token, productToken) => {
 // حذف همه محصولات
 export const clearCart = async (token) => {
   console.log("delete All call");
-  
+
   await axiosInstance.delete("/pay/cart/", {
     headers: { Authorization: `Bearer ${token}` },
   });
