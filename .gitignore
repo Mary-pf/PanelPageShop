@@ -66,3 +66,10 @@ dist-ssr
 *.sw?
 .next/
 .
+
+
+node_modules
+.next
+.env
+.env.local
+dist
